@@ -4,27 +4,44 @@
 #include "defines.h"
 #include <stdlib.h>
 
-enum OrderType { null, buy, sell };
 class Market;
+class Agent;
+class Asset;
+class Inventory;
 class Order {
 public:
-	Order(const Market* market = nullptr, OrderType type = null, unsigned int item_id = 0, c_price price = 0, c_amount quantity = 0);
+	Order(Agent* issuer, Market* market, c_amount price, Asset* item, Inventory* deliver_to = nullptr );
+	~Order();
 
-	unsigned int item_id() const;
-	c_price price() const;
+	Agent* issuer() const;
+	Market* market() const;
+	c_amount price() const;
+	bool is_complete() const;
+
+	unsigned int asset_id() const;
 	c_amount quantity() const;
+	
+	bool is_bid() const;
+	bool is_ask() const;
 
-	void cancel();
+	Asset* item() const;
+	Inventory* deliver_to() const;
+
+	// TODO
+	// function to change delivery address
+
+	void cancel() const;
 
 	friend class Market;
 protected:
-	const Market* market_;
-	OrderType type_;
-	unsigned int item_id_;
-	c_price price_;
-	c_amount quantity_;
+	Agent* issuer_ = nullptr;
+	Market* market_ = nullptr;
+	c_amount price_ = 0;
 	// Index of the order in its price level
-	size_t pos_;
+	size_t pos_ = 0;
+
+	Asset* item_ = nullptr;
+	Inventory* deliver_to_ = nullptr;
 };
 
 #endif
