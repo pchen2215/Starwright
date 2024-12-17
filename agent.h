@@ -6,6 +6,8 @@
 #include <vector>
 #include <unordered_set>
 
+class Market;
+class Order;
 class Inventory;
 class Agent {
 public:
@@ -21,6 +23,9 @@ public:
 private:
 	std::string name_;
 	std::unordered_set<Inventory*> inventories_;
+
+	// TODO
+	// Associative container mapping Markets to orders in that market
 
 	// temp function
 	c_amount owned_assets_of_type(unsigned int asset_id) const;

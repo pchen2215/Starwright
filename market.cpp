@@ -10,10 +10,18 @@ Market::Market() {
 	bids_ = new std::map<c_amount, std::vector<Order*>>[NUM_ASSET_TYPES];
 	asks_ = new std::map<c_amount, std::vector<Order*>>[NUM_ASSET_TYPES];
 }
+Market::~Market() { delete[] bids_; delete[] asks_; }
 
-Order* Market::bid(Agent* issuer, Asset* item, c_amount price, Inventory* deliver_to) {
+Order* Market::bid(Inventory* inventory, Asset* item, c_amount price) {
+	// Ensure arguments are correct
+	assert(inventory != nullptr);
+	assert(item != nullptr);
 	assert(!item->exists());
-	Order* new_bid = new Order(issuer, this, price, item, deliver_to);
+	
+	// TODO:
+	// Reserve space in destination inventory
+
+	Order* new_bid = new Order(item->quantity(), price, item, inventory);
 	std::map<c_amount, std::vector<Order*>>& asks = asks_[item->type()];
 	while (!asks.empty()) {
 		if (asks.begin()->first > price) break;
@@ -40,11 +48,22 @@ Order* Market::bid(Agent* issuer, Asset* item, c_amount price, Inventory* delive
 	}
 	return new_bid;
 }
-Order* Market::ask(Agent* issuer, Asset* item, c_amount price) {
-	assert(item->exists());
-	item->freeze();
-	Order* new_ask = new Order(issuer, this, price, item);
-	std::map<c_amount, std::vector<Order*>>& bids = bids_[item->type()];
+Order* Market::bid(Inventory* inventory, unsigned int asset_id, c_amount price, c_amount quantity) {
+	Asset* wanted_item = new Asset(asset_id);
+	wanted_item->set_owner(inventory->owner());
+	wanted_item->set_quantity(quantity);
+	return bid(inventory, wanted_item, price);
+}
+
+Order* Market::ask(Inventory* inventory, unsigned int asset_id, c_amount price, c_amount quantity) {
+	// Ensure arguments are correct
+	assert(inventory != nullptr);
+	assert(asset_id <= NUM_ASSET_TYPES);
+	assert(quantity <= inventory->free(asset_id)->quantity());
+
+	inventory->freeze_asset(asset_id, quantity);
+	Order* new_ask = new Order(quantity, price, inventory->frozen(asset_id), inventory);
+	std::map<c_amount, std::vector<Order*>>& bids = bids_[asset_id];
 	while (!bids.empty()) {
 		if (bids.rbegin()->first < price) break;
 		std::vector<Order*>& bids_at_price_level = bids.rbegin()->second;
@@ -65,11 +84,12 @@ Order* Market::ask(Agent* issuer, Asset* item, c_amount price) {
 		delete new_ask;
 		new_ask = nullptr;
 	} else {
-		new_ask->pos_ = asks_[item->type()][price].size();
-		asks_[item->type()][price].push_back(new_ask);
+		new_ask->pos_ = asks_[asset_id][price].size();
+		asks_[asset_id][price].push_back(new_ask);
 	}
 	return new_ask;
 }
+
 void Market::remove_order(Order* order) {
 	std::map<c_amount, std::vector<Order*>>::iterator it;
 	if (order->is_bid()) {
@@ -91,7 +111,7 @@ void Market::remove_order(Order* order) {
 			vec.pop_back();
 		}
 	}
-	order->cancel();
+	if (!order->is_complete()) order->cancel();
 	delete order;
 }
 
@@ -126,13 +146,20 @@ void Market::fulfill_order(Order* bid, Order* ask, c_amount amount) {
 	// Ensure arguments are correct
 	assert(bid->is_bid() && ask->is_ask());
 	assert(bid->quantity() >= amount && ask->quantity() >= amount);
-	assert(bid->market_ == this && ask->market_ == this);
-	// Exchange ownership of items
-	Asset* sold_item = ask->item_->split(amount);
+	// Take items from seller
+	bool ask_cleared = ask->item()->quantity() == amount;
+	Asset* sold_item = ask->item_location()->remove_item(ask->item(), amount);
+	if (ask_cleared) {
+		ask->item_ = new Asset(sold_item->type());
+		ask->item_->set_owner(sold_item->owner());
+		ask->item_->set_location(ask->item_location());
+	}
+	ask->subtract_quantity(amount);
+	// Give items to buyer
+	sold_item->set_owner(bid->issuer());
 	sold_item->unfreeze();
-	sold_item->set_owner(bid->issuer_);
-	bid->deliver_to_->add_item(sold_item);
-	bid->item_->subtract_quantity(amount);
+	bid->item_location()->add_item(sold_item);
+	bid->subtract_quantity(amount);
 
 	// WIP
 	// TODO

@@ -24,17 +24,13 @@ void Asset::unfreeze() { frozen_ = false; }
 void Asset::add_quantity(c_amount addend) { quantity_ += addend; }
 void Asset::subtract_quantity(c_amount subtrahend) { assert(subtrahend <= quantity_); quantity_ -= subtrahend; }
 
-Asset* Asset::split(c_amount amount) {
+Asset* Asset::split(c_amount amount, bool preserve_location_) {
 	this->subtract_quantity(amount);
 	Asset* new_asset;
 	new_asset = new Asset(this->type_);
 	new_asset->owner_ = this->owner_;
+	if (preserve_location_) new_asset->location_ = this->location_;
 	new_asset->quantity_ = amount;
 	new_asset->frozen_ = this->frozen_;
 	return new_asset;
-}
-void Asset::attempt_merge() {
-	assert(exists());
-	location_->remove_item(this);
-	if (quantity_ != 0) location_->add_item(this);
 }

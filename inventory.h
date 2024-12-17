@@ -3,16 +3,29 @@
 
 #include "defines.h"
 #include <unordered_map>
-#include <vector>
 
 class Agent;
 class Asset;
+
+struct InventoryBin {
+public:
+	Asset* free = nullptr;
+	Asset* frozen = nullptr;
+};
+
 class Inventory {
 public:
-	Inventory();
-
 	// temp function
 	c_amount num_items_of_type(unsigned int asset_id) const;
+
+	Agent* owner() const;
+	Asset* free(unsigned int asset_id) const;
+	Asset* frozen(unsigned int asset_id) const;
+
+	void set_owner(Agent* new_owner);
+
+	void freeze_asset(unsigned int asset_id, c_amount amount);
+	void unfreeze_asset(unsigned int asset_id, c_amount amount);
 
 	/*
 	c_amount capacity() const;
@@ -34,10 +47,10 @@ public:
 	void disallow_asset(unsigned int asset_id);
 	*/
 
-	void add_item(Asset* new_item, bool merge = true);
-	// Removes asset completely or partially from inventory
-	// Returns pointer to removed asset
-	Asset* remove_item(Asset* item, c_amount amount = -1);
+	Asset* add_item(Asset* new_item);
+	// Only removes items that are not frozen
+	Asset* remove_item(unsigned int asset_id, c_amount amount);
+	Asset* remove_item(Asset* item, c_amount amount);
 private:
 	// Facility* location_ = nullptr;
 	Agent* owner_ = nullptr;
@@ -46,10 +59,11 @@ private:
 	c_amount capacity_ = 0;
 	c_amount capacity_used_ = 0;
 	c_amount capacity_reserved_ = 0;
-	bool* allowed_assets_ = nullptr;
+	std::unordered_set<unsigned int> allowed_assets_;
 	*/
 
-	std::vector<Asset*>* items_;
+	std::unordered_map<unsigned int, InventoryBin> items_;
+	// std::unordered_map<unsigned int, c_amount> reservations_;
 };
 
 

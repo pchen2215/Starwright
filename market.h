@@ -12,12 +12,15 @@ class Inventory;
 class Market {
 public:
 	Market();
+	~Market();
+	// Order creation functions return pointer to the new order, or nullptr if it was filled immediately
+	Order* bid(Inventory* inventory, Asset* item, c_amount price);
+	Order* bid(Inventory* inventory, unsigned int asset_id, c_amount price, c_amount quantity);
+	Order* ask(Inventory* inventory, unsigned int asset_id, c_amount price, c_amount quantity);
 
-	Order* bid(Agent* issuer, Asset* item, c_amount price, Inventory* deliver_to);
-	Order* ask(Agent* issuer, Asset* item, c_amount price);
 	void remove_order(Order* order);
 
-	// Debugging
+	// temp function
 	void print_market_state(unsigned int item_id) const;
 private:
 	std::map<c_amount, std::vector<Order*>>* bids_ = nullptr;

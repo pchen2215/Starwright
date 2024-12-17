@@ -30,7 +30,7 @@ int main() {
 	spawner.print_assets();
 
 	std::cout << "SPAWNER 2 CREATING SELL ORDER FOR ITEM 1 x5000 @ $0.05...\n";
-	market.ask(&spawner, new_asset, 5);
+	market.ask(&spawner_inventory, 1, 5, 5000);
 	market.print_market_state(1);
 
 	std::cout << "GIVING ITEM 1 x5000 TO SPAWNER 1...\n";
@@ -42,11 +42,7 @@ int main() {
 	spawner.print_assets();
 
 	std::cout << "SPAWNER 1 CREATING BUY ORDER FOR ITEM 1 x7000 @ $0.05...\n";
-	new_asset = new Asset(1);
-	new_asset->set_owner(&user);
-	new_asset->set_quantity(7000);
-	assert(!new_asset->exists());
-	market.bid(&user, new_asset, 5, &user_inventory);
+	market.bid(&user_inventory, 1, 5, 7000);
 	user.print_assets();
 	spawner.print_assets();
 	market.print_market_state(1);
@@ -56,6 +52,16 @@ int main() {
 	new_asset->set_owner(&user);
 	new_asset->set_quantity(5000);
 	user_inventory.add_item(new_asset);
+	user.print_assets();
+	spawner.print_assets();
+
+	std::cout << "SPAWNER 1 CREATING SELL ORDER FOR ITEM 1 x4000 @ $0.05...\n";
+	market.ask(&user_inventory, 1, 5, 4000);
+	user.print_assets();
+	spawner.print_assets();
+	market.print_market_state(1);
+	std::cout << "TAKING ITEM 1 4000 FROM SPAWNER 1...\n";
+	new_asset = user_inventory.remove_item(1, 4000);
 	user.print_assets();
 	spawner.print_assets();
 

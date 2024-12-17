@@ -41,18 +41,13 @@ public:
 
 	// Splits the given amount from an asset and returns the new asset
 	// Will copy asset type, ownership, and frozen status
-	Asset* split(c_amount amount);
-	void attempt_merge();
-
-	friend class Inventory;
+	Asset* split(c_amount amount, bool preserve_location = false);
 private:
-	const unsigned int type_;
+	unsigned int type_ = 0;
 	Agent* owner_ = nullptr;
 	Inventory* location_ = nullptr;
 	c_amount quantity_ = 0;
 	bool frozen_ = false;
-	// Index of the asset in its inventory
-	size_t pos_ = 0;
 };
 
 #endif

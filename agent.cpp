@@ -6,8 +6,8 @@ const std::string& Agent::name() const { return name_; }
 
 void Agent::set_name(const std::string& new_name) { name_ = new_name; }
 
-void Agent::add_inventory(Inventory* new_inventory) { inventories_.insert(new_inventory); }
-void Agent::remove_inventory(Inventory* inventory) { inventories_.erase(inventory); }
+void Agent::add_inventory(Inventory* new_inventory) { inventories_.insert(new_inventory); new_inventory->set_owner(this); }
+void Agent::remove_inventory(Inventory* inventory) { inventories_.erase(inventory); inventory->set_owner(nullptr); }
 
 void Agent::print_assets() const {
 	std::cout << "==== " << name_ << " ASSETS ====\n";

@@ -10,22 +10,23 @@ class Asset;
 class Inventory;
 class Order {
 public:
-	Order(Agent* issuer, Market* market, c_amount price, Asset* item, Inventory* deliver_to = nullptr );
+	Order(c_amount quantity, c_amount price, Asset* item, Inventory* item_location);
 	~Order();
 
 	Agent* issuer() const;
-	Market* market() const;
 	c_amount price() const;
 	bool is_complete() const;
 
 	unsigned int asset_id() const;
 	c_amount quantity() const;
-	
+
+	void subtract_quantity(c_amount amount);
+
 	bool is_bid() const;
 	bool is_ask() const;
 
 	Asset* item() const;
-	Inventory* deliver_to() const;
+	Inventory* item_location() const;
 
 	// TODO
 	// function to change delivery address
@@ -33,15 +34,13 @@ public:
 	void cancel() const;
 
 	friend class Market;
-protected:
-	Agent* issuer_ = nullptr;
-	Market* market_ = nullptr;
+private:
+	c_amount quantity_ = 0;
 	c_amount price_ = 0;
 	// Index of the order in its price level
 	size_t pos_ = 0;
-
 	Asset* item_ = nullptr;
-	Inventory* deliver_to_ = nullptr;
+	Inventory* item_location_ = nullptr;
 };
 
 #endif
