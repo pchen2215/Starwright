@@ -2,69 +2,53 @@
 #define CORNUCOPIA_INVENTORY_H
 
 #include "defines.h"
+#include <string>
 #include <unordered_map>
-
-class Agent;
-class Asset;
-
-struct InventoryBin {
-public:
-	Asset* free = nullptr;
-	Asset* frozen = nullptr;
-};
 
 class Inventory {
 public:
-	// temp function
-	c_amount num_items_of_type(unsigned int asset_id) const;
+	// ============================================================================================
+	// Class Item handles storage of a specific Asset
+	class Item {
+		friend class Inventory;
+	public:
+		c_amount reserved() const	{ return reserved_; }
+		c_amount quantity() const	{ return avaliable_ + frozen_; }
+		c_amount avaliable() const	{ return avaliable_; }
+		c_amount frozen() const		{ return frozen_; }
+	private:
+		c_amount reserved_ = 0;
+		c_amount avaliable_ = 0;
+		c_amount frozen_ = 0;
+	};
+	// ============================================================================================
+	c_amount max_capacity() const		{ return max_capacity_; }
+	c_amount remaining_capacity() const { return remaining_capacity_; }
+	c_amount occupied_capacity() const	{ return max_capacity_ - remaining_capacity_; }
+	
+	bool contains(const std::string& asset_id, bool consider_reservations = false) const;
 
-	Agent* owner() const;
-	Asset* free(unsigned int asset_id) const;
-	Asset* frozen(unsigned int asset_id) const;
+	Item& operator[](const std::string& asset_id)				{ return items_[asset_id]; }
+	const Item& operator[](const std::string& asset_id) const	{ return items_.at(asset_id); }
+	// ============================================================================================
+	void reserve(const std::string& asset_id, c_amount quantity);
+	void unreserve(const std::string& asset_id, c_amount quantity);
 
-	void set_owner(Agent* new_owner);
+	// add items that have been reserved
+	void add(const std::string& asset_id, c_amount quantity);
+	// add items without reservation
+	void direct_add(const std::string& asset_id, c_amount quantity);
+	void remove(const std::string& asset_id, c_amount quantity);
 
-	void freeze_asset(unsigned int asset_id, c_amount amount);
-	void unfreeze_asset(unsigned int asset_id, c_amount amount);
+	void freeze(const std::string& asset_id, c_amount quantity);
+	void unfreeze(const std::string& asset_id, c_amount quantity);
 
-	/*
-	c_amount capacity() const;
-	c_amount capacity_used() const;
-	c_amount capacity_reserved() const;
-	c_amount capacity_remaining() const;
-
-	void set_capacity(c_amount new_capacity);
-
-	void add_capacity(c_amount addend);
-	void add_reservation(c_amount addend);
-	void subtract_capacity(c_amount subtrahend);
-	void subtract_reservation(c_amount subtrahend);
-
-	bool asset_allowed(Asset* asset) const;
-	bool asset_allowed(unsigned int asset_id) const;
-
-	void allow_asset(unsigned int asset_id);
-	void disallow_asset(unsigned int asset_id);
-	*/
-
-	Asset* add_item(Asset* new_item);
-	// Only removes items that are not frozen
-	Asset* remove_item(unsigned int asset_id, c_amount amount);
-	Asset* remove_item(Asset* item, c_amount amount);
+	void set_max_capacity(c_amount new_capacity);
+	// ============================================================================================
 private:
-	// Facility* location_ = nullptr;
-	Agent* owner_ = nullptr;
-
-	/*
-	c_amount capacity_ = 0;
-	c_amount capacity_used_ = 0;
-	c_amount capacity_reserved_ = 0;
-	std::unordered_set<unsigned int> allowed_assets_;
-	*/
-
-	std::unordered_map<unsigned int, InventoryBin> items_;
-	// std::unordered_map<unsigned int, c_amount> reservations_;
+	std::unordered_map<std::string, Item> items_;
+	c_amount max_capacity_ = 0;
+	c_amount remaining_capacity_ = 0;
 };
-
 
 #endif
