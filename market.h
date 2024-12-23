@@ -17,8 +17,8 @@ public:
 	class Order {
 		friend class Market;
 	public:
-		Order(const Market& market, Agent& issuer, const std::string& asset_id, c_amount price, 
-			  c_amount quantity, Inventory& inventory);
+		Order(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price, c_amount quantity, Inventory& inventory);
 		virtual ~Order() = 0;
 
 		const std::string& asset_id() const;
@@ -42,8 +42,8 @@ public:
 	
 	class BuyOrder: public Order {
 	public:
-		BuyOrder(const Market& market, Agent& issuer, const std::string& asset_id, c_amount price,
-				 c_amount quantity, Inventory& inventory);
+		BuyOrder(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price,	c_amount quantity, Inventory& inventory);
 		~BuyOrder();
 		
 		bool is_bid() const;
@@ -51,8 +51,8 @@ public:
 	};
 	class SellOrder: public Order {
 	public:
-		SellOrder(const Market& market, Agent& issuer, const std::string& asset_id, c_amount price,
-				  c_amount quantity, Inventory& inventory);
+		SellOrder(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price, c_amount quantity, Inventory& inventory);
 		~SellOrder();
 
 		bool is_ask() const;
@@ -60,9 +60,9 @@ public:
 	// ============================================================================================
 	// return pointer to the new order, or nullptr if it was filled immediately
 	Order* bid(Agent& issuer, const std::string& asset_id, c_amount price, 
-			   c_amount quantity, Inventory& deliver_to);
+		c_amount quantity, Inventory& deliver_to);
 	Order* ask(Agent& issuer, const std::string& asset_id, c_amount price, 
-			   c_amount quantity, Inventory& item_location);
+		c_amount quantity, Inventory& item_location);
 
 	void remove_order(Order& order);
 
@@ -78,7 +78,7 @@ private:
 	// Generates a distribution scheme across a price level
 	// Returns true if all orders will be cleared
 	bool distribute(c_amount desired, const std::vector<Order*>& orders, 
-					std::vector<c_amount>& distribution) const;
+		std::vector<c_amount>& distribution) const;
 };
 
 #endif

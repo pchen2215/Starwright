@@ -8,15 +8,16 @@
 // CLASS ORDER IMPLEMENTATION
 
 Market::Order::Order(const Market& market, Agent& issuer, const std::string& asset_id, 
-					 c_amount price, c_amount quantity, Inventory& inventory):
+	c_amount price, c_amount quantity, Inventory& inventory):
 	market_(market), issuer_(issuer), asset_id_(asset_id),
 	price_(price), quantity_(quantity), inventory_(&inventory) { }
 
 Market::BuyOrder::BuyOrder(const Market& market, Agent& issuer, const std::string& asset_id,
-						   c_amount price, c_amount quantity, Inventory& deliver_to):
+	c_amount price, c_amount quantity, Inventory& deliver_to):
 	Order(market, issuer, asset_id, price, quantity, deliver_to) { }
+
 Market::SellOrder::SellOrder(const Market& market, Agent& issuer, const std::string& asset_id,
-							 c_amount price, c_amount quantity, Inventory& item_location):
+	c_amount price, c_amount quantity, Inventory& item_location):
 	Order(market, issuer, asset_id, price, quantity, item_location) { }
 
 Market::Order::~Order() { issuer_.remove_order(*this); }
@@ -45,14 +46,14 @@ void Market::BuyOrder::set_destination(Inventory* new_destination) {
 // CLASS MARKET IMPLEMENTATION
 
 Market::Order* Market::bid(Agent& issuer, const std::string& asset_id, c_amount price, 
-						   c_amount quantity, Inventory& deliver_to) {
+	c_amount quantity, Inventory& deliver_to) {
 	Order* new_bid = new BuyOrder(*this, issuer, asset_id, price, quantity, deliver_to);
 	// TODO: reserve capacity in destination inventory
 	deliver_to.reserve(asset_id, quantity);
 	return create_order(new_bid);
 }
 Market::Order* Market::ask(Agent& issuer, const std::string& asset_id, c_amount price, 
-						   c_amount quantity, Inventory& item_location) {
+	c_amount quantity, Inventory& item_location) {
 	Order* new_ask = new SellOrder(*this, issuer, asset_id, price, quantity, item_location);
 	// freeze items in their current inventory
 	item_location.freeze(asset_id, quantity);
@@ -136,8 +137,8 @@ void Market::fulfill_order(Order* bid, Order* ask, c_amount quantity) {
 	// TODO: transfer money from buyer to seller
 }
 
-bool Market::distribute(c_amount desired, const std::vector<Order*>& orders,
-						std::vector<c_amount>& distribution) const {
+bool Market::distribute(c_amount desired, const std::vector<Order*>& orders, 
+	std::vector<c_amount>& distribution) const {
 	bool orders_cleared = false;
 	c_amount total_offered = 0;
 	for (size_t i = 0; i < orders.size(); i++) {

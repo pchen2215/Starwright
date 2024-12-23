@@ -3,7 +3,12 @@
 #include "inventory.h"
 #include <iostream>
 
-Agent::Agent() { personal_inventory_.set_max_capacity(100); owned_inventories_.insert(&personal_inventory_); }
+#define PERSONAL_INVENTORY_CAPACITY 100
+
+Agent::Agent() { 
+	personal_inventory_.set_max_capacity(PERSONAL_INVENTORY_CAPACITY); 
+	owned_inventories_.insert(&personal_inventory_);
+}
 
 const std::string& Agent::name() const { return name_; }
 
@@ -17,8 +22,10 @@ void Agent::remove_order(Market::Order& order) { issued_orders_.erase(&order); }
 
 void Agent::print_assets() const {
 	std::cout << "==== " << name_ << " ASSETS ====\n";
-	std::cout << "  item 1 x" << owned_assets_of_type("item1") << " / " << total_capacity() << "\n";
-	std::cout << "  item 2 x" << owned_assets_of_type("item2") << " / " << total_capacity() << "\n";
+	std::cout << "  item 1 x" << owned_assets_of_type("item1") 
+		<< " / " << total_capacity() << "\n";
+	std::cout << "  item 2 x" << owned_assets_of_type("item2") 
+		<< " / " << total_capacity() << "\n";
 }
 
 void Agent::print_orders() const {
@@ -27,7 +34,8 @@ void Agent::print_orders() const {
 	while (it != issued_orders_.cend()) {
 		if ((*it)->is_bid()) std::cout << "  BUY ";
 		else std::cout << "  SELL ";
-		std::cout << (*it)->asset_id() << " x" << (*it)->quantity() << " @ $" << (*it)->price() / 100.0 << "\n";
+		std::cout << (*it)->asset_id() << " x" << (*it)->quantity() 
+			<< " @ $" << (*it)->price() / 100.0 << "\n";
 		it++;
 	}
 }
