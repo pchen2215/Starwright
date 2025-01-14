@@ -1,7 +1,6 @@
 #ifndef AGENT_H
 #define AGENT_H
 
-#include "defines.h"
 #include "inventory.h"
 #include "market.h"
 

@@ -1,8 +1,6 @@
 #ifndef LOCATION_H
 #define LOCATION_H
 
-#include "defines.h"
-
 class Location {
 public: // ========================================================================================
 	const std::string& name() const;

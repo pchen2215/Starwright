@@ -1,7 +1,6 @@
 #ifndef ASSET_H
 #define ASSET_H
 
-#include "defines.h"
 #include <fstream>
 
 class Asset {

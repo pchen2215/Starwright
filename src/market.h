@@ -1,8 +1,6 @@
 #ifndef MARKET_H
 #define MARKET_H
 
-#include "defines.h"
-
 class Agent;
 class Inventory;
 class Location;
