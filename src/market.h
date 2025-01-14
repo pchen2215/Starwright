@@ -1,0 +1,84 @@
+#ifndef CORNUCOPIA_MARKET_H
+#define CORNUCOPIA_MARKET_H
+
+#include "defines.h"
+#include <string>
+#include <vector>
+#include <map>
+#include <unordered_map>
+
+class Agent;
+class Inventory;
+
+class Market {
+public:
+	// ============================================================================================
+	// Orders hold information about buy/sell offers
+	class Order {
+		friend class Market;
+	public:
+		Order(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price, c_amount quantity, Inventory& inventory);
+		virtual ~Order() = 0;
+
+		const std::string& asset_id() const;
+		c_amount quantity() const;
+		c_amount price() const;
+		Inventory& inventory();
+		const Inventory& inventory() const;
+
+		virtual bool is_bid() const;
+		virtual bool is_ask() const;
+		bool is_complete() const;
+	protected:
+		const Market& market_;
+		Agent& issuer_;
+		const std::string asset_id_;
+		const c_amount price_;
+		c_amount quantity_ = 0;
+		Inventory* inventory_ = nullptr; // origin/destination of item being exchanged
+		size_t pos_ = 0; // index of the order in its price level
+	};
+	
+	class BuyOrder: public Order {
+	public:
+		BuyOrder(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price,	c_amount quantity, Inventory& inventory);
+		~BuyOrder();
+		
+		bool is_bid() const;
+		void set_destination(Inventory* new_destination);
+	};
+	class SellOrder: public Order {
+	public:
+		SellOrder(const Market& market, Agent& issuer, const std::string& asset_id, 
+			c_amount price, c_amount quantity, Inventory& inventory);
+		~SellOrder();
+
+		bool is_ask() const;
+	};
+	// ============================================================================================
+	// return pointer to the new order, or nullptr if it was filled immediately
+	Order* bid(Agent& issuer, const std::string& asset_id, c_amount price, 
+		c_amount quantity, Inventory& deliver_to);
+	Order* ask(Agent& issuer, const std::string& asset_id, c_amount price, 
+		c_amount quantity, Inventory& item_location);
+
+	void remove_order(Order& order);
+
+	// temp function
+	void print_market_state(const std::string& asset_id) const;
+	// ============================================================================================
+private:
+	std::unordered_map<std::string, std::map<c_amount, std::vector<Order*>>> bids_;
+	std::unordered_map<std::string, std::map<c_amount, std::vector<Order*>>> asks_;
+
+	Order* create_order(Order* new_order);
+	void fulfill_order(Order* bid, Order* ask, c_amount amount);
+	// Generates a distribution scheme across a price level
+	// Returns true if all orders will be cleared
+	bool distribute(c_amount desired, const std::vector<Order*>& orders, 
+		std::vector<c_amount>& distribution) const;
+};
+
+#endif
