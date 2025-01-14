@@ -10,9 +10,9 @@
 AssetManager ASSET_DATA;
 
 int main() {
-	std::ifstream istr("assetdata.txt");
-	ASSET_DATA.load(istr);
-	ASSET_DATA.debug_print();
+	// std::ifstream istr("assetdata.txt");
+	// ASSET_DATA.load(istr);
+	// ASSET_DATA.debug_print();
 
 	Location location;
 	Market market(location);
