@@ -2,7 +2,6 @@
 #include "market.h"
 // #include "facility.h"
 #include "inventory.h"
-#include <iostream>
 
 Agent::Agent() { 
 	personal_inventory_.set_max_capacity(PERSONAL_INVENTORY_CAPACITY); 

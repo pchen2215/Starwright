@@ -1,6 +1,4 @@
 #include "asset.h"
-#include <iostream>
-#include <cassert>
 
 const std::string& Asset::name() const { return name_; }
 const std::string& Asset::description() const { return description_; }

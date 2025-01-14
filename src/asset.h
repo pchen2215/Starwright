@@ -3,9 +3,6 @@
 
 #include "defines.h"
 #include <fstream>
-#include <string>
-#include <vector>
-#include <set>
 
 class Asset {
 	friend class AssetManager;

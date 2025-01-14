@@ -5,10 +5,6 @@
 #include "location.h"
 #include "asset.h"
 #include <stdlib.h>
-#include <iostream>
-#include <string>
-#include <vector>
-#include <cassert>
 #include <cmath>
 
 AssetManager ASSET_DATA;

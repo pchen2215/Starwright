@@ -2,8 +2,6 @@
 #define LOCATION_H
 
 #include "defines.h"
-#include <string>
-#include <unordered_set>
 
 class Location {
 public: // ========================================================================================

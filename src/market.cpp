@@ -1,6 +1,5 @@
 #include "agent.h"
 #include "inventory.h"
-#include <iostream>
 #include <cmath>
 
 // ================================================================================================

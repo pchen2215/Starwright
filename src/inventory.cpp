@@ -1,5 +1,4 @@
 #include "inventory.h"
-#include <cassert>
 
 // ================================================================================================
 // CLASS INVENTORY IMPLEMENTATION
