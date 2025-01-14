@@ -1,5 +1,5 @@
-#ifndef CORNUCOPIA_INVENTORY_H
-#define CORNUCOPIA_INVENTORY_H
+#ifndef INVENTORY_H
+#define INVENTORY_H
 
 #include "defines.h"
 #include <string>
@@ -26,27 +26,27 @@ public:
 	c_amount remaining_capacity() const { return remaining_capacity_; }
 	c_amount occupied_capacity() const { return max_capacity_ - remaining_capacity_; }
 	
-	bool contains(const std::string& asset_id, bool consider_reservations = false) const;
+	bool contains(asset_id_t asset_id, bool consider_reservations = false) const;
 
-	Item& operator[](const std::string& asset_id) { return items_[asset_id]; }
-	const Item& operator[](const std::string& asset_id) const { return items_.at(asset_id); }
+	Item& operator[](asset_id_t asset_id) { return items_[asset_id]; }
+	const Item& operator[](asset_id_t asset_id) const { return items_.at(asset_id); }
 	// ============================================================================================
-	void reserve(const std::string& asset_id, c_amount quantity);
-	void unreserve(const std::string& asset_id, c_amount quantity);
+	void reserve(asset_id_t asset_id, c_amount quantity);
+	void unreserve(asset_id_t asset_id, c_amount quantity);
 
 	// add items that have been reserved
-	void add(const std::string& asset_id, c_amount quantity);
+	void add(asset_id_t asset_id, c_amount quantity);
 	// add items without reservation
-	void direct_add(const std::string& asset_id, c_amount quantity);
-	void remove(const std::string& asset_id, c_amount quantity);
+	void direct_add(asset_id_t asset_id, c_amount quantity);
+	void remove(asset_id_t asset_id, c_amount quantity);
 
-	void freeze(const std::string& asset_id, c_amount quantity);
-	void unfreeze(const std::string& asset_id, c_amount quantity);
+	void freeze(asset_id_t asset_id, c_amount quantity);
+	void unfreeze(asset_id_t asset_id, c_amount quantity);
 
 	void set_max_capacity(c_amount new_capacity);
 	// ============================================================================================
 private:
-	std::unordered_map<std::string, Item> items_;
+	std::unordered_map<asset_id_t, Item> items_;
 	c_amount max_capacity_ = 0;
 	c_amount remaining_capacity_ = 0;
 };

@@ -1,10 +1,11 @@
-#ifndef CORNUCOPIA_DEFINES_H
-#define CORNUCOPIA_DEFINES_H
+#ifndef DEFINES_H
+#define DEFINES_H
 
 #include <cstdint>
-#include <string>
 
-#define NUM_ASSET_TYPES 5
+#define PERSONAL_INVENTORY_CAPACITY 100
+#define QUALITY_MAX 20
+typedef size_t asset_id_t;
 typedef uintmax_t c_amount;
 
 #endif

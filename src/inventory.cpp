@@ -4,37 +4,37 @@
 // ================================================================================================
 // CLASS INVENTORY IMPLEMENTATION
 
-void Inventory::reserve(const std::string& asset_id, c_amount quantity) {
+void Inventory::reserve(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].reserved_ += quantity;
 	// TODO: adjust capacity appropriately (use volume instead of absolute quantity)
 	remaining_capacity_ -= quantity;
 }
-void Inventory::unreserve(const std::string& asset_id, c_amount quantity) {
+void Inventory::unreserve(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].reserved_ -= quantity;
 	// TODO: adjust capacity appropriately (use volume instead of absolute quantity)
 	remaining_capacity_ += quantity;
 }
 
-void Inventory::add(const std::string& asset_id, c_amount quantity) {
+void Inventory::add(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].reserved_ -= quantity;
 	items_[asset_id].avaliable_ += quantity;
 }
-void Inventory::direct_add(const std::string& asset_id, c_amount quantity) {
+void Inventory::direct_add(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].avaliable_ += quantity;
 	// TODO: adjust capacity appropriately (use volume instead of absolute quantity)
 	remaining_capacity_ -= quantity;
 }
-void Inventory::remove(const std::string& asset_id, c_amount quantity) {
+void Inventory::remove(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].avaliable_ -= quantity;
 	// TODO: adjust capacity appropriately (use volume instead of absolute quantity)
 	remaining_capacity_ += quantity;
 }
 
-void Inventory::freeze(const std::string& asset_id, c_amount quantity) {
+void Inventory::freeze(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].avaliable_ -= quantity;
 	items_[asset_id].frozen_ += quantity;
 }
-void Inventory::unfreeze(const std::string& asset_id, c_amount quantity) {
+void Inventory::unfreeze(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].avaliable_ += quantity;
 	items_[asset_id].frozen_ -= quantity;
 }
@@ -54,7 +54,7 @@ void Inventory::set_max_capacity(c_amount new_capacity) {
 	}
 }
 
-bool Inventory::contains(const std::string& asset_id, bool consider_reservations) const {
+bool Inventory::contains(asset_id_t asset_id, bool consider_reservations) const {
 	if (items_.find(asset_id) == items_.end()) return false;
 	else if (consider_reservations) {
 		return items_.at(asset_id).quantity() + items_.at(asset_id).reserved_ != 0;

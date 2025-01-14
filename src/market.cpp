@@ -2,57 +2,21 @@
 #include "inventory.h"
 #include <iostream>
 #include <cmath>
-#include <variant>
-
-// ================================================================================================
-// CLASS ORDER IMPLEMENTATION
-
-Market::Order::Order(const Market& market, Agent& issuer, const std::string& asset_id, 
-	c_amount price, c_amount quantity, Inventory& inventory):
-	market_(market), issuer_(issuer), asset_id_(asset_id),
-	price_(price), quantity_(quantity), inventory_(&inventory) { }
-
-Market::BuyOrder::BuyOrder(const Market& market, Agent& issuer, const std::string& asset_id,
-	c_amount price, c_amount quantity, Inventory& deliver_to):
-	Order(market, issuer, asset_id, price, quantity, deliver_to) { }
-
-Market::SellOrder::SellOrder(const Market& market, Agent& issuer, const std::string& asset_id,
-	c_amount price, c_amount quantity, Inventory& item_location):
-	Order(market, issuer, asset_id, price, quantity, item_location) { }
-
-Market::Order::~Order() { issuer_.remove_order(*this); }
-Market::BuyOrder::~BuyOrder() { if (!is_complete()) inventory_->unreserve(asset_id_, quantity_); }
-Market::SellOrder::~SellOrder() { if (!is_complete()) inventory_->unfreeze(asset_id_, quantity_); }
-
-const std::string& Market::Order::asset_id() const { return asset_id_; }
-c_amount Market::Order::quantity() const { return quantity_; }
-c_amount Market::Order::price() const { return price_; }
-Inventory& Market::Order::inventory() { return *inventory_; }
-const Inventory& Market::Order::inventory() const { return *inventory_; }
-
-bool Market::Order::is_bid() const { return false; }
-bool Market::BuyOrder::is_bid() const { return true; }
-bool Market::Order::is_ask() const { return false; }
-bool Market::SellOrder::is_ask() const { return true; }
-bool Market::Order::is_complete() const { return quantity_ == 0; }
-
-void Market::BuyOrder::set_destination(Inventory* new_destination) { 
-	inventory_->unreserve(asset_id_, quantity_);
-	inventory_ = new_destination;
-	inventory_->reserve(asset_id_, quantity_);
-}
 
 // ================================================================================================
 // CLASS MARKET IMPLEMENTATION
 
-Market::Order* Market::bid(Agent& issuer, const std::string& asset_id, c_amount price, 
+Market::Market(Location& location):
+	location_(location) { }
+
+Market::Order* Market::bid(Agent& issuer, asset_id_t asset_id, c_amount price,
 	c_amount quantity, Inventory& deliver_to) {
 	Order* new_bid = new BuyOrder(*this, issuer, asset_id, price, quantity, deliver_to);
 	// TODO: reserve capacity in destination inventory
 	deliver_to.reserve(asset_id, quantity);
 	return create_order(new_bid);
 }
-Market::Order* Market::ask(Agent& issuer, const std::string& asset_id, c_amount price, 
+Market::Order* Market::ask(Agent& issuer, asset_id_t asset_id, c_amount price,
 	c_amount quantity, Inventory& item_location) {
 	Order* new_ask = new SellOrder(*this, issuer, asset_id, price, quantity, item_location);
 	// freeze items in their current inventory
@@ -62,7 +26,7 @@ Market::Order* Market::ask(Agent& issuer, const std::string& asset_id, c_amount 
 
 void Market::remove_order(Order& order) {
 	// load order book
-	std::unordered_map<std::string, std::map<c_amount, std::vector<Order*>>>* order_book;
+	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>>* order_book;
 	if (order.is_bid()) order_book = &bids_;
 	else order_book = &asks_;
 	// delete order
@@ -158,7 +122,7 @@ bool Market::distribute(c_amount desired, const std::vector<Order*>& orders,
 
 // ================================================================================================
 
-void Market::print_market_state(const std::string& asset_id) const {
+void Market::print_market_state(asset_id_t asset_id) const {
 	std::cout << "========== MARKET ==========\n";
 	std::map<c_amount, std::vector<Order*>>::const_reverse_iterator it
 		= asks_.at(asset_id).crbegin();
@@ -185,3 +149,46 @@ void Market::print_market_state(const std::string& asset_id) const {
 	}
 	std::cout << "============================\n";
 }
+
+// ================================================================================================
+// CLASS ORDER IMPLEMENTATION
+
+Market::Order::Order(const Market& market, Agent& issuer, asset_id_t asset_id,
+	c_amount price, c_amount quantity, Inventory& inventory):
+	market_(market), issuer_(issuer), asset_id_(asset_id),
+	price_(price), quantity_(quantity), inventory_(&inventory) {
+}
+
+Market::BuyOrder::BuyOrder(const Market& market, Agent& issuer, asset_id_t asset_id,
+	c_amount price, c_amount quantity, Inventory& deliver_to):
+	Order(market, issuer, asset_id, price, quantity, deliver_to) {
+}
+
+Market::SellOrder::SellOrder(const Market& market, Agent& issuer, asset_id_t asset_id,
+	c_amount price, c_amount quantity, Inventory& item_location):
+	Order(market, issuer, asset_id, price, quantity, item_location) {
+}
+
+Market::Order::~Order() { issuer_.remove_order(*this); }
+Market::BuyOrder::~BuyOrder() { if (!is_complete()) inventory_->unreserve(asset_id_, quantity_); }
+Market::SellOrder::~SellOrder() { if (!is_complete()) inventory_->unfreeze(asset_id_, quantity_); }
+
+asset_id_t Market::Order::asset_id() const { return asset_id_; }
+c_amount Market::Order::quantity() const { return quantity_; }
+c_amount Market::Order::price() const { return price_; }
+Inventory& Market::Order::inventory() { return *inventory_; }
+const Inventory& Market::Order::inventory() const { return *inventory_; }
+
+bool Market::Order::is_bid() const { return false; }
+bool Market::BuyOrder::is_bid() const { return true; }
+bool Market::Order::is_ask() const { return false; }
+bool Market::SellOrder::is_ask() const { return true; }
+bool Market::Order::is_complete() const { return quantity_ == 0; }
+
+void Market::BuyOrder::set_destination(Inventory* new_destination) {
+	inventory_->unreserve(asset_id_, quantity_);
+	inventory_ = new_destination;
+	inventory_->reserve(asset_id_, quantity_);
+}
+
+// ================================================================================================

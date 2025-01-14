@@ -1,6 +1,8 @@
+#include "defines.h"
 #include "market.h"
 #include "agent.h"
 #include "inventory.h"
+#include "location.h"
 #include "asset.h"
 #include <stdlib.h>
 #include <iostream>
@@ -9,8 +11,15 @@
 #include <cassert>
 #include <cmath>
 
+AssetManager ASSET_DATA;
+
 int main() {
-	Market market;
+	std::ifstream istr("assetdata.txt");
+	ASSET_DATA.load(istr);
+	ASSET_DATA.debug_print();
+
+	Location location;
+	Market market(location);
 	Agent spawner1, spawner2;
 	spawner1.set_name("SPAWNER 1");
 	spawner2.set_name("SPAWNER 2");
@@ -25,55 +34,57 @@ int main() {
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "GIVING ITEM 1 x5000 TO SPAWNER 2...\n";
-	spawner2_inventory.direct_add("item1", 5000);
+	std::cout << "GIVING GRAIN x5000 TO SPAWNER 2...\n";
+	spawner2_inventory.direct_add(1, 5000);
 	spawner1.print_assets();
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "SPAWNER 2 CREATING SELL ORDER FOR ITEM 1 x5000 @ $0.05...\n";
-	new_order = market.ask(spawner2, "item1", 5, 5000, spawner2_inventory);
+	std::cout << "SPAWNER 2 CREATING SELL ORDER FOR GRAIN x5000 @ $0.05...\n";
+	new_order = market.ask(spawner2, 1, 5, 5000, spawner2_inventory);
 	if (new_order != nullptr) spawner2.add_order(*new_order);
-	market.print_market_state("item1");
+	market.print_market_state(1);
 	spawner1.print_assets();
 	spawner2.print_assets();
 	spawner2.print_orders();
 	std::cout << "\n";
 
-	std::cout << "GIVING ITEM 1 x5000 TO SPAWNER 1...\n";
-	spawner1_inventory.direct_add("item1", 5000);
+	std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
+	spawner1_inventory.direct_add(1, 5000);
 	spawner1.print_assets();
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "SPAWNER 1 CREATING BUY ORDER FOR ITEM 1 x7000 @ $0.05...\n";
-	new_order = market.bid(spawner1, "item1", 5, 7000, spawner1_inventory);
+	std::cout << "SPAWNER 1 CREATING BUY ORDER FOR GRAIN x7000 @ $0.05...\n";
+	new_order = market.bid(spawner1, 1, 5, 7000, spawner1_inventory);
 	if (new_order != nullptr) spawner1.add_order(*new_order);
-	market.print_market_state("item1");
+	market.print_market_state(1);
 	spawner1.print_assets();
 	spawner1.print_orders();
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "GIVING ITEM 2 x5000 TO SPAWNER 1...\n";
-	spawner1_inventory.direct_add("item2", 5000);
+	std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
+	spawner1_inventory.direct_add(1, 5000);
 	spawner1.print_assets();
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "SPAWNER 1 CREATING SELL ORDER FOR ITEM 1 x4000 @ $0.05...\n";
-	new_order = market.ask(spawner1, "item1", 5, 4000, spawner1_inventory);
+	std::cout << "SPAWNER 1 CREATING SELL ORDER FOR GRAIN x4000 @ $0.05...\n";
+	new_order = market.ask(spawner1, 1, 5, 4000, spawner1_inventory);
 	if (new_order != nullptr) spawner1.add_order(*new_order);
-	market.print_market_state("item1");
+	market.print_market_state(1);
 	spawner1.print_assets();
 	spawner1.print_orders();
 	spawner2.print_assets();
 	std::cout << "\n";
 
-	std::cout << "TAKING ITEM 1 4000 FROM SPAWNER 1...\n";
-	spawner1_inventory.remove("item1", 4000);
+	std::cout << "TAKING GRAIN x4000 FROM SPAWNER 1...\n";
+	spawner1_inventory.remove(1, 4000);
 	spawner1.print_assets();
 	spawner2.print_assets();
+
+	ASSET_DATA.clear();
 
 	return 0;
 }

@@ -1,0 +1,22 @@
+# TOTAL ASSETS: 3
+
+{
+	Name: Grain
+	Description: Maize, wheat, beans, rice, and other cereal or legume grasses grown for human consumption.
+	Volume: 1
+	Tags:
+}
+
+{
+	Name: Vegetables
+	Description: WIP
+	Volume: 1
+	Tags:
+}
+
+{
+	Name: Fiber
+	Description: WIP
+	Volume: 1
+	Tags:
+}
