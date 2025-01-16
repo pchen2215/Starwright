@@ -20,17 +20,11 @@ set(RESOURCES_DIR "${CMAKE_SOURCE_DIR}/resources")
 
 # Find source files
 set(SOURCE_FILES)
-file(GLOB_RECURSE SOURCE_FILES
-		"${SOURCE_DIR}/*.cpp"
-)
+file(GLOB_RECURSE SOURCE_FILES "${SOURCE_DIR}/*.cpp")
 
-set(LIB_SOURCE
+set(LIB_SOURCE)
 
-)
-
-set(LIB_INCLUDE
-
-)
+set(LIB_INCLUDE)
 
 # Add executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${LIB_SOURCE})
