@@ -8,11 +8,11 @@ public:
 
 	int minutes() const { return minutes_; }
 
-	bool operator==(const Time& other) { return this->minute_ == other.minute_; }
-	Time& operator+(const Time& other) { this->minute_ += other.minute_; return *this; }
-	Time& operator-(const Time& other) { this->minute_ -= other.minute_; return *this; }
-	Time& operator++() { minute_++; return *this; }
-	Time& operator--() { minute_--; return *this; }
+	bool operator==(const Time& other) { return this->minutes_ == other.minutes_; }
+	Time& operator+(const Time& other) { this->minutes_ += other.minutes_; return *this; }
+	Time& operator-(const Time& other) { this->minutes_ -= other.minutes_; return *this; }
+	Time& operator++() { minutes_++; return *this; }
+	Time& operator--() { minutes_--; return *this; }
 private:
 	int minutes_;
 };
