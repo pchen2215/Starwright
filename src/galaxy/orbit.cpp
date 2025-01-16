@@ -1,7 +1,6 @@
 #include "orbit.h"
 #include "galaxy_object.h"
-
-#include <cmath>
+#include "../utils/time.h"
 
 std::pair<double, double> Orbit::orb_to_gal_pos(double orb_pos) const {
 	return orb_to_gal_pos(orb_pos, anchor_->position());

@@ -2,10 +2,8 @@
 #define GALAXY_OBJECT_H
 
 #include "orbit.h"
-
-#include "../time.h"
-
-#include <vector>
+#include "../utils/location.h"
+#include "../utils/time.h"
 
 typedef std::pair<double, double> GalaxyPosition;
 typedef double OrbitalPosition;
@@ -14,7 +12,7 @@ typedef double OrbitalPosition;
  * @brief This class handles position management of objects in the galaxy, including
  * stars, planets, and ships/space stations. 
  */
-class GalaxyObject {
+class GalaxyObject: public Location {
 public:
 	const GalaxyPosition& position() const;
 	double x_pos() const;

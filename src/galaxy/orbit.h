@@ -1,11 +1,8 @@
 #ifndef ORBIT_H
 #define ORBIT_H
 
-#include "../time.h"
-
-#include <utility>
-
 class GalaxyObject;
+class Time;
 
 /**
  * @brief This class handles orbital math and translating orbital position to galaxy position

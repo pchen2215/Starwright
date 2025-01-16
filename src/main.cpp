@@ -1,9 +1,9 @@
-#include "defines.h"
-#include "market.h"
-#include "agent.h"
-#include "inventory.h"
-#include "location.h"
-#include "asset.h"
+#include "economy/agent.h"
+#include "economy/asset.h"
+#include "economy/inventory.h"
+#include "economy/market.h"
+#include "utils/location.h"
+
 #include <stdlib.h>
 #include <cmath>
 

@@ -1,6 +1,8 @@
 #ifndef GALAXY_POSITION_H
 #define GALAXY_POSITION_H
 
+/*
+
 class GalaxyPosition {
 public:
 	GalaxyPosition(c_amount x = 0, c_amount y = 0);
@@ -14,5 +16,7 @@ private:
 	long long int x_pos_;
 	long long int y_pos_;
 };
+
+*/
 
 #endif

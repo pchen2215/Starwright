@@ -1,8 +1,9 @@
 #ifndef GALAXY_H
 #define GALAXY_H
 
-class Star;
-
+/**
+ * @brief Container for managing all GalaxyObjects in the simulation
+ */
 class Galaxy {
 public:
 private:
