@@ -2,6 +2,7 @@
 #include "economy/asset.h"
 #include "economy/inventory.h"
 #include "economy/market.h"
+#include "galaxy/galaxy_object.h"
 #include "utils/location.h"
 
 #include <stdlib.h>
@@ -80,7 +81,22 @@ int main() {
 	spawner1.print_assets();
 	spawner2.print_assets();
 
-	ASSET_DATA.clear();
+	GalaxyObject testAnchor;
+	GalaxyObject testSat;
+	testSat.set_anchor(&testAnchor);
+	testSat.orbit().set_distance(100000.0);
+	testSat.orbit().set_offset(0.0, 0.0);
+	testSat.orbit().set_orbital_speed(0.0001);
+	GalaxyObject testSat2;
+	testSat2.set_anchor(&testSat);
+	testSat2.orbit().set_distance(1000.0);
+	testSat2.orbit().set_offset(0.0, 0.0);
+	testSat2.orbit().set_orbital_speed(0.01);
+	for (int i = 0; i < 1000; i++) {
+		testAnchor.revolve();
+		std::cout << testSat.x_pos() << ", " << testSat.y_pos() << "\n";
+		std::cout << testSat2.x_pos() << ", " << testSat2.y_pos() << "\n";
+	}
 
 	return 0;
 }
