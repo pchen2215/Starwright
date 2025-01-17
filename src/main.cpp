@@ -15,87 +15,97 @@ int main() {
 	// ASSET_DATA.load(istr);
 	// ASSET_DATA.debug_print();
 
-	Location location;
-	Market market(location);
-	Agent spawner1, spawner2;
-	spawner1.set_name("SPAWNER 1");
-	spawner2.set_name("SPAWNER 2");
-	Inventory spawner1_inventory, spawner2_inventory;
-	spawner1_inventory.set_max_capacity(100000);
-	spawner2_inventory.set_max_capacity(200000);
-	spawner1.add_inventory(spawner1_inventory);
-	spawner2.add_inventory(spawner2_inventory);
-	Market::Order* new_order = nullptr;
+	std::string testing = "GALAXY";
 
-	spawner1.print_assets();
-	spawner2.print_assets();
-	std::cout << "\n";
+	if (testing == "ECONOMY") {
+		Location location;
+		Market market(location);
+		Agent spawner1, spawner2;
+		spawner1.set_name("SPAWNER 1");
+		spawner2.set_name("SPAWNER 2");
+		Inventory spawner1_inventory, spawner2_inventory;
+		spawner1_inventory.set_max_capacity(100000);
+		spawner2_inventory.set_max_capacity(200000);
+		spawner1.add_inventory(spawner1_inventory);
+		spawner2.add_inventory(spawner2_inventory);
+		Market::Order* new_order = nullptr;
 
-	std::cout << "GIVING GRAIN x5000 TO SPAWNER 2...\n";
-	spawner2_inventory.direct_add(1, 5000);
-	spawner1.print_assets();
-	spawner2.print_assets();
-	std::cout << "\n";
+		spawner1.print_assets();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	std::cout << "SPAWNER 2 CREATING SELL ORDER FOR GRAIN x5000 @ $0.05...\n";
-	new_order = market.ask(spawner2, 1, 5, 5000, spawner2_inventory);
-	if (new_order != nullptr) spawner2.add_order(*new_order);
-	market.print_market_state(1);
-	spawner1.print_assets();
-	spawner2.print_assets();
-	spawner2.print_orders();
-	std::cout << "\n";
+		std::cout << "GIVING GRAIN x5000 TO SPAWNER 2...\n";
+		spawner2_inventory.direct_add(1, 5000);
+		spawner1.print_assets();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
-	spawner1_inventory.direct_add(1, 5000);
-	spawner1.print_assets();
-	spawner2.print_assets();
-	std::cout << "\n";
+		std::cout << "SPAWNER 2 CREATING SELL ORDER FOR GRAIN x5000 @ $0.05...\n";
+		new_order = market.ask(spawner2, 1, 5, 5000, spawner2_inventory);
+		if (new_order != nullptr) spawner2.add_order(*new_order);
+		market.print_market_state(1);
+		spawner1.print_assets();
+		spawner2.print_assets();
+		spawner2.print_orders();
+		std::cout << "\n";
 
-	std::cout << "SPAWNER 1 CREATING BUY ORDER FOR GRAIN x7000 @ $0.05...\n";
-	new_order = market.bid(spawner1, 1, 5, 7000, spawner1_inventory);
-	if (new_order != nullptr) spawner1.add_order(*new_order);
-	market.print_market_state(1);
-	spawner1.print_assets();
-	spawner1.print_orders();
-	spawner2.print_assets();
-	std::cout << "\n";
+		std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
+		spawner1_inventory.direct_add(1, 5000);
+		spawner1.print_assets();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
-	spawner1_inventory.direct_add(1, 5000);
-	spawner1.print_assets();
-	spawner2.print_assets();
-	std::cout << "\n";
+		std::cout << "SPAWNER 1 CREATING BUY ORDER FOR GRAIN x7000 @ $0.05...\n";
+		new_order = market.bid(spawner1, 1, 5, 7000, spawner1_inventory);
+		if (new_order != nullptr) spawner1.add_order(*new_order);
+		market.print_market_state(1);
+		spawner1.print_assets();
+		spawner1.print_orders();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	std::cout << "SPAWNER 1 CREATING SELL ORDER FOR GRAIN x4000 @ $0.05...\n";
-	new_order = market.ask(spawner1, 1, 5, 4000, spawner1_inventory);
-	if (new_order != nullptr) spawner1.add_order(*new_order);
-	market.print_market_state(1);
-	spawner1.print_assets();
-	spawner1.print_orders();
-	spawner2.print_assets();
-	std::cout << "\n";
+		std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
+		spawner1_inventory.direct_add(1, 5000);
+		spawner1.print_assets();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	std::cout << "TAKING GRAIN x4000 FROM SPAWNER 1...\n";
-	spawner1_inventory.remove(1, 4000);
-	spawner1.print_assets();
-	spawner2.print_assets();
+		std::cout << "SPAWNER 1 CREATING SELL ORDER FOR GRAIN x4000 @ $0.05...\n";
+		new_order = market.ask(spawner1, 1, 5, 4000, spawner1_inventory);
+		if (new_order != nullptr) spawner1.add_order(*new_order);
+		market.print_market_state(1);
+		spawner1.print_assets();
+		spawner1.print_orders();
+		spawner2.print_assets();
+		std::cout << "\n";
 
-	GalaxyObject testAnchor;
-	GalaxyObject testSat;
-	testSat.set_anchor(&testAnchor);
-	testSat.orbit().set_distance(100000.0);
-	testSat.orbit().set_offset(0.0, 0.0);
-	testSat.orbit().set_orbital_speed(0.0001);
-	GalaxyObject testSat2;
-	testSat2.set_anchor(&testSat);
-	testSat2.orbit().set_distance(1000.0);
-	testSat2.orbit().set_offset(0.0, 0.0);
-	testSat2.orbit().set_orbital_speed(0.01);
-	for (int i = 0; i < 1000; i++) {
-		testAnchor.revolve();
-		std::cout << testSat.x_pos() << ", " << testSat.y_pos() << "\n";
-		std::cout << testSat2.x_pos() << ", " << testSat2.y_pos() << "\n";
+		std::cout << "TAKING GRAIN x4000 FROM SPAWNER 1...\n";
+		spawner1_inventory.remove(1, 4000);
+		spawner1.print_assets();
+		spawner2.print_assets();
+	} else if (testing == "GALAXY") {
+		GalaxyObject testAnchor;
+		GalaxyObject testSat;
+		testSat.set_anchor(&testAnchor);
+		testSat.orbit().set_distance(100000.0);
+		testSat.orbit().set_offset(0.0, 0.0);
+		testSat.orbit().set_orbital_speed(0.0001);
+		GalaxyObject testSat2;
+		testSat2.set_anchor(&testSat);
+		testSat2.orbit().set_distance(1000.0);
+		testSat2.orbit().set_offset(0.0, 0.0);
+		testSat2.orbit().set_orbital_speed(0.01);
+		GalaxyObject testSat3;
+		testSat3.set_anchor(&testSat2);
+		testSat3.orbit().set_distance(100.0);
+		testSat3.orbit().set_offset(0.0, 0.0);
+		testSat3.orbit().set_orbital_speed(0.1);
+		for (int i = 0; i < 1000; i++) {
+			testAnchor.revolve();
+			std::cout << testSat.x_pos() << ", " << testSat.y_pos() << "\n";
+			std::cout << testSat2.x_pos() << ", " << testSat2.y_pos() << "\n";
+			std::cout << testSat3.x_pos() << ", " << testSat3.y_pos() << "\n";
+		}
 	}
 
 	return 0;
