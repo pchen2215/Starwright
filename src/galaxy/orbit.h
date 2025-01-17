@@ -8,7 +8,7 @@ class Time;
  * @brief This class handles orbital math and translating orbital position to galaxy position
  */
 class Orbit {
-public:
+public: // ========================================================================================
 	Orbit(const GalaxyObject& orbiter);
 
 	std::pair<double, double> barycenter() const;
@@ -22,7 +22,7 @@ public:
 
 	std::pair<double, double> calc_gal_pos() const;
 	std::pair<double, double> future_gal_pos(const Time& interval) const;
-private:
+private: // =======================================================================================
 	const GalaxyObject& orbiter_; // Object that is undertaking this orbit
 	std::pair<double, double> offset_; // Taxicab path from anchor to barycenter
 	double distance_; // Distance of orbit from barycenter
@@ -32,6 +32,6 @@ private:
 	std::pair<double, double> barycenter(std::pair<double, double> anchor_pos) const;
 	std::pair<double, double> calc_gal_pos(std::pair<double, double> barycenter, double angular_pos) const;
 	double future_angular_pos(const Time& interval) const;
-};
+}; // =============================================================================================
 
 #endif

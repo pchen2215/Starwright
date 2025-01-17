@@ -10,7 +10,7 @@
  * stars, planets, and ships/space stations. 
  */
 class GalaxyObject: public Location {
-public:
+public: // ========================================================================================
 	GalaxyObject();
 
 	GalaxyObject* anchor();
@@ -29,11 +29,11 @@ public:
 
 	void revolve(const Time& interval = Time(1));
 	std::pair<double, double> future_position(const Time& interval) const;
-private:
+private: // =======================================================================================
 	GalaxyObject* anchor_;
 	std::unordered_set<GalaxyObject*> satellites_;
 	std::pair<double, double> position_;
 	Orbit orbit_;
-};
+}; // =============================================================================================
 
 #endif
