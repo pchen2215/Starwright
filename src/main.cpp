@@ -7,7 +7,7 @@
 #include "utils/vec2.h"
 
 #include <stdlib.h>
-#include <cmath>
+#include <fstream>
 
 AssetManager ASSET_DATA;
 
@@ -98,7 +98,7 @@ int main() {
 		testSat3.set_anchor(&testSat2);
 		testSat3.orbit().set_distance(100.0);
 		testSat3.orbit().set_orbital_speed(0.1);
-		for (int i = 0; i < 1000; i++) {
+		for (int i = 0; i < 2000; i++) {
 			testAnchor.revolve();
 			std::cout << testSat.position().to_string() << "\n";
 			std::cout << testSat2.position().to_string() << "\n";
