@@ -98,11 +98,12 @@ int main() {
 		testSat3.set_anchor(&testSat2);
 		testSat3.orbit().set_distance(100.0);
 		testSat3.orbit().set_orbital_speed(0.1);
+		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 2000; i++) {
 			testAnchor.revolve();
-			std::cout << testSat.position().to_string() << "\n";
-			std::cout << testSat2.position().to_string() << "\n";
-			std::cout << testSat3.position().to_string() << "\n";
+			ostr << testSat.position().to_string() << "\n";
+			ostr << testSat2.position().to_string() << "\n";
+			ostr << testSat3.position().to_string() << "\n";
 		}
 	}
 
