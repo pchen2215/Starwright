@@ -101,6 +101,9 @@ int main() {
 		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 2000; i++) {
 			testAnchor.revolve();
+			assert(fabs(testAnchor.position().distance_to(testSat.position()) - 100000.0) < 1.0);
+			assert(fabs(testSat.position().distance_to(testSat2.position()) - 1000.0) < 1.0);
+			assert(fabs(testSat2.position().distance_to(testSat3.position()) - 100.0) < 1.0);
 			ostr << testSat.position().to_string() << "\n";
 			ostr << testSat2.position().to_string() << "\n";
 			ostr << testSat3.position().to_string() << "\n";
