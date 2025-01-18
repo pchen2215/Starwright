@@ -4,6 +4,7 @@
 #include "orbit.h"
 #include "../utils/location.h"
 #include "../utils/time.h"
+#include "../utils/vec2.h"
 
 /**
  * @brief This class handles position management of objects in the galaxy, including
@@ -15,24 +16,24 @@ public: // =====================================================================
 
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
-	const std::pair<double, double>& position() const;
-	double x_pos() const;
-	double y_pos() const;
+	const Vec2& position() const;
+	long double x_pos() const;
+	long double y_pos() const;
 	Orbit& orbit();
 	const Orbit& orbit() const;
 
 	void set_anchor(GalaxyObject* new_anchor);
 	void add_satellite(GalaxyObject& new_satellite);
 	void remove_satellite(GalaxyObject& satellite);
-	void set_x_pos(double new_x);
-	void set_y_pos(double new_y);
+	void set_x_pos(long double new_x);
+	void set_y_pos(long double new_y);
 
 	void revolve(const Time& interval = Time(1));
-	std::pair<double, double> future_position(const Time& interval) const;
+	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
 	GalaxyObject* anchor_;
 	std::unordered_set<GalaxyObject*> satellites_;
-	std::pair<double, double> position_;
+	Vec2 position_;
 	Orbit orbit_;
 }; // =============================================================================================
 

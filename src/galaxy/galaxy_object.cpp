@@ -1,13 +1,13 @@
 #include "galaxy_object.h"
 
 GalaxyObject::GalaxyObject():
-	anchor_(nullptr), position_(std::pair<double, double>(0.0, 0.0)), orbit_(Orbit(*this)) { }
+	anchor_(nullptr), position_(), orbit_(*this) { }
 
 GalaxyObject* GalaxyObject::anchor() { return anchor_; }
 const GalaxyObject* GalaxyObject::anchor() const { return anchor_; }
-const std::pair<double, double>& GalaxyObject::position() const { return position_; }
-double GalaxyObject::x_pos() const { return position_.first; }
-double GalaxyObject::y_pos() const { return position_.second; }
+const Vec2& GalaxyObject::position() const { return position_; }
+long double GalaxyObject::x_pos() const { return position_.x; }
+long double GalaxyObject::y_pos() const { return position_.y; }
 Orbit& GalaxyObject::orbit() { return orbit_; }
 const Orbit& GalaxyObject::orbit() const { return orbit_; }
 
@@ -25,8 +25,8 @@ void GalaxyObject::remove_satellite(GalaxyObject& satellite) {
 	if (satellite.anchor_ == this) satellite.anchor_ = nullptr;
 
 }
-void GalaxyObject::set_x_pos(double new_x) { position_.first = new_x; }
-void GalaxyObject::set_y_pos(double new_y) { position_.second = new_y; }
+void GalaxyObject::set_x_pos(long double new_x) { position_.x = new_x; }
+void GalaxyObject::set_y_pos(long double new_y) { position_.y = new_y; }
 
 void GalaxyObject::revolve(const Time& interval) {
 	if (anchor_ != nullptr) {
@@ -37,7 +37,7 @@ void GalaxyObject::revolve(const Time& interval) {
 		satellite->revolve(interval);
 	}
 }
-std::pair<double, double> GalaxyObject::future_position(const Time& interval) const {
+Vec2 GalaxyObject::future_position(const Time& interval) const {
 	if (anchor_ == nullptr || interval.minutes() == 0) {
 		return position_;
 	} else return orbit_.future_gal_pos(interval);

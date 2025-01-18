@@ -4,6 +4,7 @@
 #include "economy/market.h"
 #include "galaxy/galaxy_object.h"
 #include "utils/location.h"
+#include "utils/vec2.h"
 
 #include <stdlib.h>
 #include <cmath>
@@ -88,23 +89,20 @@ int main() {
 		GalaxyObject testSat;
 		testSat.set_anchor(&testAnchor);
 		testSat.orbit().set_distance(100000.0);
-		testSat.orbit().set_offset(0.0, 0.0);
 		testSat.orbit().set_orbital_speed(0.0001);
 		GalaxyObject testSat2;
 		testSat2.set_anchor(&testSat);
 		testSat2.orbit().set_distance(1000.0);
-		testSat2.orbit().set_offset(0.0, 0.0);
 		testSat2.orbit().set_orbital_speed(0.01);
 		GalaxyObject testSat3;
 		testSat3.set_anchor(&testSat2);
 		testSat3.orbit().set_distance(100.0);
-		testSat3.orbit().set_offset(0.0, 0.0);
 		testSat3.orbit().set_orbital_speed(0.1);
 		for (int i = 0; i < 1000; i++) {
 			testAnchor.revolve();
-			std::cout << testSat.x_pos() << ", " << testSat.y_pos() << "\n";
-			std::cout << testSat2.x_pos() << ", " << testSat2.y_pos() << "\n";
-			std::cout << testSat3.x_pos() << ", " << testSat3.y_pos() << "\n";
+			std::cout << testSat.position().to_string() << "\n";
+			std::cout << testSat2.position().to_string() << "\n";
+			std::cout << testSat3.position().to_string() << "\n";
 		}
 	}
 
