@@ -1,6 +1,6 @@
 #include "economy/agent.h"
-#include "economy/asset.h"
-#include "economy/asset_data.h"
+#include "economy/asset/asset.h"
+#include "economy/asset/asset_data.h"
 #include "economy/inventory.h"
 #include "economy/market.h"
 #include "galaxy/galaxy_object.h"
