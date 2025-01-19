@@ -1,5 +1,7 @@
 #include "asset_data.h"
 
+std::vector<Asset> AssetData::assets_ = std::vector<Asset>();
+
 void AssetData::load(std::istream& istr) {
 	std::string st;
 	// read # total assets
@@ -34,10 +36,15 @@ void AssetData::load(std::istream& istr) {
 }
 void AssetData::clear() { assets_.clear(); }
 
+void AssetData::add_asset(const Asset& new_asset) {
+	assets_.push_back(new_asset);
+	assets_.back().id_ = assets_.size() - 1;
+}
+
 size_t AssetData::num_assets() const { return assets_.size(); }
 
 void AssetData::debug_print() const {
-	for (size_t i = 0; i < num_assets_; i++) {
+	for (size_t i = 0; i < num_assets(); i++) {
 		std::cout << assets_[i].name_ << ": " << assets_[i].description_ << "\n";
 		std::cout << "Unit volume " << assets_[i].volume_ << "\n";
 		std::cout << "Tags:";

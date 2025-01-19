@@ -2,7 +2,6 @@
 #define ASSET_DATA_H
 
 #include <fstream>
-#include <vector>
 #include "asset.h"
 
 class Asset;
@@ -11,6 +10,8 @@ class AssetData {
 public:
 	void load(std::istream& istr);
 	void clear();
+
+	void add_asset(const Asset& new_asset);
 
 	size_t num_assets() const;
 
