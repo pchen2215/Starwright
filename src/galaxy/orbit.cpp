@@ -25,5 +25,5 @@ Vec2 Orbit::calc_gal_pos(const Vec2& barycenter, double angular_pos) const {
 	return barycenter + Vec2(distance_ * cosl(angular_pos), distance_ * sinl(angular_pos));
 }
 double Orbit::future_angular_pos(const Time& interval) const {
-	return fmod(angular_position_ + (interval.minutes() * orbital_speed_), 2 * acosl(-1));
+	return fmod(angular_position_ + (interval.minutes() * orbital_speed_), 2 * std::numbers::pi);
 }
