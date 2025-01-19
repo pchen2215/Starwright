@@ -94,6 +94,7 @@ int main() {
 		spawner1.print_assets();
 		spawner2.print_assets();
 	} 
+
 	if (galaxy_testing) {
 		GalaxyObject test_anchor;
 		GalaxyObject testSat;
