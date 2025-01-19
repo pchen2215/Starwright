@@ -2,6 +2,8 @@
 #define ASSET_DATA_H
 
 #include <fstream>
+#include <vector>
+#include "asset.h"
 
 class Asset;
 
@@ -10,13 +12,14 @@ public:
 	void load(std::istream& istr);
 	void clear();
 
+	size_t num_assets() const;
+
 	void debug_print() const;
 
 	Asset& operator[](unsigned int id);
 	const Asset& operator[](unsigned int id) const;
 private:
-	static size_t num_assets_;
-	static Asset* assets_;
+	static std::vector<Asset> assets_;
 };
 
 #endif

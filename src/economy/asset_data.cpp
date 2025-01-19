@@ -7,37 +7,34 @@ void AssetData::load(std::istream& istr) {
 	istr >> st; if (st != "TOTAL") exit(1);
 	istr >> st; if (st != "ASSETS:") exit(1);
 	istr >> st;
-	num_assets_ = std::stoi(st);
-	assets_ = new Asset[num_assets_];
 	// read asset data
-	for (size_t i = 0; i < num_assets_; i++) {
+	while (istr.peek() != EOF) {
+		assets_.push_back(Asset());
 		istr >> st; if (st != "{") exit(1);
 		// read name
 		istr >> st; if (st != "Name:") exit(1);
-		std::getline(istr, assets_[i].name_);
-		assets_[i].name_.erase(0, 1);
+		std::getline(istr, assets_.back().name_);
+		assets_.back().name_.erase(0, 1);
 		// read description
 		istr >> st; if (st != "Description:") exit(1);
-		std::getline(istr, assets_[i].description_);
-		assets_[i].description_.erase(0, 1);
+		std::getline(istr, assets_.back().description_);
+		assets_.back().description_.erase(0, 1);
 		// read volume
 		istr >> st; if (st != "Volume:") exit(1);
-		istr >> st; assets_[i].volume_ = std::stoi(st);
+		istr >> st; assets_.back().volume_ = std::stoi(st);
 		// read tags
 		istr >> st; if (st != "Tags:") exit(1);
 		while (istr >> st) {
 			if (st == ",") continue;
 			if (st == "}") break;
-			assets_[i].add_tag(st);
+			assets_.back().add_tag(st);
 		}
-		assets_[i].id_ = i;
+		assets_.back().id_ = assets_.size() - 1;
 	}
 }
-void AssetData::clear() {
-	delete[] assets_;
-	assets_ = nullptr;
-	num_assets_ = 0;
-}
+void AssetData::clear() { assets_.clear(); }
+
+size_t AssetData::num_assets() const { return assets_.size(); }
 
 void AssetData::debug_print() const {
 	for (size_t i = 0; i < num_assets_; i++) {

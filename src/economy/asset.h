@@ -2,7 +2,7 @@
 #define ASSET_H
 
 class Asset {
-	friend class AssetManager;
+	friend class AssetData;
 public:
 	const std::string& name() const;
 	const std::string& description() const;
