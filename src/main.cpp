@@ -92,28 +92,28 @@ int main() {
 		spawner2.print_assets();
 	} 
 	if (galaxy_testing) {
-		GalaxyObject testAnchor;
+		GalaxyObject test_anchor;
 		GalaxyObject testSat;
-		testSat.set_anchor(&testAnchor);
+		testSat.set_anchor(&test_anchor);
 		testSat.orbit().set_distance(100000.0);
 		testSat.orbit().set_orbital_speed(0.0001);
-		GalaxyObject testSat2;
-		testSat2.set_anchor(&testSat);
-		testSat2.orbit().set_distance(1000.0);
-		testSat2.orbit().set_orbital_speed(0.01);
-		GalaxyObject testSat3;
-		testSat3.set_anchor(&testSat2);
-		testSat3.orbit().set_distance(100.0);
-		testSat3.orbit().set_orbital_speed(0.1);
+		GalaxyObject test_sat2;
+		test_sat2.set_anchor(&testSat);
+		test_sat2.orbit().set_distance(1000.0);
+		test_sat2.orbit().set_orbital_speed(0.01);
+		GalaxyObject test_sat3;
+		test_sat3.set_anchor(&test_sat2);
+		test_sat3.orbit().set_distance(100.0);
+		test_sat3.orbit().set_orbital_speed(0.1);
 		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 2000; i++) {
-			testAnchor.revolve();
-			assert(fabs(testAnchor.position().distance_to(testSat.position()) - 100000.0) < 1.0);
-			assert(fabs(testSat.position().distance_to(testSat2.position()) - 1000.0) < 1.0);
-			assert(fabs(testSat2.position().distance_to(testSat3.position()) - 100.0) < 1.0);
+			test_anchor.revolve();
+			assert(fabs(test_anchor.position().distance_to(testSat.position()) - 100000.0) < 1.0);
+			assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
+			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
 			ostr << testSat.position().to_string() << "\n";
-			ostr << testSat2.position().to_string() << "\n";
-			ostr << testSat3.position().to_string() << "\n";
+			ostr << test_sat2.position().to_string() << "\n";
+			ostr << test_sat3.position().to_string() << "\n";
 		}
 	}
 
