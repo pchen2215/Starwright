@@ -19,11 +19,14 @@ int main() {
 		AssetData test_data2;
 		Asset test_asset;
 		test_asset.set_name("Grain");
+		test_asset.add_tag("food");
 
 		test_data1.add_asset(test_asset);
 		assert(test_data1.num_assets() == test_data2.num_assets());
 		assert(test_data1[0].name() == "Grain");
 		assert(test_data2[0].name() == "Grain");
+		assert(test_data1.assets_with_tag("food").size() == 1);
+		assert(test_data1.assets_with_tag("food").find(0) != test_data1.assets_with_tag("food").end());
 
 		Location location;
 		Market market(location);
