@@ -1,8 +1,6 @@
 #ifndef ASSET_H
 #define ASSET_H
 
-#include <fstream>
-
 class Asset {
 	friend class AssetManager;
 public:
@@ -21,22 +19,6 @@ private:
 	std::string description_ = "UNKNOWN_ASSET";
 	c_amount volume_ = 0; // volume of a single unit in hundredths of m^3
 	std::set<std::string> tags_;
-};
-
-class AssetManager {
-public:
-	~AssetManager();
-
-	void load(std::istream& istr);
-	void clear();
-
-	void debug_print() const;
-
-	Asset& operator[](unsigned int id);
-	const Asset& operator[](unsigned int id) const;
-private:
-	static size_t num_assets_;
-	static Asset* assets_;
 };
 
 #endif

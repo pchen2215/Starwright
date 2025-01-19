@@ -1,5 +1,6 @@
 #include "economy/agent.h"
 #include "economy/asset.h"
+#include "economy/asset_data.h"
 #include "economy/inventory.h"
 #include "economy/market.h"
 #include "galaxy/galaxy_object.h"
@@ -8,8 +9,6 @@
 
 #include <stdlib.h>
 #include <fstream>
-
-AssetManager ASSET_DATA;
 
 int main() {
 	// std::ifstream istr("assetdata.txt");
