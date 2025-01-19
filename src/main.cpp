@@ -26,7 +26,7 @@ int main() {
 		assert(test_data1[0].name() == "Grain");
 		assert(test_data2[0].name() == "Grain");
 		assert(test_data1.assets_with_tag("food").size() == 1);
-		assert(test_data1.assets_with_tag("food").find(0) != test_data1.assets_with_tag("food").end());
+		assert(test_data1.assets_with_tag("food").contains(0));
 
 		Location location;
 		Market market(location);
