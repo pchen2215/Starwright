@@ -119,6 +119,22 @@ int main() {
 			ostr << test_sat2.position().to_string() << "\n";
 			ostr << test_sat3.position().to_string() << "\n";
 		}
+
+		for (int i = 0; i < 1000; i++) {
+			GalaxyObject* stress_test_sat = new GalaxyObject();
+			stress_test_sat->set_anchor(&test_anchor);
+			stress_test_sat->orbit().set_distance(1000000.0);
+			stress_test_sat->orbit().set_orbital_speed(0.0000000001);
+			for (int j = 0; j < 100; j++) {
+				GalaxyObject* stress_test_sat2 = new GalaxyObject();
+				stress_test_sat2->set_anchor(stress_test_sat);
+				stress_test_sat2->orbit().set_distance(10000.0);
+				stress_test_sat2->orbit().set_orbital_speed(0.0001);
+			}
+		}
+		assert(test_anchor.num_satellites() == 1001);
+
+		for (int i = 0; i < 1440; i++) test_anchor.revolve();
 	}
 
 	return 0;
