@@ -11,13 +11,20 @@
 #include <fstream>
 
 int main() {
-	// std::ifstream istr("assetdata.txt");
-	// ASSET_DATA.load(istr);
-	// ASSET_DATA.debug_print();
+	bool economy_testing = true;
+	bool galaxy_testing = true;
 
-	std::string testing = "GALAXY";
+	if (economy_testing) {
+		AssetData test_data1;
+		AssetData test_data2;
+		Asset test_asset;
+		test_asset.set_name("Grain");
 
-	if (testing == "ECONOMY") {
+		test_data1.add_asset(test_asset);
+		assert(test_data1.num_assets() == test_data2.num_assets());
+		assert(test_data1[0].name() == "Grain");
+		assert(test_data2[0].name() == "Grain");
+
 		Location location;
 		Market market(location);
 		Agent spawner1, spawner2;
@@ -83,7 +90,8 @@ int main() {
 		spawner1_inventory.remove(1, 4000);
 		spawner1.print_assets();
 		spawner2.print_assets();
-	} else if (testing == "GALAXY") {
+	} 
+	if (galaxy_testing) {
 		GalaxyObject testAnchor;
 		GalaxyObject testSat;
 		testSat.set_anchor(&testAnchor);
