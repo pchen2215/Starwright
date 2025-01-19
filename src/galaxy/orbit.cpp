@@ -1,7 +1,6 @@
 #include "orbit.h"
 #include "galaxy_object.h"
 #include "../utils/time.h"
-#include <numbers>
 
 Orbit::Orbit(const GalaxyObject& orbiter):
 	orbiter_(orbiter), offset_(), distance_(0.0), orbital_speed_(0.0), angular_position_(0.0) { }
