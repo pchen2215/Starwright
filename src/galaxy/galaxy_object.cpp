@@ -5,6 +5,7 @@ GalaxyObject::GalaxyObject():
 
 GalaxyObject* GalaxyObject::anchor() { return anchor_; }
 const GalaxyObject* GalaxyObject::anchor() const { return anchor_; }
+size_t GalaxyObject::num_satellites() const { return satellites_.size(); }
 const Vec2& GalaxyObject::position() const { return position_; }
 long double GalaxyObject::x_pos() const { return position_.x; }
 long double GalaxyObject::y_pos() const { return position_.y; }

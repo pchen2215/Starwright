@@ -16,6 +16,7 @@ public: // =====================================================================
 
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
+	size_t num_satellites() const;
 	const Vec2& position() const;
 	long double x_pos() const;
 	long double y_pos() const;
