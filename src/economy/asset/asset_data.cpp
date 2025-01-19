@@ -1,6 +1,9 @@
 #include "asset_data.h"
 
+// static member initialization
 std::vector<Asset> AssetData::assets_ = std::vector<Asset>();
+std::unordered_map<std::string, std::unordered_set<asset_id_t>> AssetData::assets_by_tag_
+	= std::unordered_map<std::string, std::unordered_set<asset_id_t>>();
 
 void AssetData::load(std::istream& istr) {
 	std::string st;
@@ -11,7 +14,9 @@ void AssetData::load(std::istream& istr) {
 	istr >> st;
 	// read asset data
 	while (istr.peek() != EOF) {
+		// create asset
 		assets_.push_back(Asset());
+		assets_.back().id_ = assets_.size() - 1;
 		istr >> st; if (st != "{") exit(1);
 		// read name
 		istr >> st; if (st != "Name:") exit(1);
@@ -30,18 +35,22 @@ void AssetData::load(std::istream& istr) {
 			if (st == ",") continue;
 			if (st == "}") break;
 			assets_.back().add_tag(st);
+			assets_by_tag_[st].insert(assets_.back().id_);
 		}
-		assets_.back().id_ = assets_.size() - 1;
 	}
 }
-void AssetData::clear() { assets_.clear(); }
+void AssetData::clear() { assets_.clear(); assets_by_tag_.clear(); }
 
 void AssetData::add_asset(const Asset& new_asset) {
 	assets_.push_back(new_asset);
 	assets_.back().id_ = assets_.size() - 1;
+	for (std::string tag: new_asset.tags_) assets_by_tag_[tag].insert(new_asset.id_);
 }
 
 size_t AssetData::num_assets() const { return assets_.size(); }
+const std::unordered_set<asset_id_t>& AssetData::assets_with_tag(const std::string& tag) const {
+	return assets_by_tag_[tag];
+}
 
 void AssetData::debug_print() const {
 	for (size_t i = 0; i < num_assets(); i++) {
