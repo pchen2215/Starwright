@@ -9,9 +9,9 @@ void Location::set_name(const std::string& new_name) { name_ = new_name; }
 Location* Location::parent_location() { return parent_location_; }
 const Location* Location::parent_location() const { return parent_location_; }
 void Location::set_parent_location(Location* new_parent_location) {
-	if (parent_location_ != nullptr) parent_location_->remove_sublocation(*this);
+	if (parent_location_ != nullptr) parent_location_->sublocations_.erase(this);
 	parent_location_ = new_parent_location;
-	if (parent_location_ != nullptr) parent_location_->add_sublocation(*this);
+	if (parent_location_ != nullptr) parent_location_->sublocations_.insert(this);
 }
 
 bool Location::has_sublocation(Location& sublocation) const {
