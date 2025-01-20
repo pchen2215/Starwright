@@ -19,6 +19,9 @@ Vec2 Orbit::future_gal_pos(const Time& interval) const {
 	if (orbiter_.anchor() == nullptr) return orbiter_.position();
 	return calc_gal_pos(orbiter_.future_position(interval) + offset_, future_angular_pos(interval));
 }
+Vec2 Orbit::calc_rel_pos() const {
+	return offset_ + Vec2(distance_ * cosl(angular_position_), distance_ * sinl(angular_position_));
+}
 
 Vec2 Orbit::calc_gal_pos(const Vec2& barycenter, double angular_pos) const {
 	return barycenter + Vec2(distance_ * cosl(angular_pos), distance_ * sinl(angular_pos));

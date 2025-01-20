@@ -24,6 +24,7 @@ public: // =====================================================================
 
 	Vec2 calc_gal_pos() const;
 	Vec2 future_gal_pos(const Time& interval) const;
+	Vec2 calc_rel_pos() const;
 private: // =======================================================================================
 	const GalaxyObject& orbiter_; // Object that is undertaking this orbit
 	Vec2 offset_; // Taxicab path from anchor to barycenter

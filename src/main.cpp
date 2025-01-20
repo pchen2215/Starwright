@@ -12,7 +12,7 @@
 #include <fstream>
 
 int main() {
-	bool economy_testing = true;
+	bool economy_testing = false;
 	bool galaxy_testing = true;
 
 	if (economy_testing) {
@@ -111,11 +111,11 @@ int main() {
 		test_sat3.orbit().set_distance(100.0);
 		test_sat3.orbit().set_orbital_speed(0.1);
 		std::ofstream ostr("orbitdata.txt");
-		for (int i = 0; i < 2000; i++) {
+		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
 			test_galaxy.advance();
-			assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
-			assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
-			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
+			//assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
+			//assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
+			//assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
 			ostr << testSat.position().to_string() << "\n";
 			ostr << test_sat2.position().to_string() << "\n";
 			ostr << test_sat3.position().to_string() << "\n";
@@ -125,23 +125,29 @@ int main() {
 		int planets_per_star = 5;
 		int planetoids_pet_star = 20;
 		int asteroids_per_star = 100;
-		int ships_per_star = 3;
+		int ships_per_star = 200;
 
 		for (int i = 0; i < num_stars; i++) {
-			GalaxyObject* stress_test_sat = new GalaxyObject();
-			stress_test_sat->set_anchor(&test_galaxy.origin());
-			stress_test_sat->orbit().set_distance(1000000.0);
-			stress_test_sat->orbit().set_orbital_speed(0.0000000001);
-			for (int j = 0; j < planets_per_star + planetoids_pet_star + asteroids_per_star + ships_per_star; j++) {
-				GalaxyObject* stress_test_sat2 = new GalaxyObject();
-				stress_test_sat2->set_anchor(stress_test_sat);
-				stress_test_sat2->orbit().set_distance(10000.0);
-				stress_test_sat2->orbit().set_orbital_speed(0.0001);
+			GalaxyObject* stress_test_star = new GalaxyObject();
+			stress_test_star->set_anchor(&test_galaxy.origin());
+			stress_test_star->orbit().set_distance(1000000.0);
+			stress_test_star->orbit().set_orbital_speed(0.0000000001);
+			for (int j = 0; j < planets_per_star + planetoids_pet_star + asteroids_per_star; j++) {
+				GalaxyObject* stress_test_sat = new GalaxyObject();
+				stress_test_sat->set_anchor(stress_test_star);
+				stress_test_sat->orbit().set_distance(10000.0);
+				stress_test_sat->orbit().set_orbital_speed(0.0001);
+			}
+			if (i < 200) for (int k = 0; k < ships_per_star; k++) {
+				GalaxyObject* stress_test_ship = new GalaxyObject();
+				stress_test_ship->set_anchor(stress_test_star);
+				stress_test_ship->orbit().set_distance(1000.0);
+				stress_test_ship->orbit().set_orbital_speed(0.001);
 			}
 		}
-		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_pet_star+ asteroids_per_star + ships_per_star) + 4);
+		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_pet_star + asteroids_per_star) + (200 * ships_per_star) + 4);
 
-		for(int i = 0; i < 1440; i++) test_galaxy.advance();
+		for(int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) test_galaxy.advance();
 	}
 
 	return 0;

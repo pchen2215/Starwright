@@ -5,9 +5,7 @@
 
 class Star: public GalaxyObject {
 public:
-
 private:
-
 };
 
 #endif

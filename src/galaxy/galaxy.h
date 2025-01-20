@@ -4,8 +4,6 @@
 #include "galaxy_object.h"
 #include "../utils/time.h"
 
-#include <vector>
-
 /**
  * @brief Container for managing all GalaxyObjects in the simulation
  */
@@ -16,7 +14,7 @@ public:
 	bool has_object(const GalaxyObject& gal_obj) const;
 	size_t num_objects() const;
 
-	void advance(const Time& interval = Time(1));
+	void advance(const Time& interval = Time(MINUTES_PER_ORBIT_ADVANCE));
 
 	void add_object(GalaxyObject& new_gal_obj);
 	void remove_object(const GalaxyObject& gal_obj);

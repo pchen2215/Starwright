@@ -32,13 +32,14 @@ public: // =====================================================================
 	void set_y_pos(long double new_y);
 
 	void update_position();
-	void advance_orbit(const Time& interval = Time(1));
+	void advance_orbit(const Time& interval);
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
 	size_t id_;
 	GalaxyObject* anchor_;
 	std::unordered_set<GalaxyObject*> satellites_;
 	Vec2 position_;
+	Vec2 relative_pos_;
 	Orbit orbit_;
 }; // =============================================================================================
 

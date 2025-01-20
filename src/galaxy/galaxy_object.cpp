@@ -2,7 +2,7 @@
 #include "galaxy.h"
 
 GalaxyObject::GalaxyObject():
-	id_(0), anchor_(nullptr), position_(), orbit_(*this) {
+	id_(0), anchor_(nullptr), position_(), relative_pos_(), orbit_(*this) {
 	Galaxy().add_object(*this);
 }
 GalaxyObject::~GalaxyObject() { if (Galaxy().has_object(*this)) Galaxy().remove_object(*this); }
@@ -34,13 +34,16 @@ void GalaxyObject::set_x_pos(long double new_x) { position_.x = new_x; }
 void GalaxyObject::set_y_pos(long double new_y) { position_.y = new_y; }
 
 void GalaxyObject::update_position() { 
-	if(anchor_ != nullptr) position_ = orbit_.calc_gal_pos();
+	if (anchor_ != nullptr) position_ = anchor_->position() + relative_pos_;
 	for (GalaxyObject* satellite: satellites_) {
 		satellite->update_position();
 	}
 }
 void GalaxyObject::advance_orbit(const Time& interval) {
-	if(anchor_ != nullptr) orbit_.advance(interval);
+	if (anchor_ != nullptr) {
+		orbit_.advance(interval);
+		relative_pos_ = orbit_.calc_rel_pos();
+	}
 }
 Vec2 GalaxyObject::future_position(const Time& interval) const {
 	if (anchor_ == nullptr || interval.minutes() == 0) {
