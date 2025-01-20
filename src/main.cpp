@@ -146,7 +146,7 @@ int main() {
 		}
 		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_per_star) + (200 * ships_per_star) + 4);
 
-		for(int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) test_galaxy.advance();
+		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) test_galaxy.advance();
 	}
 
 	return 0;
