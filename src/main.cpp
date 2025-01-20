@@ -121,21 +121,26 @@ int main() {
 			ostr << test_sat3.position().to_string() << "\n";
 		}
 
-		for (int i = 0; i < 1000; i++) {
+		int num_stars = 3000;
+		int planets_per_star = 5;
+		int asteroids_per_star = 50;
+		int ships_per_star = 100;
+
+		for (int i = 0; i < num_stars; i++) {
 			GalaxyObject* stress_test_sat = new GalaxyObject();
 			stress_test_sat->set_anchor(&test_galaxy.origin());
 			stress_test_sat->orbit().set_distance(1000000.0);
 			stress_test_sat->orbit().set_orbital_speed(0.0000000001);
-			for (int j = 0; j < 100; j++) {
+			for (int j = 0; j < planets_per_star + asteroids_per_star + ships_per_star; j++) {
 				GalaxyObject* stress_test_sat2 = new GalaxyObject();
 				stress_test_sat2->set_anchor(stress_test_sat);
 				stress_test_sat2->orbit().set_distance(10000.0);
 				stress_test_sat2->orbit().set_orbital_speed(0.0001);
 			}
 		}
-		assert(test_galaxy.num_objects() == 1000 + 1000 * 100 + 3 + 1);
+		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + asteroids_per_star + ships_per_star) + 4);
 
-		for (int i = 0; i < 1440; i++) test_galaxy.advance();
+		for(int i = 0; i < 1440; i++) test_galaxy.advance();
 	}
 
 	return 0;
