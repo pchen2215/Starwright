@@ -11,8 +11,10 @@
  * stars, planets, and ships/space stations. 
  */
 class GalaxyObject: public Location {
+	friend class Galaxy;
 public: // ========================================================================================
 	GalaxyObject();
+	~GalaxyObject();
 
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
@@ -29,9 +31,11 @@ public: // =====================================================================
 	void set_x_pos(long double new_x);
 	void set_y_pos(long double new_y);
 
-	void revolve(const Time& interval = Time(1));
+	void update_position();
+	void advance_orbit(const Time& interval = Time(1));
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
+	size_t id_;
 	GalaxyObject* anchor_;
 	std::unordered_set<GalaxyObject*> satellites_;
 	Vec2 position_;

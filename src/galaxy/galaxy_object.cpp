@@ -1,7 +1,11 @@
 #include "galaxy_object.h"
+#include "galaxy.h"
 
 GalaxyObject::GalaxyObject():
-	anchor_(nullptr), position_(), orbit_(*this) { }
+	id_(0), anchor_(nullptr), position_(), orbit_(*this) {
+	Galaxy().add_object(*this);
+}
+GalaxyObject::~GalaxyObject() { if (Galaxy().has_object(*this)) Galaxy().remove_object(*this); }
 
 GalaxyObject* GalaxyObject::anchor() { return anchor_; }
 const GalaxyObject* GalaxyObject::anchor() const { return anchor_; }
@@ -29,14 +33,14 @@ void GalaxyObject::remove_satellite(GalaxyObject& satellite) {
 void GalaxyObject::set_x_pos(long double new_x) { position_.x = new_x; }
 void GalaxyObject::set_y_pos(long double new_y) { position_.y = new_y; }
 
-void GalaxyObject::revolve(const Time& interval) {
-	if (anchor_ != nullptr) {
-		orbit_.revolve(interval);
-		position_ = orbit_.calc_gal_pos();
+void GalaxyObject::update_position() { 
+	if(anchor_ != nullptr) position_ = orbit_.calc_gal_pos();
+	for (GalaxyObject* satellite: satellites_) {
+		satellite->update_position();
 	}
-	for (GalaxyObject* satellite : satellites_) {
-		satellite->revolve(interval);
-	}
+}
+void GalaxyObject::advance_orbit(const Time& interval) {
+	if(anchor_ != nullptr) orbit_.advance(interval);
 }
 Vec2 GalaxyObject::future_position(const Time& interval) const {
 	if (anchor_ == nullptr || interval.minutes() == 0) {

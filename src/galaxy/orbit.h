@@ -20,7 +20,7 @@ public: // =====================================================================
 	void set_distance(long double distance);
 	void set_orbital_speed(double orbital_speed);
 
-	void revolve(const Time& interval);
+	void advance(const Time& interval);
 
 	Vec2 calc_gal_pos() const;
 	Vec2 future_gal_pos(const Time& interval) const;

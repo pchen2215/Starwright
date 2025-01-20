@@ -3,6 +3,7 @@
 #include "economy/asset/asset_data.h"
 #include "economy/inventory.h"
 #include "economy/market.h"
+#include "galaxy/galaxy.h"
 #include "galaxy/galaxy_object.h"
 #include "utils/location.h"
 #include "utils/vec2.h"
@@ -96,9 +97,9 @@ int main() {
 	} 
 
 	if (galaxy_testing) {
-		GalaxyObject test_anchor;
+		Galaxy test_galaxy;
 		GalaxyObject testSat;
-		testSat.set_anchor(&test_anchor);
+		testSat.set_anchor(&test_galaxy.origin());
 		testSat.orbit().set_distance(100000.0);
 		testSat.orbit().set_orbital_speed(0.0001);
 		GalaxyObject test_sat2;
@@ -111,8 +112,8 @@ int main() {
 		test_sat3.orbit().set_orbital_speed(0.1);
 		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 2000; i++) {
-			test_anchor.revolve();
-			assert(fabs(test_anchor.position().distance_to(testSat.position()) - 100000.0) < 1.0);
+			test_galaxy.advance();
+			assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
 			assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
 			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
 			ostr << testSat.position().to_string() << "\n";
@@ -122,7 +123,7 @@ int main() {
 
 		for (int i = 0; i < 1000; i++) {
 			GalaxyObject* stress_test_sat = new GalaxyObject();
-			stress_test_sat->set_anchor(&test_anchor);
+			stress_test_sat->set_anchor(&test_galaxy.origin());
 			stress_test_sat->orbit().set_distance(1000000.0);
 			stress_test_sat->orbit().set_orbital_speed(0.0000000001);
 			for (int j = 0; j < 100; j++) {
@@ -132,9 +133,9 @@ int main() {
 				stress_test_sat2->orbit().set_orbital_speed(0.0001);
 			}
 		}
-		assert(test_anchor.num_satellites() == 1001);
+		assert(test_galaxy.num_objects() == 1000 + 1000 * 100 + 3 + 1);
 
-		for (int i = 0; i < 1440; i++) test_anchor.revolve();
+		for (int i = 0; i < 1440; i++) test_galaxy.advance();
 	}
 
 	return 0;
