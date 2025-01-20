@@ -123,8 +123,7 @@ int main() {
 
 		int num_stars = 3000;
 		int planets_per_star = 5;
-		int planetoids_pet_star = 20;
-		int asteroids_per_star = 100;
+		int planetoids_per_star = 50;
 		int ships_per_star = 200;
 
 		for (int i = 0; i < num_stars; i++) {
@@ -132,7 +131,7 @@ int main() {
 			stress_test_star->set_anchor(&test_galaxy.origin());
 			stress_test_star->orbit().set_distance(1000000.0);
 			stress_test_star->orbit().set_orbital_speed(0.0000000001);
-			for (int j = 0; j < planets_per_star + planetoids_pet_star + asteroids_per_star; j++) {
+			for (int j = 0; j < planets_per_star + planetoids_per_star; j++) {
 				GalaxyObject* stress_test_sat = new GalaxyObject();
 				stress_test_sat->set_anchor(stress_test_star);
 				stress_test_sat->orbit().set_distance(10000.0);
@@ -145,7 +144,7 @@ int main() {
 				stress_test_ship->orbit().set_orbital_speed(0.001);
 			}
 		}
-		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_pet_star + asteroids_per_star) + (200 * ships_per_star) + 4);
+		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_per_star) + (200 * ships_per_star) + 4);
 
 		for(int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) test_galaxy.advance();
 	}

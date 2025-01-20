@@ -5,7 +5,7 @@
 #include "../utils/time.h"
 
 /**
- * @brief Container for managing all GalaxyObjects in the simulation
+ * @brief Static container for managing all GalaxyObjects in the simulation
  */
 class Galaxy {
 public:
