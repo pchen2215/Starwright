@@ -25,7 +25,7 @@ public:
 private:
 	static GalaxyObject origin_;
 	static std::vector<GalaxyObject*> galaxy_objects_;
-	void partial_advance(size_t begin, size_t end, const Time& interval);
+	void threaded_advance(size_t begin, size_t end, const Time& interval);
 };
 
 #endif
