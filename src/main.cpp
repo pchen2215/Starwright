@@ -113,9 +113,9 @@ int main() {
 		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
 			test_galaxy.advance();
-			//assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
-			//assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
-			//assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
+			assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
+			assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
+			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
 			ostr << testSat.position().to_string() << "\n";
 			ostr << test_sat2.position().to_string() << "\n";
 			ostr << test_sat3.position().to_string() << "\n";
