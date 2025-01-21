@@ -25,19 +25,17 @@ void Galaxy::advance(const Time& interval) {
 		objects_per_thread[i] = objects_allocated;
 	}
 	// multithreaded orbit calculations
-	std::vector<std::thread> threads;
-	bool* thread_signals = new bool[num_threads];
+	std::thread** threads = new std::thread*[num_threads];
 	for (int i = 0; i < num_threads; i++) {
-		thread_signals[i] = true;
-	}
-	for (int i = 0; i < num_threads; i++) {
-		threads.emplace_back(std::thread(&Galaxy::threaded_advance, this,
-			objects_per_thread[i], objects_per_thread[i + 1], interval));
+		threads[i] = new std::thread(&Galaxy::threaded_advance, this, 
+			objects_per_thread[i], objects_per_thread[i + 1], interval);
 	}
 	delete[] objects_per_thread;
 	for (int i = 0; i < num_threads; i++) {
-		threads[i].join();
+		threads[i]->join();
+		delete threads[i];
 	}
+	delete[] threads;
 	origin_.update_position();
 }
 
