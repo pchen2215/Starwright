@@ -133,11 +133,21 @@ int main() {
 			test_galaxy.add_top_obj(stress_test_star);
 			stress_test_star->orbit().set_distance(1000000.0);
 			stress_test_star->orbit().set_orbital_speed(0.0000000001);
-			for (int j = 0; j < planets_per_star + planetoids_per_star; j++) {
-				GalaxyObject* stress_test_sat = new GalaxyObject();
-				stress_test_sat->set_anchor(stress_test_star);
-				stress_test_sat->orbit().set_distance(10000.0);
-				stress_test_sat->orbit().set_orbital_speed(0.0001);
+			for (int j = 0; j < planets_per_star; j++) {
+				GalaxyObject* stress_test_planet = new GalaxyObject();
+				stress_test_planet->set_anchor(stress_test_star);
+				stress_test_planet->orbit().set_distance(10000.0);
+				stress_test_planet->orbit().set_orbital_speed(0.0001);
+				GalaxyObject* stress_test_moon = new GalaxyObject();
+				stress_test_moon->set_anchor(stress_test_planet);
+				stress_test_moon->orbit().set_distance(1000.0);
+				stress_test_moon->orbit().set_orbital_speed(0.01);
+			}
+			for (int j = 0; j < planetoids_per_star - planets_per_star; j++) {
+				GalaxyObject* stress_test_planetoid = new GalaxyObject();
+				stress_test_planetoid->set_anchor(stress_test_star);
+				stress_test_planetoid->orbit().set_distance(10000.0);
+				stress_test_planetoid->orbit().set_orbital_speed(0.0001);
 			}
 			if (i < 200) for (int k = 0; k < ships_per_star; k++) {
 				GalaxyObject* stress_test_ship = new GalaxyObject();
