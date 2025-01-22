@@ -100,6 +100,7 @@ int main() {
 		Galaxy test_galaxy;
 		GalaxyObject testSat;
 		testSat.set_anchor(&test_galaxy.origin());
+		test_galaxy.add_top_obj(&testSat);
 		testSat.orbit().set_distance(100000.0);
 		testSat.orbit().set_orbital_speed(0.0001);
 		GalaxyObject test_sat2;
@@ -129,6 +130,7 @@ int main() {
 		for (int i = 0; i < num_stars; i++) {
 			GalaxyObject* stress_test_star = new GalaxyObject();
 			stress_test_star->set_anchor(&test_galaxy.origin());
+			test_galaxy.add_top_obj(stress_test_star);
 			stress_test_star->orbit().set_distance(1000000.0);
 			stress_test_star->orbit().set_orbital_speed(0.0000000001);
 			for (int j = 0; j < planets_per_star + planetoids_per_star; j++) {

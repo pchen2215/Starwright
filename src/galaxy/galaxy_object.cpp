@@ -17,32 +17,33 @@ Orbit& GalaxyObject::orbit() { return orbit_; }
 const Orbit& GalaxyObject::orbit() const { return orbit_; }
 
 void GalaxyObject::set_anchor(GalaxyObject* new_anchor) {
-	if (anchor_ != nullptr) anchor_->satellites_.erase(this);
+	if (anchor_ != nullptr) anchor_->remove_satellite(*this);
 	anchor_ = new_anchor;
-	if (anchor_ != nullptr) anchor_->satellites_.insert(this);
+	if (anchor_ != nullptr) anchor_->add_satellite(*this);
 }
 void GalaxyObject::add_satellite(GalaxyObject& new_satellite) {
-	satellites_.insert(&new_satellite);
+	satellites_.push_back(&new_satellite);
 	if (new_satellite.anchor_ != this) new_satellite.anchor_ = this;
 }
 void GalaxyObject::remove_satellite(GalaxyObject& satellite) {
-	satellites_.erase(&satellite);
+	for (size_t i = 0; i < num_satellites(); i++) {
+		if (satellites_[i] == &satellite) {
+			satellites_[i] = satellites_.back();
+			satellites_.pop_back();
+		}
+	}
 	if (satellite.anchor_ == this) satellite.anchor_ = nullptr;
 
 }
 void GalaxyObject::set_x_pos(long double new_x) { position_.x = new_x; }
 void GalaxyObject::set_y_pos(long double new_y) { position_.y = new_y; }
 
-void GalaxyObject::update_position() { 
-	if (anchor_ != nullptr) position_ = anchor_->position() + relative_pos_;
+void GalaxyObject::advance(const Time& interval) {
+	orbit_.advance(interval);
+	relative_pos_ = orbit_.calc_rel_pos();
+	position_ = anchor_->position() + relative_pos_;
 	for (GalaxyObject* satellite: satellites_) {
-		satellite->update_position();
-	}
-}
-void GalaxyObject::advance_orbit(const Time& interval) {
-	if (anchor_ != nullptr) {
-		orbit_.advance(interval);
-		relative_pos_ = orbit_.calc_rel_pos();
+		satellite->advance(interval);
 	}
 }
 Vec2 GalaxyObject::future_position(const Time& interval) const {
