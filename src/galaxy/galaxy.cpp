@@ -13,7 +13,7 @@ bool Galaxy::has_object(const GalaxyObject& gal_obj) const {
 }
 size_t Galaxy::num_objects() const { return galaxy_objects_.size(); }
 
-void Galaxy::advance(const Time& interval) {
+void Galaxy::advance() {
 	size_t work_per_thread[ORBITAL_CALC_THREADS + 1];
 	size_t work_allocated = 0;
 	work_per_thread[0] = 0;
@@ -27,9 +27,9 @@ void Galaxy::advance(const Time& interval) {
 	std::thread* threads[ORBITAL_CALC_THREADS - 1];
 	for (int i = 0; i < ORBITAL_CALC_THREADS - 1; i++) {
 		threads[i] = new std::thread(&Galaxy::threaded_advance, this, 
-			work_per_thread[i], work_per_thread[i + 1], interval);
+			work_per_thread[i], work_per_thread[i + 1]);
 	}
-	threaded_advance(work_per_thread[ORBITAL_CALC_THREADS - 1], top_level_objects_.size(), interval);
+	threaded_advance(work_per_thread[ORBITAL_CALC_THREADS - 1], top_level_objects_.size());
 	for (int i = 0; i < ORBITAL_CALC_THREADS - 1; i++) {
 		threads[i]->join();
 		delete threads[i];
@@ -59,6 +59,6 @@ void Galaxy::remove_object(const GalaxyObject& gal_obj) {
 }
 void Galaxy::clear() { for (GalaxyObject* gal_obj : galaxy_objects_) delete gal_obj; }
 
-void Galaxy::threaded_advance(size_t begin, size_t end, const Time& interval) {
-	for (; begin < end; begin++) top_level_objects_[begin]->advance(interval);
+void Galaxy::threaded_advance(size_t begin, size_t end) {
+	for (; begin < end; begin++) top_level_objects_[begin]->advance();
 }

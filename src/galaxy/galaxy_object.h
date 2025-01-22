@@ -31,7 +31,7 @@ public: // =====================================================================
 	void set_x_pos(long double new_x);
 	void set_y_pos(long double new_y);
 	
-	void advance(const Time& interval);
+	void advance();
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
 	size_t id_;

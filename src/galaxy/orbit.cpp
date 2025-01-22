@@ -12,7 +12,7 @@ void Orbit::set_offset(const Vec2& offset) { offset_ = offset; }
 void Orbit::set_distance(long double distance) { distance_ = distance; }
 void Orbit::set_orbital_speed(double orbital_speed) { orbital_speed_ = orbital_speed; }
 
-void Orbit::advance(const Time& interval) { angular_position_ = future_angular_pos(interval); }
+void Orbit::advance() { angular_position_ += orbital_speed_; }
 
 Vec2 Orbit::calc_gal_pos() const { return calc_gal_pos(barycenter(), angular_position_); }
 Vec2 Orbit::future_gal_pos(const Time& interval) const {

@@ -14,7 +14,7 @@ public:
 	bool has_object(const GalaxyObject& gal_obj) const;
 	size_t num_objects() const;
 
-	void advance(const Time& interval = Time(MINUTES_PER_ORBIT_ADVANCE));
+	void advance();
 
 	void add_object(GalaxyObject& new_gal_obj);
 	void remove_object(const GalaxyObject& gal_obj);
@@ -26,7 +26,7 @@ private:
 	static GalaxyObject origin_;
 	static std::vector<GalaxyObject*> galaxy_objects_;
 	static std::vector<GalaxyObject*> top_level_objects_;
-	void threaded_advance(size_t begin, size_t end, const Time& interval);
+	void threaded_advance(size_t begin, size_t end);
 };
 
 #endif

@@ -38,12 +38,12 @@ void GalaxyObject::remove_satellite(GalaxyObject& satellite) {
 void GalaxyObject::set_x_pos(long double new_x) { position_.x = new_x; }
 void GalaxyObject::set_y_pos(long double new_y) { position_.y = new_y; }
 
-void GalaxyObject::advance(const Time& interval) {
-	orbit_.advance(interval);
+void GalaxyObject::advance() {
+	orbit_.advance();
 	relative_pos_ = orbit_.calc_rel_pos();
 	position_ = anchor_->position() + relative_pos_;
 	for (GalaxyObject* satellite: satellites_) {
-		satellite->advance(interval);
+		satellite->advance();
 	}
 }
 Vec2 GalaxyObject::future_position(const Time& interval) const {
