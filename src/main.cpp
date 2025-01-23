@@ -12,22 +12,23 @@
 #include <fstream>
 
 int main() {
-	bool economy_testing = false;
+	bool economy_testing = true;
 	bool galaxy_testing = true;
 
 	if (economy_testing) {
 		AssetData test_data1;
 		AssetData test_data2;
-		Asset test_asset;
-		test_asset.set_name("Grain");
+		Asset test_asset("Grain", "Maize, wheat, beans, rice, and other cereal or legume grasses grown for human consumption.", 1);
 		test_asset.add_tag("food");
-
 		test_data1.add_asset(test_asset);
+
 		assert(test_data1.num_assets() == test_data2.num_assets());
 		assert(test_data1[0].name() == "Grain");
 		assert(test_data2[0].name() == "Grain");
 		assert(test_data1.assets_with_tag("food").size() == 1);
 		assert(test_data1.assets_with_tag("food").contains(0));
+
+		AssetData().debug_print();
 
 		Location location;
 		Market market(location);
