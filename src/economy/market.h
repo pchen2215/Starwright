@@ -26,9 +26,9 @@ public:	// =====================================================================
 		Inventory& inventory();
 		const Inventory& inventory() const;
 
-		inline virtual bool is_bid() const	{ return false; }
-		inline virtual bool is_ask() const	{ return false; }
-		inline bool is_complete() const		{ return quantity_ == 0; }
+		inline virtual bool is_bid() const { return false; }
+		inline virtual bool is_ask() const { return false; }
+		inline bool is_complete() const	{ return quantity_ == 0; }
 	protected:
 		const Market& market_;
 		Agent& issuer_;

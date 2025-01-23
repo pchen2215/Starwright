@@ -1,6 +1,5 @@
 #include "agent.h"
 #include "market.h"
-// #include "facility.h"
 #include "inventory.h"
 
 Agent::Agent() { 
@@ -8,17 +7,6 @@ Agent::Agent() {
 	owned_inventories_.insert(&personal_inventory_);
 }
 
-/*
-bool Agent::owns(Facility& facility) const { return owned_facilities_.find(&facility) != owned_facilities_.end(); }
-void Agent::add_facility(Facility& new_facility) {
-	owned_facilities_.insert(&new_facility);
-	if (new_facility.owner() != this) new_facility.set_owner(this);
-}
-void Agent::remove_facility(Facility& facility) {
-	owned_facilities_.erase(&facility);
-	if (facility.owner() == this) facility.set_owner(nullptr);
-}
-*/
 bool Agent::owns(Inventory& inventory) const { return owned_inventories_.find(&inventory) != owned_inventories_.end(); }
 void Agent::add_inventory(Inventory& new_inventory) { owned_inventories_.insert(&new_inventory); }
 void Agent::remove_inventory(Inventory& inventory) { owned_inventories_.erase(&inventory); }

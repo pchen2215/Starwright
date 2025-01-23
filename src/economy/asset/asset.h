@@ -8,12 +8,12 @@ public:
 		const std::string& description = "NULL ASSET", c_amount volume = 0):
 		id_(0), name_(name), description_(description), volume_(volume) { }
 
-	inline const std::string& name() const				{ return name_; }
-	inline const std::string& description() const		{ return description_; }
-	inline c_amount volume() const						{ return volume_; }
-	inline bool has_tag(const std::string& tag) const	{ return tags_.contains(tag); }
+	inline const std::string& name() const { return name_; }
+	inline const std::string& description() const { return description_; }
+	inline c_amount volume() const { return volume_; }
+	inline bool has_tag(const std::string& tag) const { return tags_.contains(tag); }
 
-	inline void add_tag(const std::string& new_tag)		{ tags_.insert(new_tag); }
+	inline void add_tag(const std::string& new_tag)	{ tags_.insert(new_tag); }
 private:
 	asset_id_t id_;
 	std::string name_;
