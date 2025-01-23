@@ -8,11 +8,6 @@ Agent::Agent() {
 	owned_inventories_.insert(&personal_inventory_);
 }
 
-const std::string& Agent::name() const { return name_; }
-void Agent::set_name(const std::string& new_name) { name_ = new_name; }
-
-Inventory& Agent::personal_inventory() { return personal_inventory_; }
-const Inventory& Agent::personal_inventory() const { return personal_inventory_; }
 /*
 bool Agent::owns(Facility& facility) const { return owned_facilities_.find(&facility) != owned_facilities_.end(); }
 void Agent::add_facility(Facility& new_facility) {

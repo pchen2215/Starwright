@@ -1,7 +1,7 @@
 #include "inventory.h"
 
 // ================================================================================================
-// CLASS INVENTORY IMPLEMENTATION
+// CLASS INVENTORY DEFINITION
 
 void Inventory::reserve(asset_id_t asset_id, c_amount quantity) {
 	items_[asset_id].reserved_ += quantity;

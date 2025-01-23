@@ -1,10 +1,7 @@
 #include "location.h"
 
 // ================================================================================================
-// CLASS LOCATION IMPLEMENTATION
-
-const std::string& Location::name() const { return name_; }
-void Location::set_name(const std::string& new_name) { name_ = new_name; }
+// CLASS LOCATION DEFINITION
 
 Location* Location::parent_location() { return parent_location_; }
 const Location* Location::parent_location() const { return parent_location_; }

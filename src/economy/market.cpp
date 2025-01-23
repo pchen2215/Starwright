@@ -2,7 +2,7 @@
 #include "inventory.h"
 
 // ================================================================================================
-// CLASS MARKET IMPLEMENTATION
+// CLASS MARKET DEFINITION
 
 Market::Market(Location& location):
 	location_(location) { }
@@ -149,7 +149,7 @@ void Market::print_market_state(asset_id_t asset_id) const {
 }
 
 // ================================================================================================
-// CLASS ORDER IMPLEMENTATION
+// CLASS ORDER DEFINITION
 
 Market::Order::Order(const Market& market, Agent& issuer, asset_id_t asset_id,
 	c_amount price, c_amount quantity, Inventory& inventory):
@@ -171,17 +171,8 @@ Market::Order::~Order() { issuer_.remove_order(*this); }
 Market::BuyOrder::~BuyOrder() { if (!is_complete()) inventory_->unreserve(asset_id_, quantity_); }
 Market::SellOrder::~SellOrder() { if (!is_complete()) inventory_->unfreeze(asset_id_, quantity_); }
 
-asset_id_t Market::Order::asset_id() const { return asset_id_; }
-c_amount Market::Order::quantity() const { return quantity_; }
-c_amount Market::Order::price() const { return price_; }
 Inventory& Market::Order::inventory() { return *inventory_; }
 const Inventory& Market::Order::inventory() const { return *inventory_; }
-
-bool Market::Order::is_bid() const { return false; }
-bool Market::BuyOrder::is_bid() const { return true; }
-bool Market::Order::is_ask() const { return false; }
-bool Market::SellOrder::is_ask() const { return true; }
-bool Market::Order::is_complete() const { return quantity_ == 0; }
 
 void Market::BuyOrder::set_destination(Inventory* new_destination) {
 	inventory_->unreserve(asset_id_, quantity_);

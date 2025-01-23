@@ -8,24 +8,24 @@ public:
 	class Item {
 		friend class Inventory;
 	public:
-		c_amount reserved() const { return reserved_; }
-		c_amount quantity() const { return avaliable_ + frozen_; }
-		c_amount avaliable() const { return avaliable_; }
-		c_amount frozen() const	{ return frozen_; }
+		inline c_amount reserved() const	{ return reserved_; }
+		inline c_amount quantity() const	{ return avaliable_ + frozen_; }
+		inline c_amount avaliable() const	{ return avaliable_; }
+		inline c_amount frozen() const		{ return frozen_; }
 	private:
 		c_amount reserved_ = 0;
 		c_amount avaliable_ = 0;
 		c_amount frozen_ = 0;
 	};
 	// ============================================================================================
-	c_amount max_capacity() const { return max_capacity_; }
-	c_amount remaining_capacity() const { return remaining_capacity_; }
-	c_amount occupied_capacity() const { return max_capacity_ - remaining_capacity_; }
+	inline c_amount max_capacity() const		{ return max_capacity_; }
+	inline c_amount remaining_capacity() const	{ return remaining_capacity_; }
+	inline c_amount occupied_capacity() const	{ return max_capacity_ - remaining_capacity_; }
 	
 	bool contains(asset_id_t asset_id, bool consider_reservations = false) const;
 
-	Item& operator[](asset_id_t asset_id) { return items_[asset_id]; }
-	const Item& operator[](asset_id_t asset_id) const { return items_.at(asset_id); }
+	inline Item& operator[](asset_id_t asset_id)				{ return items_[asset_id]; }
+	inline const Item& operator[](asset_id_t asset_id) const	{ return items_.at(asset_id); }
 	// ============================================================================================
 	void reserve(asset_id_t asset_id, c_amount quantity);
 	void unreserve(asset_id_t asset_id, c_amount quantity);

@@ -20,15 +20,15 @@ public:	// =====================================================================
 			c_amount price, c_amount quantity, Inventory& inventory);
 		virtual ~Order() = 0;
 
-		asset_id_t asset_id() const;
-		c_amount quantity() const;
-		c_amount price() const;
+		inline asset_id_t asset_id() const { return asset_id_; }
+		inline c_amount quantity() const { return quantity_; }
+		inline c_amount price() const { return price_; }
 		Inventory& inventory();
 		const Inventory& inventory() const;
 
-		virtual bool is_bid() const;
-		virtual bool is_ask() const;
-		bool is_complete() const;
+		inline virtual bool is_bid() const	{ return false; }
+		inline virtual bool is_ask() const	{ return false; }
+		inline bool is_complete() const		{ return quantity_ == 0; }
 	protected:
 		const Market& market_;
 		Agent& issuer_;
@@ -45,7 +45,7 @@ public:	// =====================================================================
 			c_amount price,	c_amount quantity, Inventory& inventory);
 		~BuyOrder();
 		
-		bool is_bid() const;
+		inline bool is_bid() const { return true; }
 		void set_destination(Inventory* new_destination);
 	};
 	class SellOrder: public Order {
@@ -54,7 +54,7 @@ public:	// =====================================================================
 			c_amount price, c_amount quantity, Inventory& inventory);
 		~SellOrder();
 
-		bool is_ask() const;
+		inline bool is_ask() const { return true; }
 	};
 	// ============================================================================================
 	// return pointer to the new order, or nullptr if it was filled immediately
