@@ -7,11 +7,11 @@ Agent::Agent() {
 	owned_inventories_.insert(&personal_inventory_);
 }
 
-bool Agent::owns(Inventory& inventory) const { return owned_inventories_.find(&inventory) != owned_inventories_.end(); }
+bool Agent::owns(Inventory& inventory) const { return owned_inventories_.contains(&inventory); }
 void Agent::add_inventory(Inventory& new_inventory) { owned_inventories_.insert(&new_inventory); }
 void Agent::remove_inventory(Inventory& inventory) { owned_inventories_.erase(&inventory); }
 
-bool Agent::owns(Market::Order& order) const { return issued_orders_.find(&order) != issued_orders_.end(); }
+bool Agent::owns(Market::Order& order) const { return issued_orders_.contains(&order); }
 void Agent::add_order(Market::Order& new_order) { issued_orders_.insert(&new_order); }
 void Agent::remove_order(Market::Order& order) { issued_orders_.erase(&order); }
 
@@ -25,32 +25,27 @@ void Agent::print_assets() const {
 
 void Agent::print_orders() const {
 	std::cout << "==== " << name_ << " ORDERS ====\n";
-	std::unordered_set<Market::Order*>::const_iterator it = issued_orders_.cbegin();
-	while (it != issued_orders_.cend()) {
-		if ((*it)->is_bid()) std::cout << "  BUY ";
-		else std::cout << "  SELL ";
-		std::cout << (*it)->asset_id() << " x" << (*it)->quantity() 
-			<< " @ $" << (*it)->price() / 100.0 << "\n";
-		it++;
+	for (Market::Order* order: issued_orders_) {
+		if (order->is_bid()) {
+			std::cout << "  BUY ";
+		} else std::cout << "  SELL ";
+		std::cout << order->asset_id() << " x" << order->quantity()
+			<< " @ $" << order->price() / 100.0 << "\n";
 	}
 }
 
 c_amount Agent::owned_assets_of_type(asset_id_t id) const {
 	c_amount amount = 0;
-	std::unordered_set<Inventory*>::const_iterator it = owned_inventories_.cbegin();
-	while (it != owned_inventories_.cend()) {
-		if ((*it)->contains(id)) amount += (*(*it))[id].quantity();
-		it++;
+	for (Inventory* inv: owned_inventories_) {
+		if (inv->contains(id)) amount += (*inv)[id].quantity();
 	}
 	return amount;
 }
 
 c_amount Agent::total_capacity() const {
 	c_amount amount = 0;
-	std::unordered_set<Inventory*>::const_iterator it = owned_inventories_.cbegin();
-	while (it != owned_inventories_.cend()) {
-		amount += (*it)->max_capacity();
-		it++;
+	for (Inventory* inv: owned_inventories_) {
+		amount += inv->max_capacity();
 	}
 	return amount;
 }

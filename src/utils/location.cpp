@@ -23,8 +23,9 @@ void Location::remove_sublocation(Location& sublocation) {
 	sublocation.parent_location_ = nullptr;
 }
 void Location::clear_sublocations() {
-	std::unordered_set<Location*>::iterator it = sublocations_.begin();
-	while (it != sublocations_.end()) (*it++)->parent_location_ = nullptr;
+	for (Location* loc: sublocations_) {
+		loc->parent_location_ = nullptr;
+	}
 	sublocations_.clear();
 }
 

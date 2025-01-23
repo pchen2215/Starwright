@@ -25,14 +25,16 @@ Market::Order* Market::ask(Agent& issuer, asset_id_t asset_id, c_amount price,
 void Market::remove_order(Order& order) {
 	// load order book
 	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>>* order_book;
-	if (order.is_bid()) order_book = &bids_;
-	else order_book = &asks_;
+	if (order.is_bid()) {
+		order_book = &bids_;
+	} else order_book = &asks_;
 	// delete order
 	std::map<c_amount, std::vector<Order*>>::iterator it
 		= (*order_book)[order.asset_id_].find(order.price_);
 	std::vector<Order*>& vec = it->second;
-	if (vec.size() == 1) (*order_book)[order.asset_id_].erase(it);
-	else {
+	if (vec.size() == 1) {
+		(*order_book)[order.asset_id_].erase(it);
+	} else {
 		vec[order.pos_] = vec.back();
 		vec[order.pos_]->pos_ = order.pos_;
 		vec.pop_back();
@@ -43,8 +45,9 @@ void Market::remove_order(Order& order) {
 Market::Order* Market::create_order(Order* new_order) {
 	// load order book
 	std::map<c_amount, std::vector<Order*>>* order_book;
-	if (new_order->is_bid()) order_book = &asks_[new_order->asset_id_];
-	else order_book = &bids_[new_order->asset_id_];
+	if (new_order->is_bid()) {
+		order_book = &asks_[new_order->asset_id_];
+	} else order_book = &bids_[new_order->asset_id_];
 	// while the order book is not empty, go to the best price level in the order book
 	while (!order_book->empty()) {
 		// break if the best price in the order book is not sufficient to fulfill the new order
@@ -53,8 +56,9 @@ Market::Order* Market::create_order(Order* new_order) {
 		} else if (order_book->begin()->first < new_order->price_) break;
 		// distribute quantity of new order across the orders of the current price level
 		std::vector<Order*>* price_level;
-		if (new_order->is_bid()) price_level = &order_book->begin()->second;
-		else price_level = &order_book->rbegin()->second;
+		if (new_order->is_bid()) {
+			price_level = &order_book->begin()->second;
+		} else price_level = &order_book->rbegin()->second;
 		std::vector<c_amount> distribution(price_level->size());
 		bool level_cleared = distribute(new_order->quantity(), *price_level, distribution);
 		// fulfill the new order with the orders of the current price level

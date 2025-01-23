@@ -54,8 +54,9 @@ void Inventory::set_max_capacity(c_amount new_capacity) {
 }
 
 bool Inventory::contains(asset_id_t asset_id, bool consider_reservations) const {
-	if (items_.find(asset_id) == items_.end()) return false;
-	else if (consider_reservations) {
+	if (!items_.contains(asset_id)) {
+		return false;
+	} else if (consider_reservations) {
 		return items_.at(asset_id).quantity() + items_.at(asset_id).reserved_ != 0;
 	} else return items_.at(asset_id).quantity() != 0;
 }
