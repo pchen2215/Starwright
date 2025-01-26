@@ -6,7 +6,8 @@
 
 class Namelist {
 public:
-	inline Namelist(std::ifstream& file): total_weight_(0) {
+	inline Namelist(): total_weight_(0) { }
+	inline Namelist(std::ifstream& file): Namelist() {
 		std::string buffer = "";
 		// Read namelist name
 		file >> name_ >> buffer;
@@ -49,7 +50,7 @@ public:
 		return "ERROR";
 	}
 protected:
-	typedef unsigned long long int weight_t;
+	typedef uint32_t weight_t;
 	typedef std::string name_t;
 	weight_t total_weight_;
 	std::vector<std::pair<name_t, weight_t>> weighted_items_;
