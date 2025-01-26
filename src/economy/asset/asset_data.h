@@ -8,7 +8,7 @@ class Asset;
 
 class AssetData {
 public: // ========================================================================================
-	void load(std::istream& istr);
+	void load(std::istream& file);
 	inline void clear()	{ assets_.clear(); assets_by_tag_.clear(); }
 
 	void add_asset(const Asset& new_asset);

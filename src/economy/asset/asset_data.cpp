@@ -7,48 +7,46 @@ std::vector<Asset> AssetData::assets_ = std::vector<Asset>();
 std::unordered_map<std::string, std::unordered_set<asset_id_t>> AssetData::assets_by_tag_
 	= std::unordered_map<std::string, std::unordered_set<asset_id_t>>();
 
-void AssetData::load(std::istream& istr) {
+void AssetData::load(std::istream& file) {
 	// create null asset
 	assets_.push_back(Asset());
-
-	std::string buffer;
-	std::string name;
-	std::string description;
-	c_amount volume;
-	std::string tag;
-
 	// begin read
-	while (istr.peek() != EOF) {
-		assert(istr.peek() == '{');
+	while (file.peek() != EOF) {
+		std::string buffer;
 		// read name
-		istr >> buffer; assert(buffer == "Name:");
-		name.clear();
-		istr >> name;
-		while (istr >> buffer) {
-			if (buffer == "Description:") {
-				break;
-			} else name += " " + buffer;
+		std::string name;
+		file >> name >> buffer;
+		while (buffer != "{") {
+			name += " " + buffer;
+			file >> buffer;
 		}
 		// read description
-		description.clear();
-		istr >> description;
-		while (istr >> buffer) {
-			if (buffer == "Volume:") {
-				break;
-			}
-			else description += " " + buffer;
+		std::string description;
+		file >> buffer >> description >> buffer;
+		while (buffer != "Volume:") {
+			description += " " + buffer;
+			file >> buffer;
 		}
 		// read volume
-		istr >> buffer;
-		volume = std::stoi(buffer);
+		file >> buffer;
+		c_amount volume = std::stoi(buffer);
 		// create asset
 		Asset new_asset(name, description, volume);
 		// read tags
-		while (istr.peek() != '}') {
-			istr >> buffer >> tag;
+		std::string tag;
+		file >> buffer >> buffer;
+		while (buffer != "}") {
+			if (buffer == ",") {
+				new_asset.add_tag(tag);
+				tag.clear();
+			} else if (tag.empty()) {
+				tag = buffer;
+			} else tag += " " + buffer;
+			file >> buffer;
+		}
+		if (!tag.empty()) {
 			new_asset.add_tag(tag);
 		}
-		istr >> buffer;
 		// add asset
 		add_asset(new_asset);
 	}
