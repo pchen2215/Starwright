@@ -27,11 +27,11 @@ public:
 			add_item(new_item, std::stoi(buffer));
 			file >> buffer;
 		}
-
 	}
 	inline const std::string& name() const { return name_; }
+	inline size_t size() const { return items_.size(); }
 	inline bool contains(const std::string& name) const { return items_.contains(name); }
-	inline virtual const std::string& generate() const {
+	inline virtual const std::string generate() const {
 		// get random weight value
 		std::random_device rd;
 		std::mt19937 mt(rd());
@@ -40,10 +40,10 @@ public:
 		// match generated value to name
 		weight_t prev = 0;
 		for (size_t i = 0; i < weighted_items_.size(); i++) {
-			if (prev < roll && roll <= weighted_items_[i].second) {
+			if (prev < roll && roll <= prev + weighted_items_[i].second) {
 				return weighted_items_[i].first;
-				prev = weighted_items_[i].second;
 			}
+			prev += weighted_items_[i].second;
 		}
 		assert(false); // function should never get here
 		return "ERROR";
@@ -67,8 +67,8 @@ private:
 class UniqueNamelist: public Namelist {
 public:
 	inline UniqueNamelist(std::ifstream& file): Namelist(file) { }
-	inline size_t remaining_names() const { return items_.size(); }
-	inline const name_t& generate() {
+	inline size_t remaining_names() const { return weighted_items_.size(); }
+	inline const name_t generate() {
 		assert(!items_.empty());
 		std::string name = Namelist::generate();
 		disable_name(name);
@@ -82,8 +82,8 @@ public:
 		disabled_items_.insert(weighted_items_[i]);
 		// remove name from active weights
 		weighted_items_[i] = weighted_items_.back();
-		weighted_items_.pop_back();
 		items_[weighted_items_[i].first] = i;
+		weighted_items_.pop_back();
 		total_weight_ -= disabled_items_[name];
 	}
 	inline void enable_name(const name_t& name) {

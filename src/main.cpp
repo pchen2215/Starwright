@@ -6,6 +6,7 @@
 #include "galaxy/galaxy.h"
 #include "galaxy/galaxy_object.h"
 #include "utils/location.h"
+#include "utils/namelist.h"
 #include "utils/vec2.h"
 
 #include <stdlib.h>
@@ -98,14 +99,35 @@ int main() {
 	} 
 
 	if (galaxy_testing) {
+		std::cout << "TESTING: STANDARD NAMELIST\n";
+		std::ifstream input("namelist.txt");
+		Namelist test_namelist(input);
+		std::unordered_map<std::string, int> name_freq;
+		for (int i = 0; i < 100000; i++) {
+			name_freq[test_namelist.generate()]++;
+		}
+		for (std::pair<std::string, int> elem: name_freq) {
+			std::cout << "name " << elem.first << " appeared " << elem.second / 1000.0 << "% of times\n";
+		}
+		name_freq.clear();
+		std::cout << "TESTING: UNIQUE NAMELIST\n";
+		for (int i = 0; i < 100000; i++) {
+			std::ifstream input2("namelist.txt");
+			UniqueNamelist test_namelist2(input2);
+			name_freq[test_namelist2.generate()]++;
+		}
+		for (std::pair<std::string, int> elem : name_freq) {
+			std::cout << "name " << elem.first << " appeared " << elem.second / 1000.0 << "% of times\n";
+		}
+
 		Galaxy test_galaxy;
-		GalaxyObject testSat;
-		testSat.set_anchor(&test_galaxy.origin());
-		test_galaxy.add_top_obj(&testSat);
-		testSat.orbit().set_distance(100000.0);
-		testSat.orbit().set_orbital_speed(0.0001);
+		GalaxyObject test_sat;
+		test_sat.set_anchor(&test_galaxy.origin());
+		test_galaxy.add_top_obj(&test_sat);
+		test_sat.orbit().set_distance(100000.0);
+		test_sat.orbit().set_orbital_speed(0.0001);
 		GalaxyObject test_sat2;
-		test_sat2.set_anchor(&testSat);
+		test_sat2.set_anchor(&test_sat);
 		test_sat2.orbit().set_distance(1000.0);
 		test_sat2.orbit().set_orbital_speed(0.01);
 		GalaxyObject test_sat3;
@@ -115,10 +137,10 @@ int main() {
 		std::ofstream ostr("orbitdata.txt");
 		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
 			test_galaxy.advance();
-			assert(fabs(test_galaxy.origin().position().distance_to(testSat.position()) - 100000.0) < 1.0);
-			assert(fabs(testSat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
+			assert(fabs(test_galaxy.origin().position().distance_to(test_sat.position()) - 100000.0) < 1.0);
+			assert(fabs(test_sat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
 			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
-			ostr << testSat.position().to_string() << "\n";
+			ostr << test_sat.position().to_string() << "\n";
 			ostr << test_sat2.position().to_string() << "\n";
 			ostr << test_sat3.position().to_string() << "\n";
 		}
@@ -163,6 +185,7 @@ int main() {
 			test_galaxy.advance();
 		}
 	}
+
 
 	return 0;
 }
