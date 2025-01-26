@@ -111,10 +111,12 @@ int main() {
 		}
 		name_freq.clear();
 		std::cout << "TESTING: UNIQUE NAMELIST\n";
+		std::ifstream input2("namelist.txt");
+		UniqueNamelist test_namelist2(input2);
 		for (int i = 0; i < 100000; i++) {
-			std::ifstream input2("namelist.txt");
-			UniqueNamelist test_namelist2(input2);
-			name_freq[test_namelist2.generate()]++;
+			std::string name = test_namelist2.generate();
+			name_freq[name]++;
+			test_namelist2.enable_name(name);
 		}
 		for (std::pair<std::string, int> elem : name_freq) {
 			std::cout << "name " << elem.first << " appeared " << elem.second / 1000.0 << "% of times\n";
