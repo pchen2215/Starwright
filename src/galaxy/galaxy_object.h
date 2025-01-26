@@ -16,6 +16,8 @@ public: // =====================================================================
 	GalaxyObject();
 	~GalaxyObject();
 
+	inline const std::string& name() const { return name_; }
+
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
 	size_t num_satellites() const;
@@ -35,6 +37,7 @@ public: // =====================================================================
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
 	size_t id_;
+	std::string name_;
 	GalaxyObject* anchor_;
 	std::vector<GalaxyObject*> satellites_;
 	Vec2 position_;
