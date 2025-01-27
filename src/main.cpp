@@ -91,26 +91,26 @@ int main() {
 
 	if (galaxy_testing) {
 		std::cout << "TESTING: STANDARD NAMELIST\n";
-		std::ifstream input("namelist.txt");
+		std::ifstream input("namelists/namelist.txt");
 		Namelist test_namelist(input);
 		std::unordered_map<std::string, int> name_freq;
-		for (int i = 0; i < 100000; i++) {
+		for (int i = 0; i < 1000000; i++) {
 			name_freq[test_namelist.generate()]++;
 		}
 		for (std::pair<std::string, int> elem: name_freq) {
-			std::cout << "name " << elem.first << " appeared " << elem.second / 1000.0 << "% of times\n";
+			std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
 		}
 		name_freq.clear();
 		std::cout << "TESTING: UNIQUE NAMELIST\n";
-		std::ifstream input2("namelist.txt");
+		std::ifstream input2("namelists/namelist.txt");
 		UniqueNamelist test_namelist2(input2);
-		for (int i = 0; i < 100000; i++) {
+		for (int i = 0; i < 1000000; i++) {
 			std::string name = test_namelist2.generate();
 			name_freq[name]++;
-			test_namelist2.enable_name(name);
+			test_namelist2.enable(name);
 		}
 		for (std::pair<std::string, int> elem : name_freq) {
-			std::cout << "name " << elem.first << " appeared " << elem.second / 1000.0 << "% of times\n";
+			std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
 		}
 
 		Galaxy test_galaxy;
