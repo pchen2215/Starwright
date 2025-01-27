@@ -3,8 +3,8 @@
 
 class Location {
 public: // ========================================================================================
-	inline const std::string& name() const				{ return name_; }
-	inline void set_name(const std::string& new_name)	{ name_ = new_name; }
+	inline const std::string& name() const { return name_; }
+	inline void set_name(const std::string& new_name) { name_ = new_name; }
 
 	Location* parent_location();
 	const Location* parent_location() const;
