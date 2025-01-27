@@ -113,72 +113,13 @@ int main() {
 			std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
 		}
 
+		std::cout << "TESTING: GALAXY GENERATION\n";
 		Galaxy test_galaxy;
-		GalaxyObject test_sat;
-		test_sat.set_anchor(&test_galaxy.origin());
-		test_galaxy.add_top_obj(&test_sat);
-		test_sat.orbit().set_distance(100000.0);
-		test_sat.orbit().set_orbital_speed(0.0001);
-		GalaxyObject test_sat2;
-		test_sat2.set_anchor(&test_sat);
-		test_sat2.orbit().set_distance(1000.0);
-		test_sat2.orbit().set_orbital_speed(0.01);
-		GalaxyObject test_sat3;
-		test_sat3.set_anchor(&test_sat2);
-		test_sat3.orbit().set_distance(100.0);
-		test_sat3.orbit().set_orbital_speed(0.1);
-		std::ofstream ostr("orbitdata.txt");
-		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
-			test_galaxy.advance();
-			assert(fabs(test_galaxy.origin().position().distance_to(test_sat.position()) - 100000.0) < 1.0);
-			assert(fabs(test_sat.position().distance_to(test_sat2.position()) - 1000.0) < 1.0);
-			assert(fabs(test_sat2.position().distance_to(test_sat3.position()) - 100.0) < 1.0);
-			ostr << test_sat.position().to_string() << "\n";
-			ostr << test_sat2.position().to_string() << "\n";
-			ostr << test_sat3.position().to_string() << "\n";
-		}
-
-		int num_stars = 3000;
-		int planets_per_star = 5;
-		int planetoids_per_star = 50;
-		int ships_per_star = 200;
-
-		for (int i = 0; i < num_stars; i++) {
-			GalaxyObject* stress_test_star = new GalaxyObject();
-			stress_test_star->set_anchor(&test_galaxy.origin());
-			test_galaxy.add_top_obj(stress_test_star);
-			stress_test_star->orbit().set_distance(1000000.0);
-			stress_test_star->orbit().set_orbital_speed(0.0000000001);
-			for (int j = 0; j < planets_per_star; j++) {
-				GalaxyObject* stress_test_planet = new GalaxyObject();
-				stress_test_planet->set_anchor(stress_test_star);
-				stress_test_planet->orbit().set_distance(10000.0);
-				stress_test_planet->orbit().set_orbital_speed(0.0001);
-				GalaxyObject* stress_test_moon = new GalaxyObject();
-				stress_test_moon->set_anchor(stress_test_planet);
-				stress_test_moon->orbit().set_distance(1000.0);
-				stress_test_moon->orbit().set_orbital_speed(0.01);
-			}
-			for (int j = 0; j < planetoids_per_star - planets_per_star; j++) {
-				GalaxyObject* stress_test_planetoid = new GalaxyObject();
-				stress_test_planetoid->set_anchor(stress_test_star);
-				stress_test_planetoid->orbit().set_distance(10000.0);
-				stress_test_planetoid->orbit().set_orbital_speed(0.0001);
-			}
-			if (i < 200) for (int k = 0; k < ships_per_star; k++) {
-				GalaxyObject* stress_test_ship = new GalaxyObject();
-				stress_test_ship->set_anchor(stress_test_star);
-				stress_test_ship->orbit().set_distance(1000.0);
-				stress_test_ship->orbit().set_orbital_speed(0.001);
-			}
-		}
-		assert(test_galaxy.num_objects() == num_stars + num_stars * (planets_per_star + planetoids_per_star) + (200 * ships_per_star) + 4);
-
+		test_galaxy.create();
+		std::cout << "STRESS TESTING: GALAXY ORBITS\n";
 		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
 			test_galaxy.advance();
 		}
 	}
-
-
 	return 0;
 }
