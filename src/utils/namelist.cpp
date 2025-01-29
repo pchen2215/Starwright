@@ -26,14 +26,14 @@ Namelist::Namelist(std::ifstream& file): Namelist() {
 	}
 }
 
-const Namelist::item_t Namelist::generate() const {
-	// get random weight value
+const std::string Namelist::generate() const {
+	// get random value
 	std::random_device rd;
 	std::mt19937 mt(rd());
-	std::uniform_int_distribution<weight_t> distribution(1, total_weight_);
-	weight_t roll = distribution(mt);
+	std::uniform_int_distribution<uint32_t> distribution(1, total_weight_);
+	uint32_t roll = distribution(mt);
 	// match generated value to item
-	weight_t prev = 0;
+	uint32_t prev = 0;
 	for (size_t i = 0; i < weighted_.size(); i++) {
 		if (prev < roll && roll <= prev + weighted_[i].second) {
 			return weighted_[i].first;
@@ -44,13 +44,13 @@ const Namelist::item_t Namelist::generate() const {
 	return "ERROR";
 }
 
-void Namelist::add_item(const item_t& new_item, weight_t weight) {
+void Namelist::add_item(const std::string& new_item, uint32_t weight) {
 	items_[new_item] = weighted_.size();
 	weighted_.push_back(std::make_pair(new_item, weight));
 	total_weight_ += weight;
 }
 
-const Namelist::item_t UniqueNamelist::generate() {
+const std::string UniqueNamelist::generate() {
 	assert(!items_.empty());
 	std::string item = Namelist::generate();
 	disable(item);
@@ -60,11 +60,11 @@ const Namelist::item_t UniqueNamelist::generate() {
 // ================================================================================================
 // CLASS UNIQUENAMELIST DEFINITION
 
-void UniqueNamelist::disable(const item_t& item) {
+void UniqueNamelist::disable(const std::string& item) {
 	assert(contains(item));
 	assert(weighted_[items_[item]].first == item);
 	size_t i = items_[item];
-	weight_t item_weight = weighted_[i].second;
+	uint32_t item_weight = weighted_[i].second;
 	disabled_.insert(weighted_[i]);
 	// remove name from active weights
 	weighted_[i] = weighted_.back();
@@ -73,7 +73,7 @@ void UniqueNamelist::disable(const item_t& item) {
 	total_weight_ -= disabled_[item];
 }
 
-void UniqueNamelist::enable(const item_t& item) {
+void UniqueNamelist::enable(const std::string& item) {
 	assert(contains(item));
 	add_item(item, disabled_[item]);
 	disabled_.erase(item);
