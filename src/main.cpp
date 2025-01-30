@@ -18,7 +18,7 @@ int main() {
 
 	if (economy_testing) {
 		std::cout << "LOADING ASSETDATA.TXT...\n";
-		std::ifstream file("assetdata.txt");
+		std::ifstream file("../../../resources/assetdata.txt");
 		AssetData().load(file);
 		AssetData().debug_print();
 
@@ -91,7 +91,7 @@ int main() {
 
 	if (galaxy_testing) {
 		std::cout << "TESTING: STANDARD NAMELIST\n";
-		std::ifstream input("namelists/namelist.txt");
+		std::ifstream input("../../../resources/namelists/namelist.txt");
 		Namelist test_namelist(input);
 		std::unordered_map<std::string, int> name_freq;
 		for (int i = 0; i < 1000000; i++) {
@@ -102,7 +102,7 @@ int main() {
 		}
 		name_freq.clear();
 		std::cout << "TESTING: UNIQUE NAMELIST\n";
-		std::ifstream input2("namelists/namelist.txt");
+		std::ifstream input2("../../../resources/namelists/namelist.txt");
 		UniqueNamelist test_namelist2(input2);
 		for (int i = 0; i < 1000000; i++) {
 			std::string name = test_namelist2.generate();
