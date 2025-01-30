@@ -1,0 +1,31 @@
+===================================================================================================
+GALAXY LOCATIONS
+
+- Sol System
+	- Sol
+		- Mercury / Sol I
+		- Venus / Sol II
+		- Earth / Sol III
+			- Luna / Earth I
+		- Mars / Sol IV
+		- Jupiter / Sol V
+			- Io / Jupiter I
+			- Europa / Jupiter II
+			- Ganymede / Jupiter III
+			- Callisto / Jupiter IV
+		- Saturn / Sol VI
+			- Mimas / Saturn I
+			- Enceladus / Saturn II
+			- Tethys / Saturn III
+			- Dione / Saturn IV
+			- Rhea / Saturn V
+			- Titan / Saturn VI
+			- Iapetus / Saturn VII
+		- Uranus / Sol VII
+			- Miranda / Uranus I
+			- Ariel / Uranus II
+			- Umbriel / Uranus III
+			- Titania / Uranus IV
+			- Oberon / Uranus V
+		- Neptune / Sol VIII
+			- Triton / Neptune I
