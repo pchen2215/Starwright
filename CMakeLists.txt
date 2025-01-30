@@ -15,7 +15,7 @@ else()
 endif()
 
 # Set directories
-set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/src")
+set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/source")
 set(LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")
 set(RESOURCES_DIR "${CMAKE_SOURCE_DIR}/resources")
 
