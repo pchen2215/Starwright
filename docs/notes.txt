@@ -29,3 +29,14 @@ GALAXY LOCATIONS
 			- Oberon / Uranus V
 		- Neptune / Sol VIII
 			- Triton / Neptune I
+
+===================================================================================================
+RIGHT-CLICK MENU
+
+Galaxy Objects
+	- Inspect
+	Pulls up a window providing infomration about the object and certain interaction objects (for
+	example, the inspection window for a planet would contain the interface for interacting with
+	the planet's Market).
+	- Plot route
+	Plots a trajectory to the object with the current ship, accounting for future position
