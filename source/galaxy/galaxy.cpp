@@ -2,6 +2,7 @@
 #include <thread>
 
 std::vector<GalaxyObject*> Galaxy::galaxy_objects_ = std::vector<GalaxyObject*>();
+System Galaxy::galaxy_ = System();
 GalaxyObject Galaxy::origin_ = GalaxyObject();
 
 void Galaxy::create() {

@@ -2,21 +2,25 @@
 #define GALAXY_OBJECT_H
 
 #include "orbit.h"
-#include "../utils/location.h"
 #include "../utils/time.h"
 #include "../utils/vec2.h"
+
+struct GalaxyObjectName {
+	std::string proper;
+	std::string designation;
+};
 
 /**
  * @brief This class handles position management of objects in the galaxy, including
  * stars, planets, and ships/space stations. 
  */
-class GalaxyObject: public Location {
+class GalaxyObject {
 	friend class Galaxy;
 public: // ========================================================================================
 	GalaxyObject();
 	~GalaxyObject();
 
-	inline const std::string& name() const { return name_; }
+	inline const std::string& name() const { return name_.proper; }
 
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
@@ -33,13 +37,14 @@ public: // =====================================================================
 	void set_x_pos(long double new_x);
 	void set_y_pos(long double new_y);
 	
-	void advance();
+	virtual void advance();
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
 	size_t id_;
-	std::string name_;
+	GalaxyObjectName name_;
 	GalaxyObject* anchor_;
 	std::vector<GalaxyObject*> satellites_;
+	
 	Vec2 position_;
 	Vec2 relative_pos_;
 	Orbit orbit_;
