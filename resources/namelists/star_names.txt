@@ -1,4 +1,4 @@
 Star Names {
-
-
+	Sol 1
+	Alpha Centauri 1
 }
