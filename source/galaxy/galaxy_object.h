@@ -1,9 +1,10 @@
 #ifndef GALAXY_OBJECT_H
 #define GALAXY_OBJECT_H
 
-#include "orbit.h"
 #include "../utils/time.h"
 #include "../utils/vec2.h"
+
+class Trajectory;
 
 struct GalaxyObjectName {
 	std::string proper;
@@ -22,20 +23,19 @@ public: // =====================================================================
 
 	inline const std::string& name() const { return name_.proper; }
 
+	inline void set_trajectory(Trajectory* new_trajectory) { trajectory_ = new_trajectory; }
+
+	inline const Vec2& position() const { return position_; }
+	inline void set_position(const Vec2& new_position) { position_ = new_position; }
+	inline void set_relative_pos(const Vec2& new_position) { relative_pos_ = new_position; }
+
 	GalaxyObject* anchor();
 	const GalaxyObject* anchor() const;
-	size_t num_satellites() const;
-	const Vec2& position() const;
-	long double x_pos() const;
-	long double y_pos() const;
-	Orbit& orbit();
-	const Orbit& orbit() const;
+	inline size_t num_satellites() const { return satellites_.size(); }
 
 	void set_anchor(GalaxyObject* new_anchor);
 	void add_satellite(GalaxyObject& new_satellite);
 	void remove_satellite(GalaxyObject& satellite);
-	void set_x_pos(long double new_x);
-	void set_y_pos(long double new_y);
 	
 	virtual void advance();
 	Vec2 future_position(const Time& interval) const;
@@ -47,7 +47,7 @@ private: // ====================================================================
 	
 	Vec2 position_;
 	Vec2 relative_pos_;
-	Orbit orbit_;
+	Trajectory* trajectory_;
 }; // =============================================================================================
 
 #endif

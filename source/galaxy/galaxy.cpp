@@ -12,19 +12,25 @@ void Galaxy::create() {
 	int moons_per_planet = 3;
 	for (int i = 0; i < num_star_systems; i++) {
 		GalaxyObject* new_star = new GalaxyObject();
+		Orbit* new_star_orbit = new Orbit(*new_star);
+		new_star_orbit->set_radius(10000000.0);
+		new_star_orbit->set_speed(0.0000001);
+		new_star->set_trajectory(new_star_orbit);
 		new_star->set_anchor(&origin_);
-		new_star->orbit().set_distance(10000000.0);
-		new_star->orbit().set_orbital_speed(0.0000001);
 		for (int j = 0; j < planets_per_system + planetoids_per_system; j++) {
 			GalaxyObject* new_planet = new GalaxyObject();
+			Orbit* new_planet_orbit = new Orbit(*new_planet);
+			new_planet_orbit->set_radius(100000.0);
+			new_planet_orbit->set_speed(0.00001);
+			new_planet->set_trajectory(new_planet_orbit);
 			new_planet->set_anchor(new_star);
-			new_planet->orbit().set_distance(100000.0);
-			new_planet->orbit().set_orbital_speed(0.00001);
 			if (j < planets_per_system) for (int k = 0; k < moons_per_planet; k++) {
 				GalaxyObject* new_moon = new GalaxyObject();
+				Orbit* new_moon_orbit = new Orbit(*new_moon);
+				new_moon_orbit->set_radius(1000.0);
+				new_moon_orbit->set_speed(0.001);
+				new_moon->set_trajectory(new_moon_orbit);
 				new_moon->set_anchor(new_planet);
-				new_moon->orbit().set_distance(1000.0);
-				new_moon->orbit().set_orbital_speed(0.001);
 			}
 		}
 	}

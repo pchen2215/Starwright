@@ -3,7 +3,7 @@
 
 #include "../utils/vec2.h"
 #include "galaxy_object.h"
-#include "orbit.h"
+#include "motion/orbit.h"
 
 class System: public GalaxyObject {
 public:
