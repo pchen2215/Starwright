@@ -17,14 +17,14 @@ public: // =====================================================================
 		c_amount frozen_ = 0;
 	};
 	// ============================================================================================
-	inline c_amount max_capacity() const { return max_capacity_; }
-	inline c_amount remaining_capacity() const { return remaining_capacity_; }
-	inline c_amount occupied_capacity() const { return max_capacity_ - remaining_capacity_; }
+	inline c_amount max_capacity() const { return m_max_capacity; }
+	inline c_amount remaining_capacity() const { return m_remaining_capacity; }
+	inline c_amount occupied_capacity() const { return m_max_capacity - m_remaining_capacity; }
 	
 	bool contains(asset_id_t asset_id, bool consider_reservations = false) const;
 
-	inline Item& operator[](asset_id_t asset_id) { return items_[asset_id]; }
-	inline const Item& operator[](asset_id_t asset_id) const { return items_.at(asset_id); }
+	inline Item& operator[](asset_id_t asset_id) { return m_items[asset_id]; }
+	inline const Item& operator[](asset_id_t asset_id) const { return m_items.at(asset_id); }
 	// ============================================================================================
 	void reserve(asset_id_t asset_id, c_amount quantity);
 	void unreserve(asset_id_t asset_id, c_amount quantity);
@@ -40,9 +40,9 @@ public: // =====================================================================
 
 	void set_max_capacity(c_amount new_capacity);
 private: // =======================================================================================
-	std::unordered_map<asset_id_t, Item> items_;
-	c_amount max_capacity_ = 0;
-	c_amount remaining_capacity_ = 0;
+	std::unordered_map<asset_id_t, Item> m_items;
+	c_amount m_max_capacity = 0;
+	c_amount m_remaining_capacity = 0;
 };
 
 #endif

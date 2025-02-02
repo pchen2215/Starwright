@@ -20,23 +20,23 @@ public:	// =====================================================================
 			c_amount price, c_amount quantity, Inventory& inventory);
 		virtual ~Order() = 0;
 
-		inline asset_id_t asset_id() const { return asset_id_; }
-		inline c_amount quantity() const { return quantity_; }
-		inline c_amount price() const { return price_; }
+		inline asset_id_t asset_id() const { return m_asset_id; }
+		inline c_amount quantity() const { return m_quantity; }
+		inline c_amount price() const { return m_price; }
 		Inventory& inventory();
 		const Inventory& inventory() const;
 
 		inline virtual bool is_bid() const { return false; }
 		inline virtual bool is_ask() const { return false; }
-		inline bool is_complete() const	{ return quantity_ == 0; }
+		inline bool is_complete() const	{ return m_quantity == 0; }
 	protected:
-		const Market& market_;
-		Agent& issuer_;
-		asset_id_t asset_id_;
-		const c_amount price_;
-		c_amount quantity_ = 0;
-		Inventory* inventory_ = nullptr; // origin/destination of item being exchanged
-		size_t pos_ = 0; // index of the order in its price level
+		const Market& m_market;
+		Agent& m_issuer;
+		asset_id_t m_asset_id;
+		const c_amount m_price;
+		c_amount m_quantity = 0;
+		Inventory* m_inventory = nullptr; // origin/destination of item being exchanged
+		size_t m_pos = 0; // index of the order in its price level
 	};
 	
 	class BuyOrder: public Order {
@@ -64,9 +64,9 @@ public:	// =====================================================================
 		c_amount quantity, Inventory& item_location);
 	void remove_order(Order& order);
 private: // =======================================================================================
-	Location& location_;
-	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>> bids_;
-	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>> asks_;
+	Location& m_location;
+	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>> m_bids;
+	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>> m_asks;
 
 	Order* create_order(Order* new_order);
 	void fulfill_order(Order* bid, Order* ask, c_amount amount);

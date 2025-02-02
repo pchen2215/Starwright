@@ -63,9 +63,3 @@ Popular Baby Names {
 	Taylor 7
 	Alex 17
 }
-
-
-
-
-
-
