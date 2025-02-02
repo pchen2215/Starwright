@@ -4,17 +4,17 @@
 class Time {
 public:
 	inline Time(int minutes = 0):
-		minutes_(minutes) { }
+		m_minutes(minutes) { }
 
-	int minutes() const { return minutes_; }
+	int minutes() const { return m_minutes; }
 
-	bool operator==(const Time& other) { return this->minutes_ == other.minutes_; }
-	Time& operator+(const Time& other) { this->minutes_ += other.minutes_; return *this; }
-	Time& operator-(const Time& other) { this->minutes_ -= other.minutes_; return *this; }
-	Time& operator++() { minutes_++; return *this; }
-	Time& operator--() { minutes_--; return *this; }
+	bool operator==(const Time& other) { return this->m_minutes == other.m_minutes; }
+	Time& operator+(const Time& other) { this->m_minutes += other.m_minutes; return *this; }
+	Time& operator-(const Time& other) { this->m_minutes -= other.m_minutes; return *this; }
+	Time& operator++() { m_minutes++; return *this; }
+	Time& operator--() { m_minutes--; return *this; }
 private:
-	int minutes_;
+	int m_minutes;
 };
 
 #endif

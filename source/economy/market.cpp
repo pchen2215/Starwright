@@ -5,7 +5,7 @@
 // CLASS MARKET DEFINITION
 
 Market::Market(Location& location):
-	location_(location) { }
+	m_location(location) { }
 
 Market::Order* Market::bid(Agent& issuer, asset_id_t asset_id, c_amount price,
 	c_amount quantity, Inventory& deliver_to) {
@@ -26,17 +26,17 @@ void Market::remove_order(Order& order) {
 	// load order book
 	std::unordered_map<asset_id_t, std::map<c_amount, std::vector<Order*>>>* order_book;
 	if (order.is_bid()) {
-		order_book = &bids_;
-	} else order_book = &asks_;
+		order_book = &m_bids;
+	} else order_book = &m_asks;
 	// delete order
 	std::map<c_amount, std::vector<Order*>>::iterator it
-		= (*order_book)[order.asset_id_].find(order.price_);
+		= (*order_book)[order.m_asset_id].find(order.m_price);
 	std::vector<Order*>& vec = it->second;
 	if (vec.size() == 1) {
-		(*order_book)[order.asset_id_].erase(it);
+		(*order_book)[order.m_asset_id].erase(it);
 	} else {
-		vec[order.pos_] = vec.back();
-		vec[order.pos_]->pos_ = order.pos_;
+		vec[order.m_pos] = vec.back();
+		vec[order.m_pos]->m_pos = order.m_pos;
 		vec.pop_back();
 	}
 	delete &order;
@@ -46,14 +46,14 @@ Market::Order* Market::create_order(Order* new_order) {
 	// load order book
 	std::map<c_amount, std::vector<Order*>>* order_book;
 	if (new_order->is_bid()) {
-		order_book = &asks_[new_order->asset_id_];
-	} else order_book = &bids_[new_order->asset_id_];
+		order_book = &m_asks[new_order->m_asset_id];
+	} else order_book = &m_bids[new_order->m_asset_id];
 	// while the order book is not empty, go to the best price level in the order book
 	while (!order_book->empty()) {
 		// break if the best price in the order book is not sufficient to fulfill the new order
 		if (new_order->is_bid()) {
-			if (order_book->rbegin()->first > new_order->price_) break;
-		} else if (order_book->begin()->first < new_order->price_) break;
+			if (order_book->rbegin()->first > new_order->m_price) break;
+		} else if (order_book->begin()->first < new_order->m_price) break;
 		// distribute quantity of new order across the orders of the current price level
 		std::vector<Order*>* price_level;
 		if (new_order->is_bid()) {
@@ -82,11 +82,11 @@ Market::Order* Market::create_order(Order* new_order) {
 	// if the new order was not completely filled, add it to the order book
 	} else {
 		if (new_order->is_bid()) {
-			new_order->pos_ = bids_[new_order->asset_id_][new_order->price_].size();
-			bids_[new_order->asset_id_][new_order->price_].push_back(new_order);
+			new_order->m_pos = m_bids[new_order->m_asset_id][new_order->m_price].size();
+			m_bids[new_order->m_asset_id][new_order->m_price].push_back(new_order);
 		} else {
-			new_order->pos_ = asks_[new_order->asset_id_][new_order->price_].size();
-			asks_[new_order->asset_id_][new_order->price_].push_back(new_order);
+			new_order->m_pos = m_asks[new_order->m_asset_id][new_order->m_price].size();
+			m_asks[new_order->m_asset_id][new_order->m_price].push_back(new_order);
 		}
 	}
 	return new_order;
@@ -94,12 +94,12 @@ Market::Order* Market::create_order(Order* new_order) {
 void Market::fulfill_order(Order* bid, Order* ask, c_amount quantity) {
 	if (bid->is_ask()) std::swap(bid, ask);
 	// remove items from seller inventory
-	ask->inventory_->unfreeze(ask->asset_id_, quantity);
-	ask->inventory_->remove(ask->asset_id_, quantity);
-	ask->quantity_ -= quantity;
+	ask->m_inventory->unfreeze(ask->m_asset_id, quantity);
+	ask->m_inventory->remove(ask->m_asset_id, quantity);
+	ask->m_quantity -= quantity;
 	// add items to buyer inventory
-	bid->inventory_->add(bid->asset_id_, quantity);
-	bid->quantity_ -= quantity;
+	bid->m_inventory->add(bid->m_asset_id, quantity);
+	bid->m_quantity -= quantity;
 	// TODO: transfer money from buyer to seller
 }
 
@@ -127,9 +127,9 @@ bool Market::distribute(c_amount desired, const std::vector<Order*>& orders,
 void Market::print_market_state(asset_id_t asset_id) const {
 	std::cout << "========== MARKET ==========\n";
 	std::map<c_amount, std::vector<Order*>>::const_reverse_iterator it
-		= asks_.at(asset_id).crbegin();
+		= m_asks.at(asset_id).crbegin();
 	c_amount items_offered = 0;
-	while (it != asks_.at(asset_id).crend()) {
+	while (it != m_asks.at(asset_id).crend()) {
 		std::cout << "  SELL " << asset_id;
 		for (unsigned int i = 0; i < it->second.size(); i++) {
 			items_offered += it->second[i]->quantity();
@@ -138,9 +138,9 @@ void Market::print_market_state(asset_id_t asset_id) const {
 		std::cout << " @ $" << (float)it->first / 100 << "\n";
 		it++;
 	}
-	it = bids_.at(asset_id).crbegin();
+	it = m_bids.at(asset_id).crbegin();
 	items_offered = 0;
-	while (it != bids_.at(asset_id).crend()) {
+	while (it != m_bids.at(asset_id).crend()) {
 		std::cout << "  BUY " << asset_id;
 		for (unsigned int i = 0; i < it->second.size(); i++) {
 			items_offered += it->second[i]->quantity();
@@ -157,8 +157,8 @@ void Market::print_market_state(asset_id_t asset_id) const {
 
 Market::Order::Order(const Market& market, Agent& issuer, asset_id_t asset_id,
 	c_amount price, c_amount quantity, Inventory& inventory):
-	market_(market), issuer_(issuer), asset_id_(asset_id),
-	price_(price), quantity_(quantity), inventory_(&inventory) {
+	m_market(market), m_issuer(issuer), m_asset_id(asset_id),
+	m_price(price), m_quantity(quantity), m_inventory(&inventory) {
 }
 
 Market::BuyOrder::BuyOrder(const Market& market, Agent& issuer, asset_id_t asset_id,
@@ -171,17 +171,17 @@ Market::SellOrder::SellOrder(const Market& market, Agent& issuer, asset_id_t ass
 	Order(market, issuer, asset_id, price, quantity, item_location) {
 }
 
-Market::Order::~Order() { issuer_.remove_order(*this); }
-Market::BuyOrder::~BuyOrder() { if (!is_complete()) inventory_->unreserve(asset_id_, quantity_); }
-Market::SellOrder::~SellOrder() { if (!is_complete()) inventory_->unfreeze(asset_id_, quantity_); }
+Market::Order::~Order() { m_issuer.remove_order(*this); }
+Market::BuyOrder::~BuyOrder() { if (!is_complete()) m_inventory->unreserve(m_asset_id, m_quantity); }
+Market::SellOrder::~SellOrder() { if (!is_complete()) m_inventory->unfreeze(m_asset_id, m_quantity); }
 
-Inventory& Market::Order::inventory() { return *inventory_; }
-const Inventory& Market::Order::inventory() const { return *inventory_; }
+Inventory& Market::Order::inventory() { return *m_inventory; }
+const Inventory& Market::Order::inventory() const { return *m_inventory; }
 
 void Market::BuyOrder::set_destination(Inventory* new_destination) {
-	inventory_->unreserve(asset_id_, quantity_);
-	inventory_ = new_destination;
-	inventory_->reserve(asset_id_, quantity_);
+	m_inventory->unreserve(m_asset_id, m_quantity);
+	m_inventory = new_destination;
+	m_inventory->reserve(m_asset_id, m_quantity);
 }
 
 // ================================================================================================

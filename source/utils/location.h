@@ -3,8 +3,8 @@
 
 class Location {
 public: // ========================================================================================
-	inline const std::string& name() const { return name_; }
-	inline void set_name(const std::string& new_name) { name_ = new_name; }
+	inline const std::string& name() const { return m_name; }
+	inline void set_name(const std::string& new_name) { m_name = new_name; }
 
 	Location* parent_location();
 	const Location* parent_location() const;
@@ -15,7 +15,7 @@ public: // =====================================================================
 	void remove_sublocation(Location& sublocation);
 	void clear_sublocations();
 private: // =======================================================================================
-	std::string name_;
+	std::string m_name;
 	Location* parent_location_ = nullptr;
 	std::unordered_set<Location*> sublocations_;
 }; // =============================================================================================
