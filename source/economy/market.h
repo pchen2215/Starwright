@@ -11,8 +11,6 @@ public:	// =====================================================================
 
 	// temp function
 	void print_market_state(asset_id_t asset_id) const;
-	// ============================================================================================
-	// Orders hold information about buy/sell offers
 	class Order {
 		friend class Market;
 	public:
@@ -20,15 +18,21 @@ public:	// =====================================================================
 			c_amount price, c_amount quantity, Inventory& inventory);
 		virtual ~Order() = 0;
 
-		inline asset_id_t asset_id() const { return m_asset_id; }
-		inline c_amount quantity() const { return m_quantity; }
-		inline c_amount price() const { return m_price; }
+		inline asset_id_t asset_id() const
+			{ return m_asset_id; }
+		inline c_amount quantity() const
+			{ return m_quantity; }
+		inline c_amount price() const
+			{ return m_price; }
 		Inventory& inventory();
 		const Inventory& inventory() const;
 
-		inline virtual bool is_bid() const { return false; }
-		inline virtual bool is_ask() const { return false; }
-		inline bool is_complete() const	{ return m_quantity == 0; }
+		inline virtual bool is_bid() const
+			{ return false; }
+		inline virtual bool is_ask() const
+			{ return false; }
+		inline bool is_complete() const
+			{ return m_quantity == 0; }
 	protected:
 		const Market& m_market;
 		Agent& m_issuer;
@@ -45,7 +49,8 @@ public:	// =====================================================================
 			c_amount price,	c_amount quantity, Inventory& inventory);
 		~BuyOrder();
 		
-		inline bool is_bid() const { return true; }
+		inline bool is_bid() const
+			{ return true; }
 		void set_destination(Inventory* new_destination);
 	};
 	class SellOrder: public Order {
@@ -54,10 +59,9 @@ public:	// =====================================================================
 			c_amount price, c_amount quantity, Inventory& inventory);
 		~SellOrder();
 
-		inline bool is_ask() const { return true; }
+		inline bool is_ask() const
+			{ return true; }
 	};
-	// ============================================================================================
-	// return pointer to the new order, or nullptr if it was filled immediately
 	Order* bid(Agent& issuer, asset_id_t asset_id, c_amount price,
 		c_amount quantity, Inventory& deliver_to);
 	Order* ask(Agent& issuer, asset_id_t asset_id, c_amount price,
