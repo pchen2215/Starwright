@@ -11,7 +11,7 @@ KEY
 		- Venus / Sol II
 		- Earth / Sol III [P][H 200%]
 			- Luna / Earth I
-		- Mars / Sol IV [P]
+		- Mars / Sol IV [P][H 7%]
 		- Jupiter / Sol V
 			- Io / Jupiter I
 			- Europa / Jupiter II
@@ -48,7 +48,7 @@ KEY
 	- The Pup / Sirius B
 - Ran / Epsilon Eridani system
 	- Ran
-		- Freyr / Ran 1 [P]
+		- Freyr / Ran 1 [P][H 3%]
 			- Freyja / Freyr I
 		- Tyr / Ran II [P]
 		- Aegir / Ran III
@@ -68,7 +68,7 @@ KEY
 	- Eta Persei B
 	- Sacra / Eta Persei C
 		- Sacra I
-		- Catasia / Sacra II [P][H 86%]
+		- Catasia / Sacra II [P][H 56%]
 			- Catasia I
 		- Sacra III
 		- Sacra IV

@@ -5,7 +5,8 @@
 
 class Namelist {
 public: // ========================================================================================
-	inline Namelist(): m_total_weight(0) { }
+	inline Namelist(): 
+		m_total_weight(0) { }
 	Namelist(std::ifstream& file);
 
 	inline const std::string& name() const
@@ -27,7 +28,8 @@ private: // ====================================================================
 
 class UniqueNamelist: public Namelist {
 public: // ========================================================================================
-	inline UniqueNamelist(std::ifstream& file): Namelist(file) { }
+	inline UniqueNamelist(std::ifstream& file): Namelist(file) 
+		{ }
 	inline size_t remaining_items() const
 		{ return m_weighted.size(); }
 	const std::string generate();
