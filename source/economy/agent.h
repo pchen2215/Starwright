@@ -8,11 +8,15 @@ class Agent {
 public: // ========================================================================================
 	Agent();
 
-	inline const std::string& name() const { return m_name; }
-	inline void set_name(const std::string& new_name) { m_name = new_name; }
+	inline const std::string& name() const
+		{ return m_name; }
+	inline void set_name(const std::string& new_name)
+		{ m_name = new_name; }
 
-	inline Inventory& personal_inventory() { return m_personal_inventory; }
-	inline const Inventory& personal_inventory() const { return m_personal_inventory; }
+	inline Inventory& personal_inventory()
+		{ return m_personal_inventory; }
+	inline const Inventory& personal_inventory() const
+		{ return m_personal_inventory; }
 
 	bool owns(Inventory& inventory) const;
 	void add_inventory(Inventory& new_inventory);

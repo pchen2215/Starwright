@@ -8,9 +8,12 @@ public: // =====================================================================
 	inline Namelist(): m_total_weight(0) { }
 	Namelist(std::ifstream& file);
 
-	inline const std::string& name() const { return m_name; }
-	inline size_t size() const { return m_items.size(); }
-	inline bool contains(const std::string& item) const { return m_items.contains(item); }
+	inline const std::string& name() const
+		{ return m_name; }
+	inline size_t size() const
+		{ return m_items.size(); }
+	inline bool contains(const std::string& item) const
+		{ return m_items.contains(item); }
 	virtual const std::string generate() const;
 protected: // =====================================================================================
 	uint32_t m_total_weight;
@@ -25,7 +28,8 @@ private: // ====================================================================
 class UniqueNamelist: public Namelist {
 public: // ========================================================================================
 	inline UniqueNamelist(std::ifstream& file): Namelist(file) { }
-	inline size_t remaining_items() const { return m_weighted.size(); }
+	inline size_t remaining_items() const
+		{ return m_weighted.size(); }
 	const std::string generate();
 	void disable(const std::string& item);
 	void enable(const std::string& item);
