@@ -15,15 +15,22 @@ public:
 	void create();
 	void destroy();
 
-	inline System& system(size_t id) { return *m_systems[id]; }
-	inline const System& system(size_t id) const { return *m_systems[id]; }
+	inline System& system(size_t id)
+		{ return *m_systems[id]; }
+	inline const System& system(size_t id) const
+		{ return *m_systems[id]; }
 
-	inline SystemObj& system_object(size_t id) { return *m_system_objects[id]; }
-	inline const SystemObj& system_object(size_t id) const { return *m_system_objects[id]; }
+	inline SystemObj& system_object(size_t id)
+		{ return *m_system_objects[id]; }
+	inline const SystemObj& system_object(size_t id) const
+		{ return *m_system_objects[id]; }
 
-	inline size_t num_star_systems() const { return m_galaxy.m_members.size(); }
-	inline size_t num_systems() const { return m_systems.size(); }
-	inline size_t num_system_objects() const { return m_system_objects.size(); }
+	inline size_t num_star_systems() const
+		{ return m_galaxy.m_members.size(); }
+	inline size_t num_systems() const
+		{ return m_systems.size(); }
+	inline size_t num_system_objects() const
+		{ return m_system_objects.size(); }
 
 	void advance();
 

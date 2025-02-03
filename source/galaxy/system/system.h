@@ -12,15 +12,19 @@ public: // =====================================================================
 	System(bool has_primary = false);
 	~System();
 
-	inline const Vec2& position() const { return m_barycenter; }
+	inline const Vec2& position() const
+		{ return m_barycenter; }
 
 	void advance();
 
-	Orbit* orbit() { return &m_orbit; }
+	Orbit* orbit() 
+		{ return &m_orbit; }
 
-	SystemObj* primary_body() { return m_primary; }
+	inline SystemObj* primary_body()
+		{ return m_primary; }
 
-	void add_member(System* new_member) { m_members.push_back(new_member); new_member->m_orbit.c_system = this; }
+	inline void add_member(System* new_member) 
+		{ m_members.push_back(new_member); new_member->m_orbit.c_system = this; }
 
 	Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================

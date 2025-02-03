@@ -1,4 +1,4 @@
-#ifndef SYSTEM_OBJ_H
+`#ifndef SYSTEM_OBJ_H
 #define SYSTEM_OBJ_H
 
 #include "../galaxy_obj.h"
@@ -11,7 +11,8 @@ class SystemObj: public GalaxyObj {
 	friend class Galaxy;
 	friend class System;
 public:
-	SystemObj(const System& system): m_system(system) { Galaxy::add(*this); }
+	SystemObj(const System& system): m_system(system) 
+		{ Galaxy::add(*this); }
 
 	inline Vec2 future_position(const Time& interval) const
 		{ return m_system.future_position(interval); }
