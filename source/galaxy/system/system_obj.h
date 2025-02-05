@@ -1,4 +1,4 @@
-`#ifndef SYSTEM_OBJ_H
+#ifndef SYSTEM_OBJ_H
 #define SYSTEM_OBJ_H
 
 #include "../galaxy_obj.h"
