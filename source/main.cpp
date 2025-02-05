@@ -4,7 +4,6 @@
 #include "economy/inventory.h"
 #include "economy/market.h"
 #include "galaxy/galaxy.h"
-#include "galaxy/galaxy_object.h"
 #include "utils/location.h"
 #include "utils/namelist.h"
 #include "utils/vec2.h"
@@ -13,8 +12,9 @@
 #include <fstream>
 
 int main() {
-	bool economy_testing = true;
+	bool economy_testing = false;
 	bool galaxy_testing = true;
+	bool name_gen_testing = false;
 
 	if (economy_testing) {
 		std::cout << "LOADING ASSETDATA.TXT...\n";
@@ -87,9 +87,20 @@ int main() {
 		spawner1_inventory.remove(1, 4000);
 		spawner1.print_assets();
 		spawner2.print_assets();
-	} 
+	}
 
 	if (galaxy_testing) {
+
+		std::cout << "TESTING: GALAXY GENERATION\n";
+		Galaxy test_galaxy;
+		test_galaxy.create();
+		std::cout << "STRESS TESTING: GALAXY ORBITS\n";
+		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
+			test_galaxy.advance();
+		}
+	}
+
+	if (name_gen_testing) {
 		std::cout << "TESTING: STANDARD NAMELIST\n";
 		std::ifstream input("../../../resources/namelists/namelist.txt");
 		Namelist test_namelist(input);
@@ -97,7 +108,7 @@ int main() {
 		for (int i = 0; i < 1000000; i++) {
 			name_freq[test_namelist.generate()]++;
 		}
-		for (std::pair<std::string, int> elem: name_freq) {
+		for (std::pair<std::string, int> elem : name_freq) {
 			std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
 		}
 		name_freq.clear();
@@ -111,14 +122,6 @@ int main() {
 		}
 		for (std::pair<std::string, int> elem : name_freq) {
 			std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
-		}
-
-		std::cout << "TESTING: GALAXY GENERATION\n";
-		Galaxy test_galaxy;
-		test_galaxy.create();
-		std::cout << "STRESS TESTING: GALAXY ORBITS\n";
-		for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
-			test_galaxy.advance();
 		}
 	}
 	return 0;
