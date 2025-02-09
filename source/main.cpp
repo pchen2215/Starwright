@@ -89,25 +89,6 @@ int main() {
     }
 
     if (galaxy_testing) {
-        std::cout << "MINOR GALAXY ORBITAL TEST\n";
-        System* test_star = new System(false);
-        System* test_planet = new System(true);
-        test_star->add_member(test_planet);
-        test_planet->orbit()->set_radius(100000.0);
-        test_planet->orbit()->set_speed(0.001);
-        System* test_moon = new System(true);
-        test_planet->add_member(test_moon);
-        test_moon->orbit()->set_radius(2000.0);
-        test_moon->orbit()->set_speed(0.1);
-        std::ofstream ostr("../../../resources/orbitdata.txt");
-        ostr << test_star->position().x << ", " << test_star->position().y << "\n";
-        for (int i = 0; i < 400; i++) {
-            ostr << test_planet->position().x << ", " << test_planet->position().y << "\n";
-            ostr << test_moon->position().x << ", " << test_moon->position().y << "\n";
-            test_planet->advance();
-        }
-        ostr.close();
-
         std::cout << "TESTING: GALAXY GENERATION\n";
         Galaxy test_galaxy;
         test_galaxy.create();

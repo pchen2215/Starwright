@@ -21,8 +21,6 @@ public: // =====================================================================
     SystemObj* primary_body();
 
     void add_member(System* new_member);
-
-    Vec2 future_position(const Time& interval) const;
 private: // =======================================================================================
     size_t m_id;
     SystemObj* const m_primary;

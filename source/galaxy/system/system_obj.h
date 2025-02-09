@@ -12,8 +12,6 @@ class SystemObj: public GalaxyObj {
     friend class System;
 public:
     SystemObj(const System& system);
-
-    Vec2 future_position(const Time& interval) const;
 private:
     const System& m_system;
     size_t m_id;
