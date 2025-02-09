@@ -8,17 +8,15 @@
 class System;
 
 class SystemObj: public GalaxyObj {
-	friend class Galaxy;
-	friend class System;
+    friend class Galaxy;
+    friend class System;
 public:
-	SystemObj(const System& system): m_system(system) 
-		{ Galaxy::add(*this); }
+    SystemObj(const System& system);
 
-	inline Vec2 future_position(const Time& interval) const
-		{ return m_system.future_position(interval); }
+    Vec2 future_position(const Time& interval) const;
 private:
-	const System& m_system;
-	size_t m_id;
+    const System& m_system;
+    size_t m_id;
 };
 
 #endif

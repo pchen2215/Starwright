@@ -44,6 +44,30 @@ void Galaxy::destroy() {
     m_galaxy.m_members.clear();
 }
 
+System& Galaxy::system(size_t id) {
+    return *m_systems[id];
+}
+const System& Galaxy::system(size_t id) const {
+    return *m_systems[id];
+}
+
+SystemObj& Galaxy::system_object(size_t id) {
+    return *m_system_objects[id];
+}
+const SystemObj& Galaxy::system_object(size_t id) const {
+    return *m_system_objects[id];
+}
+
+size_t Galaxy::num_star_systems() const {
+    return m_galaxy.m_members.size();
+}
+size_t Galaxy::num_systems() const {
+    return m_systems.size();
+}
+size_t Galaxy::num_system_objects() const {
+    return m_system_objects.size();
+}
+
 void Galaxy::advance() {
     size_t work_per_thread[ORBITAL_CALC_THREADS + 1] = { };
     size_t work_allocated = 0;

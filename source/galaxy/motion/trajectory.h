@@ -8,18 +8,14 @@ class GalaxyObj;
 
 class Trajectory {
 public: // ========================================================================================
-	inline Trajectory(const GalaxyObj& object):
-		c_object(object), m_speed(0.0) { }
+    Trajectory(const GalaxyObj& object);
 
-	inline void set_speed(double speed)
-		{ m_speed = speed; }
-	inline virtual Vec2 advance()
-		{ return Vec2(); }
-	inline virtual Vec2 future_pos(const Time& interval)
-		{ return Vec2(); }
+    void set_speed(double speed);
+    virtual Vec2 advance();
+    virtual Vec2 future_pos(const Time& interval);
 protected: // =====================================================================================
-	const GalaxyObj& c_object; // object undertaking the motion
-	double m_speed; // distance traveled per advancement interval
+    const GalaxyObj& c_object; // object undertaking the motion
+    double m_speed; // distance traveled per advancement interval
 }; // =============================================================================================
 
 #endif

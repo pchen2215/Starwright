@@ -9,16 +9,15 @@
  * stars, planets, and ships/space stations.
  */
 class GalaxyObj {
-	friend class Galaxy;
+    friend class Galaxy;
 public: // ========================================================================================
-	inline virtual const Vec2& position() const
-		{ return m_position; }
-	virtual void advance()
-		{ }
-	virtual Vec2 future_position(const Time& interval)
-		{ return Vec2(); }
+    GalaxyObj();
+
+    const Vec2& position() const;
+    virtual void advance();
+    virtual Vec2 future_position(const Time& interval);
 protected:
-	Vec2 m_position;
+    Vec2 m_position;
 }; // =============================================================================================
 
 #endif
