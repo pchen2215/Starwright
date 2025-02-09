@@ -22,17 +22,16 @@ int main() {
 		AssetData().load(file);
 		AssetData().debug_print();
 
-		Location location;
-		Market market(location);
-		Agent spawner1, spawner2;
-		spawner1.set_name("SPAWNER 1");
-		spawner2.set_name("SPAWNER 2");
-		Inventory spawner1_inventory, spawner2_inventory;
-		spawner1_inventory.set_max_capacity(100000);
-		spawner2_inventory.set_max_capacity(200000);
-		spawner1.add_inventory(spawner1_inventory);
-		spawner2.add_inventory(spawner2_inventory);
-		Market::Order* new_order = nullptr;
+        Location location;
+        Market market(location);
+        Agent spawner1("SPAWNER 1");
+        Agent spawner2("SPAWNER 2");
+        Inventory spawner1_inventory, spawner2_inventory;
+        spawner1_inventory.set_max_capacity(100000);
+        spawner2_inventory.set_max_capacity(200000);
+        spawner1.add_inventory(spawner1_inventory);
+        spawner2.add_inventory(spawner2_inventory);
+        Market::Order* new_order = nullptr;
 
 		spawner1.print_assets();
 		spawner2.print_assets();
