@@ -1,30 +1,39 @@
 #ifndef GALAXY_H
 #define GALAXY_H
 
-#include "galaxy_object.h"
+#include "system/system.h"
+
 #include "../utils/time.h"
+
+class GalaxyObj;
 
 /**
  * @brief Static container for managing all GalaxyObjects in the simulation
  */
 class Galaxy {
 public:
-	void create();
-	void clear();
+    void create();
+    void destroy();
 
-	GalaxyObject& origin();
-	const GalaxyObject& origin() const;
-	bool has_object(const GalaxyObject& gal_obj) const;
-	size_t num_objects() const;
+    System& system(size_t id);
+    const System& system(size_t id) const;
 
-	void advance();
+    SystemObj& system_object(size_t id);
+    const SystemObj& system_object(size_t id) const;
 
-	void add_object(GalaxyObject& new_gal_obj);
-	void remove_object(const GalaxyObject& gal_obj);
+    size_t num_star_systems() const;
+    size_t num_systems() const;
+    size_t num_system_objects() const;
+
+    void advance();
+
+    static void add(System& new_system);
+    static void add(SystemObj& new_system_obj);
 private:
-	static GalaxyObject origin_;
-	static std::vector<GalaxyObject*> galaxy_objects_;
-	void threaded_advance(size_t begin, size_t end);
+    static System m_galaxy;
+    static std::vector<System*> m_systems;
+    static std::vector<SystemObj*> m_system_objects;
+    void threaded_advance(size_t begin, size_t end);
 };
 
 #endif

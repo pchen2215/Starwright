@@ -3,7 +3,7 @@ GALAXY LOCATIONS
 
 KEY
 	[P] - Significant permanent population as of 2500 AD
-	[H] - Habitable
+	[H] - Habitability
 
 - Sol system
 	- Sol
@@ -11,7 +11,7 @@ KEY
 		- Venus / Sol II
 		- Earth / Sol III [P][H 200%]
 			- Luna / Earth I
-		- Mars / Sol IV [P]
+		- Mars / Sol IV [P][H 7%]
 		- Jupiter / Sol V
 			- Io / Jupiter I
 			- Europa / Jupiter II
@@ -48,7 +48,7 @@ KEY
 	- The Pup / Sirius B
 - Ran / Epsilon Eridani system
 	- Ran
-		- Freyr / Ran 1 [P]
+		- Freyr / Ran I [P][H 3%]
 			- Freyja / Freyr I
 		- Tyr / Ran II [P]
 		- Aegir / Ran III
@@ -56,7 +56,7 @@ KEY
 			- Unnor / Aegir II
 			- Hronn / Aegir III
 			- Drofn / Aegir IV
-			- Hefring / Aegie V
+			- Hefring / Aegir V
 		- Gillingr / Ran IV
 - Procyon / Alpha Canis Minoris system
 	- Procyon A
@@ -68,7 +68,7 @@ KEY
 	- Eta Persei B
 	- Sacra / Eta Persei C
 		- Sacra I
-		- Catasia / Sacra II [P][H 86%]
+		- Catasia / Sacra II [P][H 56%]
 			- Catasia I
 		- Sacra III
 		- Sacra IV
@@ -85,7 +85,11 @@ KEY
 			- Guidestar IIIa
 		- Guidestar IV
 		- Guidestar V
-		- Takodia / Guidestar VI [P][H 93%]
+		- Takodia / Guidestar VI [P][H 117%]
+		First successful terraforming project, which created a breatheable nitrogen-
+		oxygen atmosphere, liquid surface oceans, and a global mean surface temperature
+		of 13 degrees celsius. Home to around 4 billion people, it is considered one
+		of the primary worlds in the human interstellar civilization.
 			- Natalion / Takodia I
 			- Catalina / Takodia II
 		- Guidestar VII
@@ -100,12 +104,14 @@ KEY
 		- Cebalrai I
 		- Cebalrai II
 		- Forsera / Cebalrai III [P]
+		- Cebalrai IV
+		- Cebalrai V
 - Soresi system
 	- Soresi
 		- Esserenki / Soresi I
 		- Prestina / Soresi II
 			- Prestina I
-			- Navia / Prestina II [P]
+			- Navia / Prestina II [P][H 3%]
 			- Prestina III
 			- Prestina IV
 - Loveage system
@@ -122,7 +128,22 @@ KEY
 		- Loveage B V
 		- Loveage B VI
 		- Loveage B VII
-			- Triton / Neptune I
+- Travail system
+	- Travail
+		- Travail I
+		- Travail II
+		- Pallay / Travail III [P][H 103%]
+			- Pallay I
+		- Pallay IV
+		- Pallay V
+		- Pallay VI
+- Bravain system
+	- Bravain A
+	- Bravain B
+		- Bravain B I
+		- Bravain B II
+		- Bravain B III
+		- Ellayde / Bravain B IV [P][H 24%]
 
 ===================================================================================================
 RIGHT-CLICK MENU

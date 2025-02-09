@@ -4,7 +4,6 @@
 #include "economy/inventory.h"
 #include "economy/market.h"
 #include "galaxy/galaxy.h"
-#include "galaxy/galaxy_object.h"
 #include "utils/location.h"
 #include "utils/namelist.h"
 #include "utils/vec2.h"
@@ -13,8 +12,9 @@
 #include <fstream>
 
 int main() {
-    bool economy_testing = true;
+    bool economy_testing = false;
     bool galaxy_testing = true;
+    bool name_gen_testing = false;
 
     if (economy_testing) {
         std::cout << "LOADING ASSETDATA.TXT...\n";
@@ -89,6 +89,36 @@ int main() {
     }
 
     if (galaxy_testing) {
+        std::cout << "MINOR GALAXY ORBITAL TEST\n";
+        System* test_star = new System(false);
+        System* test_planet = new System(true);
+        test_star->add_member(test_planet);
+        test_planet->orbit()->set_radius(100000.0);
+        test_planet->orbit()->set_speed(0.001);
+        System* test_moon = new System(true);
+        test_planet->add_member(test_moon);
+        test_moon->orbit()->set_radius(2000.0);
+        test_moon->orbit()->set_speed(0.1);
+        std::ofstream ostr("../../../resources/orbitdata.txt");
+        ostr << test_star->position().x << ", " << test_star->position().y << "\n";
+        for (int i = 0; i < 400; i++) {
+            ostr << test_planet->position().x << ", " << test_planet->position().y << "\n";
+            ostr << test_moon->position().x << ", " << test_moon->position().y << "\n";
+            test_planet->advance();
+        }
+        ostr.close();
+
+        std::cout << "TESTING: GALAXY GENERATION\n";
+        Galaxy test_galaxy;
+        test_galaxy.create();
+        std::cout << "made " << test_galaxy.num_star_systems() << " star systems, " << test_galaxy.num_systems() << " total systems, and " << test_galaxy.num_system_objects() << " system objects.\n";
+        std::cout << "STRESS TESTING: GALAXY ORBITS\n";
+        for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
+            test_galaxy.advance();
+        }
+    }
+
+    if (name_gen_testing) {
         std::cout << "TESTING: STANDARD NAMELIST\n";
         std::ifstream input("../../../resources/namelists/namelist.txt");
         Namelist test_namelist(input);
@@ -110,14 +140,6 @@ int main() {
         }
         for (std::pair<std::string, int> elem : name_freq) {
             std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
-        }
-
-        std::cout << "TESTING: GALAXY GENERATION\n";
-        Galaxy test_galaxy;
-        test_galaxy.create();
-        std::cout << "STRESS TESTING: GALAXY ORBITS\n";
-        for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
-            test_galaxy.advance();
         }
     }
     return 0;
