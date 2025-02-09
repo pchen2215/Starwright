@@ -4,21 +4,16 @@
 class Asset {
 	friend class AssetData;
 public:
-	Asset(const std::string& name = "NULL ASSET", 
-		const std::string& description = "NULL ASSET", c_amount volume = 0):
-		m_id(0), m_name(name), m_description(description), m_volume(volume) { }
+	Asset(const std::string& name = "NULL ASSET",
+		  const std::string& description = "NULL ASSET",
+		  c_amount volume = 0);
 
-	inline const std::string& name() const
-		{ return m_name; }
-	inline const std::string& description() const
-		{ return m_description; }
-	inline c_amount volume() const
-		{ return m_volume; }
-	inline bool has_tag(const std::string& tag) const
-		{ return m_tags.contains(tag); }
+	const std::string& name() const;
+	const std::string& description() const;
+	c_amount volume() const;
+	bool has_tag(const std::string& tag) const;
 
-	inline void add_tag(const std::string& new_tag)
-		{ m_tags.insert(new_tag); }
+	void add_tag(const std::string& new_tag);
 private:
 	asset_id_t m_id;
 	std::string m_name;
