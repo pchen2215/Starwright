@@ -3,7 +3,7 @@
 // ================================================================================================
 // CLASS LOCATION DEFINITION
 
-Location::Location(const std::string& name = "NULL LOCATION"):
+Location::Location(const std::string& name):
     m_name(name), parent_location_(nullptr) { }
 
 const std::string& Location::name() const {
