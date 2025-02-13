@@ -7,9 +7,6 @@
 
 class GalaxyObj;
 
-/**
- * @brief Static container for managing all GalaxyObjects in the simulation
- */
 class Galaxy {
 public:
     void create();

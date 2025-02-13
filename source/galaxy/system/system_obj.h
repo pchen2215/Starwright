@@ -3,7 +3,7 @@
 
 #include "../galaxy_obj.h"
 #include "../../utils/vec2.h"
-#include "galaxy/galaxy.h"
+#include "../galaxy.h"
 
 class System;
 
