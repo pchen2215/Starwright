@@ -2,7 +2,7 @@
 GALAXY LOCATIONS
 
 KEY
-	[P] - Significant permanent population as of 2500 AD
+	[P] - Significant permanent population as of 2600 AD
 	[H] - Habitability
 
 - Sol system
