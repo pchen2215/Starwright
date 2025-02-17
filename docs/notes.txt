@@ -177,8 +177,15 @@ KEY
 - Chang'e system
 	- Chang'e
 - Nezha system
-	- Nezha A
-	- Nezha B
+	- Nezha
+		- Nezha I
+		- Nezha II
+		- Nezha III
+		- Eyan / Nezha IV [P][H 0-25%]
+		Though it orbits far from its host star Nezha, Eyan is nonetheless among the more
+		habitable exoplanets discovered during humanity's initial expansion throughout the
+		stars. 
+		- Nezha V (Gas Giant)
 
 ===================================================================================================
 RIGHT-CLICK MENU
