@@ -1,127 +1,189 @@
-#include "economy/agent.h"
-#include "economy/asset/asset.h"
-#include "economy/asset/asset_data.h"
-#include "economy/inventory.h"
-#include "economy/market.h"
-#include "galaxy/galaxy.h"
-#include "utils/location.h"
-#include "utils/namelist.h"
-#include "utils/vec2.h"
+#include <SDL3/SDL.h>
 
-#include <stdlib.h>
-#include <fstream>
+#define C 1079252848.8
+#define HOURS_PER_SECOND 6
+#define SCALING_FACTOR 0.0000001
+#define MOVEMENT_INTERVAL 1.0 // in hours
+#define WINDOW_X 1900
+#define WINDOW_Y 980
+#define NUM_SHIPS 7 * 2
+
+
+#define CIRCLE_TRIANGLES 64
+void SDL_DrawCircle(SDL_Renderer* renderer, float center_x, float center_y, float radius, SDL_Color color, bool filled = false) {
+    std::pair<float, float> center(center_x, center_y);
+    float current_angle = 0.0f;
+    for (int i = 0; i < CIRCLE_TRIANGLES; i++) {
+        std::pair<float, float> p1(center);
+        std::pair<float, float> p2(center);
+
+        p1.first += radius * cos(i * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
+        p1.second += radius * sin(i * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
+        p2.first += radius * cos((i + 1) * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
+        p2.second += radius * sin((i + 1) * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
+        SDL_RenderLine(renderer, p1.first, p1.second, p2.first, p2.second);
+    }
+}
+
+
+/*
+f(0) = rcos(0), rsin(0);
+
+
+
+*/
 
 int main() {
-    bool economy_testing = false;
-    bool galaxy_testing = true;
-    bool name_gen_testing = false;
-
-    if (economy_testing) {
-        std::cout << "LOADING ASSETDATA.TXT...\n";
-        std::ifstream file("../../../resources/assetdata.txt");
-        AssetData().load(file);
-        AssetData().debug_print();
-
-        Location location;
-        Market market(location);
-        Agent spawner1("SPAWNER 1");
-        Agent spawner2("SPAWNER 2");
-        Inventory spawner1_inventory, spawner2_inventory;
-        spawner1_inventory.set_max_capacity(100000);
-        spawner2_inventory.set_max_capacity(200000);
-        spawner1.add_inventory(spawner1_inventory);
-        spawner2.add_inventory(spawner2_inventory);
-        Market::Order* new_order = nullptr;
-
-        spawner1.print_assets();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "GIVING GRAIN x5000 TO SPAWNER 2...\n";
-        spawner2_inventory.direct_add(1, 5000);
-        spawner1.print_assets();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "SPAWNER 2 CREATING SELL ORDER FOR GRAIN x5000 @ $0.05...\n";
-        new_order = market.ask(spawner2, 1, 5, 5000, spawner2_inventory);
-        if (new_order != nullptr) spawner2.add_order(*new_order);
-        market.print_market_state(1);
-        spawner1.print_assets();
-        spawner2.print_assets();
-        spawner2.print_orders();
-        std::cout << "\n";
-
-        std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
-        spawner1_inventory.direct_add(1, 5000);
-        spawner1.print_assets();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "SPAWNER 1 CREATING BUY ORDER FOR GRAIN x7000 @ $0.05...\n";
-        new_order = market.bid(spawner1, 1, 5, 7000, spawner1_inventory);
-        if (new_order != nullptr) spawner1.add_order(*new_order);
-        market.print_market_state(1);
-        spawner1.print_assets();
-        spawner1.print_orders();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "GIVING GRAIN x5000 TO SPAWNER 1...\n";
-        spawner1_inventory.direct_add(1, 5000);
-        spawner1.print_assets();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "SPAWNER 1 CREATING SELL ORDER FOR GRAIN x4000 @ $0.05...\n";
-        new_order = market.ask(spawner1, 1, 5, 4000, spawner1_inventory);
-        if (new_order != nullptr) spawner1.add_order(*new_order);
-        market.print_market_state(1);
-        spawner1.print_assets();
-        spawner1.print_orders();
-        spawner2.print_assets();
-        std::cout << "\n";
-
-        std::cout << "TAKING GRAIN x4000 FROM SPAWNER 1...\n";
-        spawner1_inventory.remove(1, 4000);
-        spawner1.print_assets();
-        spawner2.print_assets();
+    srand('T' + 'H' + 'E' + 'D' + 'E' + 'M' + 'O');
+    enum Planet {
+        MERCURY, VENUS, EARTH, MARS,
+        JUPITER, SATURN, URANUS, NEPTUNE
+    };
+    std::pair<long double, long double> pos[8];
+    long double speed[8];
+    long double angular[8];
+    for (int i = 0; i < 8; i++) {
+        angular[i] = (rand() % 3600) / 10.0;
     }
+    long double radius[8];
 
-    if (galaxy_testing) {
-        std::cout << "TESTING: GALAXY GENERATION\n";
-        Galaxy test_galaxy;
-        test_galaxy.create();
-        std::cout << "made " << test_galaxy.num_star_systems() << " star systems, " << test_galaxy.num_systems() << " total systems, and " << test_galaxy.num_system_objects() << " system objects.\n";
-        std::cout << "STRESS TESTING: GALAXY ORBITS\n";
-        for (int i = 0; i < 1440 / MINUTES_PER_ORBIT_ADVANCE; i++) {
-            test_galaxy.advance();
-        }
-    }
+    speed[MERCURY] = -0.00297 * MOVEMENT_INTERVAL;
+    radius[MERCURY] = 57900000.0 * SCALING_FACTOR;
 
-    if (name_gen_testing) {
-        std::cout << "TESTING: STANDARD NAMELIST\n";
-        std::ifstream input("../../../resources/namelists/namelist.txt");
-        Namelist test_namelist(input);
-        std::unordered_map<std::string, int> name_freq;
-        for (int i = 0; i < 1000000; i++) {
-            name_freq[test_namelist.generate()]++;
-        }
-        for (std::pair<std::string, int> elem : name_freq) {
-            std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
-        }
-        name_freq.clear();
-        std::cout << "TESTING: UNIQUE NAMELIST\n";
-        std::ifstream input2("../../../resources/namelists/namelist.txt");
-        UniqueNamelist test_namelist2(input2);
-        for (int i = 0; i < 1000000; i++) {
-            std::string name = test_namelist2.generate();
-            name_freq[name]++;
-            test_namelist2.enable(name);
-        }
-        for (std::pair<std::string, int> elem : name_freq) {
-            std::cout << "name " << elem.first << " appeared " << elem.second / 10000.0 << "% of times\n";
-        }
+    speed[VENUS] = -0.00116 * MOVEMENT_INTERVAL;
+    radius[VENUS] = 108000000.0 * SCALING_FACTOR;
+
+    speed[EARTH] = -0.000717 * MOVEMENT_INTERVAL;
+    radius[EARTH] = 147830000.0 * SCALING_FACTOR;
+
+    speed[MARS] = -0.000381 * MOVEMENT_INTERVAL;
+    radius[MARS] = 206000000.0 * SCALING_FACTOR;
+
+    speed[JUPITER] = -0.0000604 * MOVEMENT_INTERVAL;
+    radius[JUPITER] = 778000000.0 * SCALING_FACTOR;
+
+    speed[SATURN] = -0.0000243 * MOVEMENT_INTERVAL;
+    radius[SATURN] = 1400000000.0 * SCALING_FACTOR;
+
+    speed[URANUS] = -0.00000853 * MOVEMENT_INTERVAL;
+    radius[URANUS] = 2900000000.0 * SCALING_FACTOR;
+
+    speed[NEPTUNE] = -0.00000434 * MOVEMENT_INTERVAL;
+    radius[NEPTUNE] = 4500000000.0 * SCALING_FACTOR;
+
+    std::pair<long double, long double> center(WINDOW_X / 2, WINDOW_Y / 2);
+
+    srand(time(0));
+    std::pair<long double, long double> ship_pos[NUM_SHIPS];
+    Planet origin[NUM_SHIPS];
+    for (int i = 0; i < NUM_SHIPS; i++) {
+        origin[i] = EARTH;
     }
+    Planet destination[NUM_SHIPS];
+    int hours_waited[NUM_SHIPS] = { 0 };
+    int hours_to_wait[NUM_SHIPS];
+    for (int i = 0; i < NUM_SHIPS - 7; i++) {
+        destination[i] = (Planet)(rand() % 8);
+        hours_to_wait[i] = (rand() % (24 * 10)) + 24;
+    }
+    int planet = MERCURY;
+    for (int i = NUM_SHIPS - 7; i < NUM_SHIPS; i++) {
+        if (planet < EARTH) {
+            destination[i] = (Planet)planet;
+        } else destination[i] = (Planet)(planet + 1);
+        planet++;
+        hours_to_wait[i] = 24;
+    }
+    long double ship_speed = C * 0.05 * MOVEMENT_INTERVAL * SCALING_FACTOR;
+
+    if (SDL_Init(SDL_INIT_VIDEO)) {
+        SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1900, 1000, SDL_WINDOW_RESIZABLE);
+        SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
+
+        // Main game loop
+        SDL_Event e;
+        bool quit = false;
+        while (!quit) {
+            while (SDL_PollEvent(&e)) {
+                //If event is quit type
+                if (e.type == SDL_EVENT_QUIT) {
+                    //End the main loop
+                    quit = true;
+                }
+            }
+
+            SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
+            SDL_RenderClear(renderer);
+
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_DrawCircle(renderer, 500, 500, 10, SDL_Color(255, 255, 255, 255));
+
+            /*
+            for (int i = 0; i < 8; i++) {
+                DrawCircleLines(center.first, center.second, radius[i], Color(255, 255, 255, 50));
+                angular[i] += speed[i];
+                pos[i].first = radius[i] * cos(angular[i]) + center.first;
+                pos[i].second = radius[i] * sin(angular[i]) + center.second;
+            }
+
+            for (int i = 0; i < NUM_SHIPS; i++) {
+                if (hours_waited[i] < hours_to_wait[i]) {
+                    ship_pos[i] = pos[origin[i]];
+                    hours_waited[i]++;
+                } else {
+                    if (sqrtf((pow(pos[destination[i]].first - ship_pos[i].first, 2) + pow(pos[destination[i]].second - ship_pos[i].second, 2))) <= ship_speed) {
+                        ship_pos[i] = pos[destination[i]];
+                    } else {
+                        double angle_to_center = atan2((pos[destination[i]].second - ship_pos[i].second), (pos[destination[i]].first - ship_pos[i].first));
+                        ship_pos[i].first += ship_speed * cos(angle_to_center);
+                        ship_pos[i].second += ship_speed * sin(angle_to_center);
+                    }
+                    if (pos[destination[i]].first == ship_pos[i].first && pos[destination[i]].second == ship_pos[i].second) {
+                        hours_waited[i] = 0;
+                        if (i < NUM_SHIPS - 7) {
+                            origin[i] = destination[i];
+                            destination[i] = (Planet)(rand() % 8);
+                            hours_to_wait[i] = (rand() % 72) + 24;
+                        } else std::swap(origin[i], destination[i]);
+                    }
+                }
+            }
+
+            DrawCircle(center.first, center.second, 5, Color(255, 255, 255, 255));
+
+            DrawCircle(pos[MERCURY].first, pos[MERCURY].second, 1, Color(255, 255, 255, 255));
+            // DrawText("Mercury", pos[MERCURY].first, pos[MERCURY].second, 5, DARKBLUE);
+
+            DrawCircle(pos[VENUS].first, pos[VENUS].second, 1, Color(255, 255, 255, 255));
+            // DrawText("Venus", pos[VENUS].first, pos[VENUS].second, 5, DARKBLUE);
+
+            DrawCircle(pos[EARTH].first, pos[EARTH].second, 1, Color(255, 255, 255, 255));
+            // DrawText("Earth", pos[EARTH].first, pos[EARTH].second, 5, DARKBLUE);
+
+            DrawCircle(pos[MARS].first, pos[MARS].second, 1, Color(255, 255, 255, 255));
+            // DrawText("Mars", pos[MARS].first, pos[MARS].second, 2, DARKBLUE);
+
+            DrawCircle(pos[JUPITER].first, pos[JUPITER].second, 2, Color(255, 255, 255, 255));
+            // DrawText("Jupiter", pos[JUPITER].first, pos[JUPITER].second, 5, DARKBLUE);
+
+            DrawCircle(pos[SATURN].first, pos[SATURN].second, 2, Color(255, 255, 255, 255));
+            // DrawText("Saturn", pos[SATURN].first, pos[SATURN].second, 5, DARKBLUE);
+
+            DrawCircle(pos[URANUS].first, pos[URANUS].second, 2, Color(255, 255, 255, 255));
+            // DrawText("Uranus", pos[URANUS].first, pos[URANUS].second, 5, DARKBLUE);
+
+            DrawCircle(pos[NEPTUNE].first, pos[NEPTUNE].second, 2, Color(255, 255, 255, 255));
+            // DrawText("Neptune", pos[NEPTUNE].first, pos[NEPTUNE].second, 5, DARKBLUE);
+
+            for (int i = 0; i < NUM_SHIPS; i++) {
+                DrawCircle(ship_pos[i].first, ship_pos[i].second, 1, RED);
+            }
+            */
+
+            SDL_RenderPresent(renderer);
+
+
+        }
+    } else return 1;
     return 0;
 }
