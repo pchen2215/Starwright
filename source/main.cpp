@@ -100,7 +100,7 @@ int main() {
         planet++;
         hours_to_wait[i] = 24;
     }
-    long double ship_speed = C * 0.001 * MOVEMENT_INTERVAL * SCALING_FACTOR;
+    long double ship_speed = C * 0.01 * MOVEMENT_INTERVAL * SCALING_FACTOR;
 
     if (SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", WINDOW_X, WINDOW_Y, SDL_WINDOW_RESIZABLE);
@@ -108,7 +108,6 @@ int main() {
         // Main game loop
         SDL_Event e;
         bool quit = false;
-        int count = 0;
         while (!quit) {
             while (SDL_PollEvent(&e)) {
                 //If event is quit type
@@ -196,9 +195,6 @@ int main() {
             }
 
             SDL_RenderPresent(renderer);
-            if (count++ == 10000) {
-                quit = true;
-            }
         }
     } else return 1;
     return 0;
