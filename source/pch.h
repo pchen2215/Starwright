@@ -13,6 +13,7 @@
 
 #include <iostream>
 
+#include <algorithm>
 #include <utility>
 #include <cmath>
 #include <numbers>

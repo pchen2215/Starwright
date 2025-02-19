@@ -1,37 +1,43 @@
 #include <SDL3/SDL.h>
 
 #define C 1079252848.8
-#define HOURS_PER_SECOND 6
-#define SCALING_FACTOR 0.0000001
-#define MOVEMENT_INTERVAL 1.0 // in hours
-#define WINDOW_X 1900
-#define WINDOW_Y 980
-#define NUM_SHIPS 7 * 2
+#define SCALING_FACTOR 0.000000115
+#define MOVEMENT_INTERVAL (1.0 / 12.0) // in hours
+#define WINDOW_X 1920
+#define WINDOW_Y 1080
+#define NUM_SHIPS (7)
 
+void SDL_DrawCircle(SDL_Renderer* renderer, float center_x, float center_y, float radius, bool filled = false) {
+    // Set draw color
+    SDL_FColor rcolor;
+    SDL_GetRenderDrawColorFloat(renderer, &rcolor.r, &rcolor.g, &rcolor.b, &rcolor.a);
 
-#define CIRCLE_TRIANGLES 64
-void SDL_DrawCircle(SDL_Renderer* renderer, float center_x, float center_y, float radius, SDL_Color color, bool filled = false) {
-    std::pair<float, float> center(center_x, center_y);
+    // Decide number of triangles to draw
+    #define PX_PER_LINE_SEGMENT 10
+    int num_triangles = ceil(2 * std::numbers::pi / asin(PX_PER_LINE_SEGMENT / (2 * radius)));
+    num_triangles = std::clamp(num_triangles, 16, 144);
+
+    // Prepare to draw triangles
+    SDL_Vertex vertices[3];
+    vertices[0].position = vertices[1].position = vertices[2].position = { center_x, center_y };
+    vertices[1].position.x += radius;
+    vertices[0].color = vertices[1].color = vertices[2].color
+        = { rcolor.r, rcolor.g, rcolor.b, rcolor.a };
+
+    // Draw triangles
     float current_angle = 0.0f;
-    for (int i = 0; i < CIRCLE_TRIANGLES; i++) {
-        std::pair<float, float> p1(center);
-        std::pair<float, float> p2(center);
-
-        p1.first += radius * cos(i * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
-        p1.second += radius * sin(i * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
-        p2.first += radius * cos((i + 1) * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
-        p2.second += radius * sin((i + 1) * (2 * std::numbers::pi / CIRCLE_TRIANGLES));
-        SDL_RenderLine(renderer, p1.first, p1.second, p2.first, p2.second);
+    for (int i = 0; i < num_triangles; i++) {
+        // Calculate vertex
+        int v = i % 2;
+        current_angle += 2 * std::numbers::pi / num_triangles;
+        vertices[v].position.x = center_x + radius * cos(current_angle);
+        vertices[v].position.y = center_y + radius * sin(current_angle);
+        if (filled) {
+            SDL_RenderGeometry(renderer, nullptr, vertices, 3, nullptr, 0);
+        } else SDL_RenderLine(renderer, vertices[0].position.x, vertices[0].position.y,
+                              vertices[1].position.x, vertices[1].position.y);
     }
 }
-
-
-/*
-f(0) = rcos(0), rsin(0);
-
-
-
-*/
 
 int main() {
     srand('T' + 'H' + 'E' + 'D' + 'E' + 'M' + 'O');
@@ -94,15 +100,15 @@ int main() {
         planet++;
         hours_to_wait[i] = 24;
     }
-    long double ship_speed = C * 0.05 * MOVEMENT_INTERVAL * SCALING_FACTOR;
+    long double ship_speed = C * 0.001 * MOVEMENT_INTERVAL * SCALING_FACTOR;
 
     if (SDL_Init(SDL_INIT_VIDEO)) {
-        SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1900, 1000, SDL_WINDOW_RESIZABLE);
+        SDL_Window* main_window = SDL_CreateWindow("Hello World!", WINDOW_X, WINDOW_Y, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
-
         // Main game loop
         SDL_Event e;
         bool quit = false;
+        int count = 0;
         while (!quit) {
             while (SDL_PollEvent(&e)) {
                 //If event is quit type
@@ -111,21 +117,27 @@ int main() {
                     quit = true;
                 }
             }
+            int window_x, window_y;
+            int* pt1 = &window_x;
+            int* pt2 = &window_y;
+            SDL_GetWindowSizeInPixels(main_window, pt1, pt2);
+            center.first = window_x / 2.0;
+            center.second = window_y / 2.0;
 
             SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
             SDL_RenderClear(renderer);
 
-            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            SDL_DrawCircle(renderer, 500, 500, 10, SDL_Color(255, 255, 255, 255));
-
-            /*
             for (int i = 0; i < 8; i++) {
-                DrawCircleLines(center.first, center.second, radius[i], Color(255, 255, 255, 50));
+                // Draw orbital paths
+                SDL_SetRenderDrawColor(renderer, 50, 50, 50, 255);
+                SDL_DrawCircle(renderer, center.first, center.second, radius[i]);
+                // Calculate planet positions
                 angular[i] += speed[i];
                 pos[i].first = radius[i] * cos(angular[i]) + center.first;
                 pos[i].second = radius[i] * sin(angular[i]) + center.second;
             }
 
+            // Calculate ship movement
             for (int i = 0; i < NUM_SHIPS; i++) {
                 if (hours_waited[i] < hours_to_wait[i]) {
                     ship_pos[i] = pos[origin[i]];
@@ -149,40 +161,44 @@ int main() {
                 }
             }
 
-            DrawCircle(center.first, center.second, 5, Color(255, 255, 255, 255));
+            // Draw system bodies
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_DrawCircle(renderer, center.first, center.second, 5, true);
 
-            DrawCircle(pos[MERCURY].first, pos[MERCURY].second, 1, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[MERCURY].first, pos[MERCURY].second, 1.5, true);
             // DrawText("Mercury", pos[MERCURY].first, pos[MERCURY].second, 5, DARKBLUE);
 
-            DrawCircle(pos[VENUS].first, pos[VENUS].second, 1, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[VENUS].first, pos[VENUS].second, 1.5, true);
             // DrawText("Venus", pos[VENUS].first, pos[VENUS].second, 5, DARKBLUE);
 
-            DrawCircle(pos[EARTH].first, pos[EARTH].second, 1, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[EARTH].first, pos[EARTH].second, 1.5, true);
             // DrawText("Earth", pos[EARTH].first, pos[EARTH].second, 5, DARKBLUE);
 
-            DrawCircle(pos[MARS].first, pos[MARS].second, 1, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[MARS].first, pos[MARS].second, 1.5, true);
             // DrawText("Mars", pos[MARS].first, pos[MARS].second, 2, DARKBLUE);
 
-            DrawCircle(pos[JUPITER].first, pos[JUPITER].second, 2, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[JUPITER].first, pos[JUPITER].second, 2, true);
             // DrawText("Jupiter", pos[JUPITER].first, pos[JUPITER].second, 5, DARKBLUE);
 
-            DrawCircle(pos[SATURN].first, pos[SATURN].second, 2, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[SATURN].first, pos[SATURN].second, 2, true);
             // DrawText("Saturn", pos[SATURN].first, pos[SATURN].second, 5, DARKBLUE);
 
-            DrawCircle(pos[URANUS].first, pos[URANUS].second, 2, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[URANUS].first, pos[URANUS].second, 2, true);
             // DrawText("Uranus", pos[URANUS].first, pos[URANUS].second, 5, DARKBLUE);
 
-            DrawCircle(pos[NEPTUNE].first, pos[NEPTUNE].second, 2, Color(255, 255, 255, 255));
+            SDL_DrawCircle(renderer, pos[NEPTUNE].first, pos[NEPTUNE].second, 2, true);
             // DrawText("Neptune", pos[NEPTUNE].first, pos[NEPTUNE].second, 5, DARKBLUE);
 
+            // Draw ships
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
             for (int i = 0; i < NUM_SHIPS; i++) {
-                DrawCircle(ship_pos[i].first, ship_pos[i].second, 1, RED);
+                SDL_DrawCircle(renderer, ship_pos[i].first, ship_pos[i].second, 1, true);
             }
-            */
 
             SDL_RenderPresent(renderer);
-
-
+            if (count++ == 10000) {
+                quit = true;
+            }
         }
     } else return 1;
     return 0;
