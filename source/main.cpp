@@ -3,7 +3,7 @@
 
 #define C 1079252848.8
 #define SCALING_FACTOR 0.000000115
-#define MOVEMENT_INTERVAL (1.0 * 24.0) // in hours
+#define MOVEMENT_INTERVAL (1.0 * 6.0) // in hours
 #define WINDOW_X 1920
 #define WINDOW_Y 1080
 #define NUM_SHIPS (7)
