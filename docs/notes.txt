@@ -43,9 +43,35 @@ KEY
 		- Proxima Centauri I
 		- Proxima Centauri II
 		- Proxima Centauri III
+- Delta Pavonis system
+	- Delta Pavonis
+		- Delta Pavonis I
+			- Delta Pavonis Ia
+			- Delta Pavonis Ib
+		- Delta Pavonis II
+		- Fioletta / Delta Pavonis III [P][H 100-125%]
+			- Fioletta I
+		- Delta Pavonis IV
+		- Delta Pavonis V
+		- Delta Pavonis VI
+		- Delta Pavonis VII (Gas Giant)
+			- Delta Pavonis VIIa
+			- Delta Pavonis VIIb
+			- Delta Pavonis VIIc
+		- Delta Pavonis VIII (Gas Giant)
+			- Delta Pavonis VIIIa
+			- Delta Pavonis VIIIb
+			- Delta Pavonis VIIIc
+			- Delta Pavonis VIIId
+			- Delta Pavonis VIIIe
+			- Delta Pavonis VIIIf
+			- Delta Pavonis VIIIg
+			- Delta Pavonis VIIIh
+			- Delta Pavonis VIIIi
+		- Delta Pavonis IV (Gas Giant)
 - Sirius / Alpha Canis Majoris system
 	- Sirius / Sirius A
-	- The Pup / Sirius B
+	- Pup / Sirius B
 - Ran / Epsilon Eridani system
 	- Ran
 		- Freyr / Ran I [P][H 0-25%]
