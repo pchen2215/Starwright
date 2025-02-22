@@ -73,18 +73,18 @@ KEY
 - Sirius / Alpha Canis Majoris system
 	- Sirius / Sirius A
 	- Pup / Sirius B
-- Ran / Epsilon Eridani system
-	- Ran
-		- Freyr / Ran I [P][H 0-25%]
+- Epsilon Eridani system
+	- Epsilon Eridani
+		- Freyr / Epsilon Eridani I [P][H 0-25%]
 			- Freyja / Freyr I
-		- Tyr / Ran II [P]
-		- Aegir / Ran III (Gas Giant)
+		- Tyr / Epsilon Eridani II [P]
+		- Aegir / Epsilon Eridani III (Gas Giant)
 			- Dufa / Aegir I
 			- Unnor / Aegir II
 			- Hronn / Aegir III
 			- Drofn / Aegir IV
 			- Hefring / Aegir V
-		- Gillingr / Ran IV (Gas Giant)
+		- Gillingr / Epsilon Eridani IV (Gas Giant)
 - Procyon / Alpha Canis Minoris system
 	- Procyon A
 	- Procyon B
