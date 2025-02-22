@@ -54,6 +54,7 @@ KEY
 		- Delta Pavonis IV
 		- Delta Pavonis V
 		- Delta Pavonis VI
+			- Delta Pavonis VIa
 		- Delta Pavonis VII (Gas Giant)
 			- Delta Pavonis VIIa
 			- Delta Pavonis VIIb
