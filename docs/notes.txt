@@ -75,9 +75,9 @@ KEY
 	- Pup / Sirius B
 - Epsilon Eridani system
 	- Epsilon Eridani
-		- Freyr / Epsilon Eridani I [P][H 0-25%]
+		- Freyr / Epsilon Eridani I [P][H 50-75%]
 			- Freyja / Freyr I
-		- Tyr / Epsilon Eridani II [P]
+		- Tyr / Epsilon Eridani II [P][H 25-50%]
 		- Aegir / Epsilon Eridani III (Gas Giant)
 			- Dufa / Aegir I
 			- Unnor / Aegir II
