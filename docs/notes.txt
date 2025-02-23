@@ -2,6 +2,7 @@
 GALAXY LOCATIONS
 
 KEY
+	[Ae] - Aetherium-rich star system
 	[P] - Significant permanent population as of 2600 AD
 	[H] - Habitability
 
@@ -33,7 +34,7 @@ KEY
 			- Oberon / Uranus V
 		- Neptune / Sol VIII (Gas Giant)
 			- Triton / Neptune I
-- Alpha Centauri system
+- Alpha Centauri system [Ae]
 	- Rigil Kentaurus / Alpha Centauri A
 		- Rigil Kentaurus I
 		- Rigil Kentaurus II
@@ -43,27 +44,54 @@ KEY
 		- Proxima Centauri I
 		- Proxima Centauri II
 		- Proxima Centauri III
+- Delta Pavonis system
+	- Delta Pavonis
+		- Delta Pavonis I
+			- Delta Pavonis Ia
+			- Delta Pavonis Ib
+		- Delta Pavonis II
+		- Fioletta / Delta Pavonis III [P][H 100-125%]
+			- Fioletta I
+		- Delta Pavonis IV
+		- Delta Pavonis V
+		- Delta Pavonis VI
+			- Delta Pavonis VIa
+		- Delta Pavonis VII (Gas Giant)
+			- Delta Pavonis VIIa
+			- Delta Pavonis VIIb
+			- Delta Pavonis VIIc
+		- Delta Pavonis VIII (Gas Giant)
+			- Delta Pavonis VIIIa
+			- Delta Pavonis VIIIb
+			- Delta Pavonis VIIIc
+			- Delta Pavonis VIIId
+			- Delta Pavonis VIIIe
+			- Delta Pavonis VIIIf
+			- Delta Pavonis VIIIg
+			- Delta Pavonis VIIIh
+			- Delta Pavonis VIIIi
+		- Delta Pavonis IV (Gas Giant)
 - Sirius / Alpha Canis Majoris system
 	- Sirius / Sirius A
-	- The Pup / Sirius B
-- Ran / Epsilon Eridani system
-	- Ran
-		- Freyr / Ran I [P][H 0-25%]
+	- Pup / Sirius B
+- Epsilon Eridani system
+	- Epsilon Eridani
+		- Freyr / Epsilon Eridani I [P][H 50-75%]
 			- Freyja / Freyr I
-		- Tyr / Ran II [P]
-		- Aegir / Ran III (Gas Giant)
+		- Tyr / Epsilon Eridani II [P][H 25-50%]
+		- Aegir / Epsilon Eridani III (Gas Giant)
 			- Dufa / Aegir I
 			- Unnor / Aegir II
 			- Hronn / Aegir III
 			- Drofn / Aegir IV
 			- Hefring / Aegir V
-		- Gillingr / Ran IV (Gas Giant)
+		- Gillingr / Epsilon Eridani IV (Gas Giant)
 - Procyon / Alpha Canis Minoris system
 	- Procyon A
 	- Procyon B
 - Tau Ceti system
 	- Tau Ceti
-- Eta Persei system (~1000 LY from Sol)
+- Eta Persei system [Ae] (~1000 LY from Sol)
 	- Miram / Eta Persei A
 	- Faulteen / Eta Persei B
 		- Faulteen I
@@ -135,7 +163,7 @@ KEY
 		- Loveage B V (Gas Giant)
 		- Loveage B VI (Gas Giant)
 		- Loveage B VII (Gas Giant)
-- Travail system
+- Travail system [Ae]
 	- Travail
 		- Travail I
 		- Travail II
@@ -144,8 +172,10 @@ KEY
 		to approximately 5 billion people and is one of the core worlds of the United 
 		Federation. It has a huge industrial base and is known as the homeworld of
 		Pallaydian Engineworks, one of the primary shipbuilding corporations in the
-		galaxy. The Eleventh Subtact of the United Federation Navy is also headquartered
-		on the planet.
+		galaxy. The planet's wealth and prosperity is in large part due to the abundance
+		of liquid aetherium in its mantle, a trait rare among terrestrial planets and
+		almost unique among habitable worlds. Pallay is headquarters of a major subtact 
+		of the United Federation military.
 			- Pallay I
 		- Travail IV
 		- Travail V (Gas Giant)
@@ -167,7 +197,7 @@ KEY
 		- Tanneran / Talentis VI [P][H 100-125%]
 			- Bellerophon / Tanneran I
 		- Talentis VII (Gas Giant)
-- Apologos system
+- Apologos system [Ae]
 	- Apologos / Apologos A
 		- Pennadon / Apologos I [P][H 125-150%]
 		- Apologos II
