@@ -81,14 +81,36 @@ int main() {
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
         // Main game loop
-        SDL_Event e;
+        SDL_Event event;
         bool quit = false;
+
+        int camera_x = 0;
+        int camera_y = 0;
         while (!quit) {
-            while (SDL_PollEvent(&e)) {
+            while (SDL_PollEvent(&event)) {
                 //If event is quit type
-                if (e.type == SDL_EVENT_QUIT) {
+                if (event.type == SDL_EVENT_QUIT) {
                     //End the main loop
                     quit = true;
+                }
+
+                if (event.type == SDL_EVENT_KEY_DOWN) {
+                    switch (event.key.key) {
+                        case SDLK_W:
+                            camera_y += 10;
+                            break;
+                        case SDLK_A:
+                            camera_x += 10;
+                            break;
+                        case SDLK_S:
+                            camera_y -= 10;
+                            break;
+                        case SDLK_D:
+                            camera_x -= 10;
+                            break;
+                        default:
+                            break;
+                    }
                 }
             }
             int window_x, window_y;
@@ -104,7 +126,7 @@ int main() {
             for (int i = 0; i < 8; i++) {
                 // Draw orbital paths
                 SDL_SetRenderDrawColor(renderer, 50, 50, 50, 255);
-                SDL_RenderCircleOutline(renderer, center.first, center.second, radius[i]);
+                SDL_RenderCircleOutline(renderer, center.first + camera_x, center.second + camera_y, radius[i]);
                 // Calculate planet positions
                 angular[i] += speed[i];
                 pos[i].first = radius[i] * cos(angular[i]) + center.first;
@@ -141,30 +163,30 @@ int main() {
 
             // Draw system bodies
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            SDL_RenderCircleFill(renderer, center.first, center.second, 5);
+            SDL_RenderCircleFill(renderer, center.first + camera_x, center.second + camera_y, 5);
 
-            SDL_RenderCircleFill(renderer, pos[MERCURY].first, pos[MERCURY].second, 1.5);
+            SDL_RenderCircleFill(renderer, pos[MERCURY].first + camera_x, pos[MERCURY].second + camera_y, 1.5);
             // DrawText("Mercury", pos[MERCURY].first, pos[MERCURY].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[VENUS].first, pos[VENUS].second, 1.5);
+            SDL_RenderCircleFill(renderer, pos[VENUS].first + camera_x, pos[VENUS].second + camera_y, 1.5);
             // DrawText("Venus", pos[VENUS].first, pos[VENUS].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[EARTH].first, pos[EARTH].second, 1.5);
+            SDL_RenderCircleFill(renderer, pos[EARTH].first + camera_x, pos[EARTH].second + camera_y, 1.5);
             // DrawText("Earth", pos[EARTH].first, pos[EARTH].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[MARS].first, pos[MARS].second, 1.5);
+            SDL_RenderCircleFill(renderer, pos[MARS].first + camera_x, pos[MARS].second + camera_y, 1.5);
             // DrawText("Mars", pos[MARS].first, pos[MARS].second, 2, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[JUPITER].first, pos[JUPITER].second, 2);
+            SDL_RenderCircleFill(renderer, pos[JUPITER].first + camera_x, pos[JUPITER].second + camera_y, 2);
             // DrawText("Jupiter", pos[JUPITER].first, pos[JUPITER].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[SATURN].first, pos[SATURN].second, 2);
+            SDL_RenderCircleFill(renderer, pos[SATURN].first + camera_x, pos[SATURN].second + camera_y, 2);
             // DrawText("Saturn", pos[SATURN].first, pos[SATURN].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[URANUS].first, pos[URANUS].second, 2);
+            SDL_RenderCircleFill(renderer, pos[URANUS].first + camera_x, pos[URANUS].second + camera_y, 2);
             // DrawText("Uranus", pos[URANUS].first, pos[URANUS].second, 5, DARKBLUE);
 
-            SDL_RenderCircleFill(renderer, pos[NEPTUNE].first, pos[NEPTUNE].second, 2);
+            SDL_RenderCircleFill(renderer, pos[NEPTUNE].first + camera_x, pos[NEPTUNE].second + camera_y, 2);
             // DrawText("Neptune", pos[NEPTUNE].first, pos[NEPTUNE].second, 5, DARKBLUE);
 
             /*
