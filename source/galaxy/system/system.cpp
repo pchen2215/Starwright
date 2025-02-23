@@ -9,9 +9,7 @@
 
 System::System(bool has_primary):
     m_primary(has_primary ? new SystemObj(*this) : nullptr),
-    m_barycenter(has_primary ? m_primary->m_position : m_position), m_orbit(*this) {
-    Galaxy::add(*this);
-}
+    m_barycenter(has_primary ? m_primary->m_position : m_position), m_orbit(*this) { }
 System::~System() {
     delete m_primary;
 }

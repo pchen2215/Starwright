@@ -2,6 +2,7 @@
 #define GALAXY_H
 
 #include "system/system.h"
+#include "generation/galaxy_generation_info.h"
 
 #include "../utils/time.h"
 
@@ -12,28 +13,11 @@ class GalaxyObj;
  */
 class Galaxy {
 public:
-    void create();
-    void destroy();
+    void generate(const GalaxyGenerationInfo& gen);
 
-    System& system(size_t id);
-    const System& system(size_t id) const;
-
-    SystemObj& system_object(size_t id);
-    const SystemObj& system_object(size_t id) const;
-
-    size_t num_star_systems() const;
-    size_t num_systems() const;
-    size_t num_system_objects() const;
-
-    void advance();
-
-    static void add(System& new_system);
-    static void add(SystemObj& new_system_obj);
+    const std::vector<Vec2> systems() const;
 private:
-    static System m_galaxy;
-    static std::vector<System*> m_systems;
-    static std::vector<SystemObj*> m_system_objects;
-    void threaded_advance(size_t begin, size_t end);
+    std::vector<Vec2> m_systems;
 };
 
 #endif
