@@ -3,7 +3,7 @@
 
 #define C 1079252848.8
 #define SCALING_FACTOR 0.000000115
-#define MOVEMENT_INTERVAL (1.0 * 6.0) // in hours
+#define MOVEMENT_INTERVAL (1.0 * 3.0) // in hours
 #define WINDOW_X 1920
 #define WINDOW_Y 1080
 #define NUM_SHIPS (7)
@@ -87,30 +87,24 @@ int main() {
         int camera_x = 0;
         int camera_y = 0;
         while (!quit) {
+            // Get user input
+            float zoom = 1.0f;
             while (SDL_PollEvent(&event)) {
-                //If event is quit type
-                if (event.type == SDL_EVENT_QUIT) {
-                    //End the main loop
-                    quit = true;
-                }
-
-                if (event.type == SDL_EVENT_KEY_DOWN) {
-                    switch (event.key.key) {
-                        case SDLK_W:
-                            camera_y += 10;
-                            break;
-                        case SDLK_A:
-                            camera_x += 10;
-                            break;
-                        case SDLK_S:
-                            camera_y -= 10;
-                            break;
-                        case SDLK_D:
-                            camera_x -= 10;
-                            break;
-                        default:
-                            break;
-                    }
+                switch (event.type) {
+                    // Quit application
+                    case SDL_EVENT_QUIT:
+                        quit = true;
+                        break;
+                    // Camera zoom
+                    case SDL_EVENT_MOUSE_WHEEL:
+                        if (event.wheel.y > 0) {
+                            zoom -= 0.1f;
+                        } else zoom += 0.1f;
+                        zoom = std::clamp(zoom, 0.8f, 1.2f);
+                        break;
+                    // Invalid input
+                    default:
+                        break;
                 }
             }
             int window_x, window_y;
@@ -119,6 +113,10 @@ int main() {
             SDL_GetWindowSizeInPixels(main_window, pt1, pt2);
             center.first = window_x / 2.0;
             center.second = window_y / 2.0;
+
+            for (int i = 0; i < 8; i++) {
+                radius[i] *= zoom;
+            }
 
             SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
             SDL_RenderClear(renderer);
