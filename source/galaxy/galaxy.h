@@ -14,12 +14,12 @@ public:
     void add_system(System& new_system);
 
     // @brief Getter for systems
-    const std::vector<System*> systems() const;
+    std::vector<System*>& systems();
 private:
     /**
      * @brief Private default constructor.
      *
-     * Galaxy objects should only ever be constructed by a GalaxyGenerator object.
+     * Galaxies should only ever be constructed by a GalaxyGenerator.
      */
     Galaxy();
 

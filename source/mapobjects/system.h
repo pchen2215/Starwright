@@ -17,7 +17,7 @@ private:
     /**
      * @brief Private default constructor.
      *
-     * System objects should only ever be constructed by a SystemGenerator object.
+     * Systems should only ever be constructed by a SystemGenerator.
      */
     System();
 

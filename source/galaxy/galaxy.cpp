@@ -4,12 +4,12 @@
 
 #include <random>
 
-
+Galaxy::Galaxy() { }
 
 void Galaxy::add_system(System& new_system) {
     m_systems.push_back(&new_system);
 }
 
-const std::vector<System*> Galaxy::systems() const {
+std::vector<System*>& Galaxy::systems() {
     return m_systems;
 }
