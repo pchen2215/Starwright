@@ -7,7 +7,7 @@
 // ================================================================================================
 // CLASS ORBIT DEFINITION
 
-Orbit::Orbit(GalaxyObj& object, const System* system = nullptr):
+Orbit::Orbit(GalaxyObj& object, const System* system):
     Trajectory(object), c_system(system),
     m_offset(), m_radius(0.0), m_angular(0.0) { }
 

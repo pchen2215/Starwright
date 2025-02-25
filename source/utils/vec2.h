@@ -33,4 +33,16 @@ struct Vec2 {
     }
 };
 
+namespace vec2 {
+    /**
+     * @brief Calculates the distance between two coordinates.
+     * @param v1 The first coordinate.
+     * @param v2 The second coordinate.
+     * @returns The long double Pythagorean distance between v1 and v2.
+     */
+    inline long double distance(const Vec2& v1, const Vec2& v2) {
+        return sqrt(pow(v1.x - v2.x, 2.0L) + pow(v1.y - v2.y, 2.0L));
+    }
+}
+
 #endif

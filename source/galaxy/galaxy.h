@@ -1,23 +1,29 @@
 #ifndef GALAXY_H
 #define GALAXY_H
 
-#include "system/system.h"
-#include "generation/galaxy_generation_info.h"
-
-#include "../utils/time.h"
-
 class GalaxyObj;
 
-/**
- * @brief Static container for managing all GalaxyObjects in the simulation
- */
+class System;
 class Galaxy {
+    friend class GalaxyGenerator;
 public:
-    void generate(const GalaxyGenerationInfo& gen);
+    /**
+     * @brief Adds a new top-level system to the galaxy.
+     * @param new_system The system to add to the galaxy.
+     */
+    void add_system(System& new_system);
 
-    const std::vector<Vec2> systems() const;
+    // @brief Getter for systems
+    const std::vector<System*> systems() const;
 private:
-    std::vector<Vec2> m_systems;
+    /**
+     * @brief Private default constructor.
+     *
+     * Galaxy objects should only ever be constructed by a GalaxyGenerator object.
+     */
+    Galaxy();
+
+    std::vector<System*> m_systems;
 };
 
 #endif
