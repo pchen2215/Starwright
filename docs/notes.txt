@@ -2,7 +2,8 @@
 GALAXY LOCATIONS
 
 KEY
-	[P] - Significant permanent population as of 2500 AD
+	[Ae] - Aetherium-rich star system
+	[P] - Significant permanent population as of 2600 AD
 	[H] - Habitability
 
 - Sol system
@@ -11,13 +12,13 @@ KEY
 		- Venus / Sol II
 		- Earth / Sol III [P][H 200%]
 			- Luna / Earth I
-		- Mars / Sol IV [P][H 7%]
-		- Jupiter / Sol V
+		- Mars / Sol IV [P][H 0-25%]
+		- Jupiter / Sol V (Gas Giant)
 			- Io / Jupiter I
 			- Europa / Jupiter II
 			- Ganymede / Jupiter III
 			- Callisto / Jupiter IV
-		- Saturn / Sol VI
+		- Saturn / Sol VI (Gas Giant)
 			- Mimas / Saturn I
 			- Enceladus / Saturn II
 			- Tethys / Saturn III
@@ -25,15 +26,15 @@ KEY
 			- Rhea / Saturn V
 			- Titan / Saturn VI
 			- Iapetus / Saturn VII
-		- Uranus / Sol VII
+		- Uranus / Sol VII (Gas Giant)
 			- Miranda / Uranus I
 			- Ariel / Uranus II
 			- Umbriel / Uranus III
 			- Titania / Uranus IV
 			- Oberon / Uranus V
-		- Neptune / Sol VIII
+		- Neptune / Sol VIII (Gas Giant)
 			- Triton / Neptune I
-- Alpha Centauri system
+- Alpha Centauri system [Ae]
 	- Rigil Kentaurus / Alpha Centauri A
 		- Rigil Kentaurus I
 		- Rigil Kentaurus II
@@ -43,41 +44,75 @@ KEY
 		- Proxima Centauri I
 		- Proxima Centauri II
 		- Proxima Centauri III
+- Delta Pavonis system
+	- Delta Pavonis
+		- Delta Pavonis I
+			- Delta Pavonis Ia
+			- Delta Pavonis Ib
+		- Delta Pavonis II
+		- Fioletta / Delta Pavonis III [P][H 100-125%]
+			- Fioletta I
+		- Delta Pavonis IV
+		- Delta Pavonis V
+		- Delta Pavonis VI
+			- Delta Pavonis VIa
+		- Delta Pavonis VII (Gas Giant)
+			- Delta Pavonis VIIa
+			- Delta Pavonis VIIb
+			- Delta Pavonis VIIc
+		- Delta Pavonis VIII (Gas Giant)
+			- Delta Pavonis VIIIa
+			- Delta Pavonis VIIIb
+			- Delta Pavonis VIIIc
+			- Delta Pavonis VIIId
+			- Delta Pavonis VIIIe
+			- Delta Pavonis VIIIf
+			- Delta Pavonis VIIIg
+			- Delta Pavonis VIIIh
+			- Delta Pavonis VIIIi
+		- Delta Pavonis IV (Gas Giant)
 - Sirius / Alpha Canis Majoris system
 	- Sirius / Sirius A
-	- The Pup / Sirius B
-- Ran / Epsilon Eridani system
-	- Ran
-		- Freyr / Ran I [P][H 3%]
+	- Pup / Sirius B
+- Epsilon Eridani system
+	- Epsilon Eridani
+		- Freyr / Epsilon Eridani I [P][H 50-75%]
 			- Freyja / Freyr I
-		- Tyr / Ran II [P]
-		- Aegir / Ran III
+		- Tyr / Epsilon Eridani II [P][H 25-50%]
+		- Aegir / Epsilon Eridani III (Gas Giant)
 			- Dufa / Aegir I
 			- Unnor / Aegir II
 			- Hronn / Aegir III
 			- Drofn / Aegir IV
 			- Hefring / Aegir V
-		- Gillingr / Ran IV
+		- Gillingr / Epsilon Eridani IV (Gas Giant)
 - Procyon / Alpha Canis Minoris system
 	- Procyon A
 	- Procyon B
 - Tau Ceti system
 	- Tau Ceti
-- Eta Persei system (~1000 LY from Sol)
+- Eta Persei system [Ae] (~1000 LY from Sol)
 	- Miram / Eta Persei A
-	- Eta Persei B
+	- Faulteen / Eta Persei B
+		- Faulteen I
+		- Faulteen II
+		- Faulteen III
+		- Storeja / Faulteen IV [P][H 75-100%]
+			- Storeja I
+		- Faulteen V (Gas Giant)
+		- Faluteen VI (Gas Giant)
 	- Sacra / Eta Persei C
 		- Sacra I
-		- Catasia / Sacra II [P][H 56%]
+		- Catasia / Sacra II [P][H 50-75%]
 			- Catasia I
 		- Sacra III
 		- Sacra IV
 		- Sacra V
-		- Sacra VI
-		- Sacra VII
-		- Sacra VIII
-		- Sacra IX
-- Guidestar / 18 Scorpii system
+		- Sacra VI (Gas Giant)
+		- Sacra VII (Gas Giant)
+		- Sacra VIII (Gas Giant)
+		- Sacra IX (Gas Giant)
+- Guidestar / 18 Scorpii system (~46 LY from Sol)
 	- Guidestar
 		- Guidestar I
 		- Guidestar II
@@ -85,14 +120,14 @@ KEY
 			- Guidestar IIIa
 		- Guidestar IV
 		- Guidestar V
-		- Takodia / Guidestar VI [P][H 117%]
+		- Takodia / Guidestar VI [P][H 150-175%]
 		First successful terraforming project, which created a breatheable nitrogen-
 		oxygen atmosphere, liquid surface oceans, and a global mean surface temperature
 		of 13 degrees celsius. Home to around 4 billion people, it is considered one
 		of the primary worlds in the human interstellar civilization.
 			- Natalion / Takodia I
 			- Catalina / Takodia II
-		- Guidestar VII
+		- Guidestar VII (Gas Giant)
 			- Guidestar VIIa
 			- Guidestar VIIb
 			- Guidestar VIIc
@@ -103,21 +138,21 @@ KEY
 	- Cebalrai
 		- Cebalrai I
 		- Cebalrai II
-		- Forsera / Cebalrai III [P]
+		- Forsera / Cebalrai III [P][H 25-50%]
 		- Cebalrai IV
-		- Cebalrai V
+		- Cebalrai V (Gas Giant)
 - Soresi system
 	- Soresi
-		- Esserenki / Soresi I
-		- Prestina / Soresi II
+		- Esserenki / Soresi I (Gas Giant)
+		- Prestina / Soresi II (Gas Giant)
 			- Prestina I
-			- Navia / Prestina II [P][H 3%]
+			- Navia / Prestina II [P][H 0-25%]
 			- Prestina III
 			- Prestina IV
 - Loveage system
 	- Loveage A
 		- Loveage A I
-		- Spearfall / Loveage A II [P]
+		- Spearfall / Loveage A II [P][H 50-75%]
 		- Loveage A III
 		- Loveage A IV
 	- Loveage B
@@ -125,25 +160,62 @@ KEY
 		- Loveage B II
 		- Loveage B III
 		- Loveage B IV
-		- Loveage B V
-		- Loveage B VI
-		- Loveage B VII
-- Travail system
+		- Loveage B V (Gas Giant)
+		- Loveage B VI (Gas Giant)
+		- Loveage B VII (Gas Giant)
+- Travail system [Ae]
 	- Travail
 		- Travail I
 		- Travail II
-		- Pallay / Travail III [P][H 103%]
+		- Pallay / Travail III [P][H 125-150%]
+		Among the most successful terraforming projects in human history, Pallay is home
+		to approximately 5 billion people and is one of the core worlds of the United 
+		Federation. It has a huge industrial base and is known as the homeworld of
+		Pallaydian Engineworks, one of the primary shipbuilding corporations in the
+		galaxy. The planet's wealth and prosperity is in large part due to the abundance
+		of liquid aetherium in its mantle, a trait rare among terrestrial planets and
+		almost unique among habitable worlds. Pallay is headquarters of a major subtact 
+		of the United Federation military.
 			- Pallay I
-		- Pallay IV
-		- Pallay V
-		- Pallay VI
+		- Travail IV
+		- Travail V (Gas Giant)
+		- Travail VI (Gas Giant)
 - Bravain system
 	- Bravain A
 	- Bravain B
 		- Bravain B I
 		- Bravain B II
 		- Bravain B III
-		- Ellayde / Bravain B IV [P][H 24%]
+		- Ellayde / Bravain B IV [P][H 0-25%]
+- Talentis system
+	- Talentis
+		- Talentis I
+		- Talentis II
+		- Talentis III
+		- Talentis IV
+		- Talentis V
+		- Tanneran / Talentis VI [P][H 100-125%]
+			- Bellerophon / Tanneran I
+		- Talentis VII (Gas Giant)
+- Apologos system [Ae]
+	- Apologos / Apologos A
+		- Pennadon / Apologos I [P][H 125-150%]
+		- Apologos II
+		- Apologos III
+		- Apologos IV (Gas Giant)
+	- Apologos B
+- Chang'e system
+	- Chang'e
+- Nezha system
+	- Nezha
+		- Nezha I
+		- Nezha II
+		- Nezha III
+		- Eyan / Nezha IV [P][H 0-25%]
+		Though it orbits far from its host star Nezha, Eyan is nonetheless among the more
+		habitable exoplanets discovered during humanity's initial expansion throughout the
+		stars. 
+		- Nezha V (Gas Giant)
 
 ===================================================================================================
 RIGHT-CLICK MENU

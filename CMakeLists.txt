@@ -14,21 +14,22 @@ else()
 	set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 endif()
 
+# Set ouput directory
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Add SDL
+add_subdirectory(external/SDL)
+
 # Set directories
-set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/source")
-set(LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")
-set(RESOURCES_DIR "${CMAKE_SOURCE_DIR}/resources")
+set(SOURCE_DIR source)
 
 # Find source files
 set(SOURCE_FILES)
-file(GLOB_RECURSE SOURCE_FILES "${SOURCE_DIR}/*.cpp")
-
-set(LIB_SOURCE)
-
-set(LIB_INCLUDE)
+file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # Add executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${LIB_SOURCE})
-target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR} ${LIB_INCLUDE})
-target_link_libraries(${PROJECT_NAME} PRIVATE)
-target_precompile_headers(${PROJECT_NAME} PRIVATE "${SOURCE_DIR}/pch.h")
+add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
+target_precompile_headers(${PROJECT_NAME} PRIVATE ${SOURCE_DIR}/pch.h)
