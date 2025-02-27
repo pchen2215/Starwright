@@ -2,8 +2,77 @@
 #include "galaxy/galaxy.h"
 #include "generation/galaxy_generator.h"
 #include "mapobjects/system.h"
-#include "gui/shapes.h"
+#include "gfx/shapes.h"
+#include "utils/ellipse.h"
+#include "utils/random.h"
 #include <chrono>
+
+std::vector<Ellipse> generate_density_waves() {
+    std::vector<Ellipse> waves;
+    int num_waves = 200;
+    long double per_wave_rotation = 0.1;
+    float per_wave_expansion = 1.025f;
+    waves.emplace_back(Ellipse(Vec2(), 5, 4, std::numbers::pi / 2));
+    for (int i = 1; i < num_waves; i++) {
+        Ellipse new_wave = waves.back();
+        new_wave.angle += per_wave_rotation;
+        new_wave.semi_major *= per_wave_expansion;
+        new_wave.semi_minor *= per_wave_expansion;
+        waves.push_back(new_wave);
+    }
+    for (int i = 0; i < num_waves; i++) {
+        Ellipse new_wave = waves[i];
+        new_wave.angle += std::numbers::pi / 2;
+        waves.push_back(new_wave);
+    }
+    for (Ellipse& wave : waves) {
+        wave.angle = -wave.angle;
+    }
+    return waves;
+}
+
+bool sort_ellipse(const Ellipse& a, const Ellipse& b) {
+    return a.semi_major < b.semi_major;
+}
+
+#define RANDOM_OFFSET 30
+std::vector<Vec2> generate_galaxy(std::vector<Ellipse>& density_waves) {
+    std::sort(density_waves.begin(), density_waves.end(), sort_ellipse);
+    std::vector<Vec2> systems;
+    for (const Ellipse& wave : density_waves) {
+        for (int i = 0; i < wave.semi_minor / 3; i++) {
+            Vec2 new_system;
+            long double angle = randf() * 2 * std::numbers::pi;
+            new_system.x = wave.semi_major * cosl(angle);
+            new_system.y = wave.semi_minor * sinl(angle);
+
+            new_system = { new_system.x * cos(wave.angle) - new_system.y * sin(wave.angle), new_system.x * sin(wave.angle) + new_system.y * cos(wave.angle) };
+            new_system.x += (randf() - 0.5) * RANDOM_OFFSET;
+            new_system.y += (randf() - 0.5) * RANDOM_OFFSET;
+            systems.push_back(new_system);
+
+        }
+    }
+
+    long double max_dist = 0;
+    for (Vec2 sys : systems) {
+        if (sys.distance_to(Vec2()) > max_dist) {
+            max_dist = sys.distance_to(Vec2());
+        }
+    }
+
+    for (int i = 0; i < systems.size(); i++) {
+        if (randf() < 0.15) {
+            if (randf() < 1 * (systems[i].distance_to(Vec2()) / max_dist)) {
+                systems.erase(systems.begin() + i);
+                i--;
+            }
+        }
+    }
+
+    return systems;
+}
+
 
 int main() {
     Galaxy* galaxy = GalaxyGenerator().generate();
@@ -11,14 +80,17 @@ int main() {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
+        std::vector<Ellipse> waves = generate_density_waves();
+        std::vector<Vec2> systems = generate_galaxy(waves);
+
         // Main game loop
         SDL_Event event;
         bool quit = false;
         long double zoom = 1.0f;
         Vec2 mouse_click_pos(-10.0L, -10.0L);
         Vec2 mouse_current_pos(-10.0L, -10.0L);
+        float radius = 100.0f;
         while (!quit) {
-            auto start = std::chrono::high_resolution_clock::now();
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
                     case SDL_EVENT_QUIT:
@@ -29,7 +101,6 @@ int main() {
                             zoom -= 0.05L;
                         } else zoom += 0.05L;
                         break;
-                        /*
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
                         mouse_click_pos.x = event.motion.x;
                         mouse_click_pos.y = event.motion.y;
@@ -38,7 +109,19 @@ int main() {
                         mouse_current_pos.x = event.motion.x;
                         mouse_current_pos.y = event.motion.y;
                         break;
-                        */
+                    case SDL_EVENT_KEY_DOWN:
+                        switch (event.key.key) {
+                            case SDLK_EQUALS:
+                                radius += 10.0f;
+                                break;
+                            case SDLK_MINUS:
+                                radius -= 10.0f;
+                                radius = std::max(radius, 0.0f);
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -52,16 +135,22 @@ int main() {
             SDL_RenderClear(renderer);
 
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            for (System* sys : galaxy->systems()) {
-                SDL_RenderCircleFill(renderer, (sys->position().x * zoom * 0.015) + center.first, (sys->position().y * zoom * 0.015) + center.second, 1);
+
+            for (Vec2 sys : systems) {
+                gfx::render_circle_fill(renderer, center.first + sys.x, center.second + sys.y, 1);
             }
+
             SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-            SDL_RenderCircleFill(renderer, mouse_click_pos.x, mouse_click_pos.y, 2);
+            /*
+            for (Ellipse e : waves) {
+                e.center += Vec2(center.first, center.second);
+                gfx::render_ellipse(renderer, e);
+            }
+            */
+
+            gfx::render_circle_fill(renderer, mouse_click_pos.x, mouse_click_pos.y, 2);
             SDL_RenderLine(renderer, mouse_click_pos.x, mouse_click_pos.y, mouse_current_pos.x, mouse_current_pos.y);
             SDL_RenderPresent(renderer);
-            auto end = std::chrono::high_resolution_clock::now();
-            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-            std::cout << 1000.0L / duration.count() << " fps\n";
         }
     }
 }

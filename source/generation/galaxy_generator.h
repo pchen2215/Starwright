@@ -2,6 +2,7 @@
 #define GALAXY_GENERATOR_H
 
 #include "system_generator.h"
+#include "../utils/ellipse.h"
 
 class Galaxy;
 class GalaxyGenerator {
