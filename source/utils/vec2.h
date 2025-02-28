@@ -29,6 +29,19 @@ struct Vec2 {
     inline Vec2 operator-(const Vec2& other) const {
         return Vec2(x - other.x, y - other.y);
     }
+
+    inline Vec2 operator*(long double d) {
+        return Vec2(x * d, y * d);
+    }
+    inline Vec2 operator/(long double d) {
+        return Vec2(x / d, y / d);
+    }
+
+    inline Vec2& operator=(const Vec2& other) {
+        x = other.x;
+        y = other.y;
+        return *this;
+    }
     inline void operator+=(const Vec2& other) {
         x += other.x;
         y += other.y;
@@ -37,10 +50,13 @@ struct Vec2 {
         x -= other.x;
         y -= other.y;
     }
-    inline Vec2& operator=(const Vec2& other) {
-        x = other.x;
-        y = other.y;
-        return *this;
+    inline void operator*=(long double d) {
+        x *= d;
+        y *= d;
+    }
+    inline void operator/=(long double d) {
+        x /= d;
+        y /= d;
     }
 };
 
@@ -52,7 +68,7 @@ namespace vec2 {
      * @returns The long double Pythagorean distance between v1 and v2.
      */
     inline long double distance(const Vec2& v1, const Vec2& v2) {
-        return sqrt(pow(v1.x - v2.x, 2.0L) + pow(v1.y - v2.y, 2.0L));
+        return v1.distance_to(v2);
     }
 }
 

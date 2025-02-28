@@ -15,16 +15,16 @@ std::vector<Ellipse> generate_density_waves() {
     waves.emplace_back(Ellipse(Vec2(), 5, 4, std::numbers::pi / 2));
     for (int i = 1; i < num_waves; i++) {
         Ellipse new_wave = waves.back();
-        new_wave.angle += per_wave_rotation;
+        new_wave.angle = i * per_wave_rotation;
         new_wave.semi_major *= per_wave_expansion;
         new_wave.semi_minor *= per_wave_expansion;
         waves.push_back(new_wave);
+        if (i < num_waves * 0.985) {
+            new_wave.angle += std::numbers::pi / 2;
+            waves.push_back(new_wave);
+        }
     }
-    for (int i = 0; i < num_waves; i++) {
-        Ellipse new_wave = waves[i];
-        new_wave.angle += std::numbers::pi / 2;
-        waves.push_back(new_wave);
-    }
+
     for (Ellipse& wave : waves) {
         wave.angle = -wave.angle;
     }
@@ -35,7 +35,7 @@ bool sort_ellipse(const Ellipse& a, const Ellipse& b) {
     return a.semi_major < b.semi_major;
 }
 
-#define RANDOM_OFFSET 30
+#define RANDOM_OFFSET 25.0
 std::vector<Vec2> generate_galaxy(std::vector<Ellipse>& density_waves) {
     std::sort(density_waves.begin(), density_waves.end(), sort_ellipse);
     std::vector<Vec2> systems;
@@ -47,10 +47,7 @@ std::vector<Vec2> generate_galaxy(std::vector<Ellipse>& density_waves) {
             new_system.y = wave.semi_minor * sinl(angle);
 
             new_system = { new_system.x * cos(wave.angle) - new_system.y * sin(wave.angle), new_system.x * sin(wave.angle) + new_system.y * cos(wave.angle) };
-            new_system.x += (randf() - 0.5) * RANDOM_OFFSET;
-            new_system.y += (randf() - 0.5) * RANDOM_OFFSET;
             systems.push_back(new_system);
-
         }
     }
 
@@ -61,13 +58,27 @@ std::vector<Vec2> generate_galaxy(std::vector<Ellipse>& density_waves) {
         }
     }
 
-    for (int i = 0; i < systems.size(); i++) {
-        if (randf() < 0.15) {
-            if (randf() < 1 * (systems[i].distance_to(Vec2()) / max_dist)) {
-                systems.erase(systems.begin() + i);
-                i--;
+    // Prune systems outside of spiral arms
+    #define NEIGHBOR_DISTANCE 7.5
+    for (size_t i = 0; i < systems.size(); i++) {
+        // Find number of neighboring systems
+        bool has_neighbor = false;
+        for (const Vec2& sys : systems) {
+            if (systems[i].distance_to(sys) < NEIGHBOR_DISTANCE && systems[i] != sys) {
+                has_neighbor = true;
+                break;
             }
         }
+
+        if (!has_neighbor) {
+            systems.erase(systems.begin() + i);
+            i--;
+        }
+    }
+
+    for (Vec2& sys : systems) {
+        sys.x += (randf() - 0.5L) * RANDOM_OFFSET;
+        sys.y += (randf() - 0.5L) * RANDOM_OFFSET;
     }
 
     return systems;
@@ -80,8 +91,11 @@ int main() {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
-        std::vector<Ellipse> waves = generate_density_waves();
-        std::vector<Vec2> systems = generate_galaxy(waves);
+        std::vector<Ellipse> dw = generate_density_waves();
+        std::vector<Vec2> systems = generate_galaxy(dw);
+        Galaxy* galaxy = GalaxyGenerator().generate();
+
+        #define DEFAULT_ZOOM 0.2
 
         // Main game loop
         SDL_Event event;
@@ -100,8 +114,10 @@ int main() {
                         if (event.wheel.y > 0) {
                             zoom -= 0.05L;
                         } else zoom += 0.05L;
+                        zoom = std::clamp(zoom, 0.0L, 10.0L);
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                        std::cout << mouse_click_pos.distance_to(Vec2(event.motion.x, event.motion.y)) * (1.0 / DEFAULT_ZOOM) * (1.0 / zoom) << "\n";
                         mouse_click_pos.x = event.motion.x;
                         mouse_click_pos.y = event.motion.y;
                         break;
@@ -136,14 +152,22 @@ int main() {
 
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
-            for (Vec2 sys : systems) {
-                gfx::render_circle_fill(renderer, center.first + sys.x, center.second + sys.y, 1);
-            }
 
+            if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
+                gfx::render_circle_fill(renderer, center.first + zoom * sys->position().x * DEFAULT_ZOOM, center.second + zoom * sys->position().y * DEFAULT_ZOOM, 1);
+            }
+            /*
+            for (Vec2 sys : systems) {
+                gfx::render_circle_fill(renderer, center.first + zoom * sys.x * DEFAULT_ZOOM, center.second + zoom * sys.y * DEFAULT_ZOOM, 1);
+            }
+            */
             SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+
             /*
             for (Ellipse e : waves) {
                 e.center += Vec2(center.first, center.second);
+                e.semi_major *= zoom;
+                e.semi_minor *= zoom;
                 gfx::render_ellipse(renderer, e);
             }
             */

@@ -25,16 +25,12 @@ public:
     // General settings
 private:
     int m_num_stars;
-    int m_num_arms;
     Spin m_spin;
-    float m_spinal_star_ratio;
     long double m_radius;
-    long double m_random_offset;
-    long double m_core_density;
-    long double m_arm_separation_distance;
-    long double m_arm_random_offset;
-    long double m_rotation;
     std::vector<SystemGenerator> m_predefined;
+
+    std::vector<Ellipse> m_density_waves;
+    void generate_density_waves();
 };
 
 #endif
