@@ -5,22 +5,8 @@
 #include "../utils/vec2.h"
 #include "../utils/random.h"
 
-/*
-PRESET FOR MILKY WAY GALAXY:
-    m_num_stars = 8000;
-    m_num_arms = 4;
-    m_spin = CLOCKWISE;
-    m_spinal_star_ratio = 0.8f;
-    m_radius = 50000.0L;
-    m_random_offset = 0.075L;
-    m_core_density = 1.25L;
-    m_arm_separation_distance = 2 * std::numbers::pi / m_num_arms;
-    m_arm_random_offset = 0.5L;
-    m_rotation = 7.5;
-*/
-
 GalaxyGenerator::GalaxyGenerator():
-    m_num_stars(10000), m_radius(5000.0L), m_spin(CLOCKWISE) {
+    m_radius(5000.0L), m_spin(CLOCKWISE) {
     generate_density_waves();
 }
 
@@ -35,29 +21,65 @@ Galaxy* GalaxyGenerator::generate() const {
 
     // Generate candidate coordinates using density wave method
     std::vector<Vec2> candidates;
-    long double max_distance = 0.0;
     for (const Ellipse& wave : m_density_waves) {
         // Generate points for each wave
-        for (int i = 0; i < wave.semi_minor; i++) {
+        for (int i = 0; i < wave.semi_minor / 3; i++) {
             // Choose random point along wave
             long double angle = randf() * 2 * std::numbers::pi;
             long double x = wave.semi_major * cosl(angle);
             long double y = wave.semi_minor * sinl(angle);
             candidates.emplace_back(Vec2(x * cosl(wave.angle) - y * sinl(wave.angle),
                                     x * sinl(wave.angle) + y * cosl(wave.angle)));
-            // Update distance to farthest candidate if necessary
-            max_distance = std::max(max_distance, candidates.back().distance_to(Vec2(0, 0)));
         }
     }
 
-    // Adjust candidates to desired radius and apply random offset
+    // Prune isolated candidates
+    long double neighbor_distance = 7.5;
+    for (size_t i = 0; i < candidates.size();) {
+        // Check for neighbors
+        bool has_neighbor = false;
+        for (const Vec2& candidate : candidates) {
+            if (candidates[i].distance_to(candidate) < neighbor_distance && candidates[i] != candidate) {
+                has_neighbor = true;
+                break;
+            }
+        }
+        // Prune if there are no neighbors
+        if (!has_neighbor) {
+            candidates[i] = candidates.back();
+            candidates.pop_back();
+        // Otherwise move to next index
+        } else i++;
+    }
+
+    // Apply random offset
+    long double max_offset = 25.0;
+    for (Vec2& pt : candidates) {
+        pt.x += (randf() - 0.5L) * max_offset;
+        pt.y += (randf() - 0.5L) * max_offset;
+    }
+
+    // Find farthest remaining candidate
+    long double max_distance = 0.0;
+    for (const Vec2& candidate : candidates) {
+        // Update distance to farthest candidate if necessary
+        max_distance = std::max(max_distance, candidate.distance_to(Vec2(0, 0)));
+    }
+
+    // Adjust galaxy to desired radius
     long double adjustment_factor = m_radius / max_distance;
-    long double max_offset = 100.0; // The maximum distance from original position in light-years
     for (Vec2& pt : candidates) {
         pt *= adjustment_factor;
-        long double offset_distance = randf() * max_offset;
-        long double offset_angle = randf() * 2 * std::numbers::pi;
-        pt += Vec2(offset_distance * cosl(offset_angle), offset_distance * sinl(offset_angle));
+    }
+
+    // Prune candidates closer than 1.0 light years
+    for (size_t i = 0; i < candidates.size(); i++) {
+        for (size_t j = i + 1; j < candidates.size(); j++) {
+            if (candidates[i].distance_to(candidates[j]) < 1.0) {
+                candidates[j--] = candidates.back();
+                candidates.pop_back();
+            }
+        }
     }
 
     // Generate systems at final candidate locations

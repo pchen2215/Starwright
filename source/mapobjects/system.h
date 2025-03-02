@@ -1,18 +1,39 @@
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
+
+#include "system_object.h"
+
 #include "map_object.h"
 
+class SystemObject;
 class System: public MapObject {
     friend class SystemGenerator;
 public:
     /**
-     * @brief Getter for radius of gravity well
+     * @brief Updates the position for the system barycenter and all system members
      *
-     * The gravity well is the area in which objects can
-     * remain gravitationally bound to the system.
+     * Overriden from MapObject::update_position()
      */
-    long double gravity_well() const;
+    void update_position() override;
+
+    // @brief Getter for barycenter
+    const Vec2& barycenter() const;
+
+    std::vector<Vec2> get_positions() const {
+        std::vector<Vec2> positions;
+        if (m_primary != nullptr) {
+            positions.push_back(m_primary->position());
+        }
+        for (MapObject* dep : m_dependents) {
+            auto pos = dep->get_positions();
+            for (int i = 0; i < pos.size(); i++) {
+                positions.push_back(pos[i]);
+            }
+        }
+        return positions;
+    }
+
 private:
     /**
      * @brief Private default constructor.
@@ -22,13 +43,9 @@ private:
     System();
 
     // @brief The central body to which this system is gravitationally bound.
-    const MapObject* c_primary;
-    // @brief System members that orbit the primary.
-    std::vector<MapObject*> m_satellites;
-    // @brief System members that move with the primary but do not orbit it.
+    SystemObject* m_primary;
+    // @brief MapObjects that are gravitationally bound in this system.
     std::vector<MapObject*> m_dependents;
-    // @brief Size of gravity well in light-years
-    long double m_gravity_well = 1.0L;
 };
 
 #endif

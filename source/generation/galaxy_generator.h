@@ -24,7 +24,6 @@ public:
 
     // General settings
 private:
-    int m_num_stars;
     Spin m_spin;
     long double m_radius;
     std::vector<SystemGenerator> m_predefined;
