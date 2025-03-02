@@ -28,6 +28,8 @@ int main() {
         Vec2 mouse_click_pos(-10.0L, -10.0L);
         Vec2 mouse_current_pos(-10.0L, -10.0L);
         float radius = 100.0f;
+        int camera_offset_x = 0;
+        int camera_offset_y = 0;
         while (!quit) {
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
@@ -58,6 +60,18 @@ int main() {
                                 radius -= 10.0f;
                                 radius = std::max(radius, 0.0f);
                                 break;
+                            case SDLK_W:
+                                camera_offset_y += 10;
+                                break;
+                            case SDLK_A:
+                                camera_offset_x += 10;
+                                break;
+                            case SDLK_S:
+                                camera_offset_y -= 10;
+                                break;
+                            case SDLK_D:
+                                camera_offset_x -= 10;
+                                break;
                             default:
                                 break;
                         }
@@ -78,11 +92,11 @@ int main() {
 
             system->update_position();
             for (const Vec2& obj : system->get_positions()) {
-                gfx::render_circle_fill(renderer, center.first + zoom * obj.x * DEFAULT_ZOOM, center.second + zoom * obj.y * DEFAULT_ZOOM, 1);
+                gfx::render_circle_fill(renderer, center.first + zoom * obj.x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * obj.y * DEFAULT_ZOOM + camera_offset_y, 2);
             }
 
             if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
-                gfx::render_circle_fill(renderer, center.first + zoom * sys->position().x * DEFAULT_ZOOM, center.second + zoom * sys->position().y * DEFAULT_ZOOM, 1);
+                gfx::render_circle_fill(renderer, center.first + zoom * sys->position().x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * sys->position().y * DEFAULT_ZOOM + camera_offset_y, 2);
             } //else for (Vec2 sys : systems) {
                // gfx::render_circle_fill(renderer, center.first + zoom * sys.x * DEFAULT_ZOOM, center.second + zoom * sys.y * DEFAULT_ZOOM, 1);
             //}

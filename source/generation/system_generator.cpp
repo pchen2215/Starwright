@@ -41,6 +41,17 @@ System* SystemGenerator::generate() const {
     new_planet->set_trajectory(orbit);
     new_system->m_dependents.push_back(new_planet);
 
+    // Luna
+    System* moon = new System;
+    moon->m_primary = new SystemObject;
+    orbit = new Orbit;
+    orbit->c_system = new_planet;
+    orbit->m_radius = 0.00257 / 63240;
+    orbit->m_angular = 0.0;
+    orbit->m_angular_velocity = 2 * std::numbers::pi / (27 * 24);
+    moon->set_trajectory(orbit);
+    new_planet->m_dependents.push_back(moon);
+
     // Mars
     new_planet = new System;
     new_planet->m_primary = new SystemObject;
