@@ -7,6 +7,9 @@ class System;
 class Galaxy {
     friend class GalaxyGenerator;
 public:
+    // @brief Destructor.
+    ~Galaxy();
+
     /**
      * @brief Adds a new top-level system to the galaxy.
      * @param new_system The system to add to the galaxy.

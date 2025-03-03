@@ -6,7 +6,7 @@
 class SystemObject: public MapObject {
 public:
     SystemObject():
-        MapObject(Vec2()) { }
+        MapObject() { }
 private:
 };
 

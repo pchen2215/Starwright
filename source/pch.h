@@ -3,8 +3,9 @@
 
 #include "defines.h"
 
-#include <string>
+#include <cstdint>
 
+#include <string>
 #include <vector>
 #include <map>
 #include <set>

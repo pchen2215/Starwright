@@ -9,103 +9,84 @@ System* SystemGenerator::generate() const {
     new_system->set_trajectory(nullptr);
 
     // Mercury
-    System* new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    Orbit* orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 0.39 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (88 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    System* planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 0.39, Time(88 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Venus
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 0.72 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (225 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 0.72, Time(225 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Earth
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 1.0 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (365 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 1.0, Time(365 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Luna
     System* moon = new System;
     moon->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_planet;
-    orbit->m_radius = 0.00257 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (27 * 24);
-    moon->set_trajectory(orbit);
-    new_planet->m_dependents.push_back(moon);
+    moon->set_trajectory(new Orbit(planet, 0.00257, Time(27 * 24 * 60)));
+    planet->m_dependents.push_back(moon);
 
     // Mars
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 1.52 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (687 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 1.52, Time(687 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Jupiter
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 5.2 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (4333 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 5.2, Time(4333 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
+
+    // Jovian moons
+
+    // Io
+    moon = new System;
+    moon->m_primary = new SystemObject;
+    moon->set_trajectory(new Orbit(planet, 0.00282, Time(1.7627 * 24 * 60)));
+    planet->m_dependents.push_back(moon);
+
+    // Europa
+    moon = new System;
+    moon->m_primary = new SystemObject;
+    moon->set_trajectory(new Orbit(planet, 0.00449, Time(3.5255 * 24 * 60)));
+    planet->m_dependents.push_back(moon);
+
+    // Ganymede
+    moon = new System;
+    moon->m_primary = new SystemObject;
+    moon->set_trajectory(new Orbit(planet, 0.00716, Time(7.1556 * 24 * 60)));
+    planet->m_dependents.push_back(moon);
+
+    // Callisto
+    moon = new System;
+    moon->m_primary = new SystemObject;
+    moon->set_trajectory(new Orbit(planet, 0.01259, Time(16.69 * 24 * 60)));
+    planet->m_dependents.push_back(moon);
 
     // Saturn
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 9.54 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (10759 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 9.54, Time(10759 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Uranus
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 19.2 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (30687 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 19.2, Time(30687 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     // Neptune
-    new_planet = new System;
-    new_planet->m_primary = new SystemObject;
-    orbit = new Orbit;
-    orbit->c_system = new_system;
-    orbit->m_radius = 30.06 / 63240;
-    orbit->m_angular = 0.0;
-    orbit->m_angular_velocity = 2 * std::numbers::pi / (60190 * 24);
-    new_planet->set_trajectory(orbit);
-    new_system->m_dependents.push_back(new_planet);
+    planet = new System;
+    planet->m_primary = new SystemObject;
+    planet->set_trajectory(new Orbit(new_system, 30.06, Time(60190 * 24 * 60)));
+    new_system->m_dependents.push_back(planet);
 
     return new_system;
 }

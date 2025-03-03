@@ -1,7 +1,9 @@
 #include <SDL3/SDL.h>
 #include "galaxy/galaxy.h"
 #include "generation/galaxy_generator.h"
+#include "mapobjects/map_object.h"
 #include "mapobjects/system.h"
+#include "mapobjects/system_object.h"
 #include "gfx/shapes.h"
 #include "utils/ellipse.h"
 #include "utils/random.h"
@@ -13,8 +15,6 @@ int main() {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
-        //std::vector<Ellipse> dw = generate_density_waves();
-        //std::vector<Vec2> systems = generate_galaxy(dw);
         Galaxy* galaxy = GalaxyGenerator().generate();
 
         System* system = SystemGenerator().generate();
@@ -91,30 +91,26 @@ int main() {
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
             system->update_position();
-            for (const Vec2& obj : system->get_positions()) {
-                gfx::render_circle_fill(renderer, center.first + zoom * obj.x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * obj.y * DEFAULT_ZOOM + camera_offset_y, 2);
+            for (System* sys : galaxy->systems()) {
+                sys->update_position();
+            }
+
+            for (SystemObject* obj : system->get_objects()) {
+                gfx::render_circle_fill(renderer, center.first + zoom * obj->position().x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * obj->position().y * DEFAULT_ZOOM + camera_offset_y, 2);
             }
 
             if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
                 gfx::render_circle_fill(renderer, center.first + zoom * sys->position().x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * sys->position().y * DEFAULT_ZOOM + camera_offset_y, 2);
-            } //else for (Vec2 sys : systems) {
-               // gfx::render_circle_fill(renderer, center.first + zoom * sys.x * DEFAULT_ZOOM, center.second + zoom * sys.y * DEFAULT_ZOOM, 1);
-            //}
+            }
 
             SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-            /*
-            for (Ellipse e : waves) {
-                e.center += Vec2(center.first, center.second);
-                e.semi_major *= zoom;
-                e.semi_minor *= zoom;
-                gfx::render_ellipse(renderer, e);
-            }
-            */
 
             gfx::render_circle_fill(renderer, mouse_click_pos.x, mouse_click_pos.y, 2);
             SDL_RenderLine(renderer, mouse_click_pos.x, mouse_click_pos.y, mouse_current_pos.x, mouse_current_pos.y);
             SDL_RenderPresent(renderer);
         }
+
+        delete galaxy;
+        delete system;
     }
 }
