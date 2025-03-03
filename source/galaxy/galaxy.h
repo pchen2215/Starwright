@@ -1,36 +1,32 @@
 #ifndef GALAXY_H
 #define GALAXY_H
 
-#include "system/system.h"
-
-#include "../utils/time.h"
-
 class GalaxyObj;
 
+class System;
 class Galaxy {
+    friend class GalaxyGenerator;
 public:
-    void create();
-    void destroy();
+    // @brief Destructor.
+    ~Galaxy();
 
-    System& system(size_t id);
-    const System& system(size_t id) const;
+    /**
+     * @brief Adds a new top-level system to the galaxy.
+     * @param new_system The system to add to the galaxy.
+     */
+    void add_system(System& new_system);
 
-    SystemObj& system_object(size_t id);
-    const SystemObj& system_object(size_t id) const;
-
-    size_t num_star_systems() const;
-    size_t num_systems() const;
-    size_t num_system_objects() const;
-
-    void advance();
-
-    static void add(System& new_system);
-    static void add(SystemObj& new_system_obj);
+    // @brief Getter for systems
+    std::vector<System*>& systems();
 private:
-    static System m_galaxy;
-    static std::vector<System*> m_systems;
-    static std::vector<SystemObj*> m_system_objects;
-    void threaded_advance(size_t begin, size_t end);
+    /**
+     * @brief Private default constructor.
+     *
+     * Galaxies should only ever be constructed by a GalaxyGenerator.
+     */
+    Galaxy();
+
+    std::vector<System*> m_systems;
 };
 
 #endif
