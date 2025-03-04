@@ -6,7 +6,7 @@
 #include "../utils/random.h"
 
 GalaxyGenerator::GalaxyGenerator():
-    m_radius(5000.0L), m_spin(CLOCKWISE) {
+    m_radius(63240 * 5000), m_spin(CLOCKWISE) {
     generate_density_waves();
 }
 
@@ -72,10 +72,10 @@ Galaxy* GalaxyGenerator::generate() const {
         pt *= adjustment_factor;
     }
 
-    // Prune candidates closer than 1.0 light years
+    // Prune candidates closer than 63240 AU
     for (size_t i = 0; i < candidates.size(); i++) {
         for (size_t j = i + 1; j < candidates.size(); j++) {
-            if (candidates[i].distance_to(candidates[j]) < 1.0) {
+            if (candidates[i].distance_to(candidates[j]) < 63240.0) {
                 candidates[j--] = candidates.back();
                 candidates.pop_back();
             }

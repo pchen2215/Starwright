@@ -4,73 +4,52 @@
 #include "mapobjects/map_object.h"
 #include "mapobjects/system.h"
 #include "mapobjects/system_object.h"
+#include "gui/map_camera.h"
 #include "gfx/shapes.h"
 #include "utils/ellipse.h"
 #include "utils/random.h"
 
-#include <chrono>
-
 int main() {
+    Galaxy* galaxy = GalaxyGenerator().generate();
+    System* system = SystemGenerator().generate();
+
     if (SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
-        Galaxy* galaxy = GalaxyGenerator().generate();
-
-        System* system = SystemGenerator().generate();
-
-        #define DEFAULT_ZOOM 0.2
+        #define DEFAULT_ZOOM 0.2 / 63000
 
         // Main game loop
         SDL_Event event;
         bool quit = false;
-        long double zoom = 1.0f;
-        Vec2 mouse_click_pos(-10.0L, -10.0L);
-        Vec2 mouse_current_pos(-10.0L, -10.0L);
-        float radius = 100.0f;
-        int camera_offset_x = 0;
-        int camera_offset_y = 0;
+        MapCamera camera(main_window);
         while (!quit) {
+            camera.update();
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
                     case SDL_EVENT_QUIT:
                         quit = true;
                         break;
                     case SDL_EVENT_MOUSE_WHEEL:
+                        // TODO: Offload camera movement to class Camera
                         if (event.wheel.y > 0) {
-                            zoom *= 0.95L;
-                        } else zoom *= 1.05L;
-                        zoom = std::clamp(zoom, 0.5L, (long double)DBL_MAX);
-                        break;
-                    case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                        std::cout << mouse_click_pos.distance_to(Vec2(event.motion.x, event.motion.y)) * (1.0 / DEFAULT_ZOOM) * (1.0 / zoom) << "\n";
-                        mouse_click_pos.x = event.motion.x;
-                        mouse_click_pos.y = event.motion.y;
-                        break;
-                    case SDL_EVENT_MOUSE_MOTION:
-                        mouse_current_pos.x = event.motion.x;
-                        mouse_current_pos.y = event.motion.y;
+                            camera.zoom(0.95);
+                        } else camera.zoom(1.05);
                         break;
                     case SDL_EVENT_KEY_DOWN:
+                        // TODO: Offload camera movement to class Camera
                         switch (event.key.key) {
-                            case SDLK_EQUALS:
-                                radius += 10.0f;
-                                break;
-                            case SDLK_MINUS:
-                                radius -= 10.0f;
-                                radius = std::max(radius, 0.0f);
-                                break;
                             case SDLK_W:
-                                camera_offset_y += 10;
+                                camera.move_y(-10);
                                 break;
                             case SDLK_A:
-                                camera_offset_x += 10;
+                                camera.move_x(-10);
                                 break;
                             case SDLK_S:
-                                camera_offset_y -= 10;
+                                camera.move_y(10);
                                 break;
                             case SDLK_D:
-                                camera_offset_x -= 10;
+                                camera.move_x(10);
                                 break;
                             default:
                                 break;
@@ -80,10 +59,6 @@ int main() {
                         break;
                 }
             }
-            std::pair<int, int> center;
-            SDL_GetWindowSize(main_window, &center.first, &center.second);
-            center.first /= 2;
-            center.second /= 2;
 
             SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
             SDL_RenderClear(renderer);
@@ -91,26 +66,27 @@ int main() {
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
             system->update_position();
-            for (System* sys : galaxy->systems()) {
-                sys->update_position();
-            }
 
+            int objects_rendered = 0;
             for (SystemObject* obj : system->get_objects()) {
-                gfx::render_circle_fill(renderer, center.first + zoom * obj->position().x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * obj->position().y * DEFAULT_ZOOM + camera_offset_y, 2);
+                if (camera.in_view(obj->position())) {
+                    gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 2);
+                    objects_rendered++;
+                }
             }
 
             if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
-                gfx::render_circle_fill(renderer, center.first + zoom * sys->position().x * DEFAULT_ZOOM + camera_offset_x, center.second + zoom * sys->position().y * DEFAULT_ZOOM + camera_offset_y, 2);
+                if (camera.in_view(sys->position())) {
+                    gfx::render_circle_fill(renderer, camera.get_screen_position(sys->position()), 2);
+                    objects_rendered++;
+                }
             }
 
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-            gfx::render_circle_fill(renderer, mouse_click_pos.x, mouse_click_pos.y, 2);
-            SDL_RenderLine(renderer, mouse_click_pos.x, mouse_click_pos.y, mouse_current_pos.x, mouse_current_pos.y);
             SDL_RenderPresent(renderer);
+            std::system("cls");
+            std::cout << objects_rendered << "\n";
         }
-
-        delete galaxy;
-        delete system;
     }
+    delete galaxy;
+    delete system;
 }

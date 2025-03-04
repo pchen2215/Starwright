@@ -1,0 +1,70 @@
+#ifndef MAP_CAMERA_H
+#define MAP_CAMERA_H
+
+#include <SDL3/SDL.h>
+#include "../utils/vec2.h"
+#include "../utils/bounding_box.h"
+
+class MapCamera {
+public:
+    /**
+     * @brief Default constructor.
+     * @param window The window that the camera is associated with.
+     * @param position The position of the camera in the galaxy.
+     * @param scaling How many AU will be represented by a single pixel.
+     */
+    MapCamera(SDL_Window* window, const Vec2& position = Vec2(0, 0), long double scaling = 1.0);
+
+    // @brief Updates the state of the camera.
+    void update();
+
+    // @brief Getter for position
+    const Vec2& position() const;
+    // @brief Setter for position
+    void set_position(const Vec2& position);
+    // @brief Shifts the x-coordinate of the camera position.
+    void move_x(long double x);
+    // @brief Shifts the y-coordinate of the camera position.
+    void move_y(long double y);
+
+    // @brief Setter for scaling.
+    void set_scaling(long double scaling);
+    // @brief Zooms in or out by a given percentage.
+    void zoom(float zoom);
+    // @brief Zooms into a position 
+    void zoom_into(const Vec2& position, float zoom);
+
+    /**
+     * @brief Translates galaxy coordinates to screen coordinates.
+     * @param coordinates The galaxy coordinates.
+     * @returns The screen coordinates.
+     */
+    Vec2 get_screen_position(const Vec2& coordinates) const;
+
+    /**
+     * @brief Translates screen coordinates to galaxy coordinates.
+     * @param coordinates The screen coordinates.
+     * @returns The galaxy coordinates.
+     */
+    Vec2 get_galaxy_position(const Vec2& coordinates) const;
+
+    /**
+     * @brief Finds if the given coordinates lie within camera coverage.
+     * @param coordinates The coordinates to test.
+     * @returns Whether or not the coordinates lie within camera coverage.
+     */
+    bool in_view(const Vec2& coordinates) const;
+private:
+    SDL_Window* const m_window;
+    int m_window_x;
+    int m_window_y;
+    long double m_aspect_ratio;
+
+    Vec2 m_position;
+    BoundingBox m_bbox;
+    long double m_scaling; // how many AU a single pixel represents
+
+    void update_bbox();
+};
+
+#endif

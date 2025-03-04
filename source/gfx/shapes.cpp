@@ -24,6 +24,10 @@ void gfx::render_circle_outline(SDL_Renderer* renderer, float x0, float y0, floa
     delete[] pts;
 }
 
+void gfx::render_circle_outline(SDL_Renderer* renderer, const Vec2& c, float r) {
+    gfx::render_circle_outline(renderer, c.x, c.y, r);
+}
+
 void gfx::render_circle_fill(SDL_Renderer* renderer, float x0, float y0, float r) {
     // Decide number of triangles to draw
     int tris = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
@@ -54,6 +58,10 @@ void gfx::render_circle_fill(SDL_Renderer* renderer, float x0, float y0, float r
     SDL_RenderGeometry(renderer, nullptr, pts, tris + 1, indices, 3 * tris);
     delete[] pts;
     delete[] indices;
+}
+
+void gfx::render_circle_fill(SDL_Renderer* renderer, const Vec2& c, float r) {
+    gfx::render_circle_fill(renderer, c.x, c.y, r);
 }
 
 void gfx::render_ellipse(SDL_Renderer* renderer, const Ellipse& e) {

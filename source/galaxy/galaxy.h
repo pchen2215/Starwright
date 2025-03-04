@@ -25,7 +25,6 @@ private:
      * Galaxies should only ever be constructed by a GalaxyGenerator.
      */
     Galaxy();
-
     std::vector<System*> m_systems;
 };
 

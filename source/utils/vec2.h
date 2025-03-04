@@ -12,9 +12,7 @@ struct Vec2 {
         return sqrt(pow(other.x - x, 2) + pow(other.y - y, 2));
     }
 
-    inline std::string to_string() const {
-        return std::to_string(x) + ", " + std::to_string(y);
-    }
+    // Comparison operators
 
     inline bool operator==(const Vec2& other) const {
         return x == other.x && y == other.y;
@@ -23,6 +21,8 @@ struct Vec2 {
         return x != other.x || y != other.y;
     }
 
+    // Arithmetic operators
+
     inline Vec2 operator+(const Vec2& other) const {
         return Vec2(x + other.x, y + other.y);
     }
@@ -30,46 +30,41 @@ struct Vec2 {
         return Vec2(x - other.x, y - other.y);
     }
 
-    inline Vec2 operator*(long double d) {
+    inline Vec2 operator*(long double d) const {
         return Vec2(x * d, y * d);
     }
-    inline Vec2 operator/(long double d) {
+    inline Vec2 operator/(long double d) const {
+        assert(d != 0.0);
         return Vec2(x / d, y / d);
     }
+
+    // Assignment operators
 
     inline Vec2& operator=(const Vec2& other) {
         x = other.x;
         y = other.y;
         return *this;
     }
-    inline void operator+=(const Vec2& other) {
+    inline Vec2& operator+=(const Vec2& other) {
         x += other.x;
         y += other.y;
+        return *this;
     }
-    inline void operator-=(const Vec2& other) {
+    inline Vec2& operator-=(const Vec2& other) {
         x -= other.x;
         y -= other.y;
+        return *this;
     }
-    inline void operator*=(long double d) {
+    inline Vec2& operator*=(long double d) {
         x *= d;
         y *= d;
+        return *this;
     }
-    inline void operator/=(long double d) {
+    inline Vec2& operator/=(long double d) {
         x /= d;
         y /= d;
+        return *this;
     }
 };
-
-namespace vec2 {
-    /**
-     * @brief Calculates the distance between two coordinates.
-     * @param v1 The first coordinate.
-     * @param v2 The second coordinate.
-     * @returns The long double Pythagorean distance between v1 and v2.
-     */
-    inline long double distance(const Vec2& v1, const Vec2& v2) {
-        return v1.distance_to(v2);
-    }
-}
 
 #endif
