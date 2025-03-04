@@ -34,15 +34,17 @@ void MapCamera::set_scaling(long double scaling) {
 void MapCamera::zoom(float zoom) {
     set_scaling(m_scaling * zoom);
 }
+void MapCamera::zoom(float zoom, const Vec2& camera_position) {
+
+}
 
 Vec2 MapCamera::get_galaxy_position(const Vec2& coordinates) const {
-    // TODO: implement
-    return Vec2();
+    Vec2 offset = (coordinates - Vec2(m_window_x / 2.0, m_window_y / 2.0)) * m_scaling;
+    return m_position + offset;
 }
 Vec2 MapCamera::get_screen_position(const Vec2& coordinates) const {
-    Vec2 offset_from_position = coordinates - m_position;
-    offset_from_position /= m_scaling;
-    return offset_from_position + Vec2(m_window_x / 2.0, m_window_y / 2.0);
+    Vec2 offset = (coordinates - m_position) / m_scaling;
+    return Vec2(m_window_x / 2.0, m_window_y / 2.0) + offset;
 }
 
 bool MapCamera::in_view(const Vec2& coordinates) const {

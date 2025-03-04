@@ -31,8 +31,8 @@ public:
     void set_scaling(long double scaling);
     // @brief Zooms in or out by a given percentage.
     void zoom(float zoom);
-    // @brief Zooms into a position 
-    void zoom_into(const Vec2& position, float zoom);
+    // @brief Zooms relative to a given camera position
+    void zoom(float zoom, const Vec2& camera_position);
 
     /**
      * @brief Translates galaxy coordinates to screen coordinates.

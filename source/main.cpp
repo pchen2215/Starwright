@@ -17,24 +17,25 @@ int main() {
         SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
         SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
-        #define DEFAULT_ZOOM 0.2 / 63000
-
         // Main game loop
         SDL_Event event;
         bool quit = false;
         MapCamera camera(main_window);
+        Vec2 mouse_position;
         while (!quit) {
-            camera.update();
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
                     case SDL_EVENT_QUIT:
                         quit = true;
                         break;
+                    case SDL_EVENT_MOUSE_MOTION:
+                        mouse_position = Vec2(event.motion.x, event.motion.y);
+                        break;
                     case SDL_EVENT_MOUSE_WHEEL:
                         // TODO: Offload camera movement to class Camera
                         if (event.wheel.y > 0) {
-                            camera.zoom(0.95);
-                        } else camera.zoom(1.05);
+                            camera.zoom(1.1);
+                        } else camera.zoom(0.9);
                         break;
                     case SDL_EVENT_KEY_DOWN:
                         // TODO: Offload camera movement to class Camera
@@ -59,6 +60,7 @@ int main() {
                         break;
                 }
             }
+            camera.update();
 
             SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
             SDL_RenderClear(renderer);
@@ -67,24 +69,19 @@ int main() {
 
             system->update_position();
 
-            int objects_rendered = 0;
             for (SystemObject* obj : system->get_objects()) {
                 if (camera.in_view(obj->position())) {
                     gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 2);
-                    objects_rendered++;
                 }
             }
 
             if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
                 if (camera.in_view(sys->position())) {
                     gfx::render_circle_fill(renderer, camera.get_screen_position(sys->position()), 2);
-                    objects_rendered++;
                 }
             }
 
             SDL_RenderPresent(renderer);
-            std::system("cls");
-            std::cout << objects_rendered << "\n";
         }
     }
     delete galaxy;
