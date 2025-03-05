@@ -10,7 +10,7 @@
 #include "utils/random.h"
 
 int main() {
-    Galaxy* galaxy = GalaxyGenerator().generate();
+    Galaxy* galaxy = nullptr;// GalaxyGenerator().generate();
     System* system = SystemGenerator().generate();
 
     if (SDL_Init(SDL_INIT_VIDEO)) {
@@ -22,35 +22,57 @@ int main() {
         bool quit = false;
         MapCamera camera(main_window);
         Vec2 mouse_position;
+        bool mouse_down = false;
+        Vec2 pos_temp;
         while (!quit) {
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
                     case SDL_EVENT_QUIT:
                         quit = true;
                         break;
+                    case SDL_EVENT_WINDOW_RESIZED:
+                        // TODO: Offload camera movement to class Camera
+                        camera.update();
+                        break;
                     case SDL_EVENT_MOUSE_MOTION:
                         mouse_position = Vec2(event.motion.x, event.motion.y);
+                        if (mouse_down) {
+                            camera.cursor_shift(pos_temp, camera.get_galaxy_position(mouse_position));
+                        }
+                        break;
+                    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                        mouse_down = true;
+                        pos_temp = camera.get_galaxy_position(mouse_position);
+                        break;
+                    case SDL_EVENT_MOUSE_BUTTON_UP:
+                        mouse_down = false;
                         break;
                     case SDL_EVENT_MOUSE_WHEEL:
                         // TODO: Offload camera movement to class Camera
                         if (event.wheel.y > 0) {
-                            camera.zoom(1.1);
-                        } else camera.zoom(0.9);
+                            camera.cursor_zoom(0.9, mouse_position);
+                        } else camera.cursor_zoom(1.1, mouse_position);
                         break;
                     case SDL_EVENT_KEY_DOWN:
                         // TODO: Offload camera movement to class Camera
                         switch (event.key.key) {
                             case SDLK_W:
-                                camera.move_y(-10);
+                                camera.shift(Vec2(0, -10) * camera.scaling());
                                 break;
                             case SDLK_A:
-                                camera.move_x(-10);
+                                camera.shift(Vec2(-10, 0) * camera.scaling());
                                 break;
                             case SDLK_S:
-                                camera.move_y(10);
+                                camera.shift(Vec2(0, 10) * camera.scaling());
                                 break;
                             case SDLK_D:
-                                camera.move_x(10);
+                                camera.shift(Vec2(10, 0) * camera.scaling());
+                                break;
+                            case SDLK_EQUALS:
+                                camera.zoom(0.9);
+                                break;
+                            case SDLK_MINUS:
+                                camera.zoom(1.1);
                                 break;
                             default:
                                 break;
@@ -60,9 +82,8 @@ int main() {
                         break;
                 }
             }
-            camera.update();
 
-            SDL_SetRenderDrawColor(renderer, 4, 8, 12, 255);
+            SDL_SetRenderDrawColor(renderer, 5, 10, 15, 255);
             SDL_RenderClear(renderer);
 
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -71,13 +92,13 @@ int main() {
 
             for (SystemObject* obj : system->get_objects()) {
                 if (camera.in_view(obj->position())) {
-                    gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 2);
+                    gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 1);
                 }
             }
 
             if (galaxy != nullptr) for (System* sys : galaxy->systems()) {
                 if (camera.in_view(sys->position())) {
-                    gfx::render_circle_fill(renderer, camera.get_screen_position(sys->position()), 2);
+                    gfx::render_circle_fill(renderer, camera.get_screen_position(sys->position()), 1);
                 }
             }
 

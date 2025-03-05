@@ -65,6 +65,12 @@ struct Vec2 {
         y /= d;
         return *this;
     }
+
+    // Unary operators
+
+    inline Vec2 operator-() const {
+        return Vec2(-x, -y);
+    }
 };
 
 #endif

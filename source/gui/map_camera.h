@@ -18,21 +18,25 @@ public:
     // @brief Updates the state of the camera.
     void update();
 
-    // @brief Getter for position
+    // @brief Getter for position.
     const Vec2& position() const;
-    // @brief Setter for position
+    // @brief Setter for position.
     void set_position(const Vec2& position);
-    // @brief Shifts the x-coordinate of the camera position.
-    void move_x(long double x);
-    // @brief Shifts the y-coordinate of the camera position.
-    void move_y(long double y);
+    // @brief Setter for cursor down position.
+    void set_cursor_down(const Vec2& cursor_down);
+    // @brief Shifts the camera position by an offset.
+    void shift(const Vec2& offset);
+    // @brief Shifts the camera based on cursor position.
+    void cursor_shift(const Vec2& cursor_position_old, const Vec2& cursor_position_new);
 
+    // @brief Getter for scaling.
+    long double scaling() const;
     // @brief Setter for scaling.
     void set_scaling(long double scaling);
     // @brief Zooms in or out by a given percentage.
     void zoom(float zoom);
-    // @brief Zooms relative to a given camera position
-    void zoom(float zoom, const Vec2& camera_position);
+    // @brief Zooms based on cursor position.
+    void cursor_zoom(float zoom, const Vec2& cursor_position);
 
     /**
      * @brief Translates galaxy coordinates to screen coordinates.
@@ -49,7 +53,7 @@ public:
     Vec2 get_galaxy_position(const Vec2& coordinates) const;
 
     /**
-     * @brief Finds if the given coordinates lie within camera coverage.
+     * @brief Finds if the given galaxy coordinates lie within camera coverage.
      * @param coordinates The coordinates to test.
      * @returns Whether or not the coordinates lie within camera coverage.
      */

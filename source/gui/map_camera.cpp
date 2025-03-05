@@ -18,15 +18,17 @@ void MapCamera::set_position(const Vec2& position) {
     m_position = position;
     update_bbox();
 }
-void MapCamera::move_x(long double x) {
-    m_position.x += x;
-    update_bbox();
+void MapCamera::shift(const Vec2& offset) {
+    m_position += offset;
 }
-void MapCamera::move_y(long double y) {
-    m_position.y += y;
-    update_bbox();
+void MapCamera::cursor_shift(const Vec2& cursor_position_old, const Vec2& cursor_position_new) {
+    Vec2 offset = cursor_position_old - cursor_position_new;
+    set_position(m_position + offset);
 }
 
+long double MapCamera::scaling() const {
+    return m_scaling;
+}
 void MapCamera::set_scaling(long double scaling) {
     m_scaling = std::clamp(scaling, (long double)DBL_EPSILON, (long double)DBL_MAX);
     update_bbox();
@@ -34,8 +36,11 @@ void MapCamera::set_scaling(long double scaling) {
 void MapCamera::zoom(float zoom) {
     set_scaling(m_scaling * zoom);
 }
-void MapCamera::zoom(float zoom, const Vec2& camera_position) {
-
+void MapCamera::cursor_zoom(float zoom, const Vec2& cursor_position) {
+    Vec2 offset = get_galaxy_position(cursor_position);
+    set_scaling(m_scaling * zoom);
+    offset -= get_galaxy_position(cursor_position);
+    set_position(m_position + offset);
 }
 
 Vec2 MapCamera::get_galaxy_position(const Vec2& coordinates) const {
