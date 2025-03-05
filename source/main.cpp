@@ -10,7 +10,7 @@
 #include "utils/random.h"
 
 int main() {
-    Galaxy* galaxy = nullptr;// GalaxyGenerator().generate();
+    Galaxy* galaxy = GalaxyGenerator().generate();
     System* system = SystemGenerator().generate();
 
     if (SDL_Init(SDL_INIT_VIDEO)) {
