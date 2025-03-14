@@ -5,10 +5,11 @@
 
 #define PX_PER_SEGMENT 10
 #define MIN_SEGMENTS 5
+#define MAX_SEGMENTS 5000
 void gfx::render_circle_outline(SDL_Renderer* renderer, float x0, float y0, float r) {
     // Decide number of points to draw
     int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
-    num_pts = std::max(num_pts, MIN_SEGMENTS);
+    num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
 
     // Find equidistant points along circle
     SDL_FPoint* pts = new SDL_FPoint[num_pts + 1];
@@ -31,7 +32,7 @@ void gfx::render_circle_outline(SDL_Renderer* renderer, const Vec2& c, float r) 
 void gfx::render_circle_fill(SDL_Renderer* renderer, float x0, float y0, float r) {
     // Decide number of triangles to draw
     int tris = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
-    tris = std::max(tris, MIN_SEGMENTS);
+    tris = std::clamp(tris, MIN_SEGMENTS, MAX_SEGMENTS);
 
     // Calculate triangles
     SDL_Vertex* pts = new SDL_Vertex[tris + 1];
@@ -67,7 +68,7 @@ void gfx::render_circle_fill(SDL_Renderer* renderer, const Vec2& c, float r) {
 void gfx::render_ellipse(SDL_Renderer* renderer, const Ellipse& e) {
     // Decide number of points to draw
     int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * e.semi_major)));
-    num_pts = std::max(num_pts, MIN_SEGMENTS);
+    num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
 
     // Find equidistant points along circle
     SDL_FPoint* pts = new SDL_FPoint[num_pts + 1];

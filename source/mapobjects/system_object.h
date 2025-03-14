@@ -3,11 +3,17 @@
 
 #include "map_object.h"
 
+class System;
 class SystemObject: public MapObject {
 public:
-    SystemObject():
-        MapObject() { }
+    SystemObject(System* system):
+        MapObject(), c_system(system) { }
+
+    const System* system() const {
+        return c_system;
+    }
 private:
+    const System* c_system;
 };
 
 #endif

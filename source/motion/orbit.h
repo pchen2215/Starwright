@@ -23,6 +23,13 @@ public:
      * Overloaded from Trajectory::next()
      */
     Vec2 next();
+
+    const System* parent() const {
+        return c_parent;
+    }
+    long double distance() const {
+        return m_distance;
+    }
 private:
     const System* c_parent;
     long double m_distance;
