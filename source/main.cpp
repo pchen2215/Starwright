@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include "galaxy/galaxy.h"
+#include "motion/orbit.h"
 #include "generation/galaxy_generator.h"
 #include "mapobjects/map_object.h"
 #include "mapobjects/system.h"
@@ -35,6 +36,7 @@ int main() {
                         camera.update();
                         break;
                     case SDL_EVENT_MOUSE_MOTION:
+                        // TODO: Offload camera movement to class Camera
                         mouse_position = Vec2(event.motion.x, event.motion.y);
                         if (mouse_down) {
                             camera.cursor_shift(pos_temp, camera.get_galaxy_position(mouse_position));
@@ -42,6 +44,7 @@ int main() {
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
                         mouse_down = true;
+                        // TODO: Offload camera movement to class Camera
                         pos_temp = camera.get_galaxy_position(mouse_position);
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_UP:
@@ -92,7 +95,14 @@ int main() {
 
             for (SystemObject* obj : system->get_objects()) {
                 if (camera.in_view(obj->position())) {
-                    gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 1);
+                    const System* sys = obj->system();
+                    if (sys->trajectory() != nullptr) {
+                        SDL_SetRenderDrawColor(renderer, 25, 50, 75, 255);
+                        gfx::render_circle_outline(renderer, camera.get_screen_position(dynamic_cast<Orbit*>(sys->trajectory())->parent()->barycenter()),
+                                                   dynamic_cast<Orbit*>(sys->trajectory())->distance() / camera.scaling());
+                        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+                    }
+                    gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 2);
                 }
             }
 
