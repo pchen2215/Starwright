@@ -22,8 +22,6 @@ public:
     const Vec2& position() const;
     // @brief Setter for position.
     void set_position(const Vec2& position);
-    // @brief Setter for cursor down position.
-    void set_cursor_down(const Vec2& cursor_down);
     // @brief Shifts the camera position by an offset.
     void shift(const Vec2& offset);
     // @brief Shifts the camera based on cursor position.
