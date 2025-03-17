@@ -1,13 +1,19 @@
 #include "map_camera.h"
 
+#define SCALING_MIN (long double)1.0e-6
+#define SCALING_MAX (long double)DBL_MAX
+
 MapCamera::MapCamera(SDL_Window* window, const Vec2& position, long double scaling):
-    m_window(window), m_position(position), m_scaling(scaling) {
+    m_window(window), m_position(position), m_lockon(nullptr), m_scaling(scaling) {
     update();
 }
 
 void MapCamera::update() {
     SDL_GetWindowSize(m_window, &m_window_x, &m_window_y);
     m_aspect_ratio = (float)m_window_x / m_window_y;
+    if (m_lockon != nullptr) {
+        m_position = m_lockon->position();
+    }
     update_bbox();
 }
 
@@ -29,12 +35,20 @@ void MapCamera::cursor_shift(const Vec2& cursor_position_old, const Vec2& cursor
     set_position(m_position + offset);
 }
 
+const MapObject* MapCamera::lockon() const {
+    return m_lockon;
+}
+
+void MapCamera::set_lockon(const MapObject* lockon) {
+    m_lockon = lockon;
+}
+
 long double MapCamera::scaling() const {
     return m_scaling;
 }
 
 void MapCamera::set_scaling(long double scaling) {
-    m_scaling = std::clamp(scaling, (long double)DBL_EPSILON, (long double)DBL_MAX);
+    m_scaling = std::clamp(scaling, SCALING_MIN, SCALING_MAX);
     update_bbox();
 }
 

@@ -10,8 +10,10 @@
 #include "utils/ellipse.h"
 #include "utils/random.h"
 
+#define CURSOR_DETECTION_DISTANCE 25.0
+
 int main() {
-    Galaxy* galaxy = GalaxyGenerator().generate();
+    Galaxy* galaxy = nullptr;// GalaxyGenerator().generate();
     System* system = SystemGenerator().generate();
 
     if (SDL_Init(SDL_INIT_VIDEO)) {
@@ -27,13 +29,10 @@ int main() {
         Vec2 pos_temp;
         while (!quit) {
             while (SDL_PollEvent(&event)) {
+                MapObject* below_cursor = nullptr;
                 switch (event.type) {
                     case SDL_EVENT_QUIT:
                         quit = true;
-                        break;
-                    case SDL_EVENT_WINDOW_RESIZED:
-                        // TODO: Offload camera movement to class Camera
-                        camera.update();
                         break;
                     case SDL_EVENT_MOUSE_MOTION:
                         // TODO: Offload camera movement to class Camera
@@ -44,7 +43,13 @@ int main() {
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
                         mouse_down = true;
+                        for (SystemObject* obj : system->get_objects()) {
+                            if (mouse_position.distance_to(camera.get_screen_position(obj->position())) <= CURSOR_DETECTION_DISTANCE) {
+                                below_cursor = obj;
+                            }
+                        }
                         // TODO: Offload camera movement to class Camera
+                        camera.set_lockon(below_cursor);
                         pos_temp = camera.get_galaxy_position(mouse_position);
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_UP:
@@ -52,23 +57,33 @@ int main() {
                         break;
                     case SDL_EVENT_MOUSE_WHEEL:
                         // TODO: Offload camera movement to class Camera
-                        if (event.wheel.y > 0) {
-                            camera.cursor_zoom(0.9, mouse_position);
-                        } else camera.cursor_zoom(1.1, mouse_position);
+                        if (camera.lockon() == nullptr) {
+                            if (event.wheel.y > 0) {
+                                camera.cursor_zoom(0.9, mouse_position);
+                            } else camera.cursor_zoom(1.1, mouse_position);
+                        } else {
+                            if (event.wheel.y > 0) {
+                                camera.zoom(0.9);
+                            } else camera.zoom(1.1);
+                        }
                         break;
                     case SDL_EVENT_KEY_DOWN:
                         // TODO: Offload camera movement to class Camera
                         switch (event.key.key) {
                             case SDLK_W:
+                                camera.set_lockon(nullptr);
                                 camera.shift(Vec2(0, -10) * camera.scaling());
                                 break;
                             case SDLK_A:
+                                camera.set_lockon(nullptr);
                                 camera.shift(Vec2(-10, 0) * camera.scaling());
                                 break;
                             case SDLK_S:
+                                camera.set_lockon(nullptr);
                                 camera.shift(Vec2(0, 10) * camera.scaling());
                                 break;
                             case SDLK_D:
+                                camera.set_lockon(nullptr);
                                 camera.shift(Vec2(10, 0) * camera.scaling());
                                 break;
                             case SDLK_EQUALS:
@@ -86,12 +101,15 @@ int main() {
                 }
             }
 
+
             SDL_SetRenderDrawColor(renderer, 5, 10, 15, 255);
             SDL_RenderClear(renderer);
 
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
             system->update_position();
+
+            camera.update();
 
             for (SystemObject* obj : system->get_objects()) {
                 if (camera.in_view(obj->position())) {
@@ -103,6 +121,12 @@ int main() {
                         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
                     }
                     gfx::render_circle_fill(renderer, camera.get_screen_position(obj->position()), 2);
+
+                    if (mouse_position.distance_to(camera.get_screen_position(obj->position())) <= CURSOR_DETECTION_DISTANCE) {
+                        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+                        gfx::render_circle_outline(renderer, camera.get_screen_position(obj->position()), CURSOR_DETECTION_DISTANCE);
+                        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+                    }
                 }
             }
 

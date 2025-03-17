@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include "../utils/vec2.h"
 #include "../utils/bounding_box.h"
+#include "../mapobjects/map_object.h"
 
 class MapCamera {
 public:
@@ -26,6 +27,11 @@ public:
     void shift(const Vec2& offset);
     // @brief Shifts the camera based on cursor position.
     void cursor_shift(const Vec2& cursor_position_old, const Vec2& cursor_position_new);
+
+    // @brief Setter for lockon target.
+    void set_lockon(const MapObject* lockon);
+    // @brief Getter for lockon target.
+    const MapObject* lockon() const;
 
     // @brief Getter for scaling.
     long double scaling() const;
@@ -63,6 +69,7 @@ private:
     long double m_aspect_ratio;
 
     Vec2 m_position;
+    const MapObject* m_lockon;
     BoundingBox m_bbox;
     long double m_scaling; // how many AU a single pixel represents
 
