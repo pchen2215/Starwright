@@ -19,16 +19,14 @@ public:
      */
     void update_position() override;
 
-    // @brief Getter for barycenter
+    // @brief Getter for barycenter.
     const Vec2& barycenter() const;
 
-    /**
-     * @brief Collects all SystemObjects located within the system.
-     *
-     * Does not guarantee that the returned pointers will be in any particular order.
-     * @returns A vector of pointers to SystemObjects located in the system.
-     */
-    std::vector<SystemObject*> get_objects() const;
+    // @brief Getter for primary.
+    SystemObject* primary() const;
+
+    // @brief Getter for system members.
+    const std::vector<System*>& members() const;
 private:
     /**
      * @brief Private default constructor.
@@ -39,8 +37,8 @@ private:
 
     // @brief The central body to which this system is gravitationally bound, if one exists.
     SystemObject* m_primary;
-    // @brief MapObjects that are gravitationally bound in this system.
-    std::vector<MapObject*> m_dependents;
+    // @brief Celestial bodies that orbit the barycenter of this system.
+    std::vector<System*> m_members;
 };
 
 #endif

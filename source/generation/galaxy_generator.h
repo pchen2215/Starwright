@@ -21,8 +21,6 @@ public:
      * @returns A pointer to the new galaxy.
      */
     Galaxy* generate() const;
-
-    // General settings
 private:
     Spin m_spin;
     long double m_radius;

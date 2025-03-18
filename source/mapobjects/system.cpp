@@ -7,8 +7,8 @@ System::System():
     MapObject(), m_primary(nullptr) { }
 System::~System() {
     delete m_primary;
-    for (MapObject* obj : m_dependents) {
-        delete obj;
+    for (MapObject* member : m_members) {
+        delete member;
     }
 }
 
@@ -19,9 +19,9 @@ void System::update_position() {
     if (m_primary != nullptr) {
         m_primary->set_position(MapObject::position());
     }
-    // Update dependents
-    for (MapObject* dependent : m_dependents) {
-        dependent->update_position();
+    // Update members
+    for (MapObject* member : m_members) {
+        member->update_position();
     }
 }
 
@@ -31,19 +31,10 @@ const Vec2& System::barycenter() const {
     } else return MapObject::position();
 }
 
-std::vector<SystemObject*> System::get_objects() const {
-    std::vector<SystemObject*> objects;
-    if (m_primary != nullptr) {
-        objects.push_back(m_primary);
-    }
-    for (MapObject* obj : m_dependents) {
-        if (dynamic_cast<System*>(obj) != nullptr) {
-            for (SystemObject* subsytem_obj : dynamic_cast<System*>(obj)->get_objects()) {
-                objects.push_back(subsytem_obj);
-            }
-        } else if (dynamic_cast<SystemObject*>(obj) != nullptr) {
-            objects.push_back(dynamic_cast<SystemObject*>(obj));
-        }
-    }
-    return objects;
+SystemObject* System::primary() const {
+    return m_primary;
+}
+
+const std::vector<System*>& System::members() const {
+    return m_members;
 }
