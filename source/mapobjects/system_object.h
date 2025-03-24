@@ -12,6 +12,10 @@ public:
     const System* system() const {
         return c_system;
     }
+
+    // TEMPORARY PUBLIC MEMBER
+    double radius; // TEMPORARY MEMBER MEMBER
+    // TEMPORARY PUBLIC MEMBER
 private:
     const System* c_system;
 };

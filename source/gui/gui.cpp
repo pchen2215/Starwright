@@ -27,7 +27,7 @@ void gui::render_system(SDL_Renderer* renderer, const MapCamera& camera, const S
     if (system.primary() != nullptr) {
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         gfx::render_circle_fill(renderer, camera.get_screen_position(system.primary()->position()),
-                                std::max(3.0, camera.get_screen_distance(0.00004259)));
+                                std::max(3.0, camera.get_screen_distance(system.primary()->radius)));
     }
 
     // Render all system members
