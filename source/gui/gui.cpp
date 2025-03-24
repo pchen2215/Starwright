@@ -32,6 +32,8 @@ void gui::render_system(SDL_Renderer* renderer, const MapCamera& camera, const S
 
     // Render all system members
     for (System* member : system.members()) {
-        render_system(renderer, camera, *member);
+        if (camera.get_screen_distance(system.primary()->position().distance_to(member->primary()->position())) > 1.0) {
+            render_system(renderer, camera, *member);
+        }
     }
 }

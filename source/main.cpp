@@ -108,11 +108,10 @@ int main() {
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
         system->update_position();
-        /*
         for (System* sys : galaxy->systems()) {
             sys->update_position();
         }
-        */
+
         camera.update();
 
         gui::render_map(renderer, camera, *galaxy);
@@ -122,4 +121,6 @@ int main() {
     }
     delete galaxy;
     delete system;
+
+    return 0;
 }
