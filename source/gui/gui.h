@@ -8,7 +8,7 @@
 namespace gui {
 
     void render_map(SDL_Renderer* renderer, const MapCamera& camera, Galaxy& galaxy);
-
+    void render_system(SDL_Renderer* renderer, const MapCamera& camera, const System& system);
 }
 
 #endif

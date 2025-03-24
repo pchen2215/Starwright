@@ -9,16 +9,28 @@ void gui::render_map(SDL_Renderer* renderer, const MapCamera& camera, Galaxy& ga
     // Render systems
     for (System* sys : galaxy.systems()) {
         if (camera.in_view(sys->position())) {
-            // Render orbital paths
-            if (sys->trajectory() != nullptr) {
-                Orbit* orbit = dynamic_cast<Orbit*>(sys->trajectory());
-                SDL_SetRenderDrawColor(renderer, 30, 60, 90, 255);
-                gfx::render_circle_outline(renderer, sys->barycenter(), orbit->distance());
-            }
-
-            // Render system objects
-            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            gfx::render_circle_fill(renderer, camera.get_screen_position(sys->primary()->position()), 1.0f);
+            render_system(renderer, camera, *sys);
         }
+    }
+}
+
+void gui::render_system(SDL_Renderer* renderer, const MapCamera& camera, const System& system) {
+    // Render orbital path, if one exists
+    if (system.trajectory() != nullptr) {
+        Orbit* orbit = dynamic_cast<Orbit*>(system.trajectory());
+        SDL_SetRenderDrawColor(renderer, 255 / 3, 255 / 3, 255 / 3, 255);
+        gfx::render_circle_outline(renderer, camera.get_screen_position(orbit->parent()->barycenter()),
+                                   orbit->distance() / camera.scaling());
+    }
+
+    // Render system primary, if one exists
+    if (system.primary() != nullptr) {
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        gfx::render_circle_fill(renderer, camera.get_screen_position(system.primary()->position()), 3.0f);
+    }
+
+    // Render all system members
+    for (System* member : system.members()) {
+        render_system(renderer, camera, *member);
     }
 }
