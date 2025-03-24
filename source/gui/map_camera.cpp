@@ -73,6 +73,14 @@ Vec2 MapCamera::get_screen_position(const Vec2& coordinates) const {
     return Vec2(m_window_x / 2.0, m_window_y / 2.0) + offset;
 }
 
+double MapCamera::get_screen_distance(double distance) const {
+    return distance / m_scaling;
+}
+
+double MapCamera::get_galaxy_distance(double distance) const {
+    return distance * m_scaling;
+}
+
 bool MapCamera::in_view(const Vec2& coordinates) const {
     return m_bbox.contains(coordinates);
 }

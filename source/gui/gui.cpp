@@ -20,13 +20,14 @@ void gui::render_system(SDL_Renderer* renderer, const MapCamera& camera, const S
         Orbit* orbit = dynamic_cast<Orbit*>(system.trajectory());
         SDL_SetRenderDrawColor(renderer, 255 / 3, 255 / 3, 255 / 3, 255);
         gfx::render_circle_outline(renderer, camera.get_screen_position(orbit->parent()->barycenter()),
-                                   orbit->distance() / camera.scaling());
+                                   camera.get_screen_distance(orbit->distance()));
     }
 
     // Render system primary, if one exists
     if (system.primary() != nullptr) {
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-        gfx::render_circle_fill(renderer, camera.get_screen_position(system.primary()->position()), 3.0f);
+        gfx::render_circle_fill(renderer, camera.get_screen_position(system.primary()->position()),
+                                std::max(3.0, camera.get_screen_distance(0.00004259)));
     }
 
     // Render all system members

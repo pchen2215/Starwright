@@ -68,19 +68,19 @@ int main() {
                         switch (event.key.key) {
                             case SDLK_W:
                                 camera.set_lockon(nullptr);
-                                camera.shift(Vec2(0, -10) * camera.scaling());
+                                camera.shift(Vec2(0, camera.get_galaxy_distance(-10)));
                                 break;
                             case SDLK_A:
                                 camera.set_lockon(nullptr);
-                                camera.shift(Vec2(-10, 0) * camera.scaling());
+                                camera.shift(Vec2(camera.get_galaxy_distance(-10), 0));
                                 break;
                             case SDLK_S:
                                 camera.set_lockon(nullptr);
-                                camera.shift(Vec2(0, 10) * camera.scaling());
+                                camera.shift(Vec2(0, camera.get_galaxy_distance(10)));
                                 break;
                             case SDLK_D:
                                 camera.set_lockon(nullptr);
-                                camera.shift(Vec2(10, 0) * camera.scaling());
+                                camera.shift(Vec2(camera.get_galaxy_distance(10), 0));
                                 break;
                             case SDLK_EQUALS:
                                 camera.zoom(0.9);
@@ -104,10 +104,11 @@ int main() {
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
             system->update_position();
+            /*
             for (System* sys : galaxy->systems()) {
                 sys->update_position();
             }
-
+            */
             camera.update();
 
             gui::render_map(renderer, camera, *galaxy);

@@ -57,6 +57,20 @@ public:
     Vec2 get_galaxy_position(const Vec2& coordinates) const;
 
     /**
+     * @brief Translates galaxy distance to screen distance.
+     * @param distance The galaxy distance in AU.
+     * @returns The screen distance in pixels.
+     */
+    double get_screen_distance(double distance) const;
+
+    /**
+     * @brief Translates screen distance to galaxy distance.
+     * @param distance The screen distance in pixel.
+     * @returns The galaxy distance in AU.
+     */
+    double get_galaxy_distance(double distance) const;
+
+    /**
      * @brief Finds if the given galaxy coordinates lie within camera coverage.
      * @param coordinates The coordinates to test.
      * @returns Whether or not the coordinates lie within camera coverage.
