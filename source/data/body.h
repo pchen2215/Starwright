@@ -1,23 +1,23 @@
-#ifndef BODY_DATA_H
-#define BODY_DATA_H
+#ifndef BODY_H
+#define BODY_H
 
-class BodyData {
+class Body {
 public:
     // @brief Getter for radius, in km.
-    double radius() const;
+    uint64_t radius() const;
     // @brief Setter for radius, in km.
-    void set_radius(double radius);
+    void set_radius(uint64_t radius);
     // @brief Getter for surface area, in km^2.
-    double surface_area() const;
+    uint64_t surface_area() const;
     // @brief Getter for volume, in km^3.
-    double volume() const;
+    uint64_t volume() const;
 private:
     // @brief Radius in km.
-    double m_radius;
+    uint64_t m_radius;
     // @brief Surface area in km^2.
-    double m_surface_area;
+    uint64_t m_surface_area;
     // @brief Volume in km^3.
-    double m_volume;
+    uint64_t m_volume;
 };
 
 #endif
