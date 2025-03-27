@@ -12,11 +12,11 @@ public:
     // @brief Getter for volume, in km^3.
     uint64_t volume() const;
 private:
-    // @brief Radius, in km.
+    // @brief Radius in km.
     uint64_t m_radius;
-    // @brief Surface area, in km^2.
+    // @brief Surface area in km^2.
     uint64_t m_surface_area;
-    // @brief Volume, in km^3.
+    // @brief Volume in km^3.
     uint64_t m_volume;
 };
 

@@ -6,7 +6,7 @@
 #include "../utils/random.h"
 
 GalaxyGenerator::GalaxyGenerator():
-    m_radius(63240 * 5000), m_spin(CLOCKWISE) {
+    m_radius(units::ly_to_au(5000)), m_spin(CLOCKWISE) {
     generate_density_waves();
 }
 
@@ -25,16 +25,16 @@ Galaxy* GalaxyGenerator::generate() const {
         // Generate points for each wave
         for (int i = 0; i < wave.semi_minor / 3; i++) {
             // Choose random point along wave
-            long double angle = randf() * 2 * std::numbers::pi;
-            long double x = wave.semi_major * cosl(angle);
-            long double y = wave.semi_minor * sinl(angle);
+            double angle = randf() * 2 * std::numbers::pi;
+            double x = wave.semi_major * cosl(angle);
+            double y = wave.semi_minor * sinl(angle);
             candidates.emplace_back(Vec2(x * cosl(wave.angle) - y * sinl(wave.angle),
                                     x * sinl(wave.angle) + y * cosl(wave.angle)));
         }
     }
 
     // Prune isolated candidates
-    long double neighbor_distance = 7.5;
+    double neighbor_distance = 7.5;
     for (size_t i = 0; i < candidates.size();) {
         // Check for neighbors
         bool has_neighbor = false;
@@ -53,29 +53,29 @@ Galaxy* GalaxyGenerator::generate() const {
     }
 
     // Apply random offset
-    long double max_offset = 25.0;
+    double max_offset = 25.0;
     for (Vec2& pt : candidates) {
-        pt.x += (randf() - 0.5L) * max_offset;
-        pt.y += (randf() - 0.5L) * max_offset;
+        pt.x += (randf() - 0.5) * max_offset;
+        pt.y += (randf() - 0.5) * max_offset;
     }
 
     // Find farthest remaining candidate
-    long double max_distance = 0.0;
+    double max_distance = 0.0;
     for (const Vec2& candidate : candidates) {
         // Update distance to farthest candidate if necessary
         max_distance = std::max(max_distance, candidate.distance_to(Vec2(0, 0)));
     }
 
     // Adjust galaxy to desired radius
-    long double adjustment_factor = m_radius / max_distance;
+    double adjustment_factor = m_radius / max_distance;
     for (Vec2& pt : candidates) {
         pt *= adjustment_factor;
     }
 
-    // Prune candidates closer than 63240 AU
+    // Prune candidates closer than 1 light year
     for (size_t i = 0; i < candidates.size(); i++) {
         for (size_t j = i + 1; j < candidates.size(); j++) {
-            if (candidates[i].distance_to(candidates[j]) < 63240.0) {
+            if (candidates[i].distance_to(candidates[j]) < units::ly_to_au(1)) {
                 candidates[j--] = candidates.back();
                 candidates.pop_back();
             }
@@ -97,9 +97,9 @@ void GalaxyGenerator::generate_density_waves() {
 
     // Settings
     const int num_waves = 200;
-    const long double per_wave_rotation = 0.1L;
-    const long double per_wave_expansion = 1.025L;
-    const long double minor_arm_waves = num_waves * 0.985L;
+    const double per_wave_rotation = 0.1;
+    const double per_wave_expansion = 1.025;
+    const double minor_arm_waves = num_waves * 0.985;
 
     // Create waves
     m_density_waves.emplace_back(Ellipse(Vec2(), 5, 4, std::numbers::pi / 2));

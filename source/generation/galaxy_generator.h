@@ -23,7 +23,7 @@ public:
     Galaxy* generate() const;
 private:
     Spin m_spin;
-    long double m_radius;
+    double m_radius;
     std::vector<SystemGenerator> m_predefined;
 
     std::vector<Ellipse> m_density_waves;

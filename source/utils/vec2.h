@@ -2,23 +2,23 @@
 #define VEC2_H
 
 struct Vec2 {
-    long double x;
-    long double y;
+    double x;
+    double y;
 
-    inline Vec2(long double x = 0.0, long double y = 0.0):
+    inline Vec2(double x = 0.0, double y = 0.0):
         x(x), y(y) { }
 
-    inline long double distance_to(const Vec2& other) const {
+    inline double distance_to(const Vec2& other) const {
         return sqrt(pow(other.x - x, 2) + pow(other.y - y, 2));
     }
 
     // Comparison operators
 
     inline bool operator==(const Vec2& other) const {
-        return x == other.x && y == other.y;
+        return x - other.x < DBL_EPSILON && y - other.y < DBL_EPSILON;
     }
     inline bool operator!=(const Vec2& other) const {
-        return x != other.x || y != other.y;
+        return !(*this == other);
     }
 
     // Arithmetic operators

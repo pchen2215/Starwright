@@ -120,7 +120,7 @@ bool Market::distribute(c_amount desired,
     }
     if (total_offered > desired) {
         for (size_t i = 0; i < orders.size(); i++) {
-            float weight = (float)orders[i]->quantity() / total_offered;
+            double weight = orders[i]->quantity() / total_offered;
             distribution[i] = (c_amount)std::ceil(desired * weight);
             total_offered -= orders[i]->quantity();
             desired -= distribution[i];
@@ -142,7 +142,7 @@ void Market::print_market_state(asset_id_t asset_id) const {
             items_offered += it->second[i]->quantity();
         }
         std::cout << " x" << items_offered;
-        std::cout << " @ $" << (float)it->first / 100 << "\n";
+        std::cout << " @ $" << it->first / 100.0 << "\n";
         it++;
     }
     it = m_bids.at(asset_id).crbegin();
@@ -153,7 +153,7 @@ void Market::print_market_state(asset_id_t asset_id) const {
             items_offered += it->second[i]->quantity();
         }
         std::cout << " x" << items_offered;
-        std::cout << " @ $" << (float)it->first / 100 << "\n";
+        std::cout << " @ $" << it->first / 100.0 << "\n";
         it++;
     }
     std::cout << "============================\n";

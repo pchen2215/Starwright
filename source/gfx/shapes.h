@@ -15,7 +15,7 @@ namespace gfx { // =============================================================
      * @param y0 The y coordinate of the circle center.
      * @param r The radius of the circle.
      */
-    void render_circle_outline(SDL_Renderer* renderer, float x0, float y0, float r);
+    void render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r);
 
     /**
      * @brief Draws an unfilled circle on the current rendering target.
@@ -23,7 +23,7 @@ namespace gfx { // =============================================================
      * @param c The center of the circle.
      * @param r The radius of the circle.
      */
-    void render_circle_outline(SDL_Renderer* renderer, const Vec2& c, float r);
+    void render_circle_outline(SDL_Renderer* renderer, const Vec2& c, double r);
 
     /**
      * @brief Draws a filled circle on the current rendering target.
@@ -32,7 +32,7 @@ namespace gfx { // =============================================================
      * @param y0 The y coordinate of the circle center.
      * @param r The radius of the circle.
      */
-    void render_circle_fill(SDL_Renderer* renderer, float x0, float y0, float r);
+    void render_circle_fill(SDL_Renderer* renderer, double x0, double y0, double r);
 
     /**
      * @brief Draws a filled circle on the current rendering target.
@@ -40,7 +40,7 @@ namespace gfx { // =============================================================
      * @param c The center of the circle.
      * @param r The radius of the circle.
      */
-    void render_circle_fill(SDL_Renderer* renderer, const Vec2& c, float r);
+    void render_circle_fill(SDL_Renderer* renderer, const Vec2& c, double r);
 
     /**
      * @brief Draws an unfilled ellipse on the current rendering target.

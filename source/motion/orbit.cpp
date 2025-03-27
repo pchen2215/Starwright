@@ -1,7 +1,7 @@
 #include "orbit.h"
 #include "../mapobjects/system.h"
 
-Orbit::Orbit(System* parent, long double distance, const Time& period, Direction direction):
+Orbit::Orbit(System* parent, double distance, const Time& period, Direction direction):
     c_parent(parent), m_distance(distance),
     m_angular_velocity(2 * std::numbers::pi / period.minutes()) {
     if (direction == COUNTERCLOCKWISE) {

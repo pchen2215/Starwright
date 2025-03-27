@@ -3,8 +3,8 @@
 
 #include <random>
 
-inline long double randf() {
-    return ((long double)rand() / (long double)RAND_MAX);
+inline double randf() {
+    return rand() / RAND_MAX;
 }
 
 #endif

@@ -14,7 +14,7 @@ public:
      * @param position The position of the camera in the galaxy.
      * @param scaling How many AU will be represented by a single pixel.
      */
-    MapCamera(SDL_Window* window, const Vec2& position = Vec2(0, 0), long double scaling = 1.0);
+    MapCamera(SDL_Window* window, const Vec2& position = Vec2(0, 0), double scaling = 1.0);
 
     // @brief Updates the state of the camera.
     void update();
@@ -34,13 +34,13 @@ public:
     const MapObject* lockon() const;
 
     // @brief Getter for scaling.
-    long double scaling() const;
+    double scaling() const;
     // @brief Setter for scaling.
-    void set_scaling(long double scaling);
+    void set_scaling(double scaling);
     // @brief Zooms in or out by a given percentage.
-    void zoom(float zoom);
+    void zoom(double zoom);
     // @brief Zooms based on cursor position.
-    void cursor_zoom(float zoom, const Vec2& cursor_position);
+    void cursor_zoom(double zoom, const Vec2& cursor_position);
 
     /**
      * @brief Translates galaxy coordinates to screen coordinates.
@@ -80,12 +80,12 @@ private:
     SDL_Window* const m_window;
     int m_window_x;
     int m_window_y;
-    long double m_aspect_ratio;
+    double m_aspect_ratio;
 
     Vec2 m_position;
     const MapObject* m_lockon;
     BoundingBox m_bbox;
-    long double m_scaling; // how many AU a single pixel represents
+    double m_scaling; // how many AU a single pixel represents
 
     void update_bbox();
 };

@@ -1,9 +1,9 @@
 #include "map_camera.h"
 
-#define SCALING_MIN (long double)1.0e-6
-#define SCALING_MAX (long double)DBL_MAX
+#define SCALING_MIN 1.0e-6
+#define SCALING_MAX DBL_MAX
 
-MapCamera::MapCamera(SDL_Window* window, const Vec2& position, long double scaling):
+MapCamera::MapCamera(SDL_Window* window, const Vec2& position, double scaling):
     m_window(window), m_position(position), m_lockon(nullptr), m_scaling(scaling) {
     update();
 }
@@ -43,20 +43,20 @@ void MapCamera::set_lockon(const MapObject* lockon) {
     m_lockon = lockon;
 }
 
-long double MapCamera::scaling() const {
+double MapCamera::scaling() const {
     return m_scaling;
 }
 
-void MapCamera::set_scaling(long double scaling) {
+void MapCamera::set_scaling(double scaling) {
     m_scaling = std::clamp(scaling, SCALING_MIN, SCALING_MAX);
     update_bbox();
 }
 
-void MapCamera::zoom(float zoom) {
+void MapCamera::zoom(double zoom) {
     set_scaling(m_scaling * zoom);
 }
 
-void MapCamera::cursor_zoom(float zoom, const Vec2& cursor_position) {
+void MapCamera::cursor_zoom(double zoom, const Vec2& cursor_position) {
     Vec2 offset = get_galaxy_position(cursor_position);
     set_scaling(m_scaling * zoom);
     offset -= get_galaxy_position(cursor_position);

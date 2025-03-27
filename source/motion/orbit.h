@@ -19,7 +19,7 @@ public:
      * @param period The duration over which a full orbital revolution is completed.
      * @param direction The direction of motion.
      */
-    Orbit(System* parent, long double distance, const Time& period, Direction direction);
+    Orbit(System* parent, double distance, const Time& period, Direction direction);
 
     /**
      * @brief Calculates the next position along the orbit.
@@ -36,9 +36,9 @@ public:
     }
 private:
     const System* c_parent;
-    long double m_distance;
-    long double m_angular = 0.0;
-    long double m_angular_velocity;
+    double m_distance;
+    double m_angular = 0.0;
+    double m_angular_velocity;
 };
 
 #endif
