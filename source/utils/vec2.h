@@ -30,10 +30,10 @@ struct Vec2 {
         return Vec2(x - other.x, y - other.y);
     }
 
-    inline Vec2 operator*(long double d) const {
+    inline Vec2 operator*(double d) const {
         return Vec2(x * d, y * d);
     }
-    inline Vec2 operator/(long double d) const {
+    inline Vec2 operator/(double d) const {
         assert(d != 0.0);
         return Vec2(x / d, y / d);
     }
@@ -55,12 +55,12 @@ struct Vec2 {
         y -= other.y;
         return *this;
     }
-    inline Vec2& operator*=(long double d) {
+    inline Vec2& operator*=(double d) {
         x *= d;
         y *= d;
         return *this;
     }
-    inline Vec2& operator/=(long double d) {
+    inline Vec2& operator/=(double d) {
         x /= d;
         y /= d;
         return *this;

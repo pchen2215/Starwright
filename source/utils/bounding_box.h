@@ -53,11 +53,11 @@ public:
     }
 
     // @brief Getter for width
-    long double width() const {
+    double width() const {
         return fabs(m_tl.x - m_br.x);
     }
     // @brief Getter for height
-    long double height() const {
+    double height() const {
         return fabs(m_tl.y - m_br.y);
     }
 private:

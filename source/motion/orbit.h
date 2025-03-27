@@ -31,7 +31,7 @@ public:
     const System* parent() const {
         return c_parent;
     }
-    long double distance() const {
+    double distance() const {
         return m_distance;
     }
 private:
