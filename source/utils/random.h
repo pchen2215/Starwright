@@ -4,7 +4,7 @@
 #include <random>
 
 inline double randf() {
-    return rand() / RAND_MAX;
+    return (double)rand() / RAND_MAX;
 }
 
 #endif
