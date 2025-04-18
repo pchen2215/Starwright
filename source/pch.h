@@ -5,6 +5,7 @@
 #include "utils/units.h"
 
 #include <cstdint>
+#include <cfloat>
 
 #include <string>
 #include <array>

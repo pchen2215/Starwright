@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #define PERSONAL_INVENTORY_CAPACITY 100
-typedef size_t asset_id_t;
+typedef uint64_t asset_id_t;
 typedef uintmax_t c_amount;
 
 #endif
