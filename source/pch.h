@@ -3,6 +3,7 @@
 
 #include "defines.h"
 #include "utils/units.h"
+#include "utils/constants.h"
 
 #include <cstdint>
 #include <cfloat>
