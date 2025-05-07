@@ -14,15 +14,24 @@
 #define CURSOR_DETECTION_DISTANCE 25.0
 
 int main() {
+    char input = ' ';
+    std::cout << "Enter 'm' to launch galaxy map viewer\nEnter 'e' to launch economy simulation\n";
+    while (input != 'm' && input != 'e') {
+        std::cin >> input;
+    }
+
     // Initialize SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         return 1;
     }
 
-    Galaxy* galaxy = GalaxyGenerator().generate();
     System* system = SystemGenerator().generate();
-
-    SDL_Window* main_window = SDL_CreateWindow("Hello World!", 1920, 1080, SDL_WINDOW_RESIZABLE);
+    Galaxy* galaxy = nullptr;
+    if (input == 'm') {
+        Galaxy* galaxy = GalaxyGenerator().generate();
+    }
+    std::numbers::pi;
+    SDL_Window* main_window = SDL_CreateWindow("Project Guidestar", 1920, 1080, SDL_WINDOW_RESIZABLE);
     SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
     // Main game loop
@@ -108,14 +117,16 @@ int main() {
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
         system->update_position();
-        for (System* sys : galaxy->systems()) {
+        if (input == 'm') for (System* sys : galaxy->systems()) {
             sys->update_position();
         }
 
         camera.update();
 
-        gui::render_map(renderer, camera, *galaxy);
         gui::render_system(renderer, camera, *system);
+        if (input == 'm') {
+            gui::render_map(renderer, camera, *galaxy);
+        }
 
         SDL_RenderPresent(renderer);
     }

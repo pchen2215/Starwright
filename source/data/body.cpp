@@ -30,3 +30,15 @@ double Body::surface_area() const {
 double Body::volume() const {
     return m_volume;
 }
+
+void Body::update() {
+    // TODO: finish implementation (update mass, surface g, etc...)
+}
+
+void Body::update_mass() {
+    // TODO: calculate mass using volume and composition
+}
+
+void Body::update_surface_gravity() {
+    m_surface_gravity = 1e-6 * (constants::G * m_mass) / (m_radius * m_radius);
+}
