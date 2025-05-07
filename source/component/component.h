@@ -1,8 +1,10 @@
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
-using Component = int32_t;
-using ComponentType = uint8_t;
-constexpr uint8_t COMPONENT_LIMIT = UINT8_MAX;
+#include "defines.h"
+#include "component_list.h"
+/* 000 */ #include "position.h"
+/* 001 */ #include "move.h"
+/* 002 */ #include "orbital.h"
 
 #endif

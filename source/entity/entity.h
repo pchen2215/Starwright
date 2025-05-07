@@ -1,17 +1,17 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
+#include "defines.h"
 #include "../component/component.h"
 #include <bitset>
 
-using Entity = int32_t;
-constexpr int32_t ENTITY_LIMIT = 1000000;
-
 class EntityUtil {
 public:
+    EntityUtil() = delete;
+
     /**
      * @brief Initializes the EntityUtil system.
-     * 
+     *
      * This will destroy all existing Entities.
      **/
     static void initialize();
@@ -19,7 +19,7 @@ public:
     /**
      * @returns The number of existing Entities.
      **/
-    static int32_t count();
+    static size_t count();
 
     /**
      * @brief Creates a new Entity.
@@ -39,17 +39,18 @@ public:
     static void destroy_all();
 
     /**
-     * @brief Adds the specified component to an Entity.
-     * 
-     * If the Entity already has the component, this will do nothing.
-     * @param c The component to add to the Entity.
+     * @brief Adds the specified Component to an Entity.
+     *
+     * If the Entity already has the Component, this will do nothing.
+     * @param e The Entity to add the Component to.
+     * @param c The Component to add to the Entity.
      **/
-    static void add_component(Component c);
+    static void add_component(Entity e, Component c);
 
 private:
     static int32_t m_count;
     static std::queue<Entity> m_avaliable;
-    static std::array<std::bitset<COMPONENT_LIMIT>, ENTITY_LIMIT> m_taken;
+    static std::array<std::bitset<NUM_COMPONENTS>, ENTITY_LIMIT> m_taken;
 };
 
 #endif
