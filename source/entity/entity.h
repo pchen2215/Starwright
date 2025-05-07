@@ -1,31 +1,55 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
-class Entity {
+#include "../component/component.h"
+#include <bitset>
+
+using Entity = int32_t;
+constexpr int32_t ENTITY_LIMIT = 1000000;
+
+class EntityUtil {
 public:
     /**
-     * @brief Default constructor.
+     * @brief Initializes the EntityUtil system.
+     * 
+     * This will destroy all existing Entities.
      **/
-    Entity();
+    static void initialize();
 
     /**
-     * @brief Adds a component to the entity.
-     * @param type The type of the component to add.
-     * @returns The ID of the added component,
-     * or -1 if the entity already has a component of that type.
+     * @returns The number of existing Entities.
      **/
-    component_id_t add_component(component_type_t type);
+    static int32_t count();
 
     /**
-     * @brief Gets the entity component of the given type.
-     * @param type The type of the component to get.
-     * @returns The ID of the component of the given type,
-     * or -1 if the entity does not have a component of that type.
+     * @brief Creates a new Entity.
+     * @returns The new Entity or -1 if a new Entity could not be created.
      **/
-    component_id_t get_component(component_type_t type);
+    static Entity create();
+
+    /**
+     * @brief Destroys the given Entity.
+     * @param e The ID of the Entity to destroy.
+     **/
+    static void destroy(Entity e);
+
+    /**
+     * @brief Destroys all existing Entries.
+     **/
+    static void destroy_all();
+
+    /**
+     * @brief Adds the specified component to an Entity.
+     * 
+     * If the Entity already has the component, this will do nothing.
+     * @param c The component to add to the Entity.
+     **/
+    static void add_component(Component c);
 
 private:
-    std::array<component_id_t, COMPONENT_LIMIT> m_components;
+    static int32_t m_count;
+    static std::queue<Entity> m_avaliable;
+    static std::array<std::bitset<COMPONENT_LIMIT>, ENTITY_LIMIT> m_taken;
 };
 
 #endif

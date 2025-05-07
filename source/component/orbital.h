@@ -6,7 +6,7 @@ struct OrbitalComponent {
     float angular;
     float angular_speed;
     float distance;
-    std::vector<entity_id_t> dependents; // Entities orbiting this entity
+    std::vector<entity_id_t> dependents; // Entities orbiting this Entity
 };
 
 #endif
