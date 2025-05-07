@@ -1,10 +1,15 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#include <cstdint>
+/* ===== Entities ===== */
 
-#define PERSONAL_INVENTORY_CAPACITY 100
-typedef uint64_t asset_id_t;
-typedef uintmax_t c_amount;
+typedef int32_t entity_id_t;
+#define ENTITY_LIMIT INT32_MAX
+
+/* ===== Components ===== */
+
+typedef uint8_t component_type_t;
+typedef int32_t component_id_t;
+#define COMPONENT_LIMIT UINT8_MAX
 
 #endif
