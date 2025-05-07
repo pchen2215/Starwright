@@ -4,7 +4,7 @@
 Usage
 - Angle brackets <> when including external files.
 - Quotations "" when including internal files.
-- Use relative filepaths only when the file is in the same top-level directory (the same direct subdirectory of source/). Otherwise, use absolute filepaths.
+- Use relative filepaths only when the file is in the same top-level directory (the same subdirectory of source). Otherwise, use absolute filepaths.
 
 Include Order
 - Always #include internal files before external files.
