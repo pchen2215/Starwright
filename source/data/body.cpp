@@ -1,5 +1,18 @@
 #include "body.h"
 
+Body::Body(const std::string& name, double radius):
+    m_name(name) {
+    set_radius(radius);
+}
+
+Name& Body::name() {
+    return m_name;
+}
+
+const Name& Body::name() const {
+    return m_name;
+}
+
 double Body::radius() const {
     return m_radius;
 }
