@@ -2,7 +2,7 @@
 #define ENTITY_H
 
 #include "defines.h"
-#include "../component/component.h"
+#include "component/component.h"
 #include <bitset>
 
 class EntityUtil {

@@ -1,7 +1,7 @@
 #ifndef COMPONENT_ORBITAL_H
 #define COMPONENT_ORBITAL_H
 
-#include "../entity/defines.h"
+#include "entity/defines.h"
 
 /* Component Type 002 */
 struct OrbitalComponent {

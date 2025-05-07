@@ -1,7 +1,7 @@
 #ifndef COMPONENT_LIST_H
 #define COMPONENT_LIST_H
 
-#include "../entity/defines.h"
+#include "entity/defines.h"
 
 template <class T>
 class ComponentList {

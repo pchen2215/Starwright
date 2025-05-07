@@ -1,8 +1,7 @@
 #ifndef VEC2_H
 #define VEC2_H
 
-class vec2 {
-public:
+struct vec2 {
     double x;
     double y;
 
@@ -39,18 +38,18 @@ public:
      * @param v2 The second vec2.
      * @returns The distance between v1 and v2.
      **/
-    static inline double distance(const vec2& v1, const vec2& v2) { 
+    static inline double distance(const vec2& v1, const vec2& v2) {
         return v1.distance_to(v2);
     }
 
     /* ===== Assignment Operators ===== */
 
-    constexpr inline vec2& operator=(const vec2& v) { 
+    constexpr inline vec2& operator=(const vec2& v) {
         x = v.x;
         y = v.y;
         return *this;
     }
-    constexpr inline vec2& operator+=(const vec2& v) { 
+    constexpr inline vec2& operator+=(const vec2& v) {
         x += v.x;
         y += v.y;
         return *this;
@@ -73,7 +72,7 @@ public:
 
     /* ===== Arithmetic Operators ===== */
 
-    constexpr inline vec2 operator+(const vec2& v) const { 
+    constexpr inline vec2 operator+(const vec2& v) const {
         return vec2(x + v.x, y + v.y);
     }
     constexpr inline vec2 operator-(const vec2& v) const {
@@ -101,7 +100,7 @@ public:
 
     /* ===== Arithmetic Operators ===== */
 
-    constexpr inline bool operator==(const vec2& v) const { 
+    constexpr inline bool operator==(const vec2& v) const {
         return x == v.x && y == v.y;
     }
     constexpr inline bool operator!=(const vec2& v) const {
