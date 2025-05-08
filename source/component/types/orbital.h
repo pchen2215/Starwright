@@ -3,7 +3,6 @@
 
 #include "entity/defines.h"
 
-/* Component Type 002 */
 struct OrbitalComponent {
     Entity anchor = -1; // The Entity being orbited
     float angular = 0.0f;

@@ -11,7 +11,6 @@ struct Velocity {
     float direction = 0.0f;
 };
 
-/* Component Type 001 */
 struct MoveComponent {
     Acceleration acceleration;
     Velocity velocity;
