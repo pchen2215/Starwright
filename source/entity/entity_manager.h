@@ -13,13 +13,6 @@ public:
     EntityManager();
 
     /**
-     * @brief Initializes the EntityManager.
-     *
-     * Clears all data in the manager.
-     **/
-    void initialize();
-
-    /**
      * @returns The number of existing Entities.
      **/
     size_t count() const;
@@ -48,9 +41,10 @@ public:
     ComponentSignature& get_signature(Entity e);
 
 private:
-    int32_t m_count;
-    std::queue<Entity> m_avaliable;
-    std::array<ComponentSignature, ENTITY_LIMIT> m_signatures;
+    Entity m_count;
+    Entity m_next;
+    std::vector<Entity> m_avaliable;
+    std::unordered_map<Entity, ComponentSignature> m_signatures;
 };
 
 #endif
