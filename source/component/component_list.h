@@ -3,8 +3,26 @@
 
 #include "entity/defines.h"
 
-template <class T>
-class ComponentList {
+class iComponentList {
+public:
+    /**
+     * @brief Destructor.
+     **/
+    virtual ~iComponentList() = default;
+
+    /**
+     * @param e The Entity whose Component should be removed.
+     **/
+    virtual void erase_v(Entity e) = 0;
+
+    /**
+     * @brief Removes all Components from the list.
+     **/
+    virtual void clear() = 0;
+};
+
+template <typename T>
+class ComponentList: public iComponentList {
     // TODO: add a static_assert to ensure this is only templated to Components
 public:
     /**
@@ -15,11 +33,11 @@ public:
     }
 
     /**
-     * @brief Adds an Entity-Component pair to the list.
      * @param e The Entity that owns the Component.
      * @param c The Component to add to the list.
      **/
     void insert(Entity e, T c) {
+        assert(0 <= e && e < ENTITY_LIMIT);
         assert(!m_etoi.contains(e));
         m_etoi[e] = m_list.size();
         m_itoe[m_list.size()] = e;
@@ -27,10 +45,10 @@ public:
     }
 
     /**
-     * @brief Removes the Component of the specified Entity from the list.
      * @param e The Entity whose Component should be removed.
      **/
     void erase(Entity e) {
+        assert(0 <= e && e < ENTITY_LIMIT);
         if (m_etoi.contains(e)) {
             size_t i = m_etoi[e];
             size_t last = m_list.size() - 1;
@@ -47,9 +65,17 @@ public:
     }
 
     /**
+     * @param e The Entity whose Component should be removed.
+     **/
+    void erase_v(Entity e) override {
+        assert(0 <= e && e < ENTITY_LIMIT);
+        erase(e);
+    }
+
+    /**
      * @brief Removes all Components from the list.
      **/
-    void clear() {
+    void clear() override {
         m_list.clear();
         m_etoi.clear();
         m_itoe.clear();
@@ -60,17 +86,19 @@ public:
     std::vector<T>::iterator begin() {
         return m_list.begin();
     }
-    std::vector<T>::reverse_iterator rbegin() {
-        return m_list.rbegin();
-    }
-    std::vector<T>::const_iterator cbegin() const {
-        return m_list.cbegin();
-    }
     std::vector<T>::iterator end() {
         return m_list.end();
     }
+
+    std::vector<T>::reverse_iterator rbegin() {
+        return m_list.rbegin();
+    }
     std::vector<T>::reverse_iterator rend() {
         return m_list.rend();
+    }
+
+    std::vector<T>::const_iterator cbegin() const {
+        return m_list.cbegin();
     }
     std::vector<T>::const_iterator cend() const {
         return m_list.cend();

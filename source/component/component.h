@@ -3,8 +3,9 @@
 
 #include "defines.h"
 #include "component_list.h"
-/* 000 */ #include "position.h"
-/* 001 */ #include "move.h"
-/* 002 */ #include "orbital.h"
+#include "component_manager.h"
+/* 000 */ #include "types/position.h"
+/* 001 */ #include "types/move.h"
+/* 002 */ #include "types/orbital.h"
 
 #endif
