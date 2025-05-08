@@ -13,30 +13,30 @@ public:
     EntityManager();
 
     /**
-     * @returns The number of existing Entities.
+     * @returns The number of existing entities.
      **/
     size_t count() const;
 
     /**
-     * @brief Creates a new Entity.
-     * @returns The new Entity or -1 if a new Entity could not be created.
+     * @brief Creates a new entity.
+     * @returns The new entity or -1 if a new entity could not be created.
      **/
     Entity create();
 
     /**
-     * @brief Destroys the given Entity.
-     * @param e The ID of the Entity to destroy.
+     * @brief Destroys the given entity.
+     * @param e The entity to destroy.
      **/
     void destroy(Entity e);
 
     /**
-     * @brief Removes all Entities from the EntityManager.
+     * @brief Removes all entities from the manager.
      **/
     void clear();
 
     /**
-     * @brief Gets the ComponentSignature of a given Entity.
-     * @param e The Entity to get the signature of.
+     * @brief Gets the component signature of a given entity.
+     * @param e The entity to get the signature of.
      **/
     ComponentSignature& get_signature(Entity e);
 

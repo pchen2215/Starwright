@@ -11,19 +11,19 @@ public:
     virtual ~iComponentList() = default;
 
     /**
-     * @param e The Entity whose Component should be removed.
+     * @param e The entity whose component should be removed.
      **/
     virtual void erase_v(Entity e) = 0;
 
     /**
-     * @brief Removes all Components from the list.
+     * @brief Removes all components from the list.
      **/
     virtual void clear() = 0;
 };
 
 template <typename T>
 class ComponentList: public iComponentList {
-    // TODO: add a static_assert to ensure this is only templated to Components
+    // TODO: add a static_assert to ensure this is only templated to components
 public:
     /**
      * @returns The number of components in the list.
@@ -33,8 +33,8 @@ public:
     }
 
     /**
-     * @param e The Entity that owns the Component.
-     * @param c The Component to add to the list.
+     * @param e The entity that owns the component.
+     * @param c The component to add to the list.
      **/
     void insert(Entity e, T c) {
         assert(0 <= e && e < ENTITY_LIMIT);
@@ -45,7 +45,7 @@ public:
     }
 
     /**
-     * @param e The Entity whose Component should be removed.
+     * @param e The entity whose component should be removed.
      **/
     void erase(Entity e) {
         assert(0 <= e && e < ENTITY_LIMIT);
@@ -72,7 +72,7 @@ public:
     }
 
     /**
-     * @param e The Entity whose Component should be removed.
+     * @param e The entity whose component should be removed.
      **/
     void erase_v(Entity e) override {
         assert(0 <= e && e < ENTITY_LIMIT);
@@ -80,7 +80,7 @@ public:
     }
 
     /**
-     * @brief Removes all Components from the list.
+     * @brief Removes all components from the list.
      **/
     void clear() override {
         m_list.clear();

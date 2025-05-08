@@ -24,7 +24,7 @@ public:
     }
 
     /**
-     * @brief Initializes the ComponentManager.
+     * @brief Initializes the manager.
      *
      * Clears all data in the manager.
      **/
@@ -37,17 +37,17 @@ public:
     }
 
     /**
-     * @returns The number of Components in the ComponentManager.
+     * @returns The number of components in the manager.
      **/
     size_t count() const {
         return m_count;
     }
 
     /**
-     * @returns The ComponentList for the specified Component type C.
+     * @returns The ComponentList for the specified component type C.
      **/
     template <typename C>
-    // TODO: add a static_assert to ensure this is only templated to Components
+    // TODO: add a static_assert to ensure this is only templated to components
     ComponentList<C>& get_list() {
         ComponentKey key = typeid(C).name();
         assert(m_lists.contains(key) && m_ids.contains(key));
@@ -55,7 +55,7 @@ public:
     }
 
     /**
-     * @returns The ID of the specified Component type C.
+     * @returns The id of the specified component type C.
      **/
     template <typename C>
     // TODO: add a static_assert to ensure this is only templated to Components
@@ -66,8 +66,8 @@ public:
     }
 
     /**
-     * @brief Erases all Components of a specified Entity.
-     * @param e The Entity to remove all Components of.
+     * @brief Erases all components of a specified entity.
+     * @param e The entity to remove all components of.
      **/
     void erase_all(Entity e) {
         for (auto& entry : m_lists) {
@@ -76,7 +76,7 @@ public:
     }
 
     /**
-     * @brief Removes all Components in the manager.
+     * @brief Removes all components in the manager.
      **/
     void clear() {
         for (auto& entry : m_lists) {
@@ -90,7 +90,7 @@ private:
     std::unordered_map<ComponentKey, ComponentID> m_ids;
 
     /**
-     * @brief Registers the Component type C to the manager.
+     * @brief Registers the component type C to the manager.
      **/
     template <class C>
     void register_component() {
