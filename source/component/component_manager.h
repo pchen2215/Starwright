@@ -30,7 +30,7 @@ public:
      **/
     void initialize() {
         clear();
-        /* ===== Move System ===== */
+        /* ===== Move Components ===== */
         register_component<MoveComponent>();
         register_component<OrbitalComponent>();
         register_component<PositionComponent>();
@@ -51,7 +51,7 @@ public:
     ComponentList<C>& get_list() {
         ComponentKey key = typeid(C).name();
         assert(m_lists.contains(key) && m_ids.contains(key));
-        return *static_cast<ComponentList<C>>(m_lists[key]);
+        return *static_cast<ComponentList<C>*>(m_lists[key]);
     }
 
     /**
