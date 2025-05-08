@@ -53,14 +53,21 @@ public:
             size_t i = m_etoi[e];
             size_t last = m_list.size() - 1;
             Entity last_entity = m_itoe[last];
-            // Move back to i
-            m_list[i] = m_list.back();
-            m_list.pop_back();
-            // Update index maps
-            m_etoi.erase(e);
-            m_etoi[last_entity] = i;
-            m_itoe.erase(last);
-            m_itoe[i] = last_entity;
+            // Edge case for deleting last item
+            if (i == last) {
+                m_list.pop_back();
+                m_etoi.erase(e);
+                m_itoe.erase(i);
+            } else {
+                // Move last item to i
+                m_list[i] = m_list.back();
+                m_list.pop_back();
+                // Update index maps
+                m_etoi[last_entity] = i;
+                m_etoi.erase(e);
+                m_itoe.erase(i);
+                m_itoe[i] = last_entity;
+            }
         }
     }
 
