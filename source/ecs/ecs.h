@@ -86,7 +86,6 @@ public:
         }
         return true;
     }
-
 private:
     /* Entity Handlers */
     Entity _next_entity;
@@ -103,7 +102,7 @@ private:
     template <typename C> ComponentList<C>& get_list();
 };
 
-/* Templated Function Implementation */
+/* Templated Function Definition */
 
 template <typename C>
 C& EntityComponentCtl::attach_component(Entity e) {

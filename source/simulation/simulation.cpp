@@ -7,9 +7,6 @@ Simulation::Simulation(Database& database): _database(database) { }
 void Simulation::initialize() {
     _ecsctl.initialize();
 
-    assert(_ecsctl.get_listview<MoveComponent>().size() == 0);
-    assert(_ecsctl.get_listview_const<MoveComponent>().size() == 0);
-
     /// TODO: implement
     /// 
     /// Essentially, this function should initialize the Entity Component System

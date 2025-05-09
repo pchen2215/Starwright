@@ -103,6 +103,8 @@ private:
     const ComponentList<C>& _cl;
 };
 
+/* Templated Function Definition */
+
 template <typename C>
 size_t ComponentList<C>::size() const {
     return _list.size();

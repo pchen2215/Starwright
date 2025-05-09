@@ -12,7 +12,6 @@ public:
     void initialize();
 
     void step();
-
 private:
     Database& _database;
     EntityComponentCtl _ecsctl;

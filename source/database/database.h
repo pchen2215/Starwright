@@ -4,7 +4,6 @@
 class Database {
 public:
     void initialize();
-
 private:
 };
 
