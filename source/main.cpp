@@ -1,8 +1,11 @@
+#include "database/database.h"
 #include "simulation/simulation.h"
 
 int main() {
-    Simulation* sim = new Simulation;
-    sim->initialize();
+    Database db;
+    db.initialize();
+    Simulation sim(db);
+    sim.initialize();
 
     return 0;
 }
