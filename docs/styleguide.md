@@ -12,11 +12,11 @@ Include Order
 ### Header Guards
 
 Use **#ifndef**
-The preprocessor define should be the name of the file in all capital letters and underscores.
+The preprocessor define should be the name of the file in all capital letters, prefixed by two underscores.
 `component_list.h`:
 ```
-#ifndef COMPONENT_LIST_H
-#define COMPONENT_LIST_H
+#ifndef __COMPONENT_LIST_H
+#define __COMPONENT_LIST_H
 
 ...
 
@@ -28,7 +28,8 @@ The preprocessor define should be the name of the file in all capital letters an
 ".h" extension for headers and ".cpp" extension for source files
 
 - const variables, enums, defines, constexpr should be **ALL_CAPS**
-- type names should **PascalCase**
+- Class names should be **PascalCase**
+- Struct names should be **camelCase**
 
 ### Class Declaration Order
 Order should be:
@@ -41,7 +42,7 @@ Order should be:
 - private functions
 
 ### Assertions
-Assertions should take at most O(1) time complexity.
+Any individual assert() statement should have O(1) time complexity.
 
 ### Indentation
 Use 4-space indents.
