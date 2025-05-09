@@ -1,36 +1,30 @@
-#ifndef ELLIPSE_H
-#define ELLIPSE_H
+#ifndef __ELLIPSE_H
+#define __ELLIPSE_H
 
 #include "vec2.h"
 
-struct Ellipse {
+struct ellipse {
     vec2 center;
-    double semi_major;
-    double semi_minor;
-    double angle;
+    double semi_major = 0.0;
+    double semi_minor = 0.0;
+    double direction = 0.0; // clockwise radians from positive x-axis
 
-    /**
-     * @brief Default constructor.
-     **/
-    Ellipse():
-        center(), semi_major(0.0), semi_minor(0.0), angle(0.0) { }
+    /* Assignment Operators */
+    constexpr inline ellipse& operator=(const ellipse& e) = default;
+    constexpr inline ellipse& operator*=(double val) {
+        semi_major *= val;
+        semi_minor *= val;
+        return *this;
+    }
+    constexpr inline ellipse& operator/=(double val) {
+        semi_major /= val;
+        semi_minor /= val;
+        return *this;
+    }
 
-    /**
-     * @brief Value constructor.
-     * @param center The centerpoint of the Ellipse.
-     * @param semi_major The semi-major axis.
-     * @param semi_minor The semi-minor axis.
-     * @param angle The positive angle of inclination from the x-axis.
-     **/
-    Ellipse(const vec2& center, double semi_major, double semi_minor, double angle):
-        center(center), semi_major(semi_major), semi_minor(semi_minor), angle(angle) { }
-
-    /**
-     * @brief Copy constructor.
-     * @param e The other Ellipse
-     **/
-    Ellipse(const ELlipse& e):
-        center(e.center), semi_major(e.semi_major), semi_minor(e.semi_minor), angle(e.angle) { }
+    /* Comparison Operators */
+    constexpr bool operator==(const ellipse& e) const = default;
+    constexpr bool operator!=(const ellipse& e) const = default;
 };
 
 #endif
