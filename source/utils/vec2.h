@@ -5,21 +5,14 @@ struct vec2 {
     double x = 0.0;
     double y = 0.0;
 
-    /**
-     * @param v The other vec2.
-     * @returns The distance between the two vec2s.
-     **/
-    inline double distance_to(const vec2& v) const {
-        return std::sqrt(std::pow(x - v.x, 2) + std::pow(y - v.y, 2));
-    }
-
-    /**
-     * @param v1 The first vec2.
-     * @param v2 The second vec2.
-     * @returns The distance between the two vec2s.
-     **/
-    static inline double distance(const vec2& v1, const vec2& v2) {
-        return v1.distance_to(v2);
+    /// <summary>
+    /// Calculates the Pythagorean distance between two vec2s.
+    /// </summary>
+    /// <param name="v1">The first vec2.</param>
+    /// <param name="v2">The second vec2.</param>
+    /// <returns>The absolute value distance between v1 and v2.</returns>
+    static constexpr inline double distance(const vec2& v1, const vec2& v2) {
+        return std::sqrt(std::pow(v1.x - v2.x, 2) + std::pow(v1.y - v2.y, 2));
     }
 
     /* Assignment Operators */

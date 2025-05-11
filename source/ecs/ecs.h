@@ -1,11 +1,13 @@
-#ifndef ENTITY_COMPONENT_SYSTEM_H
-#define ENTITY_COMPONENT_SYSTEM_H
+#ifndef __ENTITY_COMPONENT_SYSTEM_H
+#define __ENTITY_COMPONENT_SYSTEM_H
 
 #include "entity.h"
 #include "component/component.h"
 
 /// <summary>
 /// EntityComponentCtl provides an interface for the Entity-Component-System.
+/// It handles creating/destroying entities and attaching/detaching components.
+/// It provides access to views which allows read and write access into component lists.
 /// </summary>
 class EntityComponentCtl {
     using ComponentKey = const char*;
@@ -13,79 +15,76 @@ public:
     EntityComponentCtl();
     ~EntityComponentCtl();
 
+    /// <summary>
+    /// Initializes the Entity-Component control.
+    /// If the control has already been initialized, this will do nothing.
+    /// </summary>
     void initialize();
 
-    /**
-     * @returns The number of entities.
-     **/
+    /// <summary>
+    /// Getter for entity count.
+    /// </summary>
+    /// <returns>The number of entities.</returns>
     size_t entity_count() const;
 
-    /**
-     * @param e The entity whose existence to check.
-     * @returns If the entity exists.
-     **/
+    /// <summary>
+    /// Checks if an entity exists.
+    /// </summary>
+    /// <param name="e">The entity whose existence to check.</param>
+    /// <returns>Whether or not the entity exists.</returns>
     bool entity_exists(Entity e) const;
 
-    /**
-     * @returns The number of component types.
-     **/
+    /// <summary>
+    /// Getter for component count.
+    /// </summary>
+    /// <returns>The number of components in the ECS.</returns>
     size_t component_count() const;
 
-    /**
-     * @returns A new entity.
-     **/
+    /// <summary>
+    /// Creates a new entity.
+    /// </summary>
+    /// <returns>The new entity.</returns>
     Entity make_entity();
 
-    /**
-     * @param e The entity to destroy.
-     **/
+    /// <summary>
+    /// Destroys an entity.
+    /// </summary>
+    /// <param name="e">The entity to destroy.</param>
     void destroy_entity(Entity e);
 
-    /**
-     * @param e The entity to attach the component to.
-     * @returns The component data that was attached.
-     **/
+    /// <summary>
+    /// Attaches a component of type C to an entity.
+    /// The new component data will have default values.
+    /// </summary>
+    /// <typeparam name="C">The component to attach.</typeparam>
+    /// <param name="e">The entity to attach the component to.</param>
+    /// <returns>The component data that was attached.</returns>
     template <typename C>
     C& attach_component(Entity e);
 
-    /**
-     * @param e The entity to attach the component to.
-     * @param c The component data to attach to the entity.
-     * @returns The component data that was attached.
-     **/
-    template <typename C>
-    C& attach_component(Entity e, C c);
-
-    /**
-     * @param e The entity to detach the component from.
-     **/
+    /// <summary>
+    /// Detaches the component of type C from an entity.
+    /// </summary>
+    /// <typeparam name="C">The comonent to detach.</typeparam>
+    /// <param name="e">The entity to detach the component from.</param>
     template <typename C>
     void detach_component(Entity e);
 
-    /**
-     * @returns A view of the list of components of type C.
-     **/
+    /// <summary>
+    /// Gets a read-only view of the list of components of type C.
+    /// </summary>
+    /// <typeparam name="C">The component whose list to get a view of.</typeparam>
+    /// <returns>A read-only view of the list of components of type C.</returns>
     template <typename C>
     ComponentList<C>::View get_listview();
 
-    /**
-     * @returns A writable view of the list of components of type C.
-     **/
+    /// <summary>
+    /// Gets a writable view of the list of components of type C.
+    /// </summary>
+    /// <typeparam name="C">The component whose list to get a view of.</typeparam>
+    /// <returns>A writable view of the list of components of type C.</returns>
     template <typename C>
     ComponentList<C>::WriteView get_listview_writable();
-
-    /**
-     * @param required The minimum combination of components that is accepted.
-     * @param check The component signature to check.
-     **/
-    static bool check_signature(const Signature& required, const Signature& check) {
-        for (ComponentID id = 0; id < COMPONENT_LIMIT; id++) {
-            if (required[id] && !check[id]) {
-                return false;
-            }
-        }
-        return true;
-    }
 private:
     /* Entity Handlers */
     Entity _next_entity;
@@ -112,17 +111,6 @@ C& EntityComponentCtl::attach_component(Entity e) {
     _signatures[e].set(id);
     // Attach component
     return get_list<C>().insert({ e });
-}
-
-template <typename C>
-C& EntityComponentCtl::attach_component(Entity e, C c) {
-    assert(entity_exists(e));
-    // Update component signature
-    ComponentID id = _component_ids[key<C>()];
-    _signatures[e].set(id);
-    // Attach component
-    c.entity = e;
-    return get_list<C>().insert(c);
 }
 
 template <typename C>

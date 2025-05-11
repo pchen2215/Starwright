@@ -4,57 +4,91 @@
 #include "types/include.h"
 #include "../entity.h"
 
+/// <summary>
+/// Abstract interface for ComponentLists.
+/// </summary>
 class iComponentList {
 public:
     virtual ~iComponentList() = default;
 
-    /**
-     * @param e The entity whose component should be erased.
-     **/
+    /// <summary>
+    /// Deletes the component in the list owned by the specified entity.
+    /// This is the virtual interface method for deletion and should not be
+    /// called over ComponentList::erase().
+    /// </summary>
+    /// <param name="e">The entity whose component to erase.</param>
     virtual void delete_entity(Entity e) = 0;
 
+    /// <summary>
+    /// Deletes all components from the list.
+    /// </summary>
     virtual void clear() = 0;
 };
 
+/// <summary>
+/// A ComponentList stores all component data for a specific component.
+/// ComponentList will only handle the insertion and deletion of data from the list.
+/// To read or modify entries, ComponentList::View or ComponentList::WriteView should be used.
+/// </summary>
+/// <typeparam name="C">The component whose data the list contains.</typeparam>
 template <typename C>
 class ComponentList: public iComponentList {
     static_assert(std::derived_from<C, GenericComponent>);
     static_assert(!std::is_same<C, GenericComponent>::value);
 public:
+    /// <summary>
+    /// A view of a ComponentList. Provides only read access.
+    /// </summary>
     class View;
+
+    /// <summary>
+    /// A writable view of a ComponentList. 
+    /// Allows modification of entries, but not insertion or deletion.
+    /// </summary>
     class WriteView;
 
-    /**
-     * @returns The number of components in the list.
-     **/
+    /// <summary>
+    /// Getter for number of components.
+    /// </summary>
+    /// <returns>The number of components in the list.</returns>
     size_t size() const;
 
-    /**
-     * @returns A view of the list.
-     **/
+    /// <summary>
+    /// Gets a read-only view of the list.
+    /// </summary>
+    /// <returns>A read-only view of the list.</returns>
     View get_view();
 
-    /**
-     * @returns A writable view of the list.
-     **/
+    /// <summary>
+    /// Gets a writable view of the list.
+    /// </summary>
+    /// <returns>A writable view of the list.</returns>
     WriteView get_write_view();
 
-    /**
-     * @param c The component to add to the list.
-     * @returns The newly-added component.
-     **/
+    /// <summary>
+    /// Adds a component to the list.
+    /// </summary>
+    /// <param name="c">The component to insert into the list.</param>
+    /// <returns>The component data that was inserted into the list.</returns>
     C& insert(const C& c);
 
-    /**
-     * @param e The entity whose component should be erased.
-     **/
+    /// <summary>
+    /// Deletes the component owned by the specified entity.
+    /// </summary>
+    /// <param name="e">The entity whose component to erase.</param>
     void erase(Entity e);
 
-    /**
-     * @param e The entity whose component should be erased.
-     **/
+    /// <summary>
+    /// Deletes the component owned by the specified entity.
+    /// This is the virtual interface method for deletion and should not be
+    /// called over ComponentList::erase().
+    /// </summary>
+    /// <param name="e">The entity whose component to erase.</param>
     void delete_entity(Entity e) override;
 
+    /// <summary>
+    /// Deletes all components from the list.
+    /// </summary>
     void clear() override;
 private:
     std::vector<C> _list;
@@ -65,42 +99,46 @@ template <typename C>
 class ComponentList<C>::View {
     friend class ComponentList<C>;
 public:
-    /**
-     * @returns The size of the list.
-     **/
+    /// <summary>
+    /// Getter for number of components.
+    /// </summary>
+    /// <returns>The number of components in the list.</returns>
     size_t size() const;
 
-    /**
-     * @param e The entity whose component of type C to get.
-     * @returns The entity's component of type C.
-     **/
+    /// <summary>
+    /// Getter for component of specific entity.
+    /// </summary>
+    /// <param name="e">The entity whose component to get.</param>
+    /// <returns>The component data of the entity.</returns>
     const C& get(Entity e);
 
     const C& operator[](size_t i);
 private:
-    View(ComponentList<C>& cl);
-    ComponentList<C>& _cl;
+    View(const ComponentList<C>& cl);
+    const ComponentList<C>& _cl;
 };
 
 template <typename C>
 class ComponentList<C>::WriteView {
     friend class ComponentList<C>;
 public:
-    /**
-     * @returns The size of the list.
-     **/
+    /// <summary>
+    /// Getter for number of components.
+    /// </summary>
+    /// <returns>The number of components in the list.</returns>
     size_t size() const;
 
-    /**
-     * @param e The entity whose component of type C to get.
-     * @returns The entity's component of type C.
-     **/
+    /// <summary>
+    /// Getter for component of specific entity.
+    /// </summary>
+    /// <param name="e">The entity whose component to get.</param>
+    /// <returns>The component data of the entity.</returns>
     C& get(Entity e);
 
     C& operator[](size_t i);
 private:
-    WriteView(const ComponentList<C>& cl);
-    const ComponentList<C>& _cl;
+    WriteView(ComponentList<C>& cl);
+    ComponentList<C>& _cl;
 };
 
 /* Templated Function Definition */
@@ -178,7 +216,7 @@ const C& ComponentList<C>::View::operator[](size_t i) {
 }
 
 template <typename C>
-ComponentList<C>::View::View(ComponentList<C>& cl): _cl(cl) { }
+ComponentList<C>::View::View(const ComponentList<C>& cl): _cl(cl) { }
 
 template <typename C>
 size_t ComponentList<C>::WriteView::size() const {
@@ -196,6 +234,6 @@ C& ComponentList<C>::WriteView::operator[](size_t i) {
 }
 
 template <typename C>
-ComponentList<C>::WriteView::WriteView(const ComponentList<C>& cl): _cl(cl) { }
+ComponentList<C>::WriteView::WriteView(ComponentList<C>& cl): _cl(cl) { }
 
 #endif
