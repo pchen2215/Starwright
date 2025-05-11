@@ -1,8 +1,6 @@
 #include "simulation.h"
 
-#include "util/random.h"
-
-Simulation::Simulation(Database& database): _database(database) { }
+Simulation::Simulation(Database& database): _database(database), _current_time(0) { }
 
 void Simulation::initialize() {
     _ecsctl.initialize();
