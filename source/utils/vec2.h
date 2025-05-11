@@ -11,7 +11,7 @@ struct vec2 {
     /// <param name="v1">The first vec2.</param>
     /// <param name="v2">The second vec2.</param>
     /// <returns>The absolute value distance between v1 and v2.</returns>
-    static constexpr inline double distance(const vec2& v1, const vec2& v2) {
+    static inline double distance(const vec2& v1, const vec2& v2) {
         return std::sqrt(std::pow(v1.x - v2.x, 2) + std::pow(v1.y - v2.y, 2));
     }
 
