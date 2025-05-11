@@ -1,5 +1,5 @@
-#ifndef COMPONENT_MOVE_H
-#define COMPONENT_MOVE_H
+#ifndef __COMPONENT_MOVE_H
+#define __COMPONENT_MOVE_H
 
 #include "generic.h"
 #include "utils/vec2.h"

@@ -1,5 +1,5 @@
-#ifndef COMPONENT_GENERIC_H
-#define COMPONENT_GENERIC_H
+#ifndef __COMPONENT_GENERIC_H
+#define __COMPONENT_GENERIC_H
 
 #include "../../entity.h"
 

@@ -1,5 +1,5 @@
-#ifndef __COMPONENT_LIST_H__
-#define __COMPONENT_LIST_H__
+#ifndef __COMPONENT_LIST_H
+#define __COMPONENT_LIST_H
 
 #include "types/include.h"
 #include "../entity.h"

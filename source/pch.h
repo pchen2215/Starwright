@@ -1,5 +1,5 @@
-#ifndef PCH_H
-#define PCH_H
+#ifndef __PCH_H
+#define __PCH_H
 
 /* Primitives */
 #include <cstdint>

@@ -1,5 +1,5 @@
-#ifndef COMPONENT_ORBITAL_H
-#define COMPONENT_ORBITAL_H
+#ifndef __COMPONENT_ORBITAL_H
+#define __COMPONENT_ORBITAL_H
 
 #include "generic.h"
 #include "../../entity.h"
