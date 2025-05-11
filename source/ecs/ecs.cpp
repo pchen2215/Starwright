@@ -12,7 +12,6 @@ EntityComponentCtl::~EntityComponentCtl() {
 }
 
 void EntityComponentCtl::initialize() {
-    register_component<PositionComponent>();
     register_component<MoveComponent>();
     register_component<OrbitComponent>();
 }

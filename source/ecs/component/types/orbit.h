@@ -3,13 +3,13 @@
 
 #include "generic.h"
 #include "../../entity.h"
+#include "utils/ellipse.h"
 
 struct OrbitComponent: public GenericComponent {
     Entity anchor = NULL_ENTITY; // The Entity being orbited
-    float angular = 0.0f;
-    float angular_speed = 0.0f;
-    float distance = 0.0f;
     std::vector<Entity> dependents; // Entities orbiting this Entity
+    float angular_speed = 0.0f;
+    ellipse ellipse;
 };
 
 #endif
