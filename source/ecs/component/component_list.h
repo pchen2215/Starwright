@@ -22,7 +22,7 @@ class ComponentList: public iComponentList {
     static_assert(!std::is_same<C, GenericComponent>::value);
 public:
     class View;
-    class ConstView;
+    class WriteView;
 
     /**
      * @returns The number of components in the list.
@@ -35,9 +35,9 @@ public:
     View get_view();
 
     /**
-     * @returns A read-only view of the list.
+     * @returns A writable view of the list.
      **/
-    ConstView get_const_view();
+    WriteView get_write_view();
 
     /**
      * @param c The component to add to the list.
@@ -74,16 +74,16 @@ public:
      * @param e The entity whose component of type C to get.
      * @returns The entity's component of type C.
      **/
-    C& get(Entity e);
+    const C& get(Entity e);
 
-    C& operator[](size_t i);
+    const C& operator[](size_t i);
 private:
     View(ComponentList<C>& cl);
     ComponentList<C>& _cl;
 };
 
 template <typename C>
-class ComponentList<C>::ConstView {
+class ComponentList<C>::WriteView {
     friend class ComponentList<C>;
 public:
     /**
@@ -95,11 +95,11 @@ public:
      * @param e The entity whose component of type C to get.
      * @returns The entity's component of type C.
      **/
-    const C& get(Entity e);
+    C& get(Entity e);
 
-    const C& operator[](size_t i);
+    C& operator[](size_t i);
 private:
-    ConstView(const ComponentList<C>& cl);
+    WriteView(const ComponentList<C>& cl);
     const ComponentList<C>& _cl;
 };
 
@@ -116,8 +116,8 @@ ComponentList<C>::View ComponentList<C>::get_view() {
 }
 
 template <typename C>
-ComponentList<C>::ConstView ComponentList<C>::get_const_view() {
-    return ConstView(*this);
+ComponentList<C>::WriteView ComponentList<C>::get_write_view() {
+    return WriteView(*this);
 }
 
 template <typename C>
@@ -168,12 +168,12 @@ size_t ComponentList<C>::View::size() const {
 }
 
 template <typename C>
-C& ComponentList<C>::View::get(Entity e) {
+const C& ComponentList<C>::View::get(Entity e) {
     return _cl._list[_cl._etoi[e]];
 }
 
 template <typename C>
-C& ComponentList<C>::View::operator[](size_t i) {
+const C& ComponentList<C>::View::operator[](size_t i) {
     return _cl._list[i];
 }
 
@@ -181,21 +181,21 @@ template <typename C>
 ComponentList<C>::View::View(ComponentList<C>& cl): _cl(cl) { }
 
 template <typename C>
-size_t ComponentList<C>::ConstView::size() const {
+size_t ComponentList<C>::WriteView::size() const {
     return _cl.size();
 }
 
 template <typename C>
-const C& ComponentList<C>::ConstView::get(Entity e) {
+C& ComponentList<C>::WriteView::get(Entity e) {
     return _cl._list[_cl._etoi[e]];
 }
 
 template <typename C>
-const C& ComponentList<C>::ConstView::operator[](size_t i) {
+C& ComponentList<C>::WriteView::operator[](size_t i) {
     return _cl._list[i];
 }
 
 template <typename C>
-ComponentList<C>::ConstView::ConstView(const ComponentList<C>& cl): _cl(cl) { }
+ComponentList<C>::WriteView::WriteView(const ComponentList<C>& cl): _cl(cl) { }
 
 #endif

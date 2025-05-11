@@ -69,10 +69,10 @@ public:
     ComponentList<C>::View get_listview();
 
     /**
-     * @returns A read-only view of the list of components of type C.
+     * @returns A writable view of the list of components of type C.
      **/
     template <typename C>
-    ComponentList<C>::ConstView get_listview_const();
+    ComponentList<C>::WriteView get_listview_writable();
 
     /**
      * @param required The minimum combination of components that is accepted.
@@ -141,8 +141,8 @@ ComponentList<C>::View EntityComponentCtl::get_listview() {
 }
 
 template <typename C>
-ComponentList<C>::ConstView EntityComponentCtl::get_listview_const() {
-    return get_list<C>().get_const_view();
+ComponentList<C>::WriteView EntityComponentCtl::get_listview_writable() {
+    return get_list<C>().get_write_view();
 }
 
 template <typename C>
@@ -168,6 +168,5 @@ ComponentList<C>& EntityComponentCtl::get_list() {
     ComponentID id = _component_ids[key<C>()];
     return *static_cast<ComponentList<C>*>(_component_lists[id]);
 }
-
 
 #endif
