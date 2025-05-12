@@ -27,9 +27,9 @@ The preprocessor define should be the name of the file in all capital letters, p
 **snake_case** for file names, variables, and functions
 ".h" extension for headers and ".cpp" extension for source files
 
-- const variables, enums, defines, constexpr should be **ALL_CAPS**
-- Class names should be **PascalCase**
-- Struct names should be **camelCase**
+- const variables, enums, defines, usings, constexpr should be **ALL_CAPS**
+- In general, type names should be **PascalCase**
+- Utility struct names should be **snake_case**
 
 ### Class Declaration Order
 Order should be:
