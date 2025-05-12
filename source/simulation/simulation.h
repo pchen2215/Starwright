@@ -2,8 +2,9 @@
 #define __SIMULATION_H
 
 #include "database/database.h"
-#include "ecs/ecs.h"
+#include "component/include.h"
 #include "utils/time.h"
+#include <entt/entity/registry.hpp>
 
 class Simulation {
 public:
@@ -23,7 +24,7 @@ public:
     void step();
 private:
     Database& _database;
-    EntityComponentCtl _ecsctl;
+    entt::registry _registry;
 
     Time _current_time; // in minutes since 00:00:00 on January 1, 3107
 };

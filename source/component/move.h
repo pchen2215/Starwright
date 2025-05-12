@@ -1,13 +1,13 @@
 #ifndef __COMPONENT_MOVE_H
 #define __COMPONENT_MOVE_H
 
-#include "generic.h"
 #include "utils/vec2.h"
+#include <entt/entt.hpp>
 
-struct MoveComponent: public GenericComponent {
+struct MoveComponent {
     vec2 pos;
-    vec2 acc;
     vec2 vel;
+    entt::entity anchor;
 };
 
 #endif

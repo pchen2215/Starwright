@@ -3,7 +3,6 @@
 Simulation::Simulation(Database& database): _database(database), _current_time(0) { }
 
 void Simulation::initialize() {
-    _ecsctl.initialize();
 
     /// TODO: implement
     /// 
