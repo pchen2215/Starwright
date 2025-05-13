@@ -4,7 +4,10 @@
 #include <entt/entt.hpp>
 
 struct OrbitComponent {
-    entt::entity anchor = entt::null; // The Entity being orbited
+    vec2 pos; // relative position to anchor
+    vec2 vel;
+    entt::entity anchor;
+    float anchor_mass;
 };
 
 #endif

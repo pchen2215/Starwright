@@ -27,6 +27,8 @@ private:
     entt::registry _registry;
 
     Time _current_time; // in minutes since 00:00:00 on January 1, 3107
+
+    void process_orbits();
 };
 
 #endif

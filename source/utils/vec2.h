@@ -6,6 +6,14 @@ struct vec2 {
     double y = 0.0;
 
     /// <summary>
+    /// Calculates the magnitude of the vec2.
+    /// </summary>
+    /// <returns>The magnitude of the vec2.</returns>
+    inline double magnitude() const {
+        return std::sqrt(std::pow(x, 2) + std::pow(y, 2));
+    }
+
+    /// <summary>
     /// Calculates the Pythagorean distance between two vec2s.
     /// </summary>
     /// <param name="v1">The first vec2.</param>
