@@ -1,12 +1,12 @@
-#ifndef INT_TO_ROMAN_H
-#define INT_TO_ROMAN_H
+#ifndef __INT_TO_ROMAN_H
+#define __INT_TO_ROMAN_H
 
-/**
- * @brief Convert a positive non-zero integer to a Roman numeral.
- * @param num The integer to convert.
- * @returns The Roman numeral.
- */
-inline std::string int_to_roman(int num) {
+/// <summary>
+/// Converts a positive non-zero integer to a Roman numeral.
+/// </summary>
+/// <param name="num">The int to convert.</param>
+/// <returns>The corresponding Roman numeral in string form.</returns>
+constexpr inline std::string int_to_roman(int num) {
     assert(num > 0);
     std::string roman = "";
     while (num > 0) {

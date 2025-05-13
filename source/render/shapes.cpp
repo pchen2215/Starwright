@@ -25,7 +25,7 @@ void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0, do
     delete[] pts;
 }
 
-void gfx::render_circle_outline(SDL_Renderer* renderer, const Vec2& c, double r) {
+void gfx::render_circle_outline(SDL_Renderer* renderer, const vec2& c, double r) {
     gfx::render_circle_outline(renderer, c.x, c.y, r);
 }
 
@@ -61,11 +61,11 @@ void gfx::render_circle_fill(SDL_Renderer* renderer, double x0, double y0, doubl
     delete[] indices;
 }
 
-void gfx::render_circle_fill(SDL_Renderer* renderer, const Vec2& c, double r) {
+void gfx::render_circle_fill(SDL_Renderer* renderer, const vec2& c, double r) {
     gfx::render_circle_fill(renderer, c.x, c.y, r);
 }
 
-void gfx::render_ellipse(SDL_Renderer* renderer, const Ellipse& e) {
+void gfx::render_ellipse(SDL_Renderer* renderer, const ellipse& e) {
     // Decide number of points to draw
     int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * e.semi_major)));
     num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
@@ -76,15 +76,15 @@ void gfx::render_ellipse(SDL_Renderer* renderer, const Ellipse& e) {
     for (int i = 0; i < num_pts; i++) {
         pts[i].x = e.semi_major * cos(i * angle_increment);
         pts[i].y = e.semi_minor * sin(i * angle_increment);
-        pts[i] = { (float)(pts[i].x * cos(e.angle) - pts[i].y * sin(e.angle)),
-                   (float)(pts[i].x * sin(e.angle) + pts[i].y * cos(e.angle)) };
+        pts[i] = { (float)(pts[i].x * cos(e.direction) - pts[i].y * sin(e.direction)),
+                   (float)(pts[i].x * sin(e.direction) + pts[i].y * cos(e.direction)) };
         pts[i].x += e.center.x;
         pts[i].y += e.center.y;
     }
     pts[num_pts].x = e.semi_major;
     pts[num_pts].y = 0;
-    pts[num_pts] = { (float)(pts[num_pts].x * cos(e.angle) - pts[num_pts].y * sin(e.angle)),
-                     (float)(pts[num_pts].x * sin(e.angle) + pts[num_pts].y * cos(e.angle)) };
+    pts[num_pts] = { (float)(pts[num_pts].x * cos(e.direction) - pts[num_pts].y * sin(e.direction)),
+                     (float)(pts[num_pts].x * sin(e.direction) + pts[num_pts].y * cos(e.direction)) };
     pts[num_pts].x += e.center.x;
     pts[num_pts].y += e.center.y;
 
@@ -93,7 +93,7 @@ void gfx::render_ellipse(SDL_Renderer* renderer, const Ellipse& e) {
     delete[] pts;
 }
 
-void gfx::render_ellipse_fill(SDL_Renderer* renderer, const Ellipse& ellipse) {
+void gfx::render_ellipse_fill(SDL_Renderer* renderer, const ellipse& ellipse) {
 
 }
 

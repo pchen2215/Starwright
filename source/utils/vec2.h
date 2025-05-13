@@ -1,76 +1,81 @@
-#ifndef VEC2_H
-#define VEC2_H
+#ifndef __VEC2_H
+#define __VEC2_H
 
-struct Vec2 {
-    double x;
-    double y;
+struct vec2 {
+    double x = 0.0;
+    double y = 0.0;
 
-    inline Vec2(double x = 0.0, double y = 0.0):
-        x(x), y(y) { }
-
-    inline double distance_to(const Vec2& other) const {
-        return sqrt(pow(other.x - x, 2) + pow(other.y - y, 2));
+    /// <summary>
+    /// Calculates the magnitude of the vec2.
+    /// </summary>
+    /// <returns>The magnitude of the vec2.</returns>
+    inline double magnitude() const {
+        return std::sqrt(std::pow(x, 2) + std::pow(y, 2));
     }
 
-    // Comparison operators
-
-    inline bool operator==(const Vec2& other) const {
-        return x - other.x < DBL_EPSILON && y - other.y < DBL_EPSILON;
-    }
-    inline bool operator!=(const Vec2& other) const {
-        return !(*this == other);
-    }
-
-    // Arithmetic operators
-
-    inline Vec2 operator+(const Vec2& other) const {
-        return Vec2(x + other.x, y + other.y);
-    }
-    inline Vec2 operator-(const Vec2& other) const {
-        return Vec2(x - other.x, y - other.y);
+    /// <summary>
+    /// Calculates the Pythagorean distance between two vec2s.
+    /// </summary>
+    /// <param name="v1">The first vec2.</param>
+    /// <param name="v2">The second vec2.</param>
+    /// <returns>The absolute value distance between v1 and v2.</returns>
+    static inline double distance(const vec2& v1, const vec2& v2) {
+        return std::sqrt(std::pow(v1.x - v2.x, 2) + std::pow(v1.y - v2.y, 2));
     }
 
-    inline Vec2 operator*(double d) const {
-        return Vec2(x * d, y * d);
-    }
-    inline Vec2 operator/(double d) const {
-        assert(d != 0.0);
-        return Vec2(x / d, y / d);
-    }
-
-    // Assignment operators
-
-    inline Vec2& operator=(const Vec2& other) {
-        x = other.x;
-        y = other.y;
+    /* Assignment Operators */
+    constexpr inline vec2& operator=(const vec2& v) = default;
+    constexpr inline vec2& operator+=(const vec2& v) {
+        x += v.x;
+        y += v.y;
         return *this;
     }
-    inline Vec2& operator+=(const Vec2& other) {
-        x += other.x;
-        y += other.y;
+    constexpr inline vec2& operator-=(const vec2& v) {
+        x -= v.x;
+        y -= v.y;
         return *this;
     }
-    inline Vec2& operator-=(const Vec2& other) {
-        x -= other.x;
-        y -= other.y;
+    constexpr inline vec2& operator*=(double val) {
+        x *= val;
+        y *= val;
         return *this;
     }
-    inline Vec2& operator*=(double d) {
-        x *= d;
-        y *= d;
-        return *this;
-    }
-    inline Vec2& operator/=(double d) {
-        x /= d;
-        y /= d;
+    constexpr inline vec2& operator/=(double val) {
+        x /= val;
+        y /= val;
         return *this;
     }
 
-    // Unary operators
-
-    inline Vec2 operator-() const {
-        return Vec2(-x, -y);
+    /* Arithmetic Operators */
+    constexpr inline vec2 operator+(const vec2& v) const {
+        return vec2(x + v.x, y + v.y);
     }
+    constexpr inline vec2 operator-(const vec2& v) const {
+        return vec2(x - v.x, y - v.y);
+    }
+    constexpr inline vec2 operator*(double val) const {
+        return vec2(x * val, y * val);
+    }
+    constexpr inline vec2 operator/(double val) const {
+        return vec2(x / val, y / val);
+    }
+
+    constexpr inline vec2 operator+(const vec2& v) {
+        return vec2(x + v.x, y + v.y);
+    }
+    constexpr inline vec2 operator-(const vec2& v) {
+        return vec2(x - v.x, y - v.y);
+    }
+    constexpr inline vec2 operator*(double val) {
+        return vec2(x * val, y * val);
+    }
+    constexpr inline vec2 operator/(double val) {
+        return vec2(x / val, y / val);
+    }
+
+    /* Comparison Operators */
+    constexpr inline bool operator==(const vec2& v) const = default;
+    constexpr inline bool operator!=(const vec2& v) const = default;
 };
 
 #endif

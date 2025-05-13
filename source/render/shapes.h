@@ -1,9 +1,9 @@
-#ifndef SHAPES_H
-#define SHAPES_H
+#ifndef __SHAPES_H
+#define __SHAPES_H
 
+#include "utils/vec2.h"
+#include "utils/ellipse.h"
 #include <SDL3/SDL.h>
-#include "../utils/vec2.h"
-#include "../utils/ellipse.h"
 
 class Ellipse;
 namespace gfx { // ================================================================================
@@ -23,7 +23,7 @@ namespace gfx { // =============================================================
      * @param c The center of the circle.
      * @param r The radius of the circle.
      */
-    void render_circle_outline(SDL_Renderer* renderer, const Vec2& c, double r);
+    void render_circle_outline(SDL_Renderer* renderer, const vec2& c, double r);
 
     /**
      * @brief Draws a filled circle on the current rendering target.
@@ -40,21 +40,21 @@ namespace gfx { // =============================================================
      * @param c The center of the circle.
      * @param r The radius of the circle.
      */
-    void render_circle_fill(SDL_Renderer* renderer, const Vec2& c, double r);
+    void render_circle_fill(SDL_Renderer* renderer, const vec2& c, double r);
 
     /**
      * @brief Draws an unfilled ellipse on the current rendering target.
      * @param renderer The renderer which should draw the circle.
      * @param ellipse The ellipse to draw.
      */
-    void render_ellipse(SDL_Renderer* renderer, const Ellipse& e);
+    void render_ellipse(SDL_Renderer* renderer, const ellipse& e);
 
     /**
      * @brief Draws a filled ellipse on the current rendering target.
      * @param renderer The renderer which should draw the circle.
      * @param ellipse The ellipse to draw.
      */
-    void render_ellipse_fill(SDL_Renderer* renderer, const Ellipse& ellipse);
+    void render_ellipse_fill(SDL_Renderer* renderer, const ellipse& ellipse);
 
 } // ==============================================================================================
 
