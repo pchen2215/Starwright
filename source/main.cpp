@@ -1,12 +1,6 @@
 #include "database/database.h"
 #include "simulation/simulation.h"
 
-#include <entt/entity/registry.hpp>
-
-#include <thread>
-#include <future>
-#include <iostream>
-
 int main() {
     Database db;
     db.initialize();
