@@ -58,16 +58,18 @@ void Simulation::step() {
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 
 void test_init(entt::registry& r) {
-    float star_mass = 100000000000.0f;
+    constexpr double star_mass = 332946.0;
     entt::entity star = r.create();
-    r.emplace<MoveComponent>(star, 500.0, 500.0);
+    r.emplace<MoveComponent>(star, 0.0, 0.0);
 
-    float planet1_mass = 10000000000.0f;
-    float planet1_orbit_distance = 200.0;
-    float planet1_velocity_init = sqrt(gravity::G * star_mass / planet1_orbit_distance);
+    constexpr double planet1_mass = 1.0;
+    constexpr double planet1_orbit_distance = 1.0;
+    double planet1_velocity_init = 5 * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
     entt::entity planet1 = r.create();
     r.emplace<MoveComponent>(planet1);
-    r.emplace<OrbitComponent>(planet1, planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init, star, star_mass);
+    r.emplace<OrbitComponent>(planet1, planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init, star, (float)star_mass);
+
+    /*
 
     float planet2_orbit_distance = 500.0;
     float planet2_velocity_init = sqrt(gravity::G * star_mass / planet2_orbit_distance);
@@ -75,11 +77,13 @@ void test_init(entt::registry& r) {
     r.emplace<MoveComponent>(planet2);
     r.emplace<OrbitComponent>(planet2, planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init, star, star_mass);
 
-    float moon1_orbit_distance = 15.0;
-    float moon1_velocity_init = sqrt(gravity::G * planet1_mass / moon1_orbit_distance);
+    */
+
+    constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
+    double moon1_velocity_init = 5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
     r.emplace<MoveComponent>(moon1);
-    r.emplace<OrbitComponent>(moon1, moon1_orbit_distance, 0.0, 0.0, moon1_velocity_init, planet1, planet1_mass);
+    r.emplace<OrbitComponent>(moon1, moon1_orbit_distance, 0.0, 0.0, moon1_velocity_init, planet1, (float)planet1_mass);
 }
 
 void strong_init(entt::registry& r) {
@@ -91,7 +95,7 @@ void strong_init(entt::registry& r) {
 void demo_step(entt::registry& r) {
     for (auto [entity, orbit] : r.view<OrbitComponent>().each()) {
         double dist = orbit.pos.magnitude();
-        double force = -gravity::compute_force(orbit.anchor_mass, dist);
+        double force = -25 * gravity::compute_acceleration_astronomical(orbit.anchor_mass, dist);
         vec2 gravity = orbit.pos * (force / dist);
         orbit.vel += gravity;
         orbit.pos += orbit.vel;

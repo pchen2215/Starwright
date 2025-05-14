@@ -27,4 +27,7 @@
 #include <numbers>
 #include <cassert>
 
+/* Internal Headers */
+#include "utils/units.h"
+
 #endif
