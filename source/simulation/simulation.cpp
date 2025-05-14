@@ -1,7 +1,61 @@
 #include "simulation.h"
 #include "gravity/gravity.h"
 
-Simulation::Simulation(Database& database): _database(database), _current_time(0) { }
+/* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
+void test_init(entt::registry& r);
+void strong_init(entt::registry& r);
+void demo_step(entt::registry& r);
+
+Simulation::Simulation(Database& database):
+    _database(database), _current_time(calendar::EPOCH) /* TODO: _current_time should be set according to database time. */ { }
+
+void Simulation::initialize() {
+    test_init(_registry);
+
+    /// TODO: implement
+    /// 
+    /// Essentially, this function should initialize the Entity Component System
+    /// and then translate all data stored in the database to entities and
+    /// components in the ECS.
+
+}
+
+void Simulation::step() {
+
+    /// TODO: implement
+    ///
+    /// This function advances the simulation by the base time unit (1 minute).
+
+    /* Per-Minute Updates */
+    _current_time.step(1);
+
+    /* Per-5-Minute Updates */
+    if (_current_time.minute() % 5 == 0) {
+        demo_step(_registry);
+    }
+
+    /* Hourly Updates */
+    if (_current_time.minute() == 0) {
+
+    }
+
+    /* Daily Updates */
+    if (_current_time.hour() == 0) {
+
+    }
+
+    /* Monthly Updates */
+    if (_current_time.day() == 1) {
+
+    }
+
+    /* Annual Updates */
+    if (_current_time.month() == 1) {
+
+    }
+}
+
+/* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 
 void test_init(entt::registry& r) {
     float star_mass = 100000000000.0f;
@@ -34,37 +88,8 @@ void strong_init(entt::registry& r) {
     }
 }
 
-void Simulation::initialize() {
-
-    strong_init(_registry);
-    return;
-
-    /// TODO: implement
-    /// 
-    /// Essentially, this function should initialize the Entity Component System
-    /// and then translate all data stored in the database to entities and
-    /// components in the ECS.
-
-    constexpr float parent_mass = 100000000000000;
-    float velocity_init = -1 + sqrt(gravity::G * parent_mass / 200);
-
-    entt::entity parent = _registry.create();
-    _registry.emplace<MoveComponent>(parent);
-    for (int i = 0; i < 300000; i++) {
-        entt::entity body = _registry.create();
-        _registry.emplace<MoveComponent>(body);
-        _registry.emplace<OrbitComponent>(body, 200.0, 0.0, 0.0, velocity_init, parent, parent_mass);
-    }
-
-}
-
-void Simulation::step() {
-
-    /// TODO: implement
-    ///
-    /// This function advances the simulation by the base time unit (1 minute).
-
-    for (auto [entity, orbit] : _registry.view<OrbitComponent>().each()) {
+void demo_step(entt::registry& r) {
+    for (auto [entity, orbit] : r.view<OrbitComponent>().each()) {
         double dist = orbit.pos.magnitude();
         double force = -gravity::compute_force(orbit.anchor_mass, dist);
         vec2 gravity = orbit.pos * (force / dist);
@@ -72,9 +97,8 @@ void Simulation::step() {
         orbit.pos += orbit.vel;
     }
 
-    for (auto [entity, move, orbit] : _registry.view<MoveComponent, OrbitComponent>().each()) {
-        vec2& anchor_pos = _registry.get<MoveComponent>(orbit.anchor).pos;
+    for (auto [entity, move, orbit] : r.view<MoveComponent, OrbitComponent>().each()) {
+        vec2& anchor_pos = r.get<MoveComponent>(orbit.anchor).pos;
         move.pos = anchor_pos + orbit.pos;
     }
-
 }

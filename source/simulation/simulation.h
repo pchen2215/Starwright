@@ -1,14 +1,18 @@
 #ifndef __SIMULATION_H
 #define __SIMULATION_H
 
+#include "calendar/calendar.h"
 #include "database/database.h"
 #include "component/include.h"
-#include "utils/time.h"
 #include <entt/entity/registry.hpp>
 
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
 
+/// <summary>
+/// Class Simulation holds all computation systems and 
+/// runtime data necessary to simulate changes to database state.
+/// </summary>
 class Simulation {
 public:
     Simulation() = delete;
@@ -27,7 +31,7 @@ public:
     void step();
 
     /// <summary>
-    /// TEMPORARY FUNCTION - RENDERING RESPONSIBILITY SHOULD NOT BE IN CLASS SIMULATION
+    /// REVISIT: rendering here is just a quick hack to verify that the orbit hack is producing proper results, it will need to be removed later
     /// </summary>
     void render(SDL_Renderer* renderer) const {
 
@@ -40,10 +44,12 @@ public:
     }
 
 private:
+    /* Representation */
     Database& _database;
     entt::registry _registry;
 
-    Time _current_time; // in minutes since 00:00:00 on January 1, 3107
+    /* Simulation */
+    calendar::Time _current_time;
 };
 
 #endif
