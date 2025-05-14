@@ -34,10 +34,11 @@ public:
     /// REVISIT: rendering here is just a quick hack to verify that the orbit hack is producing proper results, it will need to be removed later
     /// </summary>
     void render(SDL_Renderer* renderer) const {
-        double SCALING = 300;
+        double SCALING = 100;
         gfx::render_circle_outline(renderer, vec2(500, 500), 1 * SCALING);
+        gfx::render_circle_outline(renderer, vec2(500, 500), 5.2 * SCALING);
         for (auto [entity, move] : _registry.view<MoveComponent>().each()) {
-            gfx::render_circle_fill(renderer, move.pos * SCALING + vec2(500, 500), 5);
+            gfx::render_circle_fill(renderer, move.pos * SCALING + vec2(500, 500), 7);
         }
 
     }

@@ -64,7 +64,7 @@ void test_init(entt::registry& r) {
 
     constexpr double planet1_mass = 1.0;
     constexpr double planet1_orbit_distance = 1.0;
-    double planet1_velocity_init = 5 * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
+    double planet1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
     entt::entity planet1 = r.create();
     r.emplace<MoveComponent>(planet1);
     r.emplace<OrbitComponent>(planet1, planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init, star, (float)star_mass);
@@ -80,10 +80,17 @@ void test_init(entt::registry& r) {
     */
 
     constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
-    double moon1_velocity_init = 5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
+    double moon1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
     r.emplace<MoveComponent>(moon1);
     r.emplace<OrbitComponent>(moon1, moon1_orbit_distance, 0.0, 0.0, moon1_velocity_init, planet1, (float)planet1_mass);
+
+    constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS;
+    constexpr double planet2_orbit_distance = 5.2;
+    double planet2_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
+    entt::entity planet2 = r.create();
+    r.emplace<MoveComponent>(planet2);
+    r.emplace<OrbitComponent>(planet2, planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init, star, (float)star_mass);
 }
 
 void strong_init(entt::registry& r) {
