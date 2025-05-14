@@ -69,16 +69,6 @@ void test_init(entt::registry& r) {
     r.emplace<MoveComponent>(planet1);
     r.emplace<OrbitComponent>(planet1, planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init, star, (float)star_mass);
 
-    /*
-
-    float planet2_orbit_distance = 500.0;
-    float planet2_velocity_init = sqrt(gravity::G * star_mass / planet2_orbit_distance);
-    entt::entity planet2 = r.create();
-    r.emplace<MoveComponent>(planet2);
-    r.emplace<OrbitComponent>(planet2, planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init, star, star_mass);
-
-    */
-
     constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
     double moon1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
