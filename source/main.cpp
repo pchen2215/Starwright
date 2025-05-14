@@ -1,7 +1,8 @@
 #include "database/database.h"
 #include "simulation/simulation.h"
 
-#include <windows.h>
+#include <chrono>
+#include <thread>
 
 int main() {
     Database db;
@@ -17,25 +18,37 @@ int main() {
     SDL_Window* main_window = SDL_CreateWindow("Project Guidestar", 1920, 1080, SDL_WINDOW_RESIZABLE);
     SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
+    int day = 0;
+
     SDL_Event event;
     bool run = true;
     while (run) {
+        auto frame_begin = std::chrono::steady_clock::now();
+
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 run = false;
             }
         }
 
-        sim.step();
+        // Run simulation at 1 day per frame for 10 years
+        constexpr int days_per_sec = 1;
+        if (day++ < 365 * 10) {
+            for (int min = 0; min < 60 * 24 * days_per_sec; min++) {
+                sim.step();
+            }
+        }
 
         SDL_SetRenderDrawColor(renderer, 5, 10, 15, 255);
         SDL_RenderClear(renderer);
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         sim.render(renderer);
+
         SDL_RenderPresent(renderer);
 
-        Sleep(1);
+        auto frame_end = std::chrono::steady_clock::now();
+        auto frame_duration = frame_end - frame_begin;
     }
 
     return 0;
