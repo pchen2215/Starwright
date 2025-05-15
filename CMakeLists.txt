@@ -4,7 +4,6 @@ project(ProjectGuidestar)
 # Build Config
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if (MSVC)
 	set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /DDEBUG")
@@ -18,14 +17,14 @@ endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
-# Add SDL
-add_subdirectory(external/SDL)
-
-# Add EnTT
-add_subdirectory(external/entt)
-
 # Set directories
+set(EXTERNAL_DIR external)
 set(SOURCE_DIR source)
+
+# Add SDL
+add_subdirectory(${EXTERNAL_DIR}/SDL)
+# Add EnTT
+add_subdirectory(${EXTERNAL_DIR}/entt)
 
 # Find source files
 set(SOURCE_FILES)
