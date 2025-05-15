@@ -1,5 +1,7 @@
 #include "movement.h"
 #include "../gravity/gravity.h"
+
+/* Operand components */
 #include "component/position.h"
 #include "component/velocity.h"
 #include "component/orbit.h"
@@ -32,11 +34,10 @@ template<typename O> static void update_orbit(entt::registry& r) {
         accel *= -25; // Convert accel to AU/minute^2 in direction of anchor
 
         /* Apply change in velocity due to gravity */
-        if constexpr (std::is_same<component::t4_orbit, O>::value) {
-            velocity.val += offset * (accel / dist);
-        } else {
-            orbit.gravity = offset * (accel / dist);
-            velocity.val += orbit.gravity;
+        vec2 gravity = offset * (accel / dist);
+        velocity.val += gravity;
+        if constexpr (!std::is_same<component::t4_orbit, O>::value) {
+            orbit.gravity = gravity;
         }
 
         /* Apply anchor's change in velocity due to gravity */
