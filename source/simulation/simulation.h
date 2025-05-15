@@ -8,7 +8,7 @@
 /* REVISIT: these are temporary includes for the dummy simulation */
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
-#include "component/include.h"
+#include "component/position.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and 
@@ -38,8 +38,8 @@ public:
         double SCALING = 75;
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
-        for (auto [entity, move] : _registry.view<component::move>().each()) {
-            gfx::render_circle_fill(renderer, move.pos * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        for (auto [entity, position] : _registry.view<component::position>().each()) {
+            gfx::render_circle_fill(renderer, position.val * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         }
 
     }
