@@ -3,11 +3,12 @@
 
 #include "calendar/calendar.h"
 #include "database/database.h"
-#include "component/include.h"
 #include <entt/entity/registry.hpp>
 
+/* REVISIT: these are temporary includes for the dummy simulation */
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
+#include "component/include.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and 
@@ -37,7 +38,7 @@ public:
         double SCALING = 75;
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
-        for (auto [entity, move] : _registry.view<MoveComponent>().each()) {
+        for (auto [entity, move] : _registry.view<component::move>().each()) {
             gfx::render_circle_fill(renderer, move.pos * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         }
 

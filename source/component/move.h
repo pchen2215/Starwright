@@ -3,9 +3,13 @@
 
 #include "utils/vec2.h"
 
-struct MoveComponent {
-    vec2 pos;
-    vec2 vel;
-};
+namespace component {
+
+    struct move {
+        vec2 pos;
+        vec2 vel;
+    };
+
+}
 
 #endif
