@@ -6,8 +6,11 @@ void test_init(entt::registry& r);
 void strong_init(entt::registry& r);
 void demo_step(entt::registry& r);
 
-Simulation::Simulation(Database& database):
-    _database(database), _current_time(calendar::EPOCH) /* TODO: _current_time should be set according to database time. */ { }
+Simulation::Simulation(Database& database): _database(database), _current_time(calendar::EPOCH) {
+
+    /// TODO: see if there is anything that needs to go in the constructor.
+
+}
 
 void Simulation::initialize() {
     test_init(_registry);
@@ -21,38 +24,31 @@ void Simulation::initialize() {
 }
 
 void Simulation::step() {
+    /* Advance time */
+    _current_time.step(1);
+
+    /* Check which updates to run */
+    enum Cycle {
+        FIVE_MINUTE, HOUR, DAY, MONTH, YEAR
+    };
+
+    const std::array<bool, Cycle::YEAR + 1> update = {
+        _current_time.minute() % 5 == 0,
+        _current_time.minute() == 0,
+        update[HOUR] && _current_time.hour() == 0,
+        update[DAY] && _current_time.day() == 1,
+        update[MONTH] && _current_time.month() == 1
+    };
 
     /// TODO: implement
     ///
-    /// This function advances the simulation by the base time unit (1 minute).
+    /// The rest of this function should execute all systems on the registry while keeping in
+    /// mind the order of execution of the systems. Some systems should only be executed on
+    /// certain cycles (every 5 minutes, every month, etc).
+    /// 
+    /// Tentative system execution order:
+    /// 1.  
 
-    /* Per-Minute Updates */
-    _current_time.step(1);
-
-    /* Per-5-Minute Updates */
-    if (_current_time.minute() % 5 == 0) {
-        demo_step(_registry);
-    }
-
-    /* Hourly Updates */
-    if (_current_time.minute() == 0) {
-
-    }
-
-    /* Daily Updates */
-    if (_current_time.hour() == 0) {
-
-    }
-
-    /* Monthly Updates */
-    if (_current_time.day() == 1) {
-
-    }
-
-    /* Annual Updates */
-    if (_current_time.month() == 1) {
-
-    }
 }
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
