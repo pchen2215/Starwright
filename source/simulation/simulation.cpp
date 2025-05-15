@@ -6,21 +6,19 @@ void test_init(entt::registry& r);
 void strong_init(entt::registry& r);
 void demo_step(entt::registry& r);
 
-Simulation::Simulation(Database& database): _database(database), _current_time(calendar::EPOCH) {
-
-    /// TODO: see if there is anything that needs to go in the constructor.
-
-}
+Simulation::Simulation(Database& database): _database(database), _current_time(calendar::EPOCH) { }
 
 void Simulation::initialize() {
-    test_init(_registry);
 
     /// TODO: implement
     /// 
     /// Essentially, this function should initialize the Entity Component System
     /// and then translate all data stored in the database to entities and
     /// components in the ECS.
+    /// 
+    /// _current_time should be set to the time indicated in the database.
 
+    test_init(_registry);
 }
 
 void Simulation::step() {
