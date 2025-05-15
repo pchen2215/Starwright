@@ -49,6 +49,11 @@ void Simulation::step() {
     /// Tentative system execution order:
     /// 1.  
 
+    /* Movement updates */
+    if (update[FIVE_MINUTE]) {
+        demo_step(_registry);
+    }
+
 }
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */

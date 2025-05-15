@@ -15,7 +15,7 @@ int main() {
         return 1;
     }
 
-    SDL_Window* main_window = SDL_CreateWindow("Project Guidestar", 1920, 1080, SDL_WINDOW_RESIZABLE);
+    SDL_Window* main_window = SDL_CreateWindow("Project Guidestar", 1920 * 0.75, 1080 * 0.75, SDL_WINDOW_RESIZABLE);
     SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
 
     int day = 0;
