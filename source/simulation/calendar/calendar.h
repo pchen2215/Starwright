@@ -61,7 +61,7 @@ namespace calendar {
         /// Advances the time by specified number of minutes.
         /// </summary>
         /// <param name="t">The number of minutes to step.<param>
-        /// <returns>The CalendarTime after stepping.</returns>
+        /// <returns>The time after stepping.</returns>
         const Time& step(unit t);
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace calendar {
     /// Checks if a given year is a leap year.
     /// </summary>
     /// <param name="y">The year.</param>
-    /// <returns>True if y is a leap year, or false if y if not a leap year.</returns>
+    /// <returns>true if y is a leap year, false otherwise.</returns>
     constexpr inline bool is_leap_year(unit y) {
         return (y & 3) == 0 && ((y % 25) != 0 || (y & 15) == 0);
     }

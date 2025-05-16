@@ -17,6 +17,7 @@
 class Simulation {
 public:
     Simulation() = delete;
+    Simulation(const Simulation& s) = default;
     Simulation(Database& database);
 
     /// <summary>
