@@ -1,11 +1,22 @@
 #include "game.h"
-#include <SDL3/SDL.h>
+#include "utils/random.h"
 #include <chrono>
 #include <thread>
 
 Game::Game():
-    _database(), _simulation(_database), _null_database(true), _null_simulation(true),
-    _frame_rate(0), _frame_time(0), _simulation_rate(0), _steps_per_frame(0), _paused(true) { }
+    _database(), _simulation(_database),
+    _window_h(DEFAULT_WINDOW_WIDTH), _window_v(DEFAULT_WINDOW_HEIGHT),
+    _ambient_stars_per_layer(DEFAULT_AMBIENT_STARS / AMBIENT_STAR_LAYERS) {
+    /* Set frame rate and simulation speed to default */
+    set_frame_rate(DEFAULT_FRAME_RATE);
+    set_simulation_speed(DEFAULT_SIMULATION_SPEED);
+
+    /* Set ambient star layer intensity */
+    _ambient_star_intensity[0] = 30;
+    for (int i = 1; i < AMBIENT_STAR_LAYERS; i++) {
+        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 20;
+    }
+}
 
 bool Game::initialize() {
 
@@ -19,6 +30,20 @@ bool Game::initialize() {
     /// change settings to fix stuff if the app is ever crashing before
     /// reaching the point where you can change settings from within the app.
 
+    /* Create window */
+    _game_window = SDL_CreateWindow("Guidestar: The New Odyssey", 1920, 1080, SDL_WINDOW_BORDERLESS);
+    update_window_dimensions();
+
+    _renderer = SDL_CreateRenderer(_game_window, nullptr);
+
+    /* Generate ambient stars */
+    generate_ambient_stars();
+
+    // REVISIT: this is for the dummy simulation
+    _simulation.initialize();
+    set_frame_rate(40);
+    set_simulation_speed(60 * 24 * 100);
+
     return true;
 }
 
@@ -27,14 +52,6 @@ bool Game::initialize() {
 /// However everything needs to be reorganized.
 
 int Game::run() {
-    // REVISIT: this is for the dummy simulation
-    _simulation.initialize();
-
-    SDL_Window* main_window = SDL_CreateWindow("Project Guidestar", 1920 * 0.75, 1080 * 0.75, SDL_WINDOW_RESIZABLE);
-    SDL_Renderer* renderer = SDL_CreateRenderer(main_window, nullptr);
-
-    set_frame_simulation_rate(40, 60 * 24);
-
     SDL_Event event;
     bool run = true;
     while (run) {
@@ -53,7 +70,7 @@ int Game::run() {
                     switch (event.key.key) {
                         /* Space key */
                         case SDLK_SPACE:
-                            _paused = !_paused;
+                            _metaflags[Metaflag::SIMULATION_PAUSED].flip();
                             break;
                         /* Unmapped key */
                         default:
@@ -67,40 +84,77 @@ int Game::run() {
         }
 
         /* Run simulation if not paused */
-        if (!_paused) for (int step = 0; step < _steps_per_frame; step++) {
-            _simulation.step();
+        static int i = 0;
+        if (!_metaflags[Metaflag::SIMULATION_PAUSED]) {
+            for (int step = 0; step < _steps_per_frame; step++) {
+                if (i == 60 * 24 * 365) {
+                    _metaflags.set(Metaflag::SIMULATION_PAUSED);
+                    break;
+                }
+                _simulation.step();
+                i++;
+            }
         }
 
-        /* Maintain frame rate if possible */
+        /* Maintain minimum frame rate if possible */
         auto frame_time_actual = std::chrono::steady_clock::now() - frame_begin;
-        auto frame_time_diff = _frame_time - frame_time_actual;
+        auto frame_time_diff = std::chrono::nanoseconds(_frame_time) - frame_time_actual;
         bool slow = false; // check if the simulation rate is too fast
         if (frame_time_diff.count() > 0) {
             std::this_thread::sleep_for(frame_time_diff);
         } else slow = true;
 
-        /* Display GUI */
-        SDL_SetRenderDrawColor(renderer, 5, 10, 15, 255);
-        SDL_RenderClear(renderer);
+        /* Render background */
+        SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
+        SDL_RenderClear(_renderer);
 
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-        _simulation.render(renderer);
+        /* Render ambient stars */
+        render_ambient_stars();
+
+        SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
+        _simulation.render(_renderer);
 
         // if the simulation rate is too fast then display a red dot in corner
         if (slow) {
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-            gfx::render_circle_fill(renderer, 0, 0, 5);
+            SDL_SetRenderDrawColor(_renderer, 255, 0, 0, 255);
+            gfx::render_circle_fill(_renderer, 0, 0, 5);
         }
 
-        SDL_RenderPresent(renderer);
+        SDL_RenderPresent(_renderer);
     }
 
     return 0;
 }
 
-void Game::set_frame_simulation_rate(int frame_rate, int simulation_rate) {
+void Game::set_frame_rate(int frame_rate) {
     _frame_rate = frame_rate;
-    _simulation_rate = simulation_rate;
-    _frame_time = std::chrono::nanoseconds(1000000000 / _frame_rate);
-    _steps_per_frame = _simulation_rate / _frame_rate;
+    _frame_time = 1000000000 / _frame_rate;
+    _steps_per_frame = _simulation_speed / _frame_rate;
+}
+
+void Game::set_simulation_speed(int simulation_speed) {
+    _simulation_speed = simulation_speed;
+    _steps_per_frame = _simulation_speed / _frame_rate;
+}
+
+void Game::update_window_dimensions() {
+    SDL_GetWindowSizeInPixels(_game_window, &_window_h, &_window_v);
+}
+
+void Game::generate_ambient_stars() {
+    for (int i = 0; i < AMBIENT_STAR_LAYERS; i++) {
+        for (int j = 0; j < MAX_AMBIENT_STARS / AMBIENT_STAR_LAYERS; j++) {
+            _ambient_stars[i][j] = { randf() * _window_h, randf() * _window_v };
+        }
+    }
+}
+
+void Game::render_ambient_stars() {
+    for (int i = 0; i < AMBIENT_STAR_LAYERS; i++) {
+        uint8_t intensity = _ambient_star_intensity[i];
+        SDL_SetRenderDrawColor(_renderer, intensity, intensity, intensity, 255);
+        for (int j = 0; j < _ambient_stars_per_layer; j++) {
+            SDL_RenderPoint(_renderer, _ambient_stars[i][j].x, _ambient_stars[i][j].y);
+        }
+    }
 }
