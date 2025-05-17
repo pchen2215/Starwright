@@ -8,8 +8,8 @@
 #include "component/orbit.h"
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
-void test_init(entt::registry& r);
-void strong_init(entt::registry& r);
+static void test_init(entt::registry& r);
+static void strong_init(entt::registry& r);
 
 Simulation::Simulation(Database& database): _database(database), _current_time(calendar::EPOCH) { }
 
