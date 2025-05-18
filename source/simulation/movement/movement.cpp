@@ -45,7 +45,7 @@ template<typename O> void update_orbit(entt::registry& r) {
         double dist = offset.magnitude();
 
         /* Calculate acceleration due to gravity */
-        double accel = -gravity::compute_acceleration_astronomical(orbit.anchor_mass, dist);
+        double accel = -25 * gravity::compute_acceleration_astronomical(orbit.anchor_mass, dist);
 
         /* Apply change in velocity due to gravity */
         vec2 gravity = offset * (accel / dist);

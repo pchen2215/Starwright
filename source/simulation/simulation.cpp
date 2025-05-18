@@ -24,6 +24,7 @@ void Simulation::initialize() {
     /// _current_time should be set to the time indicated in the database.
 
     test_init(_registry);
+    // strong_init(_registry);
 }
 
 void Simulation::step() {
@@ -53,9 +54,10 @@ void Simulation::step() {
     /// 1.  
 
     /* Movement updates */
-    update_orbit(_registry);
-    update_position(_registry);
-
+    if (update[FIVE_MINUTE]) {
+        update_orbit(_registry);
+        update_position(_registry);
+    }
 }
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
@@ -67,14 +69,14 @@ void test_init(entt::registry& r) {
 
     constexpr double planet1_mass = 1.0;
     constexpr double planet1_orbit_distance = 1.0;
-    double planet1_velocity_init = -gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
+    double planet1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
     entt::entity planet1 = r.create();
     r.emplace<component::position>(planet1, planet1_orbit_distance, 0.0);
     r.emplace<component::velocity>(planet1, 0.0, planet1_velocity_init);
     r.emplace<component::t1_orbit>(planet1, star, (float)star_mass);
 
     constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
-    double moon1_velocity_init = -gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
+    double moon1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
     r.emplace<component::position>(moon1, planet1_orbit_distance + moon1_orbit_distance, 0.0);
     r.emplace<component::velocity>(moon1, 0.0, moon1_velocity_init + planet1_velocity_init);
@@ -82,7 +84,7 @@ void test_init(entt::registry& r) {
 
     constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS * 10000;
     constexpr double planet2_orbit_distance = 5.2;
-    double planet2_velocity_init = -gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
+    double planet2_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
     entt::entity planet2 = r.create();
     r.emplace<component::position>(planet2, planet2_orbit_distance, 0.0);
     r.emplace<component::velocity>(planet2, 0.0, planet2_velocity_init);
@@ -98,7 +100,7 @@ void test_init(entt::registry& r) {
 }
 
 void strong_init(entt::registry& r) {
-    for (int i = 0; i < 100000; i++) {
+    for (int i = 0; i < 5000; i++) {
         test_init(r);
     }
 }
