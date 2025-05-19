@@ -1,11 +1,13 @@
 #include "simulation.h"
 #include "movement/movement.h"
+#include "game/defines.h"
 
 /* REVISIT: these are temporary includes for the dummy simulation, should be removed eventually */
 #include "gravity/gravity.h"
 #include "component/position.h"
 #include "component/velocity.h"
 #include "component/orbit.h"
+#include "component/move.h"
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 static void test_init(entt::registry& r);
@@ -23,21 +25,21 @@ void Simulation::initialize() {
     /// 
     /// _current_time should be set to the time indicated in the database.
 
-    test_init(_registry);
-    // strong_init(_registry);
+    // test_init(_registry);
+    strong_init(_registry);
 }
 
 void Simulation::step() {
     /* Advance time */
-    _current_time.step(1);
+    _current_time.step(SIMULATION_INTERVAL);
 
     /* Check which updates to run */
-    enum Cycle {
-        FIVE_MINUTE, HOUR, DAY, MONTH, YEAR
+    enum Interval {
+        TEN_MINUTE, HOUR, DAY, MONTH, YEAR
     };
 
-    const std::array<bool, Cycle::YEAR + 1> update = {
-        _current_time.minute() % 5 == 0,
+    const std::array<bool, Interval::YEAR + 1> update = {
+        _current_time.minute() % 10 == 0,
         _current_time.minute() == 0,
         update[HOUR] && _current_time.hour() == 0,
         update[DAY] && _current_time.day() == 1,
@@ -54,10 +56,14 @@ void Simulation::step() {
     /// 1.  
 
     /* Movement updates */
-    if (update[FIVE_MINUTE]) {
+    if (update[Interval::TEN_MINUTE]) {
         update_orbit(_registry);
         update_position(_registry);
     }
+}
+
+const calendar::Time& Simulation::time() const {
+    return _current_time;
 }
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
@@ -65,29 +71,26 @@ void Simulation::step() {
 void test_init(entt::registry& r) {
     constexpr double star_mass = 332946.0;
     entt::entity star = r.create();
-    r.emplace<component::position>(star, 0.0, 0.0);
+    r.emplace<component::move>(star, 0.0, 0.0, 0.0, 0.0);
 
     constexpr double planet1_mass = 1.0;
     constexpr double planet1_orbit_distance = 1.0;
-    double planet1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
+    double planet1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
     entt::entity planet1 = r.create();
-    r.emplace<component::position>(planet1, planet1_orbit_distance, 0.0);
-    r.emplace<component::velocity>(planet1, 0.0, planet1_velocity_init);
+    r.emplace<component::move>(planet1, planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init);
     r.emplace<component::t1_orbit>(planet1, star, (float)star_mass);
 
     constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
-    double moon1_velocity_init = -5 * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
+    double moon1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
-    r.emplace<component::position>(moon1, planet1_orbit_distance + moon1_orbit_distance, 0.0);
-    r.emplace<component::velocity>(moon1, 0.0, moon1_velocity_init + planet1_velocity_init);
+    r.emplace<component::move>(moon1, planet1_orbit_distance + moon1_orbit_distance, 0.0, 0.0, moon1_velocity_init + planet1_velocity_init);
     r.emplace<component::t2_orbit>(moon1, planet1, (float)planet1_mass);
 
     constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS * 10000;
     constexpr double planet2_orbit_distance = 5.2;
-    double planet2_velocity_init = -5 * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
+    double planet2_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
     entt::entity planet2 = r.create();
-    r.emplace<component::position>(planet2, planet2_orbit_distance, 0.0);
-    r.emplace<component::velocity>(planet2, 0.0, planet2_velocity_init);
+    r.emplace<component::move>(planet2, planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init);
     r.emplace<component::t1_orbit>(planet2, star, (float)star_mass);
 
     /*
@@ -100,7 +103,7 @@ void test_init(entt::registry& r) {
 }
 
 void strong_init(entt::registry& r) {
-    for (int i = 0; i < 5000; i++) {
+    while (r.view<component::move>().size() < 6000) {
         test_init(r);
     }
 }

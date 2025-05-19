@@ -14,7 +14,7 @@ Game::Game():
     /* Set ambient star layer intensity */
     _ambient_star_intensity[0] = 30;
     for (int i = 1; i < AMBIENT_STAR_LAYERS; i++) {
-        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 20;
+        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 25;
     }
 }
 
@@ -42,7 +42,7 @@ bool Game::initialize() {
     // REVISIT: this is for the dummy simulation
     _simulation.initialize();
     set_frame_rate(40);
-    set_simulation_speed(60 * 24 * 100);
+    set_simulation_speed(60 * 24);
 
     return true;
 }
@@ -84,15 +84,14 @@ int Game::run() {
         }
 
         /* Run simulation if not paused */
-        static int i = 0;
         if (!_metaflags[Metaflag::SIMULATION_PAUSED]) {
             for (int step = 0; step < _steps_per_frame; step++) {
-                if (i == 60 * 24 * 365) {
+                _simulation.step();
+                /* Autopause after 365 days */
+                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 365) {
                     _metaflags.set(Metaflag::SIMULATION_PAUSED);
                     break;
                 }
-                _simulation.step();
-                i++;
             }
         }
 
@@ -107,19 +106,19 @@ int Game::run() {
         /* Render background */
         SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
         SDL_RenderClear(_renderer);
-
-        /* Render ambient stars */
         render_ambient_stars();
 
+        /* Render entities */
         SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
         _simulation.render(_renderer);
 
         // if the simulation rate is too fast then display a red dot in corner
         if (slow) {
             SDL_SetRenderDrawColor(_renderer, 255, 0, 0, 255);
-            gfx::render_circle_fill(_renderer, 0, 0, 5);
+            gfx::render_circle_fill(_renderer, 10, 10, 5);
         }
 
+        /* Finish rendering */
         SDL_RenderPresent(_renderer);
     }
 
@@ -129,7 +128,8 @@ int Game::run() {
 void Game::set_frame_rate(int frame_rate) {
     _frame_rate = frame_rate;
     _frame_time = 1000000000 / _frame_rate;
-    _steps_per_frame = _simulation_speed / _frame_rate;
+    /* Recalculate steps per frame */
+    set_simulation_speed(_simulation_speed);
 }
 
 void Game::set_simulation_speed(int simulation_speed) {
@@ -154,7 +154,7 @@ void Game::render_ambient_stars() {
         uint8_t intensity = _ambient_star_intensity[i];
         SDL_SetRenderDrawColor(_renderer, intensity, intensity, intensity, 255);
         for (int j = 0; j < _ambient_stars_per_layer; j++) {
-            SDL_RenderPoint(_renderer, _ambient_stars[i][j].x, _ambient_stars[i][j].y);
+            gfx::render_circle_fill(_renderer, _ambient_stars[i][j], 1);
         }
     }
 }
