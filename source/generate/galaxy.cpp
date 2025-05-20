@@ -98,8 +98,6 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
 }
 
 std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
-    std::vector<ellipse> waves;
-
     // Settings
     constexpr int NUM_WAVES = 200;
     constexpr double PER_WAVE_ROTATION = 0.1;
@@ -107,6 +105,7 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
     constexpr double MINOR_ARM_WAVES = NUM_WAVES * 0.985;
 
     // Create waves
+    std::vector<ellipse> waves;
     waves.emplace_back(ellipse(vec2(), 5, 4, std::numbers::pi / 2));
     for (int i = 1; i < NUM_WAVES; i++) {
         // Create major spirals
