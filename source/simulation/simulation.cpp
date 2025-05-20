@@ -4,8 +4,6 @@
 
 /* REVISIT: these are temporary includes for the dummy simulation, should be removed eventually */
 #include "gravity/gravity.h"
-#include "component/position.h"
-#include "component/velocity.h"
 #include "component/orbit.h"
 #include "component/move.h"
 
