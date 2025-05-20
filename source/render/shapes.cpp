@@ -1,8 +1,9 @@
 #include "shapes.h"
 
-#define PX_PER_SEGMENT 10
-#define MIN_SEGMENTS 12
-#define MAX_SEGMENTS 4800
+constexpr int PX_PER_SEGMENT = 10;
+constexpr int MIN_SEGMENTS = 12;
+constexpr int MAX_SEGMENTS = 4800;
+
 void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r) {
     // Decide number of points to draw
     int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
@@ -88,8 +89,4 @@ void gfx::render_ellipse(SDL_Renderer* renderer, const ellipse& e) {
     // Draw circle
     SDL_RenderLines(renderer, pts, num_pts + 1);
     delete[] pts;
-}
-
-void gfx::render_ellipse_fill(SDL_Renderer* renderer, const ellipse& ellipse) {
-
 }

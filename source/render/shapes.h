@@ -5,57 +5,56 @@
 #include "utils/ellipse.h"
 #include <SDL3/SDL.h>
 
-class Ellipse;
-namespace gfx { // ================================================================================
+namespace gfx {
 
-    /**
-     * @brief Draws an unfilled circle on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param x0 The x coordinate of the circle center.
-     * @param y0 The y coordinate of the circle center.
-     * @param r The radius of the circle.
-     */
+    /// <summary>
+    /// Draws an unfilled circle.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the circle.</param>
+    /// <param name="x0">The x coordinate of the circle center.</param>
+    /// <param name="y0">The y coordinate of the circle center.</param>
+    /// <param name="r">The radius of the circle.</param>
     void render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r);
 
-    /**
-     * @brief Draws an unfilled circle on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param c The center of the circle.
-     * @param r The radius of the circle.
-     */
+    /// <summary>
+    /// Draws an unfilled circle.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the circle.</param>
+    /// <param name="c">A vec2 representing the center of the circle.</param>
+    /// <param name="r">The radius of the circle.</param>
     void render_circle_outline(SDL_Renderer* renderer, const vec2& c, double r);
 
-    /**
-     * @brief Draws a filled circle on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param x0 The x coordinate of the circle center.
-     * @param y0 The y coordinate of the circle center.
-     * @param r The radius of the circle.
-     */
+    /// <summary>
+    /// Draws a filled circle.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the circle.</param>
+    /// <param name="x0">The x coordinate of the circle center.</param>
+    /// <param name="y0">The y coordinate of the circle center.</param>
+    /// <param name="r">The radius of the circle.</param>
     void render_circle_fill(SDL_Renderer* renderer, double x0, double y0, double r);
 
-    /**
-     * @brief Draws a filled circle on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param c The center of the circle.
-     * @param r The radius of the circle.
-     */
+    /// <summary>
+    /// Draws a filled circle.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the circle.</param>
+    /// <param name="c">A vec2 representing the center of the circle.</param>
+    /// <param name="r">The radius of the circle.</param>
     void render_circle_fill(SDL_Renderer* renderer, const vec2& c, double r);
 
-    /**
-     * @brief Draws an unfilled ellipse on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param ellipse The ellipse to draw.
-     */
+    /// <summary>
+    /// Draws an unfilled ellipse.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the ellipse.</param>
+    /// <param name="e">The ellipse to draw.</param>
     void render_ellipse(SDL_Renderer* renderer, const ellipse& e);
 
-    /**
-     * @brief Draws a filled ellipse on the current rendering target.
-     * @param renderer The renderer which should draw the circle.
-     * @param ellipse The ellipse to draw.
-     */
-    void render_ellipse_fill(SDL_Renderer* renderer, const ellipse& ellipse);
+    /// <summary>
+    /// Draws a filled ellipse.
+    /// </summary>
+    /// <param name="renderer">The renderer which should draw the ellipse.</param>
+    /// <param name="e">The ellipse to draw.</param>
+    void render_ellipse_fill(SDL_Renderer* renderer, const ellipse& e);
 
-} // ==============================================================================================
+}
 
 #endif
