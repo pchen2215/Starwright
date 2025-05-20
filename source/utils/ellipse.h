@@ -7,7 +7,7 @@ struct ellipse {
     vec2 center;
     double semi_major = 0.0;
     double semi_minor = 0.0;
-    double direction = 0.0; // clockwise radians from positive x-axis
+    double angle = 0.0; // clockwise radians from positive x-axis
 
     /* Assignment Operators */
     constexpr inline ellipse& operator=(const ellipse& e) = default;
