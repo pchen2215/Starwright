@@ -22,18 +22,20 @@ void update_position(entt::registry& r) {
 
 void update_orbit(entt::registry& r) {
     // Update tier 1 orbits
-    std::future<void> a1
-        = std::async(std::launch::async, update_orbit<component::a1_orbit>, std::ref(r));
+    update_orbit<component::a1_orbit>(r);
+    // std::future<void> a1
+    //    = std::async(std::launch::async, update_orbit<component::a1_orbit>, std::ref(r));
     update_orbit<component::n1_orbit>(r);
     // Update tier 2 orbits
-    std::future<void> a2
-        = std::async(std::launch::async, update_orbit<component::a2_orbit>, std::ref(r));
+    update_orbit<component::a2_orbit>(r);
+    // std::future<void> a2
+    //    = std::async(std::launch::async, update_orbit<component::a2_orbit>, std::ref(r));
     update_orbit<component::n2_orbit>(r);
     // Update tier 3 orbits
     update_orbit<component::a3_orbit>(r);
     // Wait for async updates to complete
-    a1.wait();
-    a2.wait();
+    //a1.wait();
+    //a2.wait();
 }
 
 template<typename O> void update_orbit(entt::registry& r) {

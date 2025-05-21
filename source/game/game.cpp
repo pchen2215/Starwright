@@ -88,7 +88,7 @@ int Game::run() {
             for (int step = 0; step < _steps_per_frame; step++) {
                 _simulation.step();
                 /* Autopause after 365 days */
-                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 365) {
+                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 30) {
                     _metaflags.set(Metaflag::SIMULATION_PAUSED);
                     break;
                 }
