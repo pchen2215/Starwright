@@ -6,6 +6,7 @@
 #include "gravity/gravity.h"
 #include "component/orbit.h"
 #include "component/move.h"
+#include "orbit_tree/orbit_tree.h"
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 static void test_init(entt::registry& r);
@@ -104,4 +105,29 @@ void strong_init(entt::registry& r) {
     while (r.view<component::move>().size() < 6000) {
         test_init(r);
     }
+}
+
+void tree_init(std::vector<OrbitTree>& trees) {
+    static int count = 0;
+    constexpr double star_mass = 332946.0;
+    entity star = count++;
+    trees.push_back(OrbitTree(star, { 0.0, 0.0, 0.0, 0.0 }, star_mass));
+
+    constexpr double planet1_mass = 1.0;
+    constexpr double planet1_orbit_distance = 1.0;
+    double planet1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
+    entity planet1 = count++;
+    trees.back().add_l1(planet1, { 0.0, planet1_orbit_distance, 0.0, planet1_velocity_init }, planet1_mass);
+
+    constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
+    double moon1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
+    entity moon1 = count++;
+    trees.back().add_l2(moon1, { 0.0, planet1_orbit_distance + moon1_orbit_distance,
+                        0.0, moon1_velocity_init + planet1_velocity_init }, 0.0);
+
+    constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS * 10000;
+    constexpr double planet2_orbit_distance = 5.2;
+    double planet2_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
+    entity planet2 = count++;
+    trees.back().add_l1(planet2, { 0.0, planet2_orbit_distance, 0.0, planet2_velocity_init }, planet2_mass);
 }
