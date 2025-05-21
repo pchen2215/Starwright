@@ -14,34 +14,43 @@ namespace component {
     };
 
     /// <summary>
-    /// Holds orbital data for entities orbiting a fixed point.
+    /// Holds data for natural satellites.
     /// </summary>
-    struct t1_orbit: public orbit {
+    struct n_orbit: public orbit { };
+
+    /// <summary>
+    /// Holds data for artificial satellites.
+    /// </summary>
+    struct a_orbit: public orbit { };
+
+    /// <summary>
+    /// Holds orbital data for natural satellites of stars.
+    /// </summary>
+    struct n1_orbit: public n_orbit {
         vec2 gravity; // Change in velocity due to gravity
     };
 
     /// <summary>
-    /// Holds orbital data for entities orbiting a t1-orbit entity.
+    /// Holds orbital data for natural satellites of planets.
     /// </summary>
-    struct t2_orbit: public orbit {
+    struct n2_orbit: public n_orbit {
         vec2 gravity; // Change in velocity due to gravity
     };
 
     /// <summary>
-    /// Holds orbital data for entities orbiting a t2-orbit entity.
-    /// This should be the final orbital tier that includes
-    /// celestial bodies.
+    /// Holds orbital data for artificial satellites of stars.
     /// </summary>
-    struct t3_orbit: public orbit {
-        vec2 gravity; // Change in velocity due to gravity
-    };
+    struct a1_orbit: public a_orbit { };
 
     /// <summary>
-    /// Holds orbital data for entities orbiting a t3-orbit entity.
-    /// Since ships and stations cannot be orbited, at this tier 
-    /// there should only be ships and stations.
+    /// Holds orbital data for artificial satellites of planets.
     /// </summary>
-    struct t4_orbit: public orbit { };
+    struct a2_orbit: public a_orbit { };
+
+    /// <summary>
+    /// Holds orbital data for artificial satellites of moons.
+    /// </summary>
+    struct a3_orbit: public a_orbit { };
 
 }
 
