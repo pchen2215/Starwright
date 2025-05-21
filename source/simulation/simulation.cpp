@@ -1,6 +1,9 @@
 #include "simulation.h"
 #include "game/defines.h"
 
+// simulate submodule
+#include "simulate/movement.h"
+
 /* REVISIT: these are temporary includes for the dummy simulation, should be removed eventually */
 #include "gravity/gravity.h"
 #include "component/move.h"
@@ -53,7 +56,7 @@ void Simulation::step() {
 
     /* Movement updates */
     if (update[Interval::TEN_MINUTE]) {
-        async_process(_orbit_trees);
+        simulate::orbit_update(_orbit_trees);
     }
 }
 

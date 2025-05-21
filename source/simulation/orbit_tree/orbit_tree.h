@@ -16,6 +16,11 @@ public:
     OrbitTree(entity root, const component::move& move, float mass);
 
     /// <summary>
+    /// Processes the OrbitTree.
+    /// </summary>
+    void process();
+
+    /// <summary>
     /// Retrieves the move component of the root entity.
     /// </summary>
     /// <returns>A const reference to the root's move component.</returns>
@@ -53,10 +58,24 @@ public:
     /// <param name="mass">The mass of the entity.</param>
     void add_l2(entity e, const component::move& move, float mass);
 
-    /// <summary>
-    /// Processes the OrbitTree.
-    /// </summary>
-    void process();
+    /// 
+    /// TODO:
+    ///
+    /// There has to be some way to apply updates to impermanent orbits, too.
+    /// Currently, only permanent orbits are modeled in the OrbitTree.
+    /// The simulation will never allow planets and moons, for example, to stop
+    /// orbiting something. Hence, we can be picky and expensive while adding
+    /// these objects to the tree. We can make sure the data is organized in a
+    /// way that makes it easy to update everything.
+    /// 
+    /// However, ships and stations will frequently start orbiting and stop orbiting
+    /// a body. So insertion and deletion of ships to the OrbitTree needs to be fast.
+    /// Processing the ships must also be fast because there will be more ships than
+    /// planets, usually. And careful consideration must be given to how the ships'
+    /// move components are stored, since there will be things beside the orbital
+    /// system that change their velocity and position.
+    /// 
+
 private:
     struct root_node {
         component::move move;
@@ -82,11 +101,5 @@ private:
     std::unordered_map<entity, size_t> _l1_entities;
     std::unordered_map<entity, size_t> _l2_entities;
 };
-
-/// <summary>
-/// Asynchronously processes a vector of OrbitTrees.
-/// </summary>
-/// <param name="trees">The OrbitTrees to process.</param>
-void async_process(std::vector<OrbitTree>& trees);
 
 #endif
