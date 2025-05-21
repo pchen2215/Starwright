@@ -42,7 +42,7 @@ bool Game::initialize() {
     // REVISIT: this is for the dummy simulation
     _simulation.initialize();
     set_frame_rate(40);
-    set_simulation_speed(60 * 24 * 10);
+    set_simulation_speed(60 * 24);
 
     return true;
 }
@@ -88,7 +88,7 @@ int Game::run() {
             for (int step = 0; step < _steps_per_frame; step++) {
                 _simulation.step();
                 /* Autopause after 365 days */
-                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 30) {
+                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 365) {
                     _metaflags.set(Metaflag::SIMULATION_PAUSED);
                     break;
                 }

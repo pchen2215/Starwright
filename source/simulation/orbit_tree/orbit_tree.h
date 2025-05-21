@@ -83,4 +83,10 @@ private:
     std::unordered_map<entity, size_t> _l2_entities;
 };
 
+/// <summary>
+/// Asynchronously processes a vector of OrbitTrees.
+/// </summary>
+/// <param name="trees">The OrbitTrees to process.</param>
+void async_process(std::vector<OrbitTree>& trees);
+
 #endif

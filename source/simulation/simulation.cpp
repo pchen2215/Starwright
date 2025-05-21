@@ -53,9 +53,7 @@ void Simulation::step() {
 
     /* Movement updates */
     if (update[Interval::TEN_MINUTE]) {
-        for (OrbitTree& orbit_tree : _orbit_trees) {
-            orbit_tree.process();
-        }
+        async_process(_orbit_trees);
     }
 }
 
@@ -89,8 +87,9 @@ void test_init(std::vector<OrbitTree>& trees) {
     entity planet2 = count++;
     trees.back().add_l1(planet2, { planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init }, planet2_mass);
 }
+
 void strong_init(std::vector<OrbitTree>& trees) {
-    while (trees.size() < 6000 / 4) {
+    while (trees.size() < 20000) {
         test_init(trees);
     }
 }

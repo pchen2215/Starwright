@@ -1,6 +1,7 @@
 #include "orbit_tree.h"
 #include "../gravity/gravity.h"
 #include "game/defines.h"
+#include <future>
 
 OrbitTree::OrbitTree(entity root, const component::move& move, float mass):
     _root(move, mass), _root_entity(root) { }
@@ -62,5 +63,24 @@ void OrbitTree::process() {
             l2_node.move.position += l2_node.move.velocity;
         }
         l1_node.move.position += l1_node.move.velocity;
+    }
+}
+
+static void aps(std::vector<OrbitTree>& trees, size_t begin, size_t end) {
+    for (; begin < end; begin++) {
+        trees[begin].process();
+    }
+}
+
+void async_process(std::vector<OrbitTree>& trees) {
+    constexpr int NUM_THREADS = 16;
+    std::array<std::future<void>, NUM_THREADS - 1> futures;
+    size_t chunk = trees.size() / NUM_THREADS;
+    for (int i = 0; i < NUM_THREADS - 1; i++) {
+        futures[i] = std::async(std::launch::async, aps, std::ref(trees), i * chunk, (i + 1) * chunk);
+    }
+    aps(trees, (NUM_THREADS - 1) * chunk, trees.size());
+    for (int i = 0; i < NUM_THREADS - 1; i++) {
+        futures[i].wait();
     }
 }
