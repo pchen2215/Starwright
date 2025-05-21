@@ -10,7 +10,7 @@ struct vec2 {
     /// </summary>
     /// <returns>The magnitude of the vec2.</returns>
     inline double magnitude() const {
-        return std::sqrt(std::pow(x, 2) + std::pow(y, 2));
+        return std::hypot(x, y);
     }
 
     /// <summary>
