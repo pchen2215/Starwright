@@ -3,12 +3,12 @@
 
 #include "calendar/calendar.h"
 #include "database/database.h"
-#include <entt/entity/registry.hpp>
 
 /* REVISIT: these are temporary includes for the dummy simulation */
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
 #include "component/move.h"
+#include "orbit_tree/orbit_tree.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and 
@@ -46,20 +46,19 @@ public:
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
 
-        const vec2* position = &_registry.get<component::move>(entt::entity(0)).position;
+        const vec2* position = &_orbit_trees[0].get_l0().position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(1)).position;
+        position = &_orbit_trees[0].get_l1(1).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(2)).position;
+        position = &_orbit_trees[0].get_l2(2).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(3)).position;
+        position = &_orbit_trees[0].get_l1(3).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-
     }
 private:
     /* Representation */
     Database& _database;
-    entt::registry _registry;
+    std::vector<OrbitTree> _orbit_trees;
 
     /* Simulation */
     calendar::Time _current_time;

@@ -18,11 +18,13 @@ const component::move& OrbitTree::get_l2(entity e) const {
 }
 
 void OrbitTree::add_l1(entity e, const component::move& move, float mass) {
+    _l1_entities[e] = _l1.size();
     _l1.emplace_back(move, vec2(), mass, _l2.size(), _l2.size());
 }
 
 void OrbitTree::add_l2(entity e, const component::move& move, float mass) {
     _l1.back().l2_end++;
+    _l2_entities[e] = _l2.size();
     _l2.emplace_back(move, vec2(), mass);
 }
 
@@ -57,6 +59,8 @@ void OrbitTree::process() {
             l2_node.delta_v = offset * (accel / dist);
             l2_node.move.velocity += l1_node.delta_v;
             l2_node.move.velocity += l2_node.delta_v;
+            l2_node.move.position += l2_node.move.velocity;
         }
+        l1_node.move.position += l1_node.move.velocity;
     }
 }

@@ -42,7 +42,7 @@ bool Game::initialize() {
     // REVISIT: this is for the dummy simulation
     _simulation.initialize();
     set_frame_rate(40);
-    set_simulation_speed(60 * 24);
+    set_simulation_speed(60 * 24 * 10);
 
     return true;
 }
