@@ -62,9 +62,7 @@ int Game::run() {
             case SDL_EVENT_QUIT: run = false; break;
             case SDL_EVENT_KEY_DOWN:
                 switch (event.key.key) {
-                case SDLK_SPACE:
-                    _metaflags[Metaflag::SIMULATION_PAUSED].flip();
-                    break;
+                case SDLK_SPACE: _metaflags[Metaflag::SIMULATION_PAUSED].flip(); break;
                 default: break;
                 }
                 break;
@@ -86,8 +84,7 @@ int Game::run() {
 
         // Maintain minimum frame rate if possible
         auto frame_time_actual = std::chrono::steady_clock::now() - frame_begin;
-        auto frame_time_diff
-            = std::chrono::nanoseconds(_frame_time) - frame_time_actual;
+        auto frame_time_diff = std::chrono::nanoseconds(_frame_time) - frame_time_actual;
         bool slow = false; // check if the simulation rate is too fast
         if (frame_time_diff.count() > 0) {
             std::this_thread::sleep_for(frame_time_diff);
@@ -136,8 +133,7 @@ void Game::generate_ambient_stars() {
     for (int i = 0; i < AMBIENT_STAR_LAYERS; i++) {
         _ambient_stars.push_back(std::vector<vec2>());
         for (int j = 0; j < MAX_AMBIENT_STARS / AMBIENT_STAR_LAYERS; j++) {
-            _ambient_stars.back().emplace_back(randf() * _window_h,
-                                               randf() * _window_v);
+            _ambient_stars.back().emplace_back(randf() * _window_h, randf() * _window_v);
         }
     }
 }

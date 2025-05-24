@@ -71,10 +71,9 @@ void test_init(entt::registry& r) {
 
     constexpr double planet1_mass = 1.0;
     constexpr double planet1_orbit_distance = 1.0;
-    double planet1_velocity_init
-        = -MOVEMENT_INTERVAL
-          * gravity::compute_init_velocity_astronomical(star_mass,
-                                                        planet1_orbit_distance);
+    double planet1_velocity_init = -MOVEMENT_INTERVAL
+                                   * gravity::compute_init_velocity_astronomical(
+                                       star_mass, planet1_orbit_distance);
     entt::entity planet1 = r.create();
     r.emplace<component::move>(planet1, planet1_orbit_distance, 0.0, 0.0,
                                planet1_velocity_init);
@@ -85,17 +84,15 @@ void test_init(entt::registry& r) {
                                  * gravity::compute_init_velocity_astronomical(
                                      planet1_mass, moon1_orbit_distance);
     entt::entity moon1 = r.create();
-    r.emplace<component::move>(
-        moon1, planet1_orbit_distance + moon1_orbit_distance, 0.0, 0.0,
-        moon1_velocity_init + planet1_velocity_init);
+    r.emplace<component::move>(moon1, planet1_orbit_distance + moon1_orbit_distance, 0.0,
+                               0.0, moon1_velocity_init + planet1_velocity_init);
     r.emplace<component::n2_orbit>(moon1, planet1, (float)planet1_mass);
 
     constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS * 10000;
     constexpr double planet2_orbit_distance = 5.2;
-    double planet2_velocity_init
-        = -MOVEMENT_INTERVAL
-          * gravity::compute_init_velocity_astronomical(star_mass,
-                                                        planet2_orbit_distance);
+    double planet2_velocity_init = -MOVEMENT_INTERVAL
+                                   * gravity::compute_init_velocity_astronomical(
+                                       star_mass, planet2_orbit_distance);
     entt::entity planet2 = r.create();
     r.emplace<component::move>(planet2, planet2_orbit_distance, 0.0, 0.0,
                                planet2_velocity_init);

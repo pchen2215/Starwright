@@ -44,28 +44,23 @@ public:
     /// </summary>
     void render(SDL_Renderer* renderer) const {
         double SCALING = 75;
-        gfx::render_circle_outline(
-            renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
-        gfx::render_circle_outline(
-            renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
+        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2),
+                                   1 * SCALING);
+        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2),
+                                   5.2 * SCALING);
 
-        const vec2* position
-            = &_registry.get<component::move>(entt::entity(0)).position;
+        const vec2* position = &_registry.get<component::move>(entt::entity(0)).position;
         gfx::render_circle_fill(
-            renderer,
-            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+            renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(1)).position;
         gfx::render_circle_fill(
-            renderer,
-            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+            renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(2)).position;
         gfx::render_circle_fill(
-            renderer,
-            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+            renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(3)).position;
         gfx::render_circle_fill(
-            renderer,
-            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+            renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
 
 private:

@@ -42,13 +42,11 @@ namespace units {
 
     constexpr double JUPITER_MASS_TO_KG = 1.8982e27;
     constexpr double JUPITER_MASS_TO_EARTH_MASS = 317.839322193;
-    constexpr double JUPITER_MASS_TO_SOLAR_MASS
-        = 1.0 / SOLAR_MASS_TO_JUPITER_MASS;
+    constexpr double JUPITER_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_JUPITER_MASS;
 
     constexpr double EARTH_MASS_TO_KG = 5.9722e24;
     constexpr double EARTH_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_EARTH_MASS;
-    constexpr double EARTH_MASS_TO_JUPITER_MASS
-        = 1.0 / JUPITER_MASS_TO_EARTH_MASS;
+    constexpr double EARTH_MASS_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_EARTH_MASS;
 
     constexpr double KG_TO_EARTH_MASS = 1.0 / EARTH_MASS_TO_KG;
     constexpr double KG_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_KG;
