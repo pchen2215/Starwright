@@ -13,6 +13,6 @@ namespace component {
         vec2 velocity;
     };
 
-}
+} // namespace component
 
 #endif

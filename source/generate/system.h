@@ -3,8 +3,6 @@
 
 namespace generate {
 
-
-
 }
 
 #endif

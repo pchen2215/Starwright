@@ -6,12 +6,12 @@
 #include <entt/entity/registry.hpp>
 
 /* REVISIT: these are temporary includes for the dummy simulation */
-#include <SDL3/SDL.h>
-#include "render/shapes.h"
 #include "component/move.h"
+#include "render/shapes.h"
+#include <SDL3/SDL.h>
 
 /// <summary>
-/// Class Simulation holds all computation systems and 
+/// Class Simulation holds all computation systems and
 /// runtime data necessary to simulate changes to database state.
 /// </summary>
 class Simulation {
@@ -39,29 +39,41 @@ public:
     const calendar::Time& time() const;
 
     /// <summary>
-    /// REVISIT: rendering here is just a quick hack to verify that the orbit hack is producing proper results, it will need to be removed later
+    /// REVISIT: rendering here is just a quick hack to verify that the orbit
+    /// hack is producing proper results, it will need to be removed later
     /// </summary>
     void render(SDL_Renderer* renderer) const {
         double SCALING = 75;
-        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
-        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
+        gfx::render_circle_outline(
+            renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
+        gfx::render_circle_outline(
+            renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
 
-        const vec2* position = &_registry.get<component::move>(entt::entity(0)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        const vec2* position
+            = &_registry.get<component::move>(entt::entity(0)).position;
+        gfx::render_circle_fill(
+            renderer,
+            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(1)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        gfx::render_circle_fill(
+            renderer,
+            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(2)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        gfx::render_circle_fill(
+            renderer,
+            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_registry.get<component::move>(entt::entity(3)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-
+        gfx::render_circle_fill(
+            renderer,
+            *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
+
 private:
-    /* Representation */
+    // Data representation
     Database& _database;
     entt::registry _registry;
 
-    /* Simulation */
+    // Simulation
     calendar::Time _current_time;
 };
 

@@ -9,7 +9,7 @@ struct ellipse {
     double semi_minor = 0.0;
     double angle = 0.0; // clockwise radians from positive x-axis
 
-    /* Assignment Operators */
+    // Assignment Operators
     constexpr inline ellipse& operator=(const ellipse& e) = default;
     constexpr inline ellipse& operator*=(double val) {
         semi_major *= val;
@@ -22,7 +22,7 @@ struct ellipse {
         return *this;
     }
 
-    /* Comparison Operators */
+    // Comparison Operators
     constexpr bool operator==(const ellipse& e) const = default;
     constexpr bool operator!=(const ellipse& e) const = default;
 };

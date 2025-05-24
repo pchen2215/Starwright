@@ -1,33 +1,33 @@
 #ifndef __PCH_H
 #define __PCH_H
 
-/* Primitives */
-#include <cstdint>
+// Primitives
 #include <cfloat>
+#include <cstdint>
 
-/* Data Structures */
-#include <string>
+// Data Structures
 #include <array>
-#include <vector>
-#include <stack>
-#include <queue>
 #include <map>
+#include <queue>
 #include <set>
+#include <stack>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
-/* Input/Output */
-#include <iostream>
+// Input/Output
 #include <iomanip>
+#include <iostream>
 
-/* Miscellaneous */
+// Miscellaneous
 #include <algorithm>
-#include <utility>
+#include <cassert>
 #include <cmath>
 #include <numbers>
-#include <cassert>
+#include <utility>
 
-/* Internal Headers */
+// Internal Headers
 #include "utils/units.h"
 
 #endif

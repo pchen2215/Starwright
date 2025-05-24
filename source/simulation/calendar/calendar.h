@@ -29,22 +29,10 @@ namespace calendar {
         31  // Dec
     };
     constexpr inline unit MONTHS_PER_YEAR = 12;
-
-    constexpr inline std::array<std::string_view, 13> MONTH_TO_STRING = {
-        "INVALID MONTH",
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December"
-    };
+    constexpr inline std::array<std::string_view, 13> MONTH_TO_STRING
+        = { "INVALID MONTH", "January",  "February", "March",  "April",
+            "May",           "June",     "July",     "August", "September",
+            "October",       "November", "December" };
 
     /// <summary>
     /// Class Time respresents a discrete calendar time with minute precision.
@@ -100,8 +88,13 @@ namespace calendar {
         /// <returns>The minute.</returns>
         unit minute() const;
 
-        /* Operators */
+        // Assignment Operators
         Time& operator=(const Time& t) = default;
+
+        // Comparison Operators
+        // TODO: write comparison operators (they will just compare minutes
+        // since epoch)
+
     private:
         unit _since_epoch; // minutes since epoch
         unit _year;
@@ -125,8 +118,8 @@ namespace calendar {
     /// <summary>
     /// Converts a time unit value to the corresponding year.
     /// </summary>
-    /// <param name="t">The number of minutes since the epoch (00:00:00 on 01/01/0001)</param>
-    /// <returns>The year number.</returns>
+    /// <param name="t">The number of minutes since the epoch (00:00:00 on
+    /// 01/01/0001)</param> <returns>The year number.</returns>
     constexpr inline unit to_year(unit t) {
         unit result = EPOCH_YEAR;
         unit since_epoch = 0;
@@ -139,6 +132,6 @@ namespace calendar {
         return result;
     }
 
-}
+} // namespace calendar
 
 #endif
