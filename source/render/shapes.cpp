@@ -74,15 +74,15 @@ void gfx::render_ellipse(SDL_Renderer* renderer, const ellipse& e) {
     for (int i = 0; i < num_pts; i++) {
         float x = e.semi_major * cosf(i * angle_increment);
         float y = e.semi_minor * sinf(i * angle_increment);
-        pts[i] = { x * cosf(e.angle) - y * sinf(e.angle)),
-                   x * sinf(e.angle) + y * cosf(e.angle)) };
+        pts[i] = { x * cosf(e.angle) - y * sinf(e.angle),
+                   x * sinf(e.angle) + y * cosf(e.angle) };
         pts[i].x += e.center.x;
         pts[i].y += e.center.y;
     }
     float x = e.semi_major;
     float y = 0;
-    pts[num_pts] = { x * cosf(e.angle) - y * sinf(e.angle)),
-                     x * sinf(e.angle) + y * cosf(e.angle)) };
+    pts[num_pts] = { x * cosf(e.angle) - y * sinf(e.angle),
+                     x * sinf(e.angle) + y * cosf(e.angle) };
     pts[num_pts].x += e.center.x;
     pts[num_pts].y += e.center.y;
 

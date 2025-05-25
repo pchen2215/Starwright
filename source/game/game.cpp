@@ -71,7 +71,7 @@ int Game::run() {
                 }
                 break;
             default: break;
-
+	    }
         }
 
         // Run simulation if not paused

@@ -1,6 +1,8 @@
 #ifndef __GAME_DEFINES_H
 #define __GAME_DEFINES_H
 
+#include "utils/units.h"
+
 // Permitted ranges
 constexpr int MIN_FRAME_RATE = 10;
 constexpr int MAX_FRAME_RATE = 120;
