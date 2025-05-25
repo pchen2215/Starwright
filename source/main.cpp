@@ -2,7 +2,9 @@
 
 int main() {
     // Initialize SDL
-    if (!SDL_Init(SDL_INIT_VIDEO)) { return 1; }
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        return 1;
+    }
 
     // Run game
     Game game;

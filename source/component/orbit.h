@@ -52,6 +52,6 @@ namespace component {
     /// </summary>
     struct a3_orbit: public a_orbit { };
 
-} // namespace component
+}
 
 #endif

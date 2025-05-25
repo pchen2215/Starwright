@@ -58,11 +58,9 @@ constexpr inline std::string int_to_roman(int num) {
             num -= 4;
             roman += "IV";
             continue;
-        } else {
-            while (num > 0) {
-                num--;
-                roman += "I";
-            }
+        } else while (num > 0) {
+            num--;
+            roman += "I";
         }
     }
     return roman;
