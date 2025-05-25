@@ -1,9 +1,9 @@
 #include "galaxy.h"
 #include "utils/random.h"
 
-std::vector<vec2> generate::make_galaxy(double radius,
-                                        const std::vector<ellipse>& density_waves,
-                                        const std::vector<vec2>& predefined) {
+std::vector<vec2>
+generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
+                      const std::vector<vec2>& predefined) {
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
     for (const ellipse& wave: density_waves) {
@@ -82,7 +82,8 @@ std::vector<vec2> generate::make_galaxy(double radius,
     for (size_t i = 0; i < candidates.size(); i++) {
         for (size_t j = i + 1; j < candidates.size(); j++) {
             // Swap-and-pop if distance is less than 1 LY
-            if (vec2::distance(candidates[i], candidates[j]) < units::LY_TO_AU) {
+            if (vec2::distance(candidates[i], candidates[j])
+                < units::LY_TO_AU) {
                 candidates[j--] = candidates.back();
                 candidates.pop_back();
             }

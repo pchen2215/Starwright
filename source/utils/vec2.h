@@ -51,8 +51,12 @@ struct vec2 {
     constexpr inline vec2 operator-(const vec2& v) const {
         return vec2(x - v.x, y - v.y);
     }
-    constexpr inline vec2 operator*(double val) const { return vec2(x * val, y * val); }
-    constexpr inline vec2 operator/(double val) const { return vec2(x / val, y / val); }
+    constexpr inline vec2 operator*(double val) const {
+        return vec2(x * val, y * val);
+    }
+    constexpr inline vec2 operator/(double val) const {
+        return vec2(x / val, y / val);
+    }
 
     // Comparison Operators
     constexpr inline bool operator==(const vec2& v) const = default;

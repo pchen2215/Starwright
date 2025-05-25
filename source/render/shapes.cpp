@@ -4,7 +4,8 @@ constexpr int PX_PER_SEGMENT = 10;
 constexpr int MIN_SEGMENTS = 12;
 constexpr int MAX_SEGMENTS = 4800;
 
-void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r) {
+void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0,
+                                double r) {
     // Decide number of points to draw
     int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
     num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
@@ -23,11 +24,13 @@ void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0, do
     delete[] pts;
 }
 
-void gfx::render_circle_outline(SDL_Renderer* renderer, const vec2& c, double r) {
+void gfx::render_circle_outline(SDL_Renderer* renderer, const vec2& c,
+                                double r) {
     gfx::render_circle_outline(renderer, c.x, c.y, r);
 }
 
-void gfx::render_circle_fill(SDL_Renderer* renderer, double x0, double y0, double r) {
+void gfx::render_circle_fill(SDL_Renderer* renderer, double x0, double y0,
+                             double r) {
     // Decide number of triangles to draw
     int tris = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
     tris = std::clamp(tris, MIN_SEGMENTS, MAX_SEGMENTS);
@@ -50,8 +53,9 @@ void gfx::render_circle_fill(SDL_Renderer* renderer, double x0, double y0, doubl
     // Set final segment
     indices[tris * 3 - 1] = 0;
     pts[tris].position = { (float)x0, (float)y0 };
-    SDL_GetRenderDrawColorFloat(renderer, &pts[tris].color.r, &pts[tris].color.g,
-                                &pts[tris].color.b, &pts[tris].color.a);
+    SDL_GetRenderDrawColorFloat(renderer, &pts[tris].color.r,
+                                &pts[tris].color.g, &pts[tris].color.b,
+                                &pts[tris].color.a);
 
     // Draw circle
     SDL_RenderGeometry(renderer, nullptr, pts, tris + 1, indices, 3 * tris);
@@ -65,24 +69,27 @@ void gfx::render_circle_fill(SDL_Renderer* renderer, const vec2& c, double r) {
 
 void gfx::render_ellipse(SDL_Renderer* renderer, const ellipse& e) {
     // Decide number of points to draw
-    int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * e.semi_major)));
+    int num_pts = ceil(2 * std::numbers::pi
+                       / asin(PX_PER_SEGMENT / (2 * e.semi_major)));
     num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
 
     // Find equidistant points along circle
     SDL_FPoint* pts = new SDL_FPoint[num_pts + 1];
     double angle_increment = 2 * std::numbers::pi / num_pts;
     for (int i = 0; i < num_pts; i++) {
-        float x = e.semi_major * cos(i * angle_increment);
-        float y = e.semi_minor * sin(i * angle_increment);
-        pts[i] = { x * cos(e.angle) - y * sin(e.angle),
-                   x * sin(e.angle) + y * cos(e.angle) };
+        pts[i].x = e.semi_major * cos(i * angle_increment);
+        pts[i].y = e.semi_minor * sin(i * angle_increment);
+        pts[i] = { (float)(pts[i].x * cos(e.angle) - pts[i].y * sin(e.angle)),
+                   (float)(pts[i].x * sin(e.angle) + pts[i].y * cos(e.angle)) };
         pts[i].x += e.center.x;
         pts[i].y += e.center.y;
     }
-    float x = e.semi_major;
-    float y = 0;
-    pts[num_pts]
-        = { x * cos(e.angle) - y * sin(e.angle), x * sin(e.angle) + y * cos(e.angle) };
+    pts[num_pts].x = e.semi_major;
+    pts[num_pts].y = 0;
+    pts[num_pts] = {
+        (float)(pts[num_pts].x * cos(e.angle) - pts[num_pts].y * sin(e.angle)),
+        (float)(pts[num_pts].x * sin(e.angle) + pts[num_pts].y * cos(e.angle))
+    };
     pts[num_pts].x += e.center.x;
     pts[num_pts].y += e.center.y;
 

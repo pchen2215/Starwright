@@ -14,7 +14,8 @@ namespace gfx {
     /// <param name="x0">The circle center x.</param>
     /// <param name="y0">The circle center y.</param>
     /// <param name="r">The radius of the circle.</param>
-    void render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r);
+    void render_circle_outline(SDL_Renderer* renderer, double x0, double y0,
+                               double r);
 
     /// <summary>
     /// Draws an unfilled circle.
@@ -31,7 +32,8 @@ namespace gfx {
     /// <param name="x0">The circle center x.</param>
     /// <param name="y0">The circle center y.</param>
     /// <param name="r">The radius of the circle.</param>
-    void render_circle_fill(SDL_Renderer* renderer, double x0, double y0, double r);
+    void render_circle_fill(SDL_Renderer* renderer, double x0, double y0,
+                            double r);
 
     /// <summary>
     /// Draws a filled circle.

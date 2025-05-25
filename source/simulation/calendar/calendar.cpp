@@ -3,7 +3,8 @@
 namespace calendar {
 
     Time::Time(unit t):
-        _since_epoch(0), _year(EPOCH_YEAR), _month(0), _day(0), _hour(0), _minute(0) {
+        _since_epoch(0), _year(EPOCH_YEAR), _month(0), _day(0), _hour(0),
+        _minute(0) {
         step(t);
     }
 
