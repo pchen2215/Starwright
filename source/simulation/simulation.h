@@ -11,7 +11,7 @@
 #include "component/move.h"
 
 /// <summary>
-/// Class Simulation holds all computation systems and 
+/// Class Simulation holds all computation systems and
 /// runtime data necessary to simulate changes to database state.
 /// </summary>
 class Simulation {
@@ -56,12 +56,13 @@ public:
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
 
     }
+
 private:
-    /* Representation */
+    // Representation
     Database& _database;
     entt::registry _registry;
 
-    /* Simulation */
+    // Simulation
     calendar::Time _current_time;
 };
 

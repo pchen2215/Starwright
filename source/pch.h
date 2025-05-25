@@ -1,11 +1,11 @@
 #ifndef __PCH_H
 #define __PCH_H
 
-/* Primitives */
+// Primitives
 #include <cstdint>
 #include <cfloat>
 
-/* Data Structures */
+// Data Structures
 #include <string>
 #include <array>
 #include <vector>
@@ -16,18 +16,15 @@
 #include <unordered_map>
 #include <unordered_set>
 
-/* Input/Output */
+// Input/Output
 #include <iostream>
 #include <iomanip>
 
-/* Miscellaneous */
+// Miscellaneous
 #include <algorithm>
 #include <utility>
 #include <cmath>
 #include <numbers>
 #include <cassert>
-
-/* Internal Headers */
-#include "utils/units.h"
 
 #endif

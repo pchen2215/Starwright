@@ -6,9 +6,7 @@
 
 namespace generate {
 
-    enum GalaxySpin {
-        CLOCKWISE, COUNTERCLOCKWISE
-    };
+    enum GalaxySpin { CLOCKWISE, COUNTERCLOCKWISE };
 
     /// <summary>
     /// Generates a galaxy using density wave theory.

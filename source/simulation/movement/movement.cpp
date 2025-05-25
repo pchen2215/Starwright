@@ -3,7 +3,7 @@
 #include "game/defines.h"
 #include <future>
 
-/* Operand components */
+// Operand components
 #include "component/move.h"
 #include "component/orbit.h"
 
@@ -15,7 +15,7 @@
 template<typename O> static void update_orbit(entt::registry& r);
 
 void update_position(entt::registry& r) {
-    for (auto [entity, move] : r.view<component::move>().each()) {
+    for (auto [entity, move]: r.view<component::move>().each()) {
         move.position += move.velocity;
     }
 }
@@ -23,19 +23,12 @@ void update_position(entt::registry& r) {
 void update_orbit(entt::registry& r) {
     // Update tier 1 orbits
     update_orbit<component::a1_orbit>(r);
-    // std::future<void> a1
-    //    = std::async(std::launch::async, update_orbit<component::a1_orbit>, std::ref(r));
     update_orbit<component::n1_orbit>(r);
     // Update tier 2 orbits
     update_orbit<component::a2_orbit>(r);
-    // std::future<void> a2
-    //    = std::async(std::launch::async, update_orbit<component::a2_orbit>, std::ref(r));
     update_orbit<component::n2_orbit>(r);
     // Update tier 3 orbits
     update_orbit<component::a3_orbit>(r);
-    // Wait for async updates to complete
-    //a1.wait();
-    //a2.wait();
 }
 
 template<typename O> void update_orbit(entt::registry& r) {
@@ -66,8 +59,8 @@ template<typename O> void update_orbit(entt::registry& r) {
         }
 
         // Apply anchor's change in velocity due to gravity
-        if constexpr (std::is_same<component::n2_orbit, O>::value ||
-                      std::is_same<component::a2_orbit, O>::value) {
+        if constexpr (std::is_same<component::n2_orbit, O>::value
+                      || std::is_same<component::a2_orbit, O>::value) {
             move.velocity += r.get<component::n1_orbit>(orbit.anchor).gravity;
         } else if constexpr (std::is_same<component::a3_orbit, O>::value) {
             move.velocity += r.get<component::n2_orbit>(orbit.anchor).gravity;

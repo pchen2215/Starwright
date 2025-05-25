@@ -15,7 +15,7 @@ enum Metaflag {
 
 /// <summary>
 /// Class Game is responsible for controlling the graphical user interface and
-/// processing user input. 
+/// processing user input.
 /// </summary>
 class Game {
 public:
@@ -44,12 +44,13 @@ public:
     /// </summary>
     /// <param name="simulation_speed">The simulation speed in steps/second.</param>
     void set_simulation_speed(int simulation_speed);
+
 private:
     Database _database;
     Simulation _simulation;
     std::bitset<64> _metaflags;
 
-    /* Graphical settings */
+    // Graphical settings
     SDL_Window* _game_window;
     SDL_Renderer* _renderer;
     int _frame_rate; // Target fps
@@ -58,15 +59,13 @@ private:
     int _window_v;
     void update_window_dimensions();
 
-    /* Simulation settings */
+    // Simulation settings
     int _simulation_speed; // Target steps per second
     int _steps_per_frame; // Steps allocated per frame
 
-    /* Background ambient stars */
-    int _ambient_stars_per_layer;
+    // Background ambient stars
+    std::vector<std::vector<vec2>> _ambient_stars;
     std::array<uint8_t, AMBIENT_STAR_LAYERS> _ambient_star_intensity;
-    std::array<std::array<vec2, MAX_AMBIENT_STARS / AMBIENT_STAR_LAYERS>, AMBIENT_STAR_LAYERS>
-        _ambient_stars;
     void generate_ambient_stars();
     void render_ambient_stars();
 };

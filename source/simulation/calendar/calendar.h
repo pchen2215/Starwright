@@ -100,8 +100,12 @@ namespace calendar {
         /// <returns>The minute.</returns>
         unit minute() const;
 
-        /* Operators */
+        // Assignment Operators
         Time& operator=(const Time& t) = default;
+
+        // Comparison Operators
+        // TODO: implement comparison operators based on mins. since epoch
+
     private:
         unit _since_epoch; // minutes since epoch
         unit _year;

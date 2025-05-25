@@ -9,9 +9,7 @@ struct vec2 {
     /// Calculates the magnitude of the vec2.
     /// </summary>
     /// <returns>The magnitude of the vec2.</returns>
-    inline double magnitude() const {
-        return std::hypot(x, y);
-    }
+    inline double magnitude() const { return std::hypot(x, y); }
 
     /// <summary>
     /// Calculates the Pythagorean distance between two vec2s.
@@ -23,7 +21,7 @@ struct vec2 {
         return (v1 - v2).magnitude();
     }
 
-    /* Assignment Operators */
+    // Assignment Operators
     constexpr inline vec2& operator=(const vec2& v) = default;
     constexpr inline vec2& operator+=(const vec2& v) {
         x += v.x;
@@ -46,34 +44,13 @@ struct vec2 {
         return *this;
     }
 
-    /* Arithmetic Operators */
-    constexpr inline vec2 operator+(const vec2& v) const {
-        return vec2(x + v.x, y + v.y);
-    }
-    constexpr inline vec2 operator-(const vec2& v) const {
-        return vec2(x - v.x, y - v.y);
-    }
-    constexpr inline vec2 operator*(double val) const {
-        return vec2(x * val, y * val);
-    }
-    constexpr inline vec2 operator/(double val) const {
-        return vec2(x / val, y / val);
-    }
+    // Arithmetic Operators
+    constexpr inline vec2 operator+(const vec2& v) const { return vec2(x + v.x, y + v.y); }
+    constexpr inline vec2 operator-(const vec2& v) const { return vec2(x - v.x, y - v.y); }
+    constexpr inline vec2 operator*(double val) const { return vec2(x * val, y * val); }
+    constexpr inline vec2 operator/(double val) const { return vec2(x / val, y / val); }
 
-    constexpr inline vec2 operator+(const vec2& v) {
-        return vec2(x + v.x, y + v.y);
-    }
-    constexpr inline vec2 operator-(const vec2& v) {
-        return vec2(x - v.x, y - v.y);
-    }
-    constexpr inline vec2 operator*(double val) {
-        return vec2(x * val, y * val);
-    }
-    constexpr inline vec2 operator/(double val) {
-        return vec2(x / val, y / val);
-    }
-
-    /* Comparison Operators */
+    // Comparison Operators
     constexpr inline bool operator==(const vec2& v) const = default;
     constexpr inline bool operator!=(const vec2& v) const = default;
 };

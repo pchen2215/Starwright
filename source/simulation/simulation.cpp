@@ -16,11 +16,11 @@ Simulation::Simulation(Database& database): _database(database), _current_time(c
 void Simulation::initialize() {
 
     /// TODO: implement
-    /// 
+    ///
     /// Essentially, this function should initialize the Entity Component System
     /// and then translate all data stored in the database to entities and
     /// components in the ECS.
-    /// 
+    ///
     /// _current_time should be set to the time indicated in the database.
 
     // test_init(_registry);
@@ -28,10 +28,10 @@ void Simulation::initialize() {
 }
 
 void Simulation::step() {
-    /* Advance time */
+    // Advance time
     _current_time.step(SIMULATION_INTERVAL);
 
-    /* Check which updates to run */
+    // Check which updates to run
     enum Interval {
         TEN_MINUTE, HOUR, DAY, MONTH, YEAR
     };
@@ -49,20 +49,18 @@ void Simulation::step() {
     /// The rest of this function should execute all systems on the registry while keeping in
     /// mind the order of execution of the systems. Some systems should only be executed on
     /// certain cycles (every 5 minutes, every month, etc).
-    /// 
+    ///
     /// Tentative system execution order:
-    /// 1.  
+    /// 1.
 
-    /* Movement updates */
+    // Movement updates
     if (update[Interval::TEN_MINUTE]) {
         update_orbit(_registry);
         update_position(_registry);
     }
 }
 
-const calendar::Time& Simulation::time() const {
-    return _current_time;
-}
+const calendar::Time& Simulation::time() const { return _current_time; }
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 
