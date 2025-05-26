@@ -1,6 +1,6 @@
 # Project Guidestar .editorconfig settings
 root = true
-[source/**.{c,cpp,h,hpp}]
+[*.{c,cpp,h,hpp}]
 
 # Indentation
 indent_style = space
