@@ -3,7 +3,7 @@
 
 namespace units {
 
-    /// 
+    ///
     /// Due to the scale of the simulation, different kinds of objects must be
     /// represented with different units of distance and mass.
     /// Generally, there are two systems. For celestial bodies and galaxy mapping,
@@ -18,9 +18,9 @@ namespace units {
     /// Most of the conversion should happen at the user-level (for rendering the map,
     /// displaying data to the user in different units, etc.)
     /// Care should always be taken to not violate double precision limits.
-    /// 
+    ///
 
-    /* Distance */
+    // Distance
     constexpr double LY_TO_M = 9460730472580800;
     constexpr double LY_TO_KM = 9460730472580.8;
     constexpr double LY_TO_AU = 63241.0770843;
@@ -37,7 +37,7 @@ namespace units {
     constexpr double M_TO_AU = 1.0 / AU_TO_M;
     constexpr double M_TO_LY = 1.0 / LY_TO_M;
 
-    /* Mass */
+    // Mass
     constexpr double SOLAR_MASS_TO_KG = 1.988416e30;
     constexpr double SOLAR_MASS_TO_EARTH_MASS = 332945.313285;
     constexpr double SOLAR_MASS_TO_JUPITER_MASS = 1047.52713097;

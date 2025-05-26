@@ -12,7 +12,7 @@
 #include "orbit_tree/orbit_tree.h"
 
 /// <summary>
-/// Class Simulation holds all computation systems and 
+/// Class Simulation holds all computation systems and
 /// runtime data necessary to simulate changes to database state.
 /// </summary>
 class Simulation {
@@ -54,13 +54,14 @@ public:
         position = &_orbit_trees[0].get_l2(4).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
+
 private:
-    /* Representation */
+    // Representation
     Database& _database;
     EntityCreator _entity_creator;
     std::vector<OrbitTree> _orbit_trees;
 
-    /* Simulation */
+    // Simulation
     calendar::Time _current_time;
 
     // REVISIT: delete these test functions

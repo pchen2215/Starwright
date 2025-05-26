@@ -72,17 +72,17 @@ void gfx::render_ellipse(SDL_Renderer* renderer, const ellipse& e) {
     SDL_FPoint* pts = new SDL_FPoint[num_pts + 1];
     double angle_increment = 2 * std::numbers::pi / num_pts;
     for (int i = 0; i < num_pts; i++) {
-        pts[i].x = e.semi_major * cos(i * angle_increment);
-        pts[i].y = e.semi_minor * sin(i * angle_increment);
-        pts[i] = { (float)(pts[i].x * cos(e.angle) - pts[i].y * sin(e.angle)),
-                   (float)(pts[i].x * sin(e.angle) + pts[i].y * cos(e.angle)) };
+        float x = e.semi_major * cosf(i * angle_increment);
+        float y = e.semi_minor * sinf(i * angle_increment);
+        pts[i] = { x * cosf(e.angle) - y * sinf(e.angle),
+                   x * sinf(e.angle) + y * cosf(e.angle) };
         pts[i].x += e.center.x;
         pts[i].y += e.center.y;
     }
-    pts[num_pts].x = e.semi_major;
-    pts[num_pts].y = 0;
-    pts[num_pts] = { (float)(pts[num_pts].x * cos(e.angle) - pts[num_pts].y * sin(e.angle)),
-                     (float)(pts[num_pts].x * sin(e.angle) + pts[num_pts].y * cos(e.angle)) };
+    float x = e.semi_major;
+    float y = 0;
+    pts[num_pts] = { x * cosf(e.angle) - y * sinf(e.angle),
+                     x * sinf(e.angle) + y * cosf(e.angle) };
     pts[num_pts].x += e.center.x;
     pts[num_pts].y += e.center.y;
 
