@@ -9,7 +9,7 @@
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
 #include "component/move.h"
-#include "orbit_tree/orbit_tree.h"
+#include "movement/orbit_tree.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and

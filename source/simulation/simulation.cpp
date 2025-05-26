@@ -1,8 +1,8 @@
 #include "simulation.h"
 #include "game/defines.h"
 
-// simulate submodule
-#include "simulate/movement.h"
+// Simulation modules
+#include "movement/movement.h"
 
 /* REVISIT: these are temporary includes for the dummy simulation, should be removed eventually */
 #include "gravity/gravity.h"
