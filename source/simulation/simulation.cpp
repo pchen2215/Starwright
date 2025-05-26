@@ -8,10 +8,6 @@
 #include "gravity/gravity.h"
 #include "component/move.h"
 
-/* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
-static void test_init(std::vector<OrbitTree>& _trees);
-static void strong_init(std::vector<OrbitTree>& _trees);
-
 Simulation::Simulation(Database& database): _database(database), _current_time(calendar::EPOCH) { }
 
 void Simulation::initialize() {
@@ -24,8 +20,8 @@ void Simulation::initialize() {
     /// 
     /// _current_time should be set to the time indicated in the database.
 
-    // test_init(_orbit_trees);
-    strong_init(_orbit_trees);
+    // test_init();
+    strong_init();
 }
 
 void Simulation::step() {
@@ -66,33 +62,57 @@ const calendar::Time& Simulation::time() const {
 
 /* REVISIT: these are temporary test functions, will need to remove once actual orbit/placement system is done */
 
-void test_init(std::vector<OrbitTree>& trees) {
-    static int count = 0;
+void Simulation::test_init() {
     constexpr double star_mass = 332946.0;
-    entity star = count++;
-    trees.push_back(OrbitTree(star, { 0.0, 0.0, 0.0, 0.0 }, star_mass));
+    entity star = _entity_creator.create();
+    _orbit_trees.push_back(OrbitTree(star, { 0.0, 0.0, 0.0, 0.0 }, star_mass));
 
-    constexpr double planet1_mass = 1.0;
-    constexpr double planet1_orbit_distance = 1.0;
-    double planet1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet1_orbit_distance);
-    entity planet1 = count++;
-    trees.back().add_l1(planet1, { planet1_orbit_distance, 0.0, 0.0, planet1_velocity_init }, planet1_mass);
+    for (int i = 0; i < 8; i++) {
+        double planet_mass = 1.0;
+        double planet_dist = 1.0;
+        double planet_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet_dist);
+        entity planet = _entity_creator.create();
+        _orbit_trees.back().add_l1(planet, { planet_dist, 0.0, 0.0, planet_velocity }, planet_mass);
 
-    constexpr double moon1_orbit_distance = 384784000.0 * units::M_TO_AU;
-    double moon1_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet1_mass, moon1_orbit_distance);
-    entity moon1 = count++;
-    trees.back().add_l2(moon1, { planet1_orbit_distance + moon1_orbit_distance, 0.0,
-                        0.0, moon1_velocity_init + planet1_velocity_init }, 0.0);
+        if (i == 2) {
+            double moon_dist = 384784000.0 * units::M_TO_AU;
+            double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+            entity moon = _entity_creator.create();
+            _orbit_trees.back().add_l2(moon, { moon_dist + planet_dist, 0.0, 0.0, moon_velocity + planet_velocity }, 0.0);
+        }
 
-    constexpr double planet2_mass = units::EARTH_MASS_TO_JUPITER_MASS * 10000;
-    constexpr double planet2_orbit_distance = 5.2;
-    double planet2_velocity_init = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet2_orbit_distance);
-    entity planet2 = count++;
-    trees.back().add_l1(planet2, { planet2_orbit_distance, 0.0, 0.0, planet2_velocity_init }, planet2_mass);
+        if (i == 4) for (int j = 0; j < 4; j++) {
+            double moon_dist = 384784000.0 * units::M_TO_AU;
+            double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+            entity moon = _entity_creator.create();
+            _orbit_trees.back().add_l2(moon, { moon_dist + planet_dist, 0.0, 0.0, moon_velocity + planet_velocity }, 0.0);
+        }
+
+        if (i == 5) for (int j = 0; j < 7; j++) {
+            double moon_dist = 384784000.0 * units::M_TO_AU;
+            double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+            entity moon = _entity_creator.create();
+            _orbit_trees.back().add_l2(moon, { moon_dist + planet_dist, 0.0, 0.0, moon_velocity + planet_velocity }, 0.0);
+        }
+
+        if (i == 6) for (int j = 0; j < 5; j++) {
+            double moon_dist = 384784000.0 * units::M_TO_AU;
+            double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+            entity moon = _entity_creator.create();
+            _orbit_trees.back().add_l2(moon, { moon_dist + planet_dist, 0.0, 0.0, moon_velocity + planet_velocity }, 0.0);
+        }
+
+        if (i == 7) {
+            double moon_dist = 384784000.0 * units::M_TO_AU;
+            double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+            entity moon = _entity_creator.create();
+            _orbit_trees.back().add_l2(moon, { moon_dist + planet_dist, 0.0, 0.0, moon_velocity + planet_velocity }, 0.0);
+        }
+    }
 }
 
-void strong_init(std::vector<OrbitTree>& trees) {
-    while (trees.size() < 20000) {
-        test_init(trees);
+void Simulation::strong_init() {
+    while (_orbit_trees.size() < 6000) {
+        test_init();
     }
 }

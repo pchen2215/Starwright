@@ -3,6 +3,7 @@
 
 #include "calendar/calendar.h"
 #include "database/database.h"
+#include "entity/entity_creator.h"
 
 /* REVISIT: these are temporary includes for the dummy simulation */
 #include <SDL3/SDL.h>
@@ -50,18 +51,21 @@ public:
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
         position = &_orbit_trees[0].get_l1(1).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get_l2(2).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get_l1(3).position;
+        position = &_orbit_trees[0].get_l2(4).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
 private:
     /* Representation */
     Database& _database;
+    EntityCreator _entity_creator;
     std::vector<OrbitTree> _orbit_trees;
 
     /* Simulation */
     calendar::Time _current_time;
+
+    // REVISIT: delete these test functions
+    void test_init();
+    void strong_init();
 };
 
 #endif
