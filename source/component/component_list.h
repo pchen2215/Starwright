@@ -33,7 +33,7 @@ public:
     /// </summary>
     /// <param name="e">The entity whose component's index to retrieve.</param>
     /// <returns>The index of the entity's component.</returns>
-    size_t index(entity e) const { return _etoi.at(e); };
+    size_t index(entity e) const { return _etoi.at(e); }
 
     /// <summary>
     /// Checks if the list contains a component associated with the specified entity.
@@ -47,8 +47,8 @@ public:
         
         /// REVISIT:
         /// this is a naive implementation that just pushes back into the
-        /// underlying vector. Maybe finding a way to forward arguments to emplace
-        /// would be faster.  
+        /// underlying vector. It would be better to take constructor arguments
+        /// and forward them to std::vector.emplace_back(). 
         
         assert(!_etoi.contains(e) && "Component belonging to entity already exists");
         _etoi[e] = _list.size();
@@ -64,15 +64,6 @@ public:
     /// result of the erasure and its new index.</returns>
     std::pair<entity, size_t> erase(entity e) {
         assert(_etoi.contains(e) && "Component belonging to entity does not exist.");
-        
-        /// TODO:
-        /// Make sure this function works properly in all cases
-        /// - erase back element
-        /// - erase front element
-        /// - erase only element
-        /// - erase middle element
-        /// Also maybe see if it can be implemented more efficiently
-
         std::pair<entity, size_t> moved = { null_entity, -1 };
         if (e != _itoe.back()) {
             size_t i = _etoi[e];
