@@ -47,11 +47,11 @@ public:
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
 
-        const vec2* position = &_orbit_trees[0].get_l0().position;
+        const vec2* position = &_orbit_trees[0].get_root().position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get_l1(1).position;
+        position = &_orbit_trees[0].get<1>(1).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get_l2(4).position;
+        position = &_orbit_trees[0].get<2>(4).position;
         gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
 

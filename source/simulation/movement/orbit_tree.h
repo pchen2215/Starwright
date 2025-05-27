@@ -3,6 +3,7 @@
 
 #include "entity/entity.h"
 #include "component/move.h"
+#include "component/component_list.h"
 #include "utils/vec2.h"
 
 class OrbitTree {
@@ -12,8 +13,13 @@ public:
     /// <summary>
     /// Value constructor.
     /// </summary>
-    /// <param name="root">The static-position root entity of the OrbitTree.</param>
-    OrbitTree(entity root, const component::move& move, double mass);
+    /// <param name="move_list">The list of independent move components in the 
+    /// simulation.</param>
+    /// <param name="root">The root entity.</param>
+    /// <param name="move">The move component data of the root entity.</param>
+    /// <param name="mass">The mass of the root entity.</param>
+    OrbitTree(ComponentList<component::move>& move_list, entity root, 
+              const component::move& move, float mass);
 
     /// <summary>
     /// Processes movement due to gravity for all entities handled by the OrbitTree.
@@ -26,59 +32,54 @@ public:
     /// Retrieves the move component of the root entity.
     /// </summary>
     /// <returns>A const reference to the root's move component.</returns>
-    const component::move& get_l0() const;
+    const component::move& get_root() const;
 
     /// <summary>
-    /// Retrieves the move component of a specified l1 entity.
+    /// Retrieves the move component of a tree node entity.
     /// </summary>
-    /// <param name="e">The entity whose move component to get.</param>
+    /// <typeparam name="L">The level of the tree to retrieve from.</typeparam>
+    /// <param name="e">The entity whose move component to retrieve.</param>
     /// <returns>A const reference to the entity's move component.</returns>
-    const component::move& get_l1(entity e) const;
+    template <int L>
+    const component::move& get(entity e) const { 
+        return _tree[L][_etoi.at(L - 1).at(e)].move;
+    }
 
     /// <summary>
-    /// Retrieves the move component of a specified l2 entity.
+    /// Adds an entity to the OrbitTree at the specified level.
     /// </summary>
-    /// <param name="e">The entity whose move component to get.</param>
-    /// <returns>A const reference to the entity's move component.</returns>
-    const component::move& get_l2(entity e) const;
-
-    /// <summary>
-    /// Adds a level 1 entity to the OrbitTree. 
-    /// The entity's anchor will be the root.
-    /// </summary>
-    /// <param name="l1">The entity to add.</param>
+    /// <typeparam name="L">The level of the tree to add at.</typeparam>
+    /// <param name="e">The entity to add.</param>
     /// <param name="move">The move component data of the entity.</param>
     /// <param name="mass">The mass of the entity.</param>
-    void add_l1(entity l1, const component::move& move, double mass);
+    template <int L>
+    void add(entity e, const component::move& move, float mass) {
+        static_assert(L == 1 || L == 2);
+        assert(!_etoi[0].contains(e) && !_etoi[1].contains(e) 
+               && "Adding duplicate entity to tree");
+        _etoi[L - 1][e] = _tree[L].size();
+        _tree[L].push_back(treenode(move, vec2(), mass, 
+                           _tree[2].size(), _tree[2].size()));
+        if constexpr (L == 2) { _tree[1].back().l2_end++; }
+    }
 
     /// <summary>
-    /// Adds a level 2 entity to the OrbitTree. 
-    /// The entity's anchor will be the most recently-added l1 entity.
+    /// Adds a leaf node entity to the OrbitTree.
     /// </summary>
-    /// <param name="l2">The entity to add.</param>
-    /// <param name="move">The move component data of the entity.</param>
-    /// <param name="mass">The mass of the entity.</param>
-    void add_l2(entity l2, const component::move& move, double mass);
-
-    /// <summary>
-    /// Adds a level 3 entity to the OrbitTree.
-    /// </summary>
-    /// <param name="l3">The entity to add.</param>
+    /// <param name="l">The entity to add.</param>
     /// <param name="a">The entity to orbit.</param>
-    /// <param name="move_index">The index of the entity's
-    /// move component in the move system.</param>
-    void add_l3(entity l3, entity a, uint32_t move_index);
+    void add_leaf(entity l, entity a);
 
     /// <summary>
-    /// Removes a level 3 entity from the OrbitTree.
+    /// Removes a leaf node entity from the OrbitTree.
     /// </summary>
-    /// <param name="l3">The entity to remove.</param>
-    void remove_l3(entity l3);
+    /// <param name="l">The entity to remove.</param>
+    void remove_leaf(entity l);
 
     /// <summary>
-    /// Removes all level 3 entities from the OrbitTree.
+    /// Removes all leaf node entities from the OrbitTree.
     /// </summary>
-    void clear_l3();
+    void clear_leaves();
 
     /// 
     /// TODO:
@@ -102,34 +103,28 @@ public:
     /// 
     
 private:
+    ComponentList<component::move>& _move_list;
+
     // Internal structs
     struct treenode {
         component::move move;
         vec2 delta_v;
-        double mass = 0.0;
-    };
-    struct treenode_base: public treenode {
+        float mass = 0.0;
         uint16_t l2_begin = 0;
         uint16_t l2_end = 0;
     };
     struct leafnode {
         uint32_t move_index = 0; // index of the move component in the move system
-        uint16_t anchor_level = 0; // level of the anchor entity in the orbit tree
-        uint16_t anchor_index = 0; // index of the anchor entity in the orbit tree
+        uint32_t anchor_index = 0;
     };
 
     // Tree representation
-    treenode _root;
     entity _root_entity;
-    std::vector<treenode_base> _l1;
-    std::vector<treenode> _l2;
-    std::unordered_map<entity, uint16_t> _l1_entities;
-    std::unordered_map<entity, uint16_t> _l2_entities;
-    
-    // Tree leaves representation
-    std::vector<leafnode> _l3;
-    std::unordered_map<entity, size_t> _l3_etoi; // entity to index
-    std::vector<entity> _l3_itoe; // index to entity
+    std::array<std::vector<treenode>, 3> _tree;
+    std::array<std::unordered_map<entity, uint16_t>, 2> _etoi;
+
+    // Leaf nodes representation
+    std::array<ComponentList<leafnode>, 3> _leaves;
 };
 
 #endif
