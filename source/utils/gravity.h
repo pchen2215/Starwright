@@ -20,7 +20,7 @@ namespace gravity {
     /// Computes the force of gravitation acceleration between two bodies.
     /// The simplification, only the mass of the more massive body is considered.
     /// </summary>
-    /// <param name="m">The mass of the more massive body in solar masses.</param>
+    /// <param name="m">The mass of the more massive body in earth masses.</param>
     /// <param name="d">The distance between the two bodies in AU.</param>
     /// <returns>The gravitation acceleration in AU/minutes^2.</returns>
     constexpr inline double acceleration_space(double m, double d) {
