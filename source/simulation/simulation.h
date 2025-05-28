@@ -44,14 +44,15 @@ public:
     /// REVISIT: rendering here is just a quick hack to verify that the orbit hack is producing proper results, it will need to be removed later
     /// </summary>
     void render(SDL_Renderer* renderer) const {
-        double SCALING = 75;
-        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
-        gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
+        double SCALING = 600;
+        vec2 star_pos = _move_system.move_trees()[0].get(0).position;
+        vec2 planet_pos = _move_system.move_trees()[0].get(3).position;
+        vec2 moon_pos = _move_system.move_trees()[0].get(9).position;
 
-        vec2 position = _move_system.move_trees()[0].get(0).position;
-        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = _move_system.move_trees()[0].get(1).position;
-        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        gfx::render_circle_outline(renderer, star_pos * SCALING + vec2(1920 / 2, 1080 / 2), SCALING);
+        gfx::render_circle_fill(renderer, star_pos * SCALING + vec2(1920 / 2, 1080 / 2), 5);
+        gfx::render_circle_fill(renderer, planet_pos * SCALING + vec2(1920 / 2, 1080 / 2), 5);
+        gfx::render_circle_fill(renderer, moon_pos * SCALING + vec2(1920 / 2, 1080 / 2), 5);
     }
 
 private:

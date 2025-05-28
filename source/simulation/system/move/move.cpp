@@ -2,7 +2,7 @@
 #include <future>
 
 void MoveSystem::initialize() {
-    while (_move_trees.size() != 6000) { _move_trees.emplace_back(); }
+    while (_move_trees.size() != 3000) { _move_trees.emplace_back(); }
 }
 
 void MoveSystem::run() {

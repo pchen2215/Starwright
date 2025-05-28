@@ -22,7 +22,7 @@ MoveTree::MoveTree() {
 
     constexpr int moons = 18;
     constexpr double moon_dist = planet_dist + (384400 * units::KM_TO_AU);
-    double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist);
+    double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist - planet_dist);
     moon_velocity += planet_velocity;
 
     for (int i = 0; i < 18; i++) {
@@ -113,7 +113,7 @@ void MoveTree::process() {
         // Apply delta-v
         l1_node.delta_v = offset * (accel / dist);
         l1_node.move.velocity += l1_node.delta_v;
-
+       
         // Process l2 nodes associated with current l1 node
         for (uint16_t j = l1_node.l2_begin; j < l1_node.l2_end; j++) {
             treenode& l2_node = _tree[j];
@@ -128,13 +128,14 @@ void MoveTree::process() {
 
             // Apply delta-v
             l2_node.delta_v = l1_node.delta_v + offset * (accel / dist);
-            l2_node.move.velocity += l2_node.delta_v;
+            l2_node.move.position += l2_node.move.velocity += l2_node.delta_v;
         }
+        l1_node.move.position += l1_node.move.velocity;
     }
 
     // Process leafnode delta-v
 
-    // Update positions
-    for (uint16_t i = 1; i < _l2_end; i++) { _tree[i].move.position += _tree[i].move.velocity; }
+    // Update leafnode positions
+    // for (uint16_t i = 1; i < _l2_end; i++) { _tree[i].move.position += _tree[i].move.velocity; }
     for (leafnode& leaf: _leaves) { leaf.move.position += leaf.move.velocity; }
 }
