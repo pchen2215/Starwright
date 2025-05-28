@@ -2,13 +2,15 @@
 #define __SIMULATION_H
 
 #include "calendar/calendar.h"
+#include "entity/entity.h"
 #include "database/database.h"
-#include <entt/entity/registry.hpp>
 
-/* REVISIT: these are temporary includes for the dummy simulation */
+// Simulation modules
+#include "system/move/move.h"
+
+// Temp
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
-#include "component/move.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and
@@ -46,24 +48,20 @@ public:
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
 
-        const vec2* position = &_registry.get<component::move>(entt::entity(0)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(1)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(2)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_registry.get<component::move>(entt::entity(3)).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-
+        vec2 position = _move_system.move_trees()[0].get(0).position;
+        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        position = _move_system.move_trees()[0].get(1).position;
+        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
 
 private:
     // Representation
     Database& _database;
-    entt::registry _registry;
-
-    // Simulation
+    EntityCreator _entity_creator;
     calendar::Time _current_time;
+
+    // Systems
+    MoveSystem _move_system;
 };
 
 #endif
