@@ -2,14 +2,15 @@
 #define __SIMULATION_H
 
 #include "calendar/calendar.h"
+#include "entity/entity.h"
 #include "database/database.h"
-#include "entity/entity_creator.h"
 
-/* REVISIT: these are temporary includes for the dummy simulation */
+// Simulation modules
+#include "system/move/move.h"
+
+// Temp
 #include <SDL3/SDL.h>
 #include "render/shapes.h"
-#include "component/move.h"
-#include "movement/orbit_tree.h"
 
 /// <summary>
 /// Class Simulation holds all computation systems and
@@ -47,26 +48,20 @@ public:
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 1 * SCALING);
         gfx::render_circle_outline(renderer, vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5.2 * SCALING);
 
-        const vec2* position = &_orbit_trees[0].get_root().position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get<1>(1).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
-        position = &_orbit_trees[0].get<2>(4).position;
-        gfx::render_circle_fill(renderer, *position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        vec2 position = _move_system.move_trees()[0].get(0).position;
+        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
+        position = _move_system.move_trees()[0].get(1).position;
+        gfx::render_circle_fill(renderer, position * SCALING + vec2(1920 * 0.75 / 2, 1080 * 0.75 / 2), 5);
     }
 
 private:
     // Representation
     Database& _database;
     EntityCreator _entity_creator;
-    std::vector<OrbitTree> _orbit_trees;
-
-    // Simulation
     calendar::Time _current_time;
 
-    // REVISIT: delete these test functions
-    void test_init();
-    void strong_init();
+    // Systems
+    MoveSystem _move_system;
 };
 
 #endif
