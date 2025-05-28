@@ -14,8 +14,8 @@ constexpr int MAX_AMBIENT_STARS = 4000;
 // Default values
 constexpr int DEFAULT_WINDOW_WIDTH = 1920;
 constexpr int DEFAULT_WINDOW_HEIGHT = 1080;
-constexpr int DEFAULT_FRAME_RATE = 40;
-constexpr int DEFAULT_SIMULATION_SPEED = 1;
+constexpr int DEFAULT_FRAME_RATE = 60;
+constexpr int DEFAULT_SIMULATION_SPEED = 6; // 1 hour per second
 constexpr int DEFAULT_AMBIENT_STARS = 4000;
 
 constexpr double DEFAULT_GALAXY_RADIUS = 5000.0 * units::LY_TO_AU;
