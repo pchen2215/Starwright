@@ -24,6 +24,6 @@ constexpr double DEFAULT_GALAXY_RADIUS = 5000.0 * units::LY_TO_AU;
 constexpr int SIMULATION_INTERVAL = 10; // minutes simulated per step
 constexpr int MOVEMENT_INTERVAL = 10;
 constexpr int AMBIENT_STAR_LAYERS = 4;
-constexpr int SYSTEM_KEPLER_BODY_CAP = 30;
+constexpr int SYSTEM_KEPLER_BODY_CAP = 50;
 
 #endif
