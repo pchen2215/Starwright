@@ -23,8 +23,6 @@ set(SOURCE_DIR source)
 
 # Add SDL
 add_subdirectory(${EXTERNAL_DIR}/SDL)
-# Add EnTT
-add_subdirectory(${EXTERNAL_DIR}/entt)
 
 # Find source files
 set(SOURCE_FILES)
@@ -34,5 +32,4 @@ file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
-target_link_libraries(${PROJECT_NAME} PRIVATE EnTT::EnTT)
 target_precompile_headers(${PROJECT_NAME} PRIVATE ${SOURCE_DIR}/pch.h)
