@@ -1,3 +1,4 @@
+# =============================================================================
 cmake_minimum_required(VERSION 3.16)
 project(ProjectGuidestar)
 
@@ -6,30 +7,30 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 if (MSVC)
-	set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /DDEBUG")
-	set(CMAKE_CXX_FLAGS_RELEASE "/O2")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /DDEBUG")
+    set(CMAKE_CXX_FLAGS_RELEASE "/O2")
 else()
-	set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG")
-	set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 endif()
 
-# Set ouput directory
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
-# Set directories
+# =============================================================================
 set(EXTERNAL_DIR external)
+
 set(SOURCE_DIR source)
-
-# Add SDL
-add_subdirectory(${EXTERNAL_DIR}/SDL)
-
-# Find source files
-set(SOURCE_FILES)
 file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
-# Add executable
+# =============================================================================
+add_subdirectory(${EXTERNAL_DIR}/SDL)
+
+# =============================================================================
+set(LIBRARIES SDL3::SDL3)
+
+# =============================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
-target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBRARIES})
 target_precompile_headers(${PROJECT_NAME} PRIVATE ${SOURCE_DIR}/pch.h)
