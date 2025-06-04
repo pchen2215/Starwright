@@ -23,26 +23,10 @@ struct vec2 {
 
     // Assignment Operators
     constexpr inline vec2& operator=(const vec2& v) = default;
-    constexpr inline vec2& operator+=(const vec2& v) {
-        x += v.x;
-        y += v.y;
-        return *this;
-    }
-    constexpr inline vec2& operator-=(const vec2& v) {
-        x -= v.x;
-        y -= v.y;
-        return *this;
-    }
-    constexpr inline vec2& operator*=(double val) {
-        x *= val;
-        y *= val;
-        return *this;
-    }
-    constexpr inline vec2& operator/=(double val) {
-        x /= val;
-        y /= val;
-        return *this;
-    }
+    constexpr inline vec2& operator+=(const vec2& v) {x += v.x; y += v.y; return *this; }
+    constexpr inline vec2& operator-=(const vec2& v) { x -= v.x; y -= v.y; return *this; }
+    constexpr inline vec2& operator*=(double val) { x *= val; y *= val; return *this; }
+    constexpr inline vec2& operator/=(double val) { x /= val; y /= val; return *this;}
 
     // Arithmetic Operators
     constexpr inline vec2 operator+(const vec2& v) const { return vec2(x + v.x, y + v.y); }

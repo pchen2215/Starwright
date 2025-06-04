@@ -12,7 +12,7 @@ MoveTree::MoveTree() {
     constexpr int planets = 8;
     constexpr double planet_mass = 1.0;
     constexpr double planet_dist = 1.0;
-    double planet_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(star_mass, planet_dist);
+    double planet_velocity = -MOVEMENT_INTERVAL * gravity::init_velocity(star_mass, planet_dist);
 
     for (int i = 0; i < planets; i++) {
         entity planet = next++;
@@ -22,7 +22,7 @@ MoveTree::MoveTree() {
 
     constexpr int moons = 18;
     constexpr double moon_dist = planet_dist + (384400 * units::KM_TO_AU);
-    double moon_velocity = -MOVEMENT_INTERVAL * gravity::compute_init_velocity_astronomical(planet_mass, moon_dist - planet_dist);
+    double moon_velocity = -MOVEMENT_INTERVAL * gravity::init_velocity(planet_mass, moon_dist - planet_dist);
     moon_velocity += planet_velocity;
 
     for (int i = 0; i < 18; i++) {
