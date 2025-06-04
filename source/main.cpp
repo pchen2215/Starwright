@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include <SDL3/SDL.h>
 
 int main() {
     // Initialize SDL
