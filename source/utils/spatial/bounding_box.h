@@ -11,15 +11,21 @@
 class BoundingBox {
     #define CHECK_REP assert(_tl.x <= _br.x && _tl.y >= _br.y)
 public:
-    enum corner { TL, TR, BR, BL };
+    enum corner: uint8_t { TL = 0, TR, BR, BL };
     BoundingBox() = default;
 
     /// <summary>
     /// Value constructor.
     /// </summary>
-    /// <param name="tl">The top-left corner.</param>
-    /// <param name="br">The bottom-right corner.</param>
-    BoundingBox(const vec2& tl, const vec2& br): _tl(tl), _br(br) { CHECK_REP; }
+    /// <param name="pts">The points to fit into the bounding box.
+    /// The bounding box will be just large enough to fit all points.
+    /// The vector must not be empty.</param>
+    BoundingBox(const std::vector<vec2>& pts):
+        _tl{ DBL_MAX, -DBL_MAX }, _br{ -DBL_MAX, DBL_MAX } {
+        assert(!pts.empty());
+        for (const vec2& pt: pts) { expand_to_fit(pt); }
+        CHECK_REP;
+    }
 
     /// <summary>
     /// Checks if the bounding box contains a point.
@@ -27,8 +33,8 @@ public:
     /// <param name="pt">The point to check.</param>
     /// <returns>true if the bounding box contains the point, else false.</returns>
     bool contains(const vec2& pt) const {
-        return _tl.x <= pt.x && pt.x <= _br.x &&
-               _br.y <= pt.y && pt.y <= _tl.y;
+        return x_min() <= pt.x && pt.x <= x_max() &&
+               y_min() <= pt.y && pt.y <= y_max();
     }
 
     /// <summary>
@@ -36,44 +42,36 @@ public:
     /// </summary>
     /// <param name="b1">The first bounding box.</param>
     /// <param name="b2">The second bounding box.</param>
-    /// <returns>True if the bounding boxes overlap, else false.</returns>
+    /// <returns>true if the bounding boxes overlap, else false.</returns>
     static bool overlaps(const BoundingBox& b1, const BoundingBox& b2) {
-        return b1._br.x >= b2._tl.x && b2._br.x >= b1._tl.x &&
-               b1._tl.y >= b2._br.y && b2._tl.y >= b1._br.y;
+        return b1.x_max() >= b2.x_min() && b2.x_max() >= b1.x_min() &&
+               b1.y_max() >= b2.y_min() && b2.y_max() >= b1.y_min();
     }
 
     /// <summary>
-    /// Retrieves the corners of the bounding box.
+    /// Retrieves the center of the bounding box.
     /// </summary>
-    /// <returns>The corners of the bounding box, in clockwise order
-    /// from the top-left corner.</returns>
-    inline std::array<vec2, 4> corners() const {
-        return { _tl, (*this)[TR], _br, (*this)[BL] };
-    }
+    /// <returns>The center of the bounding box.</returns>
+    inline vec2 center() const { return { (_tl.x + _br.x) / 2, (_tl.y + _br.y) / 2 }; }
+
+    template <corner C>
+    inline vec2 get_corner() const;
+    template<> inline vec2 get_corner<TL>() const { return _tl; }
+    template<> inline vec2 get_corner<TR>() const { return { _br.x, _tl.y }; }
+    template<> inline vec2 get_corner<BR>() const { return _br; }
+    template<> inline vec2 get_corner<BL>() const { return { _tl.x, _br.y }; }
 
     /// <summary>
-    /// Sets the top-left corner of the box.
+    /// Sets a corner of the bounding box to a point.
     /// </summary>
-    /// <param name="tl">The new top-left corner.</param>
-    inline void set_tl(const vec2& tl) { _tl = tl; CHECK_REP; }
-
-    /// <summary>
-    /// Sets the top-right corner of the box.
-    /// </summary>
-    /// <param name="tr">The new top-right corner.</param>
-    inline void set_tr(const vec2& tr) { set_x_max(tr.x); set_y_max(tr.y); }
-
-    /// <summary>
-    /// Sets the bottom-right corner of the box.
-    /// </summary>
-    /// <param name="br">The new bottom-right corner.</param>
-    inline void set_br(const vec2& br) { _br = br; CHECK_REP; }
-
-    /// <summary>
-    /// Sets the bottom-left corner of the box.
-    /// </summary>
-    /// <param name="bl">The new bottom-left corner.</param>
-    inline void set_bl(const vec2& bl) { set_x_min(bl.x); set_y_min(bl.y); }
+    /// <typeparam name="C">The corner to set.</typeparam>
+    /// <param name="pt">The point to set the corner to.</param>
+    template <corner C>
+    inline void set_corner(const vec2& pt);
+    template<> inline void set_corner<TL>(const vec2& pt) { _tl = pt; CHECK_REP; }
+    template<> inline void set_corner<TR>(const vec2& pt) { set_x_max(pt.x); set_y_max(pt.y); }
+    template<> inline void set_corner<BR>(const vec2& pt) { _br = pt; CHECK_REP; }
+    template<> inline void set_corner<BL>(const vec2& pt) { set_x_min(pt.x); set_y_min(pt.y); }
 
     /// <summary>
     /// Retrieves the greatest x-value contained by the box.
@@ -133,15 +131,14 @@ public:
         _tl.y += y; _br.y += y;
     }
 
-    // Subscript Operator
-    vec2 operator[](corner c) const {
-        switch (c) {
-            case TL: return _tl;
-            case TR: return { _br.x, _tl.y };
-            case BR: return _br;
-            case BL: return { _tl.x, _br.y };
-            default: abort();
-        }
+    /// <summary>
+    /// Expands the bounding box to fit a point.
+    /// There is no effect if it already fits the point.
+    /// </summary>
+    /// <param name="pt">The point to expand to.</param>
+    constexpr inline void expand_to_fit(const vec2& pt) {
+        _tl.x = std::min(pt.x, _tl.x); _br.x = std::max(pt.x, _br.x);
+        _tl.y = std::max(pt.y, _tl.y); _br.y = std::min(pt.y, _br.y);
     }
 
 private:
