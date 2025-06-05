@@ -7,6 +7,8 @@
 #include "utils/spatial/bounding_box.h"
 #include "system/move_system/move_node/move_node.h"
 #include "render/shapes.h"
+#include "generate/galaxy.h"
+#include "utils/units.h"
 constexpr int FPS = 60;
 constexpr std::chrono::nanoseconds MIN_FRAME_TIME((int)1e+9 / FPS);
 
@@ -14,6 +16,9 @@ int Game::run() {
     BoundingBox bbox1({ { 200, 600 }, { 500, 200 } });
     BoundingBox bbox2({ { 0, 100 }, { 100, 0 } });
     MoveNode node;
+
+    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
 
     SDL_Window* window = SDL_CreateWindow("Guidestar: The New Odyssey", 1900, 1000, SDL_WINDOW_BORDERLESS);
     SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
@@ -70,16 +75,19 @@ int Game::run() {
 
         for (int i = 0; i < 24 * 60 / 10; i++) { node.process(); }
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-        constexpr double scaling = 250;
-        vec2 star = node[0].position * scaling + vec2{ 600, 600 };
-        vec2 planet = node[3].position * scaling + vec2{ 600, 600 };
-        vec2 moon = node[9].position * scaling + vec2{ 600, 600 };
+        constexpr double SCALING = 250;
+        vec2 star = node[0].position * SCALING + vec2{ 600, 600 };
+        vec2 planet = node[3].position * SCALING + vec2{ 600, 600 };
+        vec2 moon = node[9].position * SCALING + vec2{ 600, 600 };
         star.y = h - star.y;
         planet.y = h - planet.y;
         moon.y = h - moon.y;
         gfx::render_circle_fill(renderer, star, 5);
         gfx::render_circle_fill(renderer, planet, 5);
         gfx::render_circle_fill(renderer, moon, 5);
+
+        constexpr double GAL_SCALING = 0.000002;
+        for (const vec2& pt: galaxy) { gfx::render_circle_fill(renderer, (pt * GAL_SCALING) + vec2(1900 / 2, 1000 / 2), 2); }
 
         // Finalize rendering
         SDL_RenderPresent(renderer);
