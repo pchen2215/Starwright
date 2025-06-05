@@ -27,4 +27,7 @@
 #include <numbers>
 #include <cassert>
 
+// Defines
+constexpr int MOVEMENT_INTERVAL = 10;
+
 #endif
