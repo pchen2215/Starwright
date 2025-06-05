@@ -2,7 +2,7 @@
 #define __ID_H
 
 using ID = uint32_t;
-constexpr ID null = 0;
+constexpr ID null_id = (ID)-1;
 
 class IDAssigner {
 public:
