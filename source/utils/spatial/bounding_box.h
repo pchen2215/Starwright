@@ -54,24 +54,35 @@ public:
     /// <returns>The center of the bounding box.</returns>
     inline vec2 center() const { return { (_tl.x + _br.x) / 2, (_tl.y + _br.y) / 2 }; }
 
-    template <corner C>
-    inline vec2 get_corner() const;
-    template<> inline vec2 get_corner<TL>() const { return _tl; }
-    template<> inline vec2 get_corner<TR>() const { return { _br.x, _tl.y }; }
-    template<> inline vec2 get_corner<BR>() const { return _br; }
-    template<> inline vec2 get_corner<BL>() const { return { _tl.x, _br.y }; }
+    /// <summary>
+    /// Retrieves a corner point of the box.
+    /// </summary>
+    /// <param name="c">The corner to retrieve.</param>
+    /// <returns>The corner point.</returns>
+    inline vec2 get_corner(corner c) const {
+        switch (c) {
+            case TL: return _tl;
+            case TR: return { _br.x, _tl.y };
+            case BR: return _br;
+            case BL: return { _tl.x, _br.y };
+            default: abort();
+        }
+    }
 
     /// <summary>
-    /// Sets a corner of the bounding box to a point.
+    /// Sets a corner of the box.
     /// </summary>
-    /// <typeparam name="C">The corner to set.</typeparam>
+    /// <param name="c">The corner to set.</param>
     /// <param name="pt">The point to set the corner to.</param>
-    template <corner C>
-    inline void set_corner(const vec2& pt);
-    template<> inline void set_corner<TL>(const vec2& pt) { _tl = pt; CHECK_REP; }
-    template<> inline void set_corner<TR>(const vec2& pt) { set_x_max(pt.x); set_y_max(pt.y); }
-    template<> inline void set_corner<BR>(const vec2& pt) { _br = pt; CHECK_REP; }
-    template<> inline void set_corner<BL>(const vec2& pt) { set_x_min(pt.x); set_y_min(pt.y); }
+    inline void set_corner(corner c, const vec2& pt) {
+        switch (c) {
+            case TL: _tl = pt; CHECK_REP; break;
+            case TR: set_x_max(pt.x); set_y_max(pt.y); break;
+            case BR: _br = pt; CHECK_REP; break;
+            case BL: set_x_min(pt.x); set_y_min(pt.y); break;
+            default: abort();
+        }
+    }
 
     /// <summary>
     /// Retrieves the greatest x-value contained by the box.
