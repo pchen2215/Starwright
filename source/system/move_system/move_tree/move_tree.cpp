@@ -8,7 +8,7 @@ constexpr int NODE_LIMIT = 50;
 /// </summary>
 /// <param name="id">The move id of the entity.</param>
 /// <returns>The position of the entity.</returns>
-#define get_position(id) _move_system.query(id).position
+#define get_position(id) _move_system.get_component(id).position
 
 MoveTree::MoveTree(const MoveSystem& move_system, const BoundingBox& area):
     _move_system(move_system) { _nodes.emplace_back(area, null, null, null, 0); }
