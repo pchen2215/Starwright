@@ -1,7 +1,7 @@
 #include "map_camera.h"
 #include "utils/units.h"
 
-constexpr double MIN_ZOOM = 1.0;
+constexpr double MIN_ZOOM = 1.0; // TODO: find appropriate min
 constexpr double MAX_ZOOM = 10 * units::LY_TO_AU;
 
 MapCamera::MapCamera(): _screen_h(0), _screen_v(0), _zoom_level(0.0) { }
@@ -46,8 +46,11 @@ void MapCamera::set_zoom_level(double zoom_level) {
 
 void MapCamera::zoom(float z) { set_zoom_level(_zoom_level + _zoom_level * z); }
 
-void MapCamera::zoom_from_point(float z, const vec2& pt) {
-    // WIP
+void MapCamera::zoom_preserve_point(float z, const vec2& pt) {
+    vec2 offset = screen_to_galaxy(pt);
+    zoom(z);
+    offset -= screen_to_galaxy(pt);
+    _bbox.shift(offset);
 }
 
 void MapCamera::set_screen_dimensions(int width, int height) {

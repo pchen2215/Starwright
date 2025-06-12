@@ -92,7 +92,7 @@ public:
     /// </summary>
     /// <param name="z">The percentage to zoom in or out by.</param>
     /// <param name="pt">The point on screen to preserve.</param>
-    void zoom_from_point(float z, const vec2& pt);
+    void zoom_preserve_point(float z, const vec2& pt);
 
     /// <summary>
     /// Setter for the screen dimensions used by the camera to translate
