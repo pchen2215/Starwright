@@ -1,7 +1,7 @@
 #ifndef __SHAPES_H
 #define __SHAPES_H
 
-#include "utils/vec2.h"
+#include "utils/spatial/vec2.h"
 #include "utils/ellipse.h"
 #include <SDL3/SDL.h>
 

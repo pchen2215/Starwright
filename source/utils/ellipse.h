@@ -1,7 +1,7 @@
 #ifndef __ELLIPSE_H
 #define __ELLIPSE_H
 
-#include "vec2.h"
+#include "spatial/vec2.h"
 
 struct ellipse {
     vec2 center;

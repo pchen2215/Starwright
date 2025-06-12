@@ -27,8 +27,7 @@
 #include <numbers>
 #include <cassert>
 
-// Internal
-#include "utils/constants.h"
-#include "utils/units.h"
+// Defines
+constexpr int MOVEMENT_INTERVAL = 10;
 
 #endif

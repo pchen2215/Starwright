@@ -1,118 +1,106 @@
 #include "game.h"
-#include "utils/random.h"
-#include <chrono>
 #include <thread>
 
-Game::Game():
-    _database(), _simulation(_database),
-    _window_h(DEFAULT_WINDOW_WIDTH), _window_v(DEFAULT_WINDOW_HEIGHT) {
-    // Set frame rate and simulation speed to default
-    set_frame_rate(DEFAULT_FRAME_RATE);
-    set_simulation_speed(DEFAULT_SIMULATION_SPEED);
+// SDL
+#include <SDL3_ttf/SDL_ttf.h>
 
-    // Set ambient star layer intensity
-    _ambient_star_intensity[0] = 30;
-    for (int i = 1; i < AMBIENT_STAR_LAYERS; i++) {
-        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 25;
-    }
+// TGUI
+#include <TGUI/TGUI.hpp>
+#include <TGUI/AllWidgets.hpp>
+
+// TEMP INCLUDES
+#include "utils/spatial/bounding_box.h"
+#include "render/shapes.h"
+#include "generate/galaxy.h"
+#include "utils/units.h"
+#include "utils/random.h"
+
+Game::Game():
+    _main_window(nullptr), _renderer(nullptr), _gui(nullptr),
+    _window_h(0), _window_v(0), _frame_rate(0), _frame_time(0),
+    _simulation_speed(0), _steps_per_frame(0),
+    _ambient_star_intensity() { }
+
+Game::~Game() {
+    assert(_main_window == nullptr);
+    assert(_renderer == nullptr);
+    assert(_gui == nullptr);
 }
 
 bool Game::initialize() {
+    // Set default metaflags
+    _metaflags.set(Metaflag::RUNNING, true);
+    _metaflags.set(Metaflag::PAUSED, true);
 
-    /// TODO: implement
-    ///
-    /// This function does not do anything right now.
-    /// What it should do is load in game settings from a file.
-    /// The file or filepath should probably be taken in as an argument.
-    /// The filepath for settings should be absolute.
-    /// The settings should be an editable .txt file so the user can
-    /// change settings to fix stuff if the app is ever crashing before
-    /// reaching the point where you can change settings from within the app.
+    // Set window size and camera default state
+    _window_h = 1900;
+    _window_v = 1000;
+    _map_camera.set_screen_dimensions(_window_h, _window_v);
+    _map_camera.set_zoom_level(DBL_MAX);
 
-    // Create window
-    _game_window = SDL_CreateWindow("Guidestar: The New Odyssey", 1920, 1080,
-                                    SDL_WINDOW_BORDERLESS);
-    _renderer = SDL_CreateRenderer(_game_window, nullptr);
-    update_window_dimensions();
+    // Set frame rate and simulation rate
+    set_frame_rate(60);
+    set_simulation_speed(6 * 24);
 
-    // Generate ambient stars
+    // Generate background stars
     generate_ambient_stars();
+    _ambient_star_intensity[0] = 30;
+    for (int i = 1; i < 4; i++) {
+        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 25;
+    }
 
-    // REVISIT: this is for the dummy simulation
-    _simulation.initialize();
-    set_frame_rate(DEFAULT_FRAME_RATE);
-    set_simulation_speed(60 * 24);
-
+    // Wrap up
+    _metaflags.set(Metaflag::INITIALIZED, true);
     return true;
 }
 
-/// REVISIT: everything below this point is just the dummy simulation of the
-/// earth + jupiter system.
-/// Of course, a lot of code can be kept, such as the framerate stabilization.
-/// However everything needs to be reorganized.
-
 int Game::run() {
-    SDL_Event event;
-    bool run = true;
-    while (run) {
-        // Mark frame begin time
+    assert(_metaflags[Metaflag::INITIALIZED]);
+    // Create game window and GUI
+    _main_window = SDL_CreateWindow("Guidestar: The New Odyssey", _window_h, _window_v,
+                                    SDL_WINDOW_BORDERLESS);
+    _renderer = SDL_CreateRenderer(_main_window, nullptr);
+    _gui = new tgui::Gui(_main_window, _renderer);
+
+    // Generate galaxy and load into move system
+    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
+    for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+
+    // Begin game loop
+    while (_metaflags[Metaflag::RUNNING]) {
+        // Mark frame begin time for framerate stabilization
         auto frame_begin = std::chrono::steady_clock::now();
+        auto remainder = std::chrono::nanoseconds(_frame_time);
 
-        // Process user input
-        while (SDL_PollEvent(&event)) {
-            switch (event.type) {
-            case SDL_EVENT_QUIT: run = false; break;
-            case SDL_EVENT_KEY_DOWN:
-                switch (event.key.key) {
-                case SDLK_SPACE:
-                    _metaflags[Metaflag::SIMULATION_PAUSED].flip();
-                    break;
-                default: break;
-                }
-                break;
-            default: break;
-        }
-        }
+        // Poll events
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) { _gui->handleEvent(event); handle_event(event); }
 
-        // Run simulation if not paused
-        if (!_metaflags[Metaflag::SIMULATION_PAUSED]) {
-            for (int step = 0; step < _steps_per_frame; step++) {
-                _simulation.step();
-                // Autopause after 365 days
-                if (_simulation.time().minutes_since_epoch() == 60 * 24 * 365) {
-                    _metaflags.set(Metaflag::SIMULATION_PAUSED);
-                    break;
-                }
-            }
-        }
-
-        // Maintain minimum frame rate if possible
-        auto frame_time_actual = std::chrono::steady_clock::now() - frame_begin;
-        auto frame_time_diff = std::chrono::nanoseconds(_frame_time) - frame_time_actual;
-        bool slow = false; // check if the simulation rate is too fast
-        if (frame_time_diff.count() > 0) {
-            std::this_thread::sleep_for(frame_time_diff);
-        } else slow = true;
-
-        // Render background
+        // Begin rendering
         SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
         SDL_RenderClear(_renderer);
         render_ambient_stars();
 
-        // Render entities
         SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
-        _simulation.render(_renderer);
-
-        // if the simulation rate is too fast then display a red dot in corner
-        if (slow) {
-            SDL_SetRenderDrawColor(_renderer, 255, 0, 0, 255);
-            gfx::render_circle_fill(_renderer, 10, 10, 5);
+        for (gameID id: _move_system.query(_map_camera.bounding_box())) {
+            vec2 screen_pos = _map_camera.galaxy_to_screen(_move_system.get_component(id).position);
+            gfx::render_circle_fill(_renderer, screen_pos, 1);
         }
 
         // Finish rendering
+        _gui->draw();
         SDL_RenderPresent(_renderer);
+
+        // Stabilize framerate
+        remainder -= (std::chrono::steady_clock::now() - frame_begin);
+        if (remainder.count() > 0) { std::this_thread::sleep_for(remainder); }
     }
 
+    // Exit game
+    delete _gui; _gui = nullptr;
+    SDL_DestroyRenderer(_renderer); _renderer = nullptr;
+    SDL_DestroyWindow(_main_window); _main_window = nullptr;
     return 0;
 }
 
@@ -129,14 +117,13 @@ void Game::set_simulation_speed(int simulation_speed) {
 }
 
 void Game::update_window_dimensions() {
-    SDL_GetWindowSizeInPixels(_game_window, &_window_h, &_window_v);
+    SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
 }
 
 void Game::generate_ambient_stars() {
-    _ambient_stars.clear();
-    for (int i = 0; i < AMBIENT_STAR_LAYERS; i++) {
-        _ambient_stars.emplace_back();
-        for (int j = 0; j < MAX_AMBIENT_STARS / AMBIENT_STAR_LAYERS; j++) {
+    for (int i = 0; i < 4; i++) {
+        _ambient_stars[i].clear();
+        for (int j = 0; j < 4000 / 4; j++) {
             _ambient_stars[i].emplace_back(randf() * _window_h, randf() * _window_v);
         }
     }
@@ -149,5 +136,27 @@ void Game::render_ambient_stars() {
         for (const vec2& star: _ambient_stars[i]) {
             gfx::render_circle_fill(_renderer, star, 1);
         }
+    }
+}
+
+void Game::handle_event(const SDL_Event& e) {
+    switch (e.type) {
+        case SDL_EVENT_QUIT: _metaflags[Metaflag::RUNNING].flip(); return;
+        case SDL_EVENT_KEY_DOWN:
+            switch (e.key.key) {
+                case SDLK_UP: _map_camera.shift(0, 5 * _map_camera.zoom_level()); return;
+                case SDLK_DOWN: _map_camera.shift(0, -5 * _map_camera.zoom_level()); return;
+                case SDLK_LEFT: _map_camera.shift(-5 * _map_camera.zoom_level(), 0); return;
+                case SDLK_RIGHT: _map_camera.shift(5 * _map_camera.zoom_level(), 0); return;
+                default: return;
+            }
+            return;
+        case SDL_EVENT_MOUSE_WHEEL:
+            if (e.wheel.y > 0) {
+                _map_camera.zoom_preserve_point(-0.05, _input_state.cursor_position);
+            } else _map_camera.zoom_preserve_point(0.05, _input_state.cursor_position);
+            return;
+        case SDL_EVENT_MOUSE_MOTION: _input_state.cursor_position = { e.motion.x, e.motion.y }; return;
+        default: return;
     }
 }
