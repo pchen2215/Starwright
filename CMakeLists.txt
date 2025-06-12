@@ -37,7 +37,9 @@ FetchContent_Declare(TGUI
 FetchContent_MakeAvailable(TGUI)
 
 # =============================================================================
-set(LIBRARIES SDL3::SDL3 SDL3_ttf::SDL3_ttf TGUI::TGUI)
+set(LIBRARIES SDL3::SDL3
+              SDL3_ttf::SDL3_ttf
+              TGUI::TGUI)
 
 # =============================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
