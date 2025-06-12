@@ -1,10 +1,12 @@
 # =============================================================================
 cmake_minimum_required(VERSION 3.16)
 project(ProjectGuidestar)
+include(FetchContent)
 
 # Build Config
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(BUILD_SHARED_LIBS OFF)
 
 if (MSVC)
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /DDEBUG")
@@ -17,8 +19,6 @@ endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
-include(FetchContent)
-
 # =============================================================================
 set(EXTERNAL_DIR external)
 
@@ -30,7 +30,6 @@ add_subdirectory(${EXTERNAL_DIR}/SDL)
 add_subdirectory(${EXTERNAL_DIR}/SDL_ttf)
 
 # Add TGUI
-set(BUILD_SHARED_LIBS OFF)
 set(TGUI_BACKEND SDL_RENDERER)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
                           GIT_TAG v1.9.0)
