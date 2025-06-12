@@ -25,9 +25,19 @@ file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # =============================================================================
 add_subdirectory(${EXTERNAL_DIR}/SDL)
+add_subdirectory(${EXTERNAL_DIR}/SDL_ttf)
+
+# Add TGUI
+include(FetchContent)
+set(BUILD_SHARED_LIBS OFF)
+set(TGUI_BACKEND SDL_RENDERER)
+FetchContent_Declare(TGUI
+                     GIT_REPOSITORY https://github.com/texus/TGUI
+                     GIT_TAG v1.9.0)
+FetchContent_MakeAvailable(TGUI)
 
 # =============================================================================
-set(LIBRARIES SDL3::SDL3)
+set(LIBRARIES SDL3::SDL3 SDL3_ttf::SDL3_ttf TGUI::TGUI)
 
 # =============================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
