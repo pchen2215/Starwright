@@ -118,6 +118,6 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
     }
 
     // Account for galaxy spin
-    if (spin == CLOCKWISE) for (ellipse& wave: waves) { wave.angle *= -1; }
+    if (spin == COUNTERCLOCKWISE) for (ellipse& wave: waves) { wave.angle *= -1; }
     return waves;
 }
