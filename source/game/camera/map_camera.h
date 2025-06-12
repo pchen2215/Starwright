@@ -2,7 +2,6 @@
 #define __MAP_CAMERA_H
 
 #include "utils/spatial/bounding_box.h"
-#include <SDL3/SDL.h>
 
 class MapCamera {
 public:

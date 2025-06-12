@@ -1,5 +1,4 @@
 #include "move_node.h"
-
 #include "utils/gravity.h"
 
 MoveNode::MoveNode(): _l0_end(0), _l1_end(0), _l2_end(0) {
