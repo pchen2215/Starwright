@@ -1,5 +1,4 @@
 #include "game.h"
-#include <chrono>
 #include <thread>
 
 // TEMP INCLUDES
@@ -26,6 +25,7 @@ int Game::run() {
     bool exit = false;
     while (!exit) {
         auto frame_begin = std::chrono::steady_clock::now();
+        auto remainder = std::chrono::nanoseconds(_frame_time);
 
         // Poll events
         SDL_Event e;
@@ -93,9 +93,21 @@ int Game::run() {
         SDL_RenderPresent(renderer);
 
         // Stabilize framerate
-        auto remainder = MIN_FRAME_TIME - (std::chrono::steady_clock::now() - frame_begin);
+        remainder -= (std::chrono::steady_clock::now() - frame_begin);
         if (remainder.count() > 0) { std::this_thread::sleep_for(remainder); }
     }
 
     return 0;
+}
+
+void Game::set_frame_rate(int frame_rate) {
+    _frame_rate = frame_rate;
+    _frame_time = 1000000000 / _frame_rate;
+    // Recalculate steps per frame
+    set_simulation_speed(_simulation_speed);
+}
+
+void Game::set_simulation_speed(int simulation_speed) {
+    _simulation_speed = simulation_speed;
+    _steps_per_frame = _simulation_speed / _frame_rate;
 }
