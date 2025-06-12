@@ -17,6 +17,8 @@ endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
+include(FetchContent)
+
 # =============================================================================
 set(EXTERNAL_DIR external)
 
@@ -28,7 +30,6 @@ add_subdirectory(${EXTERNAL_DIR}/SDL)
 add_subdirectory(${EXTERNAL_DIR}/SDL_ttf)
 
 # Add TGUI
-include(FetchContent)
 set(BUILD_SHARED_LIBS OFF)
 set(TGUI_BACKEND SDL_RENDERER)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
