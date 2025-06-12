@@ -14,11 +14,8 @@ MoveTree::MoveTree(const MoveSystem& move_system, const BoundingBox& area):
     _move_system(move_system) { _nodes.emplace_back(area, null, null, null, 0); }
 
 // revisit (refactor to iteration maybe)
-std::vector<ID> MoveTree::query(const BoundingBox& bbox) const {
-    std::vector<ID> box;
-
-    index_t current = 0;
-
+std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {
+    std::vector<moveID> box;
     collect_items(bbox, box, 0);
     return box;
 }

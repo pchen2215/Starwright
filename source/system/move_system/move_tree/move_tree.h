@@ -32,9 +32,9 @@ public:
     /// Finds all items within the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the game id of all entities
+    /// <returns>A vector containing the move id of all entities
     /// within the bounding box.</returns>
-    std::vector<gameID> query(const BoundingBox& bbox) const;
+    std::vector<moveID> query(const BoundingBox& bbox) const;
 
     /// <summary>
     /// Attaches an entity to the tree. Its position will be fetched for
