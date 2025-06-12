@@ -29,24 +29,32 @@ public:
     MoveTree(const MoveSystem& move_system, const BoundingBox& area);
 
     /// <summary>
-    /// Finds all items within the tree within a given bounding box.
+    /// Finds the move ID of all entities in the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the move id of all entities
-    /// within the bounding box.</returns>
+    /// <returns>A vector containing the move ID of all entities within the bounding
+    /// box. There is no guarantee about the order of items in the vector.</returns>
     std::vector<moveID> query(const BoundingBox& bbox) const;
 
     /// <summary>
-    /// Attaches an entity to the tree. Its position will be fetched for
-    /// internal operations automatically using the provided move id.
+    /// Finds the move ID of all entities in the tree within a given bounding box.
     /// </summary>
-    /// <param name="id">The entity's move id.</param>
+    /// <param name="bbox">The bounding box.</param>
+    /// <param name="vec">The vector to add the entities' move IDs to.
+    /// There is no guarantee about the order of elements in the vector.</param>
+    void query(const BoundingBox& bbox, std::vector<moveID>& vec) const;
+
+    /// <summary>
+    /// Attaches an entity to the tree. Its position will be fetched for
+    /// internal operations automatically using the provided move ID.
+    /// </summary>
+    /// <param name="id">The entity's move ID.</param>
     void attach(moveID id);
 
     /// <summary>
     /// Detaches an entity from the tree.
     /// </summary>
-    /// <param name="id">The entity's move id.</param>
+    /// <param name="id">The entity's move ID.</param>
     void detach(moveID id);
 
     /// <summary>
@@ -112,7 +120,7 @@ private:
     /// Removes an item from its node. This function only removes the item from
     /// the node's list. It does not modify the item data in any way.
     /// </summary>
-    /// <param name="i">The item to remove from its node.</param>
+    /// <param name="i">The index of the item to remove from its node.</param>
     void remove_from_node(index_t i);
 
     /// <summary>
@@ -151,13 +159,7 @@ private:
     /// <returns>The index of the leaf node that contains the point.</returns>
     index_t find_leaf(const vec2& pt, index_t n = 0) const;
 
-    /// <summary>
-    /// Recursively collects all items contained within a given bounding
-    /// box into the given vector.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector.</param>
-    /// <param name="n">The index of the current node.</param>
+    // revisit maybe
     void collect_items(const BoundingBox& bbox,
                        std::vector<ID>& vec, index_t n) const;
 };

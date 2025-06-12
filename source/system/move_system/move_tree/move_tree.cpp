@@ -15,15 +15,17 @@ MoveTree::MoveTree(const MoveSystem& move_system, const BoundingBox& area):
 
 // revisit (refactor to iteration maybe)
 std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {
-    std::vector<moveID> box;
-    collect_items(bbox, box, 0);
-    return box;
+    std::vector<moveID> result;
+    query(bbox, result);
+    return result;
 }
 
-void MoveTree::attach(moveID id) {
-    index_t i = _items.insert(item_node{ id });
-    percolate(i);
+// revisit (refactor to iteration maybe)
+void MoveTree::query(const BoundingBox& bbox, std::vector<moveID>& vec) const {
+    collect_items(bbox, vec, 0);
 }
+
+void MoveTree::attach(moveID id) { percolate(_items.insert(item_node{ id })); }
 
 void MoveTree::detach(moveID id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
