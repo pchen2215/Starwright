@@ -5,9 +5,6 @@
 #include "utils/spatial/bounding_box.h"
 #include "utils/data_structures/recycle_array.h"
 
-// TEMP
-#include <SDL3/SDL.h>
-
 class MoveSystem;
 
 /// <summary>
@@ -63,21 +60,6 @@ public:
     /// called after any item in the tree has change position.
     /// </summary>
     void update();
-
-    // temp function to render the tree's bounding boxes
-    void render(SDL_Renderer* r, index_t n) {
-        const tree_node& node = _nodes[n];
-        const BoundingBox& bbox = node.bbox;
-        std::array<vec2, 4> corners = { bbox.get_corner(bbox.TL),
-                                        bbox.get_corner(bbox.TR),
-                                        bbox.get_corner(bbox.BR),
-                                        bbox.get_corner(bbox.BL) };
-        SDL_RenderLine(r, corners[0].x, corners[0].y, corners[1].x, corners[1].y);
-        SDL_RenderLine(r, corners[1].x, corners[1].y, corners[2].x, corners[2].y);
-        SDL_RenderLine(r, corners[2].x, corners[2].y, corners[3].x, corners[3].y);
-        SDL_RenderLine(r, corners[3].x, corners[3].y, corners[0].x, corners[0].y);
-        if (!node.is_leaf()) for (int i = 0; i < 4; i++) { render(r, node.children + i); }
-    }
 
 private:
     const MoveSystem& _move_system;
