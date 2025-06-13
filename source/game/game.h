@@ -7,8 +7,11 @@
 #include <bitset>
 #include <chrono>
 
-// GUI
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+
+#include <TGUI/TGUI.hpp>
+#include <TGUI/AllWidgets.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 class Game {

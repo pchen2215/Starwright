@@ -1,13 +1,6 @@
 #include "game.h"
 #include <thread>
 
-// SDL
-#include <SDL3_ttf/SDL_ttf.h>
-
-// TGUI
-#include <TGUI/TGUI.hpp>
-#include <TGUI/AllWidgets.hpp>
-
 // TEMP INCLUDES
 #include "utils/spatial/bounding_box.h"
 #include "render/shapes.h"
