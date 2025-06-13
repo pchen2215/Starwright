@@ -79,12 +79,18 @@ private:
     void generate_ambient_stars();
     void render_ambient_stars();
 
-    // Event handling
+    // Event/Input handling
     struct input_state {
         vec2 cursor_position;
     };
     input_state _input_state;
     void handle_event(const SDL_Event& e);
+
+    /// <summary>
+    /// Checks if the cursor is on a GUI widget.
+    /// </summary>
+    /// <returns>true if the cursor is on a GUI widget, else false.</returns>
+    bool cursor_on_gui() const;
 };
 
 #endif

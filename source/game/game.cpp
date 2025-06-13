@@ -69,6 +69,7 @@ int Game::run() {
         // Poll events
         SDL_Event event;
         while (SDL_PollEvent(&event)) { _gui->handleEvent(event); handle_event(event); }
+        if (!_metaflags[Metaflag::RUNNING]) { break; }
 
         // Begin rendering
         SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
@@ -136,6 +137,7 @@ void Game::handle_event(const SDL_Event& e) {
     switch (e.type) {
         case SDL_EVENT_QUIT: _metaflags[Metaflag::RUNNING].flip(); return;
         case SDL_EVENT_KEY_DOWN:
+            if (cursor_on_gui()) { return; }
             switch (e.key.key) {
                 case SDLK_UP: _map_camera.shift(0, 5 * _map_camera.zoom_level()); return;
                 case SDLK_DOWN: _map_camera.shift(0, -5 * _map_camera.zoom_level()); return;
@@ -145,6 +147,7 @@ void Game::handle_event(const SDL_Event& e) {
             }
             return;
         case SDL_EVENT_MOUSE_WHEEL:
+            if (cursor_on_gui()) { return; }
             if (e.wheel.y > 0) {
                 _map_camera.zoom_preserve_point(-0.05, _input_state.cursor_position);
             } else _map_camera.zoom_preserve_point(0.05, _input_state.cursor_position);
@@ -153,3 +156,6 @@ void Game::handle_event(const SDL_Event& e) {
         default: return;
     }
 }
+
+// TODO: obviously this needs to be reworked
+bool Game::cursor_on_gui() const { return _input_state.cursor_position.y <= 40; }
