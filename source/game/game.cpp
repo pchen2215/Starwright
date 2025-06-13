@@ -42,6 +42,11 @@ bool Game::initialize() {
         _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 25;
     }
 
+    // Generate galaxy and load into move system
+    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
+    for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+
     // Wrap up
     _metaflags.set(Metaflag::INITIALIZED, true);
     return true;
@@ -53,12 +58,33 @@ int Game::run() {
     _main_window = SDL_CreateWindow("Guidestar: The New Odyssey", _window_h, _window_v,
                                     SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE);
     _renderer = SDL_CreateRenderer(_main_window, nullptr);
-    _gui = new tgui::Gui(_main_window, _renderer);
 
-    // Generate galaxy and load into move system
-    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+    // Create GUI
+    _gui = new tgui::Gui(_main_window, _renderer); {
+        // Set theme
+        // TODO
+
+        // Create main window
+        auto main_window = tgui::ChildWindow::create("Guidestar: The New Odyssey");
+        // Layout
+        main_window->setSize("100%", "100%");
+        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Minimize
+                                     | tgui::ChildWindow::TitleButton::Maximize
+                                     | tgui::ChildWindow::TitleButton::Close);
+        main_window->setResizable(false);
+        main_window->setPositionLocked(true);
+        // Display
+        auto main_window_renderer = main_window->getRenderer();
+        main_window_renderer->setBorders({ 1, 1, 1, 1 });
+        main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
+        // Button callbacks
+        main_window->onMinimize(&Game::on_window_minimize, this);
+        main_window->onMaximize(&Game::on_window_maximize, this);
+        main_window->onClose(&Game::on_window_quit, this);
+
+        // Add widgets to GUI
+        _gui->add(main_window, gui::widget::MAIN_WINDOW);
+    }
 
     // Begin game loop
     while (_metaflags[Metaflag::RUNNING]) {
