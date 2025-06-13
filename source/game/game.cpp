@@ -49,9 +49,9 @@ bool Game::initialize() {
 
 int Game::run() {
     assert(_metaflags[Metaflag::INITIALIZED]);
-    // Create game window and GUI
+    // Create game window
     _main_window = SDL_CreateWindow("Guidestar: The New Odyssey", _window_h, _window_v,
-                                    SDL_WINDOW_BORDERLESS);
+                                    SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE);
     _renderer = SDL_CreateRenderer(_main_window, nullptr);
     _gui = new tgui::Gui(_main_window, _renderer);
 
@@ -110,10 +110,6 @@ void Game::set_simulation_speed(int simulation_speed) {
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
 
-void Game::update_window_dimensions() {
-    SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
-}
-
 void Game::generate_ambient_stars() {
     for (int i = 0; i < 4; i++) {
         _ambient_stars[i].clear();
@@ -159,3 +155,17 @@ void Game::handle_event(const SDL_Event& e) {
 
 // TODO: obviously this needs to be reworked
 bool Game::cursor_on_gui() const { return _input_state.cursor_position.y <= 40; }
+
+void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
+void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }
+void Game::on_window_maximize() {
+    // Maximize or restore window
+    if (_metaflags[Metaflag::MAXIMIZED]) {
+        SDL_RestoreWindow(_main_window);
+    } else SDL_MaximizeWindow(_main_window);
+    SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
+
+    // Update camera and background
+    _map_camera.set_screen_dimensions(_window_h, _window_v);
+    generate_ambient_stars();
+}

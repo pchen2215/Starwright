@@ -2,17 +2,11 @@
 #define __GAME_H
 
 #include "camera/map_camera.h"
+#include "gui/gui.h"
 
 #include "systems/move_system/move_system.h"
 #include <bitset>
 #include <chrono>
-
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
-
-#include <TGUI/TGUI.hpp>
-#include <TGUI/AllWidgets.hpp>
-#include <TGUI/Backend/SDL-Renderer.hpp>
 
 class Game {
 public:
@@ -48,10 +42,14 @@ private:
     // Metadata
     enum Metaflag {
         _NULL = 0,
+        // Backend flags
         INITIALIZED,
+        // GUI flags
+        MAXIMIZED,
+        FULLSCREEN,
+        // Simulation flags
         RUNNING,
         PAUSED,
-        _END
     };
     std::bitset<64> _metaflags;
 
@@ -61,7 +59,6 @@ private:
     tgui::Gui* _gui;
     int _window_h;
     int _window_v;
-    void update_window_dimensions();
 
     // Game speed settings
     int _frame_rate;
@@ -91,6 +88,11 @@ private:
     /// </summary>
     /// <returns>true if the cursor is on a GUI widget, else false.</returns>
     bool cursor_on_gui() const;
+
+    // GUI callback functions
+    void on_window_quit();
+    void on_window_minimize();
+    void on_window_maximize();
 };
 
 #endif
