@@ -96,7 +96,9 @@ public:
     /// <summary>
     /// Setter for the screen dimensions used by the camera to translate
     /// positions. The camera's bounding box in the galaxy will be adjusted
-    /// accordingly while preserving the current zoom level.
+    /// accordingly while preserving the current zoom level. The center point
+    /// of the camera in the galaxy will remain the same before and after the
+    /// function call.
     /// </summary>
     /// <param name="width">The width of the screen in pixels.</param>
     /// <param name="height">The height of the screen in pixels.</param>
