@@ -45,3 +45,6 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBRARIES})
 target_precompile_headers(${PROJECT_NAME} PRIVATE ${SOURCE_DIR}/pch.h)
+
+# Copy resources to executable directory
+file(COPY resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
