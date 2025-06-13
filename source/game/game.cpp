@@ -23,6 +23,7 @@ Game::~Game() {
 bool Game::initialize() {
     // Set default metaflags
     _metaflags.set(Metaflag::RUNNING, true);
+    _metaflags.set(Metaflag::FULLSCREEN, false);
     _metaflags.set(Metaflag::PAUSED, true);
 
     // Set window size and camera default state
@@ -76,14 +77,46 @@ int Game::run() {
         // Display
         auto main_window_renderer = main_window->getRenderer();
         main_window_renderer->setBorders({ 1, 1, 1, 1 });
+        main_window_renderer->setBorderBelowTitleBar(1);
         main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
         // Button callbacks
         main_window->onMinimize(&Game::on_window_minimize, this);
         main_window->onMaximize(&Game::on_window_maximize, this);
         main_window->onClose(&Game::on_window_quit, this);
 
+        // Create main window panel
+        auto main_window_panel = tgui::Panel::create();
+        // Display
+        auto main_window_panel_renderer = main_window_panel->getRenderer();
+        main_window_panel_renderer->setBorders({ 0, 0, 0, 0 });
+        main_window_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
+
+        // Create topbar (WIP)
+        auto topbar = tgui::Tabs::create(); // TODO: consider changing this to a panel since it should probably have different types of widgets in it
+        // Layout
+        topbar->setSize("100%", 20);
+        topbar->setAutoLayout(tgui::AutoLayout::Top);
+        // Display
+        topbar->getRenderer()->setBorders({ 0, 0, 0, 1 });
+        // Make tabs
+        for (int i = 0; i < 15; i++) { topbar->add("Tab " + tgui::String(i)); }
+
+        // Create main panel
+        auto main_panel = tgui::Panel::create();
+        // Layout
+        main_panel->setAutoLayout(tgui::AutoLayout::Fill);
+        // Display
+        auto main_panel_renderer = main_panel->getRenderer();
+        main_panel_renderer->setBorders({ 0, 0, 0, 0 });
+        main_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
+
         // Add widgets to GUI
-        _gui->add(main_window, gui::widget::MAIN_WINDOW);
+        main_window_panel->add(topbar, gui::widget::TOPBAR);
+        main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
+        if (!_metaflags[Metaflag::FULLSCREEN]) {
+            main_window->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
+            _gui->add(main_window, gui::widget::MAIN_WINDOW);
+        } else _gui->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
     }
 
     // Begin game loop
