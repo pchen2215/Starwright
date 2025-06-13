@@ -44,11 +44,11 @@ private:
         _NULL = 0,
         // Backend flags
         INITIALIZED,
+        RUNNING,
         // GUI flags
         MAXIMIZED,
         FULLSCREEN,
         // Simulation flags
-        RUNNING,
         PAUSED,
     };
     std::bitset<64> _metaflags;
