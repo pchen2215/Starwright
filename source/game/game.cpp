@@ -190,6 +190,7 @@ void Game::on_window_maximize() {
         SDL_RestoreWindow(_main_window);
     } else SDL_MaximizeWindow(_main_window);
     SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
+    _metaflags.flip(Metaflag::MAXIMIZED);
 
     // Update camera and background
     _map_camera.set_screen_dimensions(_window_h, _window_v);
