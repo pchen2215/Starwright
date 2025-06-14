@@ -195,6 +195,7 @@ void Game::render_ambient_stars() {
 }
 
 void Game::capture_state(const SDL_Event& e) {
+    if (e.type == SDL_EVENT_QUIT) { _metaflags.set(Metaflag::RUNNING, false); return; }
     // Get input state changes
     _input_state.cursor.capture_state(e, _map_camera);
     _input_state.keyboard.capture_state(e);
