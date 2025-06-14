@@ -67,6 +67,9 @@ int Game::run() {
 
         // Create main window
         auto main_window = tgui::ChildWindow::create("Guidestar: The New Odyssey");
+        // Text
+        main_window->setTextSize(11);
+        main_window->setTitleTextSize(11);
         // Layout
         main_window->setSize("100%", "100%");
         main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Minimize
@@ -99,7 +102,7 @@ int Game::run() {
         // Display
         topbar->getRenderer()->setBorders({ 0, 0, 0, 1 });
         // Make tabs
-        for (int i = 0; i < 15; i++) { topbar->add("Tab " + tgui::String(i)); }
+        for (int i = 0; i < 15; i++) { topbar->add("Tab " + tgui::String(i), false); }
 
         // Create main panel
         auto main_panel = tgui::Panel::create();
@@ -125,7 +128,7 @@ int Game::run() {
         auto frame_begin = std::chrono::steady_clock::now();
         auto remainder = std::chrono::nanoseconds(_frame_time);
 
-        // Poll events
+        // Handle events
         SDL_Event event;
         while (SDL_PollEvent(&event)) { _gui->handleEvent(event); handle_event(event); }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
@@ -172,7 +175,7 @@ void Game::set_simulation_speed(int simulation_speed) {
 void Game::generate_ambient_stars() {
     for (int i = 0; i < 4; i++) {
         _ambient_stars[i].clear();
-        for (int j = 0; j < 4000 / 4; j++) {
+        for (int j = 0; j < ((_window_h / 20) * (_window_v / 20)) / 4; j++) {
             _ambient_stars[i].emplace_back(randf() * _window_h, randf() * _window_v);
         }
     }
