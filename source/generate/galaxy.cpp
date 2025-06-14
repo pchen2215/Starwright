@@ -8,6 +8,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
     constexpr double NEIGHBOR_DISTANCE = 7.5;
     constexpr double MIN_SEPARATION = 1 * units::LY_TO_AU;
     constexpr double MAX_OFFSET = 25.0;
+    constexpr double EXTRA_STARS_FACTOR = 0.75;
 
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
@@ -21,6 +22,15 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
             candidates.emplace_back(x * cos(wave.angle) - y * sin(wave.angle),
                                     x * sin(wave.angle) + y * cos(wave.angle));
         }
+    }
+    
+    // Add extra stars
+    size_t size = candidates.size();
+    for (size_t i = 0; i < size; i++) {
+        if (randf() > EXTRA_STARS_FACTOR) { continue; }
+        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
+        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
+        candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
     }
 
     // Prune isolated candidates
@@ -50,7 +60,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
             candidates.pop_back();
         } else i++;
     }
-
+    
     // Apply random offset
     for (vec2& pt: candidates) {
         pt.x += (randf() - 0.5) * MAX_OFFSET;
@@ -66,7 +76,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
 
     // Adjust galaxy to desired radius
     double adjustment_factor = radius / max_distance;
-    for (vec2& pt : candidates) { pt *= adjustment_factor; }
+    for (vec2& pt: candidates) { pt *= adjustment_factor; }
 
     // Prune candidates closer than 1 LY to predefined systems
     for (const vec2& predef: predefined) for (size_t i = 0; i < candidates.size(); i++) {
@@ -98,7 +108,7 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
     constexpr int NUM_WAVES = 200;
     constexpr double PER_WAVE_ROTATION = 0.1;
     constexpr double PER_WAVE_EXPANSION = 1.025;
-    constexpr double MINOR_ARM_WAVES = NUM_WAVES * 0.985;
+    constexpr double MINOR_ARM_WAVES = NUM_WAVES * 0.9875;
 
     // Create waves
     std::vector<ellipse> waves;
