@@ -236,7 +236,7 @@ void Game::process_state() {
                 camera_pan *= 2;
             }
             _map_camera.shift(camera_pan * _map_camera.zoom_level());
-        } else {
+        } else if (cursor.last_button() == input::Cursor::button::LEFT) {
             vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
             vec2 offset = cursor.last_pressed().second - current_position;
             _map_camera.shift(offset);

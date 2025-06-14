@@ -27,6 +27,12 @@ namespace input {
         bool pressed() const;
 
         /// <summary>
+        /// Retrieves the last cursor button to be pressed.
+        /// </summary>
+        /// <returns>The last cursor button to be pressed.</returns>
+        button last_button() const;
+
+        /// <summary>
         /// Retrieves the position where the cursor was last pressed.
         /// </summary>
         /// <returns>The position where the cursor was last pressed.
