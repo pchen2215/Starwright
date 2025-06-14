@@ -1,8 +1,8 @@
 #include "shapes.h"
 
 constexpr int PX_PER_SEGMENT = 10;
-constexpr int MIN_SEGMENTS = 12;
-constexpr int MAX_SEGMENTS = 4800;
+constexpr int MIN_SEGMENTS = 3;
+constexpr int MAX_SEGMENTS = 3000;
 
 void gfx::render_circle_outline(SDL_Renderer* renderer, double x0, double y0, double r) {
     // Decide number of points to draw
