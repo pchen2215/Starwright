@@ -3,6 +3,7 @@
 
 #include "camera/map_camera.h"
 #include "gui/gui.h"
+#include "input/state.h"
 
 #include "systems/move_system/move_system.h"
 #include <bitset>
@@ -77,11 +78,9 @@ private:
     void render_ambient_stars();
 
     // Event/Input handling
-    struct input_state {
-        vec2 cursor_position;
-    };
-    input_state _input_state;
-    void handle_event(const SDL_Event& e);
+    input::state _input_state;
+    void capture_state(const SDL_Event& e);
+    void process_state();
 
     /// <summary>
     /// Checks if the cursor is on a GUI widget.

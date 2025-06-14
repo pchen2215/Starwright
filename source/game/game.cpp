@@ -130,17 +130,20 @@ int Game::run() {
 
         // Handle events
         SDL_Event event;
-        while (SDL_PollEvent(&event)) { _gui->handleEvent(event); handle_event(event); }
+        while (SDL_PollEvent(&event)) { _gui->handleEvent(event); capture_state(event); }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
+        process_state();
 
         // Begin rendering
         SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
         SDL_RenderClear(_renderer);
         render_ambient_stars();
 
+        // Draw stars
         SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
         for (gameID id: _move_system.query(_map_camera.bounding_box())) {
-            vec2 screen_pos = _map_camera.galaxy_to_screen(_move_system.get_component(id).position);
+            const component::move& move = _move_system.get_component(id);
+            vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
             gfx::render_circle_fill(_renderer, screen_pos, 1);
         }
 
@@ -191,32 +194,60 @@ void Game::render_ambient_stars() {
     }
 }
 
-void Game::handle_event(const SDL_Event& e) {
-    switch (e.type) {
-        case SDL_EVENT_QUIT: _metaflags[Metaflag::RUNNING].flip(); return;
-        case SDL_EVENT_KEY_DOWN:
-            if (cursor_on_gui()) { return; }
-            switch (e.key.key) {
-                case SDLK_UP: _map_camera.shift(0, 5 * _map_camera.zoom_level()); return;
-                case SDLK_DOWN: _map_camera.shift(0, -5 * _map_camera.zoom_level()); return;
-                case SDLK_LEFT: _map_camera.shift(-5 * _map_camera.zoom_level(), 0); return;
-                case SDLK_RIGHT: _map_camera.shift(5 * _map_camera.zoom_level(), 0); return;
-                default: return;
+void Game::capture_state(const SDL_Event& e) {
+    // Get input state changes
+    _input_state.cursor.capture_state(e, _map_camera);
+    _input_state.keyboard.capture_state(e);
+}
+
+void Game::process_state() {
+    const input::Cursor& cursor = _input_state.cursor;
+    const input::Keyboard& keyboard = _input_state.keyboard;
+
+    // Process input state
+    if (!cursor_on_gui()) {
+        // Camera zoom
+        if (cursor.scroll() != input::scrolld::NONE) {
+            double scroll_multiplier = cursor.scroll() == input::scrolld::UP ? -1.0 : 1.0;
+            bool shift = SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_LSHIFT]
+                         || SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_RSHIFT];
+            scroll_multiplier *= shift ? 2.0 : 1.0;
+            _map_camera.zoom_preserve_point(0.1 * scroll_multiplier, cursor.position());
+        }
+
+        // Camera pan
+        if (!cursor.pressed()) {
+            constexpr int PIXEL_PAN = 5;
+            vec2 camera_pan = { 0, 0 };
+            if (keyboard.pressed(SDLK_W) || keyboard.pressed(SDLK_UP)) {
+                camera_pan += { 0, PIXEL_PAN };
             }
-            return;
-        case SDL_EVENT_MOUSE_WHEEL:
-            if (cursor_on_gui()) { return; }
-            if (e.wheel.y > 0) {
-                _map_camera.zoom_preserve_point(-0.05, _input_state.cursor_position);
-            } else _map_camera.zoom_preserve_point(0.05, _input_state.cursor_position);
-            return;
-        case SDL_EVENT_MOUSE_MOTION: _input_state.cursor_position = { e.motion.x, e.motion.y }; return;
-        default: return;
+            if (keyboard.pressed(SDLK_A) || keyboard.pressed(SDLK_LEFT)) {
+                camera_pan += { -PIXEL_PAN, 0 };
+            }
+            if (keyboard.pressed(SDLK_S) || keyboard.pressed(SDLK_DOWN)) {
+                camera_pan += { 0, -PIXEL_PAN };
+            }
+            if (keyboard.pressed(SDLK_D) || keyboard.pressed(SDLK_RIGHT)) {
+                camera_pan += { PIXEL_PAN, 0 };
+            }
+            if (keyboard.pressed(SDLK_RSHIFT) || keyboard.pressed(SDLK_LSHIFT)) {
+                camera_pan *= 2;
+            }
+            _map_camera.shift(camera_pan * _map_camera.zoom_level());
+        } else {
+            vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
+            vec2 offset = cursor.last_pressed().second - current_position;
+            _map_camera.shift(offset);
+        }
     }
+
+    // State updates for next frame
+    _input_state.cursor.reset_scroll();
 }
 
 // TODO: obviously this needs to be reworked
-bool Game::cursor_on_gui() const { return _input_state.cursor_position.y <= 40; }
+bool Game::cursor_on_gui() const { return _input_state.cursor.position().y <= 40; }
 
 void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
 void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }
