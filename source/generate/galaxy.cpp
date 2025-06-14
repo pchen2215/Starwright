@@ -5,16 +5,16 @@
 std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
                                         const std::vector<vec2>& predefined) {
     // Settings
-    constexpr double NEIGHBOR_DISTANCE = 7.5;
+    constexpr double NEIGHBOR_DISTANCE = 7.5 * units::LY_TO_AU;
     constexpr double MIN_SEPARATION = 1 * units::LY_TO_AU;
-    constexpr double MAX_OFFSET = 25.0;
+    constexpr double MAX_OFFSET = 0.0375;
     constexpr double EXTRA_STARS_FACTOR = 0.75;
 
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
     for (const ellipse& wave: density_waves) {
         // Generate points for each wave
-        for (int i = 0; i < wave.semi_minor / 3; i++) {
+        for (int i = 0; i < wave.semi_minor / 2; i++) {
             // Choose random point along wave
             double angle = randf() * 2 * std::numbers::pi;
             double x = wave.semi_major * cos(angle);
@@ -22,49 +22,6 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
             candidates.emplace_back(x * cos(wave.angle) - y * sin(wave.angle),
                                     x * sin(wave.angle) + y * cos(wave.angle));
         }
-    }
-    
-    // Add extra stars
-    size_t size = candidates.size();
-    for (size_t i = 0; i < size; i++) {
-        if (randf() > EXTRA_STARS_FACTOR) { continue; }
-        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
-        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
-        candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
-    }
-
-    // Prune isolated candidates
-    for (size_t i = 0; i < candidates.size();) {
-        // Check candidate positions for neighbors
-        bool has_neighbor = false;
-        for (const vec2& candidate: candidates) {
-            if (vec2::distance(candidates[i], candidate) < NEIGHBOR_DISTANCE
-                && candidates[i] != candidate) {
-                has_neighbor = true;
-                break;
-            }
-        }
-
-        // Check predefined positions for neighbors
-        if (!has_neighbor) for (const vec2& predef: predefined) {
-            if (vec2::distance(candidates[i], predef) < NEIGHBOR_DISTANCE
-                && candidates[i] != predef) {
-                has_neighbor = true;
-                break;
-            }
-        }
-
-        // Prune if there are no neighbors
-        if (!has_neighbor) {
-            candidates[i] = candidates.back();
-            candidates.pop_back();
-        } else i++;
-    }
-    
-    // Apply random offset
-    for (vec2& pt: candidates) {
-        pt.x += (randf() - 0.5) * MAX_OFFSET;
-        pt.y += (randf() - 0.5) * MAX_OFFSET;
     }
 
     // Find farthest remaining candidate
@@ -76,7 +33,33 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
 
     // Adjust galaxy to desired radius
     double adjustment_factor = radius / max_distance;
-    for (vec2& pt: candidates) { pt *= adjustment_factor; }
+    for (vec2& pt: candidates) {
+        pt *= adjustment_factor;
+    }
+
+    // Apply random offset
+    for (vec2& pt: candidates) {
+        pt.x += (randf() - 0.5) * MAX_OFFSET * radius;
+        pt.y += (randf() - 0.5) * MAX_OFFSET * radius;
+    }
+    
+    // Add extra stars
+    size_t size = candidates.size();
+    for (size_t i = 0; i < size; i++) {
+        // Add close neighbor
+        if (randf() > EXTRA_STARS_FACTOR) { continue; }
+        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
+        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
+        candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
+
+        // Add distant neighbor
+        if (randf() > EXTRA_STARS_FACTOR / 2) { continue; }
+        x_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * randf());
+        y_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * randf());
+        candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
+        candidates.back().x += (randf() - 0.5) * MAX_OFFSET * radius;
+        candidates.back().y += (randf() - 0.5) * MAX_OFFSET * radius;
+    }
 
     // Prune candidates closer than 1 LY to predefined systems
     for (const vec2& predef: predefined) for (size_t i = 0; i < candidates.size(); i++) {
@@ -87,10 +70,10 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
         }
     }
 
-    // Prune candidates closer than 1 light year to another candidate
+    // Prune candidates closer than 1 LY to another candidate
     for (size_t i = 0; i < candidates.size(); i++) {
         for (size_t j = i + 1; j < candidates.size(); j++) {
-            // Swap-and-pop if distance is less than minimum separation distance
+            // Swap-and-pop if distance is under 1 LY
             if (vec2::distance(candidates[i], candidates[j]) < MIN_SEPARATION) {
                 candidates[j--] = candidates.back();
                 candidates.pop_back();
