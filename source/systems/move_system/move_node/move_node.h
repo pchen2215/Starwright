@@ -1,8 +1,8 @@
 #ifndef __MOVE_NODE_H
 #define __MOVE_NODE_H
 
-#include "component/move.h"
-#include "system/id.h"
+#include "components/move.h"
+#include "systems/id.h"
 #include "utils/spatial/vec2.h"
 
 static inline constexpr int MAX_KEPLER_BODIES = 50;

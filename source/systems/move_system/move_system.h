@@ -4,8 +4,8 @@
 #include "move_node/move_node.h"
 #include "move_tree/move_tree.h"
 
-#include "component/move.h"
-#include "system/id.h"
+#include "components/move.h"
+#include "systems/id.h"
 #include "utils/data_structures/recycle_array.h"
 #include "utils/units.h"
 

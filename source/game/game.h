@@ -2,14 +2,12 @@
 #define __GAME_H
 
 #include "camera/map_camera.h"
+#include "gui/gui.h"
+#include "input/state.h"
 
-#include "system/move_system/move_system.h"
+#include "systems/move_system/move_system.h"
 #include <bitset>
 #include <chrono>
-
-// GUI
-#include <SDL3/SDL.h>
-#include <TGUI/Backend/SDL-Renderer.hpp>
 
 class Game {
 public:
@@ -45,10 +43,14 @@ private:
     // Metadata
     enum Metaflag {
         _NULL = 0,
+        // Backend flags
         INITIALIZED,
         RUNNING,
+        // GUI flags
+        MAXIMIZED,
+        FULLSCREEN,
+        // Simulation flags
         PAUSED,
-        _END
     };
     std::bitset<64> _metaflags;
 
@@ -58,7 +60,6 @@ private:
     tgui::Gui* _gui;
     int _window_h;
     int _window_v;
-    void update_window_dimensions();
 
     // Game speed settings
     int _frame_rate;
@@ -76,12 +77,21 @@ private:
     void generate_ambient_stars();
     void render_ambient_stars();
 
-    // Event handling
-    struct input_state {
-        vec2 cursor_position;
-    };
-    input_state _input_state;
-    void handle_event(const SDL_Event& e);
+    // Event/Input handling
+    input::state _input_state;
+    void capture_state(const SDL_Event& e);
+    void process_state();
+
+    /// <summary>
+    /// Checks if the cursor is on a GUI widget.
+    /// </summary>
+    /// <returns>true if the cursor is on a GUI widget, else false.</returns>
+    bool cursor_on_gui() const;
+
+    // GUI callback functions
+    void on_window_quit();
+    void on_window_minimize();
+    void on_window_maximize();
 };
 
 #endif
