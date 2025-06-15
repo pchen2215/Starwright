@@ -31,15 +31,6 @@ public:
     std::vector<gameID> query(const BoundingBox& bbox) const;
 
     /// <summary>
-    /// Retrieves a list of all entities within a certain radius around a point.
-    /// </summary>
-    /// <param name="pt">The point.</param>
-    /// <param name="r">The radius.</param>
-    /// <returns>A vector containing the game ids of all entities within
-    /// the radius around the point.</returns>
-    std::vector<gameID> query(const vec2& pt, double r) const;
-
-    /// <summary>
     /// Adds an entity to the move system.
     /// </summary>
     /// <param name="id">The game ID of the entity.</param>

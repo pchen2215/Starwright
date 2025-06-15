@@ -9,19 +9,9 @@ std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
     return result;
 }
 
-std::vector<gameID> MoveSystem::query(const vec2& pt, double r) const {
-    BoundingBox bbox;
-    bbox.set_x_max(pt.x + r);
-    bbox.set_x_min(pt.x - r);
-    bbox.set_y_max(pt.y + r);
-    bbox.set_y_min(pt.y - r);
+std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
     std::vector<ID> result = _tree.query(bbox);
-    for (size_t i = 0; i < result.size();) {
-        if (vec2::distance(get_component(result[i]).position, pt) > r) {
-            result[i] = result.back();
-            result.pop_back();
-        } else i++;
-    }
+    // for (ID& id: result) { id = _id_map[id].game_id; }
     return result;
 }
 
