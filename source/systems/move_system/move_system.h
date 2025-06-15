@@ -1,8 +1,8 @@
 #ifndef __MOVE_SYSTEM_H
 #define __MOVE_SYSTEM_H
 
-#include "move_node/move_node.h"
 #include "move_tree/move_tree.h"
+#include "orbit_node/orbit_node.h"
 
 #include "components/move.h"
 #include "systems/id.h"
@@ -10,10 +10,26 @@
 #include "utils/units.h"
 
 class MoveSystem {
+    using index_t = uint32_t;
+    static inline const index_t null = -1;
+    static inline const index_t FREE_MOVING = -2;
+    static inline const index_t NODE = -3;
 public:
     // TODO: formalize ctor
     MoveSystem(): _tree(*this, BoundingBox({ vec2{ -5500 * units::LY_TO_AU, 5500 * units::LY_TO_AU },
                                              vec2{ 5500 * units::LY_TO_AU, -5500 * units::LY_TO_AU } })) { }
+
+    /// <summary>
+    /// Runs the move system.
+    /// </summary>
+    void run();
+
+    /// <summary>
+    /// Retrieves an entity's move component from the move system.
+    /// </summary>
+    /// <param name="id">The move id of the entity.</param>
+    /// <returns>The entity's move component.</returns>
+    component::move& get_component(moveID id);
 
     /// <summary>
     /// Retrieves an entity's move component from the move system.
@@ -47,13 +63,17 @@ public:
     /// <param name="id">The move ID of the entity.</param>
     void remove(moveID id);
 
+
+    void test_generate_node(const vec2& pos);
+
 private:
-    struct id_data { gameID game_id; };
+    // ID handling
+    struct id_data { gameID game_id; index_t outer; index_t inner; };
     recycle_array<id_data, moveID> _id_map;
 
-    // EVERYTHING BELOW THIS POINT HAS TO BE REWORKED WHEN THE MOVE SYSTEM IS FORMALLY IMPLEMENTED
-
+    // Data storage
     MoveTree _tree;
+    recycle_array<OrbitNode, moveID> _nodes;
     recycle_array<component::move, moveID> _data;
 };
 

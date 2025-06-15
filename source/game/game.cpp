@@ -42,9 +42,13 @@ bool Game::initialize() {
     _bg = game::generate_background(_window_h, _window_v, _bg_density, bg_color);
 
     // TEMP - Generate galaxy and load into move system
-    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+    // std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+    // std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
+    // for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+
+    // TEMP - generate dummy orbit nodes
+    _move_system.test_generate_node({ 0, 0 });
+    _move_system.test_generate_node({ 5000 * units::LY_TO_AU, 5000 * units::LY_TO_AU });
     // TEMP
 
     // Wrap up
@@ -121,6 +125,9 @@ int Game::run() {
         } else _gui->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
     }
 
+    // TEMP
+    _map_camera.set_zoom_level(0.0025);
+
     // Begin game loop
     while (_metaflags[Metaflag::RUNNING]) {
         // Mark frame begin time for framerate stabilization
@@ -133,6 +140,9 @@ int Game::run() {
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         process_state();
 
+        // Run simulation
+        for (int i = 0; i < _steps_per_frame; i++) { _move_system.run(); }
+
         // Begin rendering
         game::render_background(_renderer, _bg);
 
@@ -141,7 +151,7 @@ int Game::run() {
         for (gameID id: _move_system.query(_map_camera.bounding_box())) {
             const component::move& move = _move_system.get_component(id);
             vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            gfx::render_circle_fill(_renderer, screen_pos, 1.25);
+            gfx::render_circle_fill(_renderer, screen_pos, 5);
         }
 
         // Finish rendering
@@ -195,26 +205,7 @@ void Game::process_state() {
         }
 
         // Camera pan
-        if (!cursor.pressed()) {
-            constexpr int PIXEL_PAN = 5;
-            vec2 camera_pan = { 0, 0 };
-            if (keyboard.pressed(SDLK_W) || keyboard.pressed(SDLK_UP)) {
-                camera_pan += { 0, PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_A) || keyboard.pressed(SDLK_LEFT)) {
-                camera_pan += { -PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_S) || keyboard.pressed(SDLK_DOWN)) {
-                camera_pan += { 0, -PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_D) || keyboard.pressed(SDLK_RIGHT)) {
-                camera_pan += { PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_RSHIFT) || keyboard.pressed(SDLK_LSHIFT)) {
-                camera_pan *= 2;
-            }
-            _map_camera.shift(camera_pan * _map_camera.zoom_level());
-        } else if (cursor.last_button() == input::Cursor::button::LEFT) {
+        if (cursor.pressed() && cursor.last_button() == input::Cursor::button::LEFT) {
             vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
             vec2 offset = cursor.last_pressed().second - current_position;
             _map_camera.shift(offset);
