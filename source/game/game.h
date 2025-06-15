@@ -58,7 +58,7 @@ private:
     // Game window
     SDL_Window* _main_window;
     SDL_Renderer* _renderer;
-    tgui::Gui* _gui;
+    tgui::Gui _gui;
     int _window_h;
     int _window_v;
     // Background
@@ -85,6 +85,9 @@ private:
     /// </summary>
     /// <returns>true if the cursor is on a GUI widget, else false.</returns>
     bool cursor_on_gui() const;
+
+    // Rendering functions
+    void render_background();
 
     // GUI callback functions
     void on_window_quit();

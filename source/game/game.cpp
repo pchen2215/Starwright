@@ -1,4 +1,5 @@
 #include "game.h"
+#include "render/render.h"
 #include <thread>
 
 // TEMP INCLUDES
@@ -9,7 +10,7 @@
 #include "utils/random.h"
 
 Game::Game():
-    _main_window(nullptr), _renderer(nullptr), _gui(nullptr),
+    _main_window(nullptr), _renderer(nullptr),
     _window_h(0), _window_v(0), _bg_density(0),
     _frame_rate(0), _frame_time(0),
     _simulation_speed(0), _steps_per_frame(0) { }
@@ -17,7 +18,7 @@ Game::Game():
 Game::~Game() {
     assert(_main_window == nullptr);
     assert(_renderer == nullptr);
-    assert(_gui == nullptr);
+    assert(_gui.getWindow() == nullptr && _gui.getRenderer() == nullptr);
 }
 
 bool Game::initialize() {
@@ -38,7 +39,7 @@ bool Game::initialize() {
 
     // Generate background
     _bg_density = 0;
-    std::array<uint8_t, 4> bg_color = game::BG_DEFAULT_COLOR;
+    color::rgba bg_color = game::BG_DEFAULT_COLOR;
     _bg = game::generate_background(_window_h, _window_v, _bg_density, bg_color);
 
     // TEMP - Generate galaxy and load into move system
@@ -64,7 +65,7 @@ int Game::run() {
     _renderer = SDL_CreateRenderer(_main_window, nullptr);
 
     // Create GUI
-    _gui = new tgui::Gui(_main_window, _renderer); {
+    _gui.setWindow(_main_window, _renderer); {
         // Set theme
         // TODO
 
@@ -121,8 +122,8 @@ int Game::run() {
         main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
         if (!_metaflags[Metaflag::FULLSCREEN]) {
             main_window->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
-            _gui->add(main_window, gui::widget::MAIN_WINDOW);
-        } else _gui->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
+            _gui.add(main_window, gui::widget::MAIN_WINDOW);
+        } else _gui.add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
     }
 
     // TEMP
@@ -136,7 +137,7 @@ int Game::run() {
 
         // Handle events
         SDL_Event event;
-        while (SDL_PollEvent(&event)) { _gui->handleEvent(event); capture_state(event); }
+        while (SDL_PollEvent(&event)) { _gui.handleEvent(event); capture_state(event); }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         process_state();
 
@@ -144,7 +145,7 @@ int Game::run() {
         for (int i = 0; i < _steps_per_frame; i++) { _move_system.run(); }
 
         // Begin rendering
-        game::render_background(_renderer, _bg);
+        render_background();
 
         // Draw stars
         SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
@@ -155,7 +156,7 @@ int Game::run() {
         }
 
         // Finish rendering
-        _gui->draw();
+        _gui.draw();
         SDL_RenderPresent(_renderer);
 
         // Stabilize framerate
@@ -164,7 +165,7 @@ int Game::run() {
     }
 
     // Exit game
-    delete _gui; _gui = nullptr;
+    _gui.setWindow(nullptr, nullptr);
     SDL_DestroyRenderer(_renderer); _renderer = nullptr;
     SDL_DestroyWindow(_main_window); _main_window = nullptr;
     return 0;
@@ -183,7 +184,9 @@ void Game::set_simulation_speed(int simulation_speed) {
 }
 
 void Game::capture_state(const SDL_Event& e) {
+    // Process certain events immediately
     if (e.type == SDL_EVENT_QUIT) { _metaflags.set(Metaflag::RUNNING, false); return; }
+
     // Get input state changes
     _input_state.cursor.capture_state(e, _map_camera);
     _input_state.keyboard.capture_state(e);
@@ -218,6 +221,22 @@ void Game::process_state() {
 
 // TODO: obviously this needs to be reworked
 bool Game::cursor_on_gui() const { return _input_state.cursor.position().y <= 40; }
+
+void Game::render_background() {
+    // Clear renderer
+    SDL_SetRenderDrawColor(_renderer, _bg.color.r, _bg.color.g, _bg.color.b, _bg.color.a);
+    SDL_RenderClear(_renderer);
+
+    // Render background stars
+    uint8_t intensity = 30;
+    for (int i = 0; i < game::BG_LAYERS; i++) {
+        SDL_SetRenderDrawColor(_renderer, intensity, intensity, intensity, 255);
+        for (int j = 0; j < _bg.stars[i].size(); j++) {
+            gfx::render_circle_fill(_renderer, _bg.stars[i][j], 1.25);
+        }
+        intensity += 25;
+    }
+}
 
 void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
 void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }

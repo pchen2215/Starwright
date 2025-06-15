@@ -1,6 +1,7 @@
 #ifndef __GAME_BACKGROUND_H
 #define __GAME_BACKGROUND_H
 
+#include "utils/color.h"
 #include "utils/spatial/vec2.h"
 #include <SDL3/SDL.h>
 
@@ -8,11 +9,11 @@ namespace game {
 
     constexpr int BG_LAYERS = 4;
     constexpr double BG_DEFAULT_DENSITY = 0.75;
-    constexpr std::array<uint8_t, 4> BG_DEFAULT_COLOR = { 10, 10, 10, 255 };
+    constexpr color::rgba BG_DEFAULT_COLOR = { 10, 10, 10, 255 };
 
     struct background {
         std::array<std::vector<vec2>, BG_LAYERS> stars;
-        std::array<uint8_t, 4> color = BG_DEFAULT_COLOR;
+        color::rgba color = BG_DEFAULT_COLOR;
     };
 
     /// <summary>
@@ -26,14 +27,7 @@ namespace game {
     /// <param name="color">The color of the background in RGBA.</param>
     /// <returns>The background.</returns>
     background generate_background(int width, int height, double density,
-                                   const std::array<uint8_t, 4>& color);
-
-    /// <summary>
-    /// Renders the background.
-    /// </summary>
-    /// <param name="r">The SDL renderer to use.</param>
-    /// <param name="bg">The background to render.</param>
-    void render_background(SDL_Renderer* r, const background& bg);
+                                   const color::rgba& color);
 
 }
 
