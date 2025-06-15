@@ -142,7 +142,7 @@ int Game::run() {
         for (gameID id: _move_system.query(_map_camera.bounding_box())) {
             const component::move& move = _move_system.get_component(id);
             vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            gfx::render_circle_fill(_renderer, screen_pos, 1.25);
+            render::draw_circle(_renderer, screen_pos, 1.25, color::WHITE);
         }
 
         // Finish rendering
@@ -238,12 +238,11 @@ void Game::render_background() {
 
     // Render background stars
     uint8_t intensity = 30;
-    for (int i = 0; i < game::BG_LAYERS; i++) {
-        SDL_SetRenderDrawColor(_renderer, intensity, intensity, intensity, 255);
+    for (int i = 0; i < game::BG_LAYERS; i++, intensity += 25) {
         for (int j = 0; j < _bg.stars[i].size(); j++) {
-            gfx::render_circle_fill(_renderer, _bg.stars[i][j], 1.25);
+            color::rgba c = { intensity, intensity, intensity, 255 };
+            render::draw_circle(_renderer, _bg.stars[i][j], 1.25, c);
         }
-        intensity += 25;
     }
 }
 

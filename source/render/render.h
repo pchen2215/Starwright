@@ -24,8 +24,6 @@ namespace render {
     /// <param name="color">The color.</param>
     void set_color(SDL_Renderer* r, color::rgba color);
 
-
-
 }
 
 #endif
