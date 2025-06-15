@@ -141,9 +141,15 @@ private:
     /// <returns>The index of the leaf node that contains the point.</returns>
     index_t find_leaf(const vec2& pt, index_t n = 0) const;
 
-    // revisit maybe
-    void collect_items(const BoundingBox& bbox,
-                       std::vector<ID>& vec, index_t n) const;
+    /// <summary>
+    /// Recursively collects items contained in a bounding box in the subtree with
+    /// the specified root.
+    /// </summary>
+    /// <param name="bbox">The bounding box.</param>
+    /// <param name="vec">The vector to place items into.</param>
+    /// <param name="n">The index of the current node.</param>
+    void collect_items(const BoundingBox& bbox, std::vector<ID>& vec,
+                       index_t n) const;
 };
 
 #endif

@@ -20,7 +20,6 @@ std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {
     return result;
 }
 
-// revisit (refactor to iteration maybe)
 void MoveTree::query(const BoundingBox& bbox, std::vector<moveID>& vec) const {
     collect_items(bbox, vec, 0);
 }
@@ -157,9 +156,8 @@ MoveTree::index_t MoveTree::find_leaf(const vec2& pt, index_t n) const {
     return n;
 }
 
-// revisit (refactor to iteration maybe)
-void MoveTree::collect_items(const BoundingBox& bbox,
-                             std::vector<ID>& vec, index_t n) const {
+void MoveTree::collect_items(const BoundingBox& bbox, std::vector<ID>& vec,
+                             index_t n) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (index_t i = node.items; i != null; i = _items[i].next) {
         const item_node& item = _items[i];
