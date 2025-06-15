@@ -1,7 +1,7 @@
 #include "map_camera.h"
 #include "utils/units.h"
 
-constexpr double MIN_ZOOM = 1.0; // TODO: find appropriate min
+constexpr double MIN_ZOOM = 0.000001; // TODO: find appropriate min
 constexpr double MAX_ZOOM = 10 * units::LY_TO_AU;
 
 MapCamera::MapCamera(): _screen_h(0), _screen_v(0), _zoom_level(0.0) { }
