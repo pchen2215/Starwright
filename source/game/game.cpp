@@ -10,9 +10,9 @@
 
 Game::Game():
     _main_window(nullptr), _renderer(nullptr), _gui(nullptr),
-    _window_h(0), _window_v(0), _frame_rate(0), _frame_time(0),
-    _simulation_speed(0), _steps_per_frame(0),
-    _ambient_star_intensity() { }
+    _window_h(0), _window_v(0), _bg_density(0),
+    _frame_rate(0), _frame_time(0),
+    _simulation_speed(0), _steps_per_frame(0) { }
 
 Game::~Game() {
     assert(_main_window == nullptr);
@@ -36,17 +36,16 @@ bool Game::initialize() {
     set_frame_rate(60);
     set_simulation_speed(6 * 24);
 
-    // Generate background stars
-    generate_ambient_stars();
-    _ambient_star_intensity[0] = 30;
-    for (int i = 1; i < 4; i++) {
-        _ambient_star_intensity[i] = _ambient_star_intensity[i - 1] + 25;
-    }
+    // Generate background
+    _bg_density = game::BG_DEFAULT_DENSITY;
+    std::array<uint8_t, 4> bg_color = game::BG_DEFAULT_COLOR;
+    _bg = game::generate_background(_window_h, _window_v);
 
-    // Generate galaxy and load into move system
+    // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
     for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+    // TEMP
 
     // Wrap up
     _metaflags.set(Metaflag::INITIALIZED, true);
@@ -135,16 +134,14 @@ int Game::run() {
         process_state();
 
         // Begin rendering
-        SDL_SetRenderDrawColor(_renderer, 5, 5, 5, 255);
-        SDL_RenderClear(_renderer);
-        render_ambient_stars();
+        game::render_background(_renderer, _bg);
 
         // Draw stars
         SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
         for (gameID id: _move_system.query(_map_camera.bounding_box())) {
             const component::move& move = _move_system.get_component(id);
             vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            gfx::render_circle_fill(_renderer, screen_pos, 1);
+            gfx::render_circle_fill(_renderer, screen_pos, 1.25);
         }
 
         // Finish rendering
@@ -173,25 +170,6 @@ void Game::set_frame_rate(int frame_rate) {
 void Game::set_simulation_speed(int simulation_speed) {
     _simulation_speed = simulation_speed;
     _steps_per_frame = _simulation_speed / _frame_rate;
-}
-
-void Game::generate_ambient_stars() {
-    for (int i = 0; i < 4; i++) {
-        _ambient_stars[i].clear();
-        for (int j = 0; j < ((_window_h / 20) * (_window_v / 20)) / 4; j++) {
-            _ambient_stars[i].emplace_back(randf() * _window_h, randf() * _window_v);
-        }
-    }
-}
-
-void Game::render_ambient_stars() {
-    for (int i = 0; i < _ambient_stars.size(); i++) {
-        uint8_t intensity = _ambient_star_intensity[i];
-        SDL_SetRenderDrawColor(_renderer, intensity, intensity, intensity, 255);
-        for (const vec2& star: _ambient_stars[i]) {
-            gfx::render_circle_fill(_renderer, star, 1);
-        }
-    }
 }
 
 void Game::capture_state(const SDL_Event& e) {
@@ -262,5 +240,5 @@ void Game::on_window_maximize() {
 
     // Update camera and background
     _map_camera.set_screen_dimensions(_window_h, _window_v);
-    generate_ambient_stars();
+    _bg = game::generate_background(_window_h, _window_v, _bg_density, _bg.color);
 }

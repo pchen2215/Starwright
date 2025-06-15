@@ -1,6 +1,7 @@
 #ifndef __GAME_H
 #define __GAME_H
 
+#include "background.h"
 #include "camera/map_camera.h"
 #include "gui/gui.h"
 #include "input/state.h"
@@ -60,6 +61,9 @@ private:
     tgui::Gui* _gui;
     int _window_h;
     int _window_v;
+    // Background
+    double _bg_density;
+    game::background _bg;
 
     // Game speed settings
     int _frame_rate;
@@ -70,12 +74,6 @@ private:
     // Game systems
     MapCamera _map_camera;
     MoveSystem _move_system;
-
-    // Background ambient stars
-    std::array<std::vector<vec2>, 4> _ambient_stars;
-    std::array<uint8_t, 4> _ambient_star_intensity;
-    void generate_ambient_stars();
-    void render_ambient_stars();
 
     // Event/Input handling
     input::state _input_state;
