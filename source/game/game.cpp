@@ -10,7 +10,7 @@
 #include "utils/random.h"
 
 Game::Game():
-    _main_window(nullptr), _renderer(nullptr), _gui(nullptr),
+    _main_window(nullptr), _renderer(nullptr),
     _window_h(0), _window_v(0), _bg_density(0),
     _frame_rate(0), _frame_time(0),
     _simulation_speed(0), _steps_per_frame(0) { }
@@ -18,7 +18,7 @@ Game::Game():
 Game::~Game() {
     assert(_main_window == nullptr);
     assert(_renderer == nullptr);
-    assert(_gui == nullptr);
+    assert(_gui.getWindow() == nullptr && _gui.getRenderer() == nullptr);
 }
 
 bool Game::initialize() {
@@ -61,7 +61,7 @@ int Game::run() {
     _renderer = SDL_CreateRenderer(_main_window, nullptr);
 
     // Create GUI
-    _gui = new tgui::Gui(_main_window, _renderer); {
+    _gui.setWindow(_main_window, _renderer); {
         // Set theme
         // TODO
 
@@ -118,8 +118,8 @@ int Game::run() {
         main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
         if (!_metaflags[Metaflag::FULLSCREEN]) {
             main_window->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
-            _gui->add(main_window, gui::widget::MAIN_WINDOW);
-        } else _gui->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
+            _gui.add(main_window, gui::widget::MAIN_WINDOW);
+        } else _gui.add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
     }
 
     // Begin game loop
@@ -130,7 +130,7 @@ int Game::run() {
 
         // Handle events
         SDL_Event event;
-        while (SDL_PollEvent(&event)) { _gui->handleEvent(event); capture_state(event); }
+        while (SDL_PollEvent(&event)) { _gui.handleEvent(event); capture_state(event); }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         process_state();
 
@@ -146,7 +146,7 @@ int Game::run() {
         }
 
         // Finish rendering
-        _gui->draw();
+        _gui.draw();
         SDL_RenderPresent(_renderer);
 
         // Stabilize framerate
@@ -155,7 +155,7 @@ int Game::run() {
     }
 
     // Exit game
-    delete _gui; _gui = nullptr;
+    _gui.setWindow(nullptr, nullptr);
     SDL_DestroyRenderer(_renderer); _renderer = nullptr;
     SDL_DestroyWindow(_main_window); _main_window = nullptr;
     return 0;

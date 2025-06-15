@@ -58,7 +58,7 @@ private:
     // Game window
     SDL_Window* _main_window;
     SDL_Renderer* _renderer;
-    tgui::Gui* _gui;
+    tgui::Gui _gui;
     int _window_h;
     int _window_v;
     // Background
