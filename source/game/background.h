@@ -25,8 +25,8 @@ namespace game {
     /// generated, and a higher value will result in more.</param>
     /// <param name="color">The color of the background in RGBA.</param>
     /// <returns>The background.</returns>
-    background generate_background(int width, int height, double density = BG_DEFAULT_DENSITY,
-                                   const std::array<uint8_t, 4>& color = BG_DEFAULT_COLOR);
+    background generate_background(int width, int height, double density,
+                                   const std::array<uint8_t, 4>& color);
 
     /// <summary>
     /// Renders the background.

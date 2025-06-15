@@ -37,9 +37,9 @@ bool Game::initialize() {
     set_simulation_speed(6 * 24);
 
     // Generate background
-    _bg_density = game::BG_DEFAULT_DENSITY;
+    _bg_density = 0;
     std::array<uint8_t, 4> bg_color = game::BG_DEFAULT_COLOR;
-    _bg = game::generate_background(_window_h, _window_v);
+    _bg = game::generate_background(_window_h, _window_v, _bg_density, bg_color);
 
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
