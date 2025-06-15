@@ -15,10 +15,10 @@ namespace gui {
     // GUI widget titles
     namespace widget {
 
-        constexpr std::string MAIN_WINDOW = "MainWindow";
-        constexpr std::string MAIN_WINDOW_PANEL = "MainWindowPanel";
-        constexpr std::string TOPBAR = "Topbar";
-        constexpr std::string MAIN_PANEL = "MainPanel";
+        constexpr const char* MAIN_WINDOW = "MainWindow";
+        constexpr const char* MAIN_WINDOW_PANEL = "MainWindowPanel";
+        constexpr const char* TOPBAR = "Topbar";
+        constexpr const char* MAIN_PANEL = "MainPanel";
 
     }
 }
