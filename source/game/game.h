@@ -86,6 +86,9 @@ private:
     /// <returns>true if the cursor is on a GUI widget, else false.</returns>
     bool cursor_on_gui() const;
 
+    // Rendering functions
+    void render_background();
+
     // GUI callback functions
     void on_window_quit();
     void on_window_minimize();
