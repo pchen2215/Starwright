@@ -2,9 +2,13 @@
 #define __ID_H
 
 using ID = uint32_t;
-constexpr ID null_id = -1;
-
 using gameID = ID;
 using moveID = ID;
+
+namespace id {
+
+    constexpr ID null = -1;
+
+}
 
 #endif

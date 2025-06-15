@@ -66,7 +66,7 @@ private:
 
     // Internal structs
     struct item_node {
-        gameID id = null_id;
+        gameID id = id::null;
         index_t node = null;
         index_t prev = null;
         index_t next = null;
