@@ -11,7 +11,7 @@
 class BoundingBox {
     #define CHECK_REP assert(_tl.x <= _br.x && _tl.y >= _br.y)
 public:
-    enum corner: uint8_t { TL = 0, TR, BR, BL };
+    enum corner: uint8 { TL = 0, TR, BR, BL };
     BoundingBox() = default;
 
     /// <summary>

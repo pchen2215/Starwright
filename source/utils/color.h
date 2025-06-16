@@ -4,10 +4,10 @@
 namespace color {
 
     struct rgba {
-        uint8_t r = 0;
-        uint8_t g = 0;
-        uint8_t b = 0;
-        uint8_t a = 0;
+        uint8 r = 0;
+        uint8 g = 0;
+        uint8 b = 0;
+        uint8 a = 0;
 
         // Comparison operators
         inline bool operator==(const rgba& other) const = default;

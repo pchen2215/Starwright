@@ -7,11 +7,11 @@
 
 namespace input {
 
-    enum scrolld: uint8_t { NONE = 0, UP, DOWN };
+    enum scrolld: uint8 { NONE = 0, UP, DOWN };
 
     class Cursor {
     public:
-        enum button: uint8_t { NONE = 0, LEFT, RIGHT };
+        enum button: uint8 { NONE = 0, LEFT, RIGHT };
         Cursor();
 
         /// <summary>

@@ -1,5 +1,7 @@
+#ifndef __INT_TYPES_H
 #define __INT_TYPES_H
-#define __INT_TYPES_H
+
+#include <cstdint>
 
 using int8 = int8_t;
 using uint8 = uint8_t;

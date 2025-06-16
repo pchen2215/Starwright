@@ -1,7 +1,7 @@
 #include "render.h"
 
-void render::set_color(SDL_Renderer* r, uint8_t red, uint8_t green,
-                       uint8_t blue, uint8_t alpha) {
+void render::set_color(SDL_Renderer* r, uint8 red, uint8 green,
+                       uint8 blue, uint8 alpha) {
     SDL_SetRenderDrawColor(r, red, green, blue, alpha);
 }
 

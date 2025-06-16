@@ -45,7 +45,7 @@ bool Game::initialize() {
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (int i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+    for (size_t i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
     // TEMP
 
     // Wrap up
@@ -237,7 +237,7 @@ void Game::render_background() {
     SDL_RenderClear(_renderer);
 
     // Render background stars
-    uint8_t intensity = 30;
+    uint8 intensity = 30;
     for (int i = 0; i < game::BG_LAYERS; i++, intensity += 25) {
         for (int j = 0; j < _bg.stars[i].size(); j++) {
             color::rgba c = { intensity, intensity, intensity, 255 };
@@ -248,6 +248,7 @@ void Game::render_background() {
 
 void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
 void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }
+
 void Game::on_window_maximize() {
     // Maximize or restore window
     if (_metaflags[Metaflag::MAXIMIZED]) {

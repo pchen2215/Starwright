@@ -14,8 +14,8 @@ namespace render {
     /// <param name="green">The green-value of the color.</param>
     /// <param name="blue">The blue-value of the color.</param>
     /// <param name="alpha">The alpha-value of the color.</param>
-    void set_color(SDL_Renderer* r, uint8_t red, uint8_t green,
-                   uint8_t blue, uint8_t alpha);
+    void set_color(SDL_Renderer* r, uint8 red, uint8 green,
+                   uint8 blue, uint8 alpha);
 
     /// <summary>
     /// Sets the color for a renderer.
