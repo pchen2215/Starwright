@@ -1,5 +1,6 @@
 #include "game.h"
 #include "render/render.h"
+#include <optional>
 #include <thread>
 
 // TEMP INCLUDES
@@ -10,16 +11,9 @@
 #include "utils/random.h"
 
 Game::Game():
-    _main_window(nullptr), _renderer(nullptr),
     _window_h(0), _window_v(0), _bg_density(0),
     _frame_rate(0), _frame_time(0),
     _simulation_speed(0), _steps_per_frame(0) { }
-
-Game::~Game() {
-    assert(_main_window == nullptr);
-    assert(_renderer == nullptr);
-    assert(_gui.getWindow() == nullptr && _gui.getRenderer() == nullptr);
-}
 
 bool Game::initialize() {
     // Set default metaflags
@@ -55,13 +49,10 @@ bool Game::initialize() {
 
 int Game::run() {
     assert(_metaflags[Metaflag::INITIALIZED]);
-    // Create game window
-    _main_window = SDL_CreateWindow("Guidestar: The New Odyssey", _window_h, _window_v,
-                                    SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE);
-    _renderer = SDL_CreateRenderer(_main_window, nullptr);
-
-    // Create GUI
-    _gui.setWindow(_main_window, _renderer); {
+    // Create game window and GUI
+    _main_window.create(sf::VideoMode({ (uint32)_window_h, (uint32)_window_v }),
+                        "Guidestar: The New Odyssey", sf::Style::None);
+    _gui.setWindow(_main_window); {
         // Set theme
         // TODO
 
@@ -129,8 +120,10 @@ int Game::run() {
         auto remainder = std::chrono::nanoseconds(_frame_time);
 
         // Handle events
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) { _gui.handleEvent(event); capture_state(event); }
+        while (std::optional e = _main_window.pollEvent()) {
+            _gui.handleEvent(*e);
+            capture_state(*e);
+        }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         process_state();
 
@@ -138,16 +131,18 @@ int Game::run() {
         render_background();
 
         // Draw stars
-        SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
-        for (gameID id: _move_system.query(_map_camera.bounding_box())) {
+        std::vector<gameID> ids = _move_system.query(_map_camera.bounding_box());
+        for (gameID id: ids) {
             const component::move& move = _move_system.get_component(id);
             vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            render::draw_circle(_renderer, screen_pos, 1.25, color::WHITE);
+            if (ids.size() > 25000) {
+                render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
+            } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
         }
 
         // Finish rendering
         _gui.draw();
-        SDL_RenderPresent(_renderer);
+        _main_window.display();
 
         // Stabilize framerate
         remainder -= (std::chrono::steady_clock::now() - frame_begin);
@@ -155,9 +150,7 @@ int Game::run() {
     }
 
     // Exit game
-    _gui.setWindow(nullptr, nullptr);
-    SDL_DestroyRenderer(_renderer); _renderer = nullptr;
-    SDL_DestroyWindow(_main_window); _main_window = nullptr;
+    _main_window.close();
     return 0;
 }
 
@@ -173,26 +166,24 @@ void Game::set_simulation_speed(int simulation_speed) {
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
 
-void Game::capture_state(const SDL_Event& e) {
+void Game::capture_state(const sf::Event& e) {
     // Process certain events immediately
-    if (e.type == SDL_EVENT_QUIT) { _metaflags.set(Metaflag::RUNNING, false); return; }
+    if (e.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
 
     // Get input state changes
     _input_state.cursor.capture_state(e, _map_camera);
-    _input_state.keyboard.capture_state(e);
 }
 
 void Game::process_state() {
     const input::Cursor& cursor = _input_state.cursor;
-    const input::Keyboard& keyboard = _input_state.keyboard;
 
     // Process input state
     if (!cursor_on_gui()) {
         // Camera zoom
         if (cursor.scroll() != input::scrolld::NONE) {
             double scroll_multiplier = cursor.scroll() == input::scrolld::UP ? -1.0 : 1.0;
-            bool shift = SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_LSHIFT]
-                         || SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_RSHIFT];
+            bool shift = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::LShift)
+                         || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::RShift);
             scroll_multiplier *= shift ? 2.0 : 1.0;
             _map_camera.zoom_preserve_point(0.1 * scroll_multiplier, cursor.position());
         }
@@ -201,19 +192,24 @@ void Game::process_state() {
         if (!cursor.pressed()) {
             constexpr int PIXEL_PAN = 5;
             vec2 camera_pan = { 0, 0 };
-            if (keyboard.pressed(SDLK_W) || keyboard.pressed(SDLK_UP)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::W)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Up)) {
                 camera_pan += { 0, PIXEL_PAN };
             }
-            if (keyboard.pressed(SDLK_A) || keyboard.pressed(SDLK_LEFT)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::A)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Left)) {
                 camera_pan += { -PIXEL_PAN, 0 };
             }
-            if (keyboard.pressed(SDLK_S) || keyboard.pressed(SDLK_DOWN)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::S)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Down)) {
                 camera_pan += { 0, -PIXEL_PAN };
             }
-            if (keyboard.pressed(SDLK_D) || keyboard.pressed(SDLK_RIGHT)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::D)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Right)) {
                 camera_pan += { PIXEL_PAN, 0 };
             }
-            if (keyboard.pressed(SDLK_RSHIFT) || keyboard.pressed(SDLK_LSHIFT)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::LShift)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::RShift)) {
                 camera_pan *= 2;
             }
             _map_camera.shift(camera_pan * _map_camera.zoom_level());
@@ -232,32 +228,21 @@ void Game::process_state() {
 bool Game::cursor_on_gui() const { return _input_state.cursor.position().y <= 40; }
 
 void Game::render_background() {
-    // Clear renderer
-    SDL_SetRenderDrawColor(_renderer, _bg.color.r, _bg.color.g, _bg.color.b, _bg.color.a);
-    SDL_RenderClear(_renderer);
-
-    // Render background stars
+    render::clear(_main_window, _bg.color);
     uint8 intensity = 30;
     for (int i = 0; i < game::BG_LAYERS; i++, intensity += 25) {
         for (int j = 0; j < _bg.stars[i].size(); j++) {
             color::rgba c = { intensity, intensity, intensity, 255 };
-            render::draw_circle(_renderer, _bg.stars[i][j], 1.25, c);
+            render::draw_rect(_main_window, _bg.stars[i][j], 1.25, 1.25, c);
         }
     }
 }
 
 void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
-void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }
 
-void Game::on_window_maximize() {
-    // Maximize or restore window
-    if (_metaflags[Metaflag::MAXIMIZED]) {
-        SDL_RestoreWindow(_main_window);
-    } else SDL_MaximizeWindow(_main_window);
-    SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
-    _metaflags.flip(Metaflag::MAXIMIZED);
-
-    // Update camera and background
-    _map_camera.set_screen_dimensions(_window_h, _window_v);
-    _bg = game::generate_background(_window_h, _window_v, _bg_density, _bg.color);
-}
+// TODO: re-implement window minimizing and maximizing callbacks
+// SFML does not support such features so it will have to be done manually
+// or possibly the game will not permit you to do it from inside of
+// the game. maybe it can be done thru TGUI.
+void Game::on_window_minimize() { }
+void Game::on_window_maximize() { }

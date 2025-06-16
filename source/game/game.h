@@ -13,7 +13,6 @@
 class Game {
 public:
     Game();
-    ~Game();
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -56,8 +55,7 @@ private:
     std::bitset<64> _metaflags;
 
     // Game window
-    SDL_Window* _main_window;
-    SDL_Renderer* _renderer;
+    sf::RenderWindow _main_window;
     tgui::Gui _gui;
     int _window_h;
     int _window_v;
@@ -77,7 +75,7 @@ private:
 
     // Event/Input handling
     input::state _input_state;
-    void capture_state(const SDL_Event& e);
+    void capture_state(const sf::Event& e);
     void process_state();
 
     /// <summary>

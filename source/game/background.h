@@ -3,7 +3,6 @@
 
 #include "utils/color.h"
 #include "utils/spatial/vec2.h"
-#include <SDL3/SDL.h>
 
 namespace game {
 

@@ -3,7 +3,7 @@
 
 #include "game/camera/map_camera.h"
 #include "utils/spatial/vec2.h"
-#include <SDL3/SDL.h>
+#include <SFML/Graphics.hpp>
 
 namespace input {
 
@@ -61,11 +61,11 @@ namespace input {
         void reset_scroll();
 
         /// <summary>
-        /// Captures the current cursor state from an SDL event.
+        /// Captures the current cursor state from an event.
         /// </summary>
-        /// <param name="e">The SDL event.</param>
+        /// <param name="e">The event.</param>
         /// <param name="e">The map camera at time of event.</param>
-        void capture_state(const SDL_Event& e, const MapCamera& c);
+        void capture_state(const sf::Event& e, const MapCamera& c);
 
     private:
         vec2 _position;

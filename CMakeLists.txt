@@ -26,18 +26,22 @@ set(SOURCE_DIR source)
 file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # =============================================================================
-add_subdirectory(${EXTERNAL_DIR}/SDL)
-add_subdirectory(${EXTERNAL_DIR}/SDL_ttf)
+# Add SFML
+FetchContent_Declare(SFML GIT_REPOSITORY https://github.com/SFML/SFML.git
+                          GIT_TAG 3.0.1
+						  GIT_SHALLOW ON
+						  EXCLUDE_FROM_ALL
+						  SYSTEM)
+FetchContent_MakeAvailable(SFML)
 
 # Add TGUI
-set(TGUI_BACKEND SDL_RENDERER)
+set(TGUI_BACKEND SFML_GRAPHICS)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
                           GIT_TAG v1.9.0)
 FetchContent_MakeAvailable(TGUI)
 
 # =============================================================================
-set(LIBRARIES SDL3::SDL3
-              SDL3_ttf::SDL3_ttf
+set(LIBRARIES SFML::Graphics
               TGUI::TGUI)
 
 # =============================================================================

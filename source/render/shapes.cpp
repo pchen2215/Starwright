@@ -1,69 +1,65 @@
 #include "shapes.h"
-#include "render.h"
 
-constexpr int PX_PER_SEGMENT = 10;
-constexpr int MIN_SEGMENTS = 3;
-constexpr int MAX_SEGMENTS = 3000;
-
-void render::draw_line(SDL_Renderer* renderer, const vec2& pt1, const vec2& pt2,
-                       const color::rgba& color) {
-    set_color(renderer, color);
-    SDL_RenderLine(renderer, pt1.x, pt1.y, pt2.x, pt2.y);
+/// <summary>
+/// Makes a SFML rectangle for rendering.
+/// </summary>
+/// <param name="pt">The position of the rectangle.</param>
+/// <param name="w">The width of the rectangle.</param>
+/// <param name="h">The height of the rectangle.</param>
+/// <param name="fill">The fill color of the rectangle.</param>
+/// <returns>The rectangle object.</returns>
+static sf::RectangleShape make_rect(const vec2& pt, float w, float h, color::rgba fill) {
+    sf::RectangleShape rect({ w, h });
+    rect.setPosition({ (float)pt.x, (float)pt.y });
+    rect.setFillColor({ fill.r, fill.g, fill.b, fill.a });
+    return rect;
 }
 
-void render::draw_circle(SDL_Renderer* renderer, const vec2& c, double r,
-                         const color::rgba& fill) {
-    if (fill == color::TRANSPARENT) { return; }
-
-    // Decide number of triangles to draw
-    int tris = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
-    tris = std::clamp(tris, MIN_SEGMENTS, MAX_SEGMENTS);
-
-    // Calculate triangles
-    SDL_Vertex* pts = new SDL_Vertex[tris + 1];
-    int* indices = new int[3 * tris];
-    double angle_increment = 2 * std::numbers::pi / tris;
-    for (int i = 0; i < tris; i++) {
-        pts[i].position.x = c.x + r * cos(i * angle_increment);
-        pts[i].position.y = c.y + r * sin(i * angle_increment);
-        pts[i].color = { (float)fill.r, (float)fill.g, (float)fill.b, (float)fill.a };
-        // Set triangle
-        indices[i * 3] = tris;
-        indices[i * 3 + 1] = i;
-        indices[i * 3 + 2] = i + 1;
-    }
-
-    // Set final segment
-    indices[tris * 3 - 1] = 0;
-    pts[tris].position = { (float)c.x, (float)c.y };
-    pts[tris].color = { (float)fill.r, (float)fill.g, (float)fill.b, (float)fill.a };
-
-    // Draw circle
-    SDL_RenderGeometry(renderer, nullptr, pts, tris + 1, indices, 3 * tris);
-    delete[] pts;
-    delete[] indices;
-
+/// <summary>
+/// Makes a SFML circle for rendering.
+/// </summary>
+/// <param name="c">The center of the circle.</param>
+/// <param name="r">The radius of the circle.</param>
+/// <param name="fill">The fill color of the circle.</param>
+/// <returns>The circle object.</returns>
+static sf::CircleShape make_circle(const vec2& c, float r, color::rgba fill) {
+    sf::CircleShape circle(r);
+    circle.setPosition({ (float)c.x, (float)c.y });
+    circle.setFillColor({ fill.r, fill.g, fill.b, fill.a });
+    circle.setPointCount(std::clamp((int)r * 2, 4, 64));
+    return circle;
 }
 
-void render::draw_circle(SDL_Renderer* renderer, const vec2& c, double r,
-                         const color::rgba& fill, const color::rgba& outline) {
-    draw_circle(renderer, c, r, fill);
-    set_color(renderer, outline);
-    // Decide number of points to draw
-    int num_pts = ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
-    num_pts = std::clamp(num_pts, MIN_SEGMENTS, MAX_SEGMENTS);
+void render::draw_rect(sf::RenderWindow& window, const vec2& pt, float w, float h,
+                       color::rgba fill) {
+    window.draw(make_rect(pt, w, h, fill));
+}
 
-    // Find equidistant points along circle
-    SDL_FPoint* pts = new SDL_FPoint[num_pts + 1];
-    double angle_increment = 2 * std::numbers::pi / num_pts;
-    for (int i = 0; i < num_pts; i++) {
-        pts[i].x = c.x + r * cos(i * angle_increment);
-        pts[i].y = c.y + r * sin(i * angle_increment);
+void render::draw_rect(sf::RenderWindow& window, const vec2& pt, float w, float h,
+                       color::rgba fill, float stroke, color::rgba outline) {
+    if (stroke == 0 || outline.a == 0) {
+        draw_rect(window, pt, w, h, fill);
+    } else {
+        sf::RectangleShape rect = make_rect(pt, w, h, fill);
+        rect.setOutlineThickness(stroke);
+        rect.setOutlineColor({ outline.r, outline.g, outline.b, outline.a });
+        window.draw(rect);
     }
-    pts[num_pts] = { (float)(c.x + r), (float)c.y };
+}
 
-    // Draw circle
-    SDL_RenderLines(renderer, pts, num_pts + 1);
-    delete[] pts;
+void render::draw_circle(sf::RenderWindow& window, const vec2& c, float r,
+                         color::rgba fill) {
+    window.draw(make_circle(c, r, fill));
+}
 
+void render::draw_circle(sf::RenderWindow& window, const vec2& c, float r,
+                         color::rgba fill, float stroke, color::rgba outline) {
+    if (stroke == 0 || outline.a == 0) {
+        draw_circle(window, c, r, fill);
+    } else {
+        sf::CircleShape circle = make_circle(c, r, fill);
+        circle.setOutlineThickness(stroke);
+        circle.setOutlineColor({ outline.r, outline.g, outline.b, outline.a });
+        window.draw(circle);
+    }
 }

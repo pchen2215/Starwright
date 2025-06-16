@@ -1,10 +1,9 @@
 #include "render.h"
 
-void render::set_color(SDL_Renderer* r, uint8 red, uint8 green,
-                       uint8 blue, uint8 alpha) {
-    SDL_SetRenderDrawColor(r, red, green, blue, alpha);
+void render::clear(sf::RenderWindow& window, uint8 r, uint8 g, uint8 b, uint8 a) {
+    window.clear({ r, g, b, a });
 }
 
-void render::set_color(SDL_Renderer* r, color::rgba color) {
-    SDL_SetRenderDrawColor(r, color.r, color.b, color.g, color.a);
+void render::clear(sf::RenderWindow& window, color::rgba color) {
+    window.clear({ color.r, color.g, color.b, color.a });
 }
