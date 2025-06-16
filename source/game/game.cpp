@@ -1,5 +1,6 @@
 #include "game.h"
 #include "render/render.h"
+#include <chrono>
 #include <optional>
 #include <thread>
 
@@ -9,6 +10,9 @@
 #include "generate/galaxy.h"
 #include "utils/units.h"
 #include "utils/random.h"
+
+constexpr uint32 MIN_FPS = 10;
+constexpr uint32 MAX_FPS = 120;
 
 Game::Game():
     _window_h(0), _window_v(0), _bg_density(0),
@@ -22,8 +26,8 @@ bool Game::initialize() {
     _metaflags.set(Metaflag::PAUSED, true);
 
     // Set window size and camera default state
-    _window_h = 1900;
-    _window_v = 1000;
+    _window_h = 1920;
+    _window_v = 1080;
     _map_camera.set_screen_dimensions(_window_h, _window_v);
     _map_camera.set_zoom_level(DBL_MAX);
 
@@ -50,9 +54,13 @@ bool Game::initialize() {
 int Game::run() {
     assert(_metaflags[Metaflag::INITIALIZED]);
     // Create game window and GUI
-    _main_window.create(sf::VideoMode({ (uint32)_window_h, (uint32)_window_v }),
-                        "Guidestar: The New Odyssey", sf::Style::None);
-    _gui.setWindow(_main_window); {
+    {   sf::ContextSettings settings;
+        settings.antiAliasingLevel = 4;
+        _main_window.create(sf::VideoMode({ _window_h, _window_v }),
+                            "Guidestar: The New Odyssey", sf::Style::None,
+                            sf::State::Windowed, settings);
+
+        _gui.setWindow(_main_window);
         // Set theme
         // TODO
 
@@ -63,9 +71,7 @@ int Game::run() {
         main_window->setTitleTextSize(11);
         // Layout
         main_window->setSize("100%", "100%");
-        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Minimize
-                                     | tgui::ChildWindow::TitleButton::Maximize
-                                     | tgui::ChildWindow::TitleButton::Close);
+        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
         main_window->setResizable(false);
         main_window->setPositionLocked(true);
         // Display
@@ -73,9 +79,7 @@ int Game::run() {
         main_window_renderer->setBorders({ 1, 1, 1, 1 });
         main_window_renderer->setBorderBelowTitleBar(1);
         main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
-        // Button callbacks
-        main_window->onMinimize(&Game::on_window_minimize, this);
-        main_window->onMaximize(&Game::on_window_maximize, this);
+        // Close button callback
         main_window->onClose(&Game::on_window_quit, this);
 
         // Create main window panel
@@ -127,20 +131,9 @@ int Game::run() {
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         process_state();
 
-        // Begin rendering
+        // Rendering
         render_background();
-
-        // Draw stars
-        std::vector<gameID> ids = _move_system.query(_map_camera.bounding_box());
-        for (gameID id: ids) {
-            const component::move& move = _move_system.get_component(id);
-            vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            if (ids.size() > 25000) {
-                render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
-            } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
-        }
-
-        // Finish rendering
+        render_map();
         _gui.draw();
         _main_window.display();
 
@@ -154,14 +147,14 @@ int Game::run() {
     return 0;
 }
 
-void Game::set_frame_rate(int frame_rate) {
-    _frame_rate = frame_rate;
+void Game::set_frame_rate(uint32 frame_rate) {
+    _frame_rate = std::clamp(frame_rate, MIN_FPS, MAX_FPS);
     _frame_time = 1000000000 / _frame_rate;
     // Recalculate steps per frame
     set_simulation_speed(_simulation_speed);
 }
 
-void Game::set_simulation_speed(int simulation_speed) {
+void Game::set_simulation_speed(uint32 simulation_speed) {
     _simulation_speed = simulation_speed;
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
@@ -238,11 +231,15 @@ void Game::render_background() {
     }
 }
 
-void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
+void Game::render_map() {
+    std::vector<gameID> to_render = _move_system.query(_map_camera.bounding_box());
+    for (gameID id: to_render) {
+        const component::move& move = _move_system.get_component(id);
+        vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
+        if (to_render.size() > 25000) {
+            render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
+        } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
+    }
+}
 
-// TODO: re-implement window minimizing and maximizing callbacks
-// SFML does not support such features so it will have to be done manually
-// or possibly the game will not permit you to do it from inside of
-// the game. maybe it can be done thru TGUI.
-void Game::on_window_minimize() { }
-void Game::on_window_maximize() { }
+void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
