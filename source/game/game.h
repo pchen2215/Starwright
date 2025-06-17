@@ -4,7 +4,7 @@
 #include "background/background.h"
 #include "camera/map_camera.h"
 #include "gui/gui.h"
-#include "input/state.h"
+#include "input/input.h"
 
 #include "systems/move_system/move_system.h"
 #include <bitset>

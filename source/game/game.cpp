@@ -128,7 +128,7 @@ int Game::run() {
             capture_state(*e);
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
-        process_state();
+        if (_main_window.hasFocus()) { process_state(); }
 
         // Rendering
         render_background();
@@ -174,38 +174,12 @@ void Game::process_state() {
         // Camera zoom
         if (cursor.scroll() != input::scrolld::NONE) {
             double scroll_multiplier = cursor.scroll() == input::scrolld::UP ? -1.0 : 1.0;
-            bool shift = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::LShift)
-                         || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::RShift);
-            scroll_multiplier *= shift ? 2.0 : 1.0;
+            scroll_multiplier *= pressed(input::key::SHIFT) ? 2.0 : 1.0;
             _map_camera.zoom_preserve_point(0.1 * scroll_multiplier, cursor.position());
         }
 
         // Camera pan
-        if (!cursor.pressed()) {
-            constexpr int PIXEL_PAN = 5;
-            vec2 camera_pan = { 0, 0 };
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::W)
-                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Up)) {
-                camera_pan += { 0, PIXEL_PAN };
-            }
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::A)
-                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Left)) {
-                camera_pan += { -PIXEL_PAN, 0 };
-            }
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::S)
-                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Down)) {
-                camera_pan += { 0, -PIXEL_PAN };
-            }
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::D)
-                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Right)) {
-                camera_pan += { PIXEL_PAN, 0 };
-            }
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::LShift)
-                || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::RShift)) {
-                camera_pan *= 2;
-            }
-            _map_camera.shift(camera_pan * _map_camera.zoom_level());
-        } else if (cursor.last_button() == input::Cursor::button::LEFT) {
+        if (input::pressed(input::button::LEFT)) {
             vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
             vec2 offset = cursor.last_pressed().second - current_position;
             _map_camera.shift(offset);
