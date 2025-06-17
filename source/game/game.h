@@ -73,8 +73,8 @@ private:
 
     // Event/Input handling
     Input _input;
-    void capture_state(const sf::Event& e);
-    void process_state();
+    void handle_event(const sf::Event& e);
+    void process_input();
 
     /// <summary>
     /// Checks if the cursor is on a GUI widget.

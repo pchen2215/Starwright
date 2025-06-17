@@ -126,10 +126,10 @@ int Game::run() {
         // Handle events
         while (std::optional e = _main_window.pollEvent()) {
             _gui.handleEvent(*e);
-            capture_state(*e);
+            handle_event(*e);
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
-        if (_main_window.hasFocus()) { process_state(); }
+        if (_main_window.hasFocus()) { process_input(); }
 
         // Rendering
         render_background();
@@ -159,15 +159,21 @@ void Game::set_simulation_speed(uint32 simulation_speed) {
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
 
-void Game::capture_state(const sf::Event& e) {
-    // Process certain events immediately
-    if (e.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
+void Game::handle_event(const sf::Event& event) {
+    // Capture input state
+    _input.capture_state(event);
 
-    // Get input state changes
-    _input.capture_state(e);
+    // Process certain events immediately
+    if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
+    if (!cursor_on_gui()) {
+        if (const auto* e = event.getIf<sf::Event::KeyPressed>()) switch (e->scancode) {
+            case sf::Keyboard::Scancode::Space: _metaflags.flip(Metaflag::PAUSED); return;
+            default: return;
+        }
+    }
 }
 
-void Game::process_state() {
+void Game::process_input() {
     // Process input state
     if (!cursor_on_gui()) {
         // Camera zoom
