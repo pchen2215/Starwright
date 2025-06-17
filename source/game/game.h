@@ -72,7 +72,7 @@ private:
     MoveSystem _move_system;
 
     // Event/Input handling
-    input::state _input_state;
+    Input _input;
     void capture_state(const sf::Event& e);
     void process_state();
 

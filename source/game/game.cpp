@@ -17,7 +17,8 @@ constexpr uint32 MAX_FPS = 120;
 Game::Game():
     _window_h(0), _window_v(0), _bg_density(0),
     _frame_rate(0), _frame_time(0),
-    _simulation_speed(0), _steps_per_frame(0) { }
+    _simulation_speed(0), _steps_per_frame(0),
+    _input(_map_camera) { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -163,35 +164,34 @@ void Game::capture_state(const sf::Event& e) {
     if (e.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
 
     // Get input state changes
-    _input_state.cursor.capture_state(e, _map_camera);
+    _input.capture_state(e);
 }
 
 void Game::process_state() {
-    const input::Cursor& cursor = _input_state.cursor;
-
     // Process input state
     if (!cursor_on_gui()) {
         // Camera zoom
-        if (cursor.scroll() != input::scrolld::NONE) {
-            double scroll_multiplier = cursor.scroll() == input::scrolld::UP ? -1.0 : 1.0;
-            scroll_multiplier *= pressed(input::key::SHIFT) ? 2.0 : 1.0;
-            _map_camera.zoom_preserve_point(0.1 * scroll_multiplier, cursor.position());
+        double scroll = _input.delta_scroll();
+        if (scroll != 0.0) {
+            scroll /= scroll > 0.0 ? scroll : -scroll;
+            scroll *= _input.pressed(Input::key::SHIFT) ? 2.0 : 1.0;
+            _map_camera.zoom_preserve_point(0.1 * -scroll, _input.mouse_position());
         }
 
         // Camera pan
-        if (input::pressed(input::button::LEFT)) {
-            vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
-            vec2 offset = cursor.last_pressed().second - current_position;
+        if (_input.pressed(Input::button::LEFT)) {
+            vec2 cursor_pos = _map_camera.screen_to_galaxy(_input.mouse_position());
+            vec2 offset = _input.mouse_last_pressed().second - cursor_pos;
             _map_camera.shift(offset);
         }
     }
 
-    // State updates for next frame
-    _input_state.cursor.reset_scroll();
+    // Clear input state for next frame
+    _input.reset_delta_scroll();
 }
 
 // TODO: obviously this needs to be reworked
-bool Game::cursor_on_gui() const { return _input_state.cursor.position().y <= 40; }
+bool Game::cursor_on_gui() const { return _input.mouse_position().y <= 40; }
 
 void Game::render_background() {
     render::clear(_main_window, _bg.color);

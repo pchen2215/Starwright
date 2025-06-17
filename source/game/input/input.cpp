@@ -1,6 +1,28 @@
 #include "input.h"
 
-bool input::pressed(button b) {
+Input::Input(const MapCamera& camera): _camera(camera), _delta_scroll(0.0) { }
+
+void Input::capture_state(const sf::Event& event) {
+    if (const auto* e = event.getIf<sf::Event::MouseMoved>()) {
+        _position = { (double)e->position.x, (double)e->position.y };
+    } else if (event.is<sf::Event::MouseButtonPressed>()) {
+        _last_pressed.first = _position;
+        _last_pressed.second = _camera.screen_to_galaxy(_position);
+    } else if (event.is<sf::Event::MouseButtonReleased>()) {
+        _last_released.first = _position;
+        _last_released.second = _camera.screen_to_galaxy(_position);
+    } else if (const auto* e = event.getIf<sf::Event::MouseWheelScrolled>()) {
+        _delta_scroll += e->delta;
+    }
+}
+
+const vec2& Input::mouse_position() const { return _position; }
+const std::pair<vec2, vec2>& Input::mouse_last_pressed() const { return _last_pressed; }
+const std::pair<vec2, vec2>& Input::mouse_last_released() const { return _last_released; }
+double Input::delta_scroll() const { return _delta_scroll; }
+void Input::reset_delta_scroll() { _delta_scroll = 0.0; }
+
+bool Input::pressed(button b) const {
     using namespace sf::Mouse;
     switch (b) {
         case button::NONE: return !pressed(button::RIGHT) && !pressed(button::LEFT);
@@ -10,7 +32,7 @@ bool input::pressed(button b) {
     }
 }
 
-bool input::pressed(key k) {
+bool Input::pressed(key k) const {
     using namespace sf::Keyboard;
     switch (k) {
         case key::ESC: return isKeyPressed(Scancode::Escape);
