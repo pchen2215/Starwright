@@ -1,7 +1,7 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-#include "background.h"
+#include "background/background.h"
 #include "camera/map_camera.h"
 #include "gui/gui.h"
 #include "input/state.h"

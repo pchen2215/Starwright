@@ -59,7 +59,6 @@ int Game::run() {
         _main_window.create(sf::VideoMode({ _window_h, _window_v }),
                             "Guidestar: The New Odyssey", sf::Style::None,
                             sf::State::Windowed, settings);
-
         _gui.setWindow(_main_window);
         // Set theme
         // TODO
