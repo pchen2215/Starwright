@@ -26,7 +26,7 @@ static sf::CircleShape make_circle(const vec2& c, float r, color::rgba fill) {
     sf::CircleShape circle(r);
     circle.setPosition({ (float)c.x, (float)c.y });
     circle.setFillColor({ fill.r, fill.g, fill.b, fill.a });
-    circle.setPointCount(std::clamp((int)r * 2, 4, 64));
+    circle.setPointCount(std::clamp((int)r * 2, 8, 64));
     return circle;
 }
 
