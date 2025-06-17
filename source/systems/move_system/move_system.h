@@ -10,7 +10,7 @@
 #include "utils/units.h"
 
 class MoveSystem {
-    using index_t = uint32_t;
+    using index_t = uint32;
     static inline const index_t null = -1;
     static inline const index_t FREE_MOVING = -2;
     static inline const index_t NODE = -3;

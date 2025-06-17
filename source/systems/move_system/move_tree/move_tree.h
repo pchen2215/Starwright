@@ -13,7 +13,7 @@ class MoveSystem;
 /// of entities by position.
 /// </summary>
 class MoveTree {
-    using index_t = uint16;
+    using index_t = uint32;
     inline static const index_t null = -1;
 public:
     MoveTree() = delete;
