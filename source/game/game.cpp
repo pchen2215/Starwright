@@ -182,25 +182,6 @@ void Game::process_state() {
         if (_input.pressed(Input::button::LEFT)) {
             vec2 cursor_pos = _map_camera.screen_to_galaxy(_input.mouse_position());
             vec2 offset = _input.mouse_last_pressed().second - cursor_pos;
-            if (keyboard.pressed(SDLK_W) || keyboard.pressed(SDLK_UP)) {
-                camera_pan += { 0, PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_A) || keyboard.pressed(SDLK_LEFT)) {
-                camera_pan += { -PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_S) || keyboard.pressed(SDLK_DOWN)) {
-                camera_pan += { 0, -PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_D) || keyboard.pressed(SDLK_RIGHT)) {
-                camera_pan += { PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_RSHIFT) || keyboard.pressed(SDLK_LSHIFT)) {
-                camera_pan *= 2;
-            }
-            _map_camera.shift(camera_pan * _map_camera.zoom_level());
-        } else if (cursor.last_button() == input::Cursor::button::LEFT) {
-            vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
-            vec2 offset = cursor.last_pressed().second - current_position;
             _map_camera.shift(offset);
         }
     }
