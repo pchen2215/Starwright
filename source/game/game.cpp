@@ -1,5 +1,7 @@
 #include "game.h"
 #include "render/render.h"
+#include <chrono>
+#include <optional>
 #include <thread>
 
 // TEMP INCLUDES
@@ -9,17 +11,14 @@
 #include "utils/units.h"
 #include "utils/random.h"
 
+constexpr uint32 MIN_FPS = 10;
+constexpr uint32 MAX_FPS = 120;
+
 Game::Game():
-    _main_window(nullptr), _renderer(nullptr),
     _window_h(0), _window_v(0), _bg_density(0),
     _frame_rate(0), _frame_time(0),
-    _simulation_speed(0), _steps_per_frame(0) { }
-
-Game::~Game() {
-    assert(_main_window == nullptr);
-    assert(_renderer == nullptr);
-    assert(_gui.getWindow() == nullptr && _gui.getRenderer() == nullptr);
-}
+    _simulation_speed(0), _steps_per_frame(0),
+    _input(_map_camera) { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -28,8 +27,8 @@ bool Game::initialize() {
     _metaflags.set(Metaflag::PAUSED, true);
 
     // Set window size and camera default state
-    _window_h = 1900;
-    _window_v = 1000;
+    _window_h = 1920;
+    _window_v = 1080;
     _map_camera.set_screen_dimensions(_window_h, _window_v);
     _map_camera.set_zoom_level(DBL_MAX);
 
@@ -55,13 +54,13 @@ bool Game::initialize() {
 
 int Game::run() {
     assert(_metaflags[Metaflag::INITIALIZED]);
-    // Create game window
-    _main_window = SDL_CreateWindow("Guidestar: The New Odyssey", _window_h, _window_v,
-                                    SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE);
-    _renderer = SDL_CreateRenderer(_main_window, nullptr);
-
-    // Create GUI
-    _gui.setWindow(_main_window, _renderer); {
+    // Create game window and GUI
+    {   sf::ContextSettings settings;
+        settings.antiAliasingLevel = 4;
+        _main_window.create(sf::VideoMode({ _window_h, _window_v }),
+                            "Guidestar: The New Odyssey", sf::Style::None,
+                            sf::State::Windowed, settings);
+        _gui.setWindow(_main_window);
         // Set theme
         // TODO
 
@@ -72,9 +71,7 @@ int Game::run() {
         main_window->setTitleTextSize(11);
         // Layout
         main_window->setSize("100%", "100%");
-        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Minimize
-                                     | tgui::ChildWindow::TitleButton::Maximize
-                                     | tgui::ChildWindow::TitleButton::Close);
+        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
         main_window->setResizable(false);
         main_window->setPositionLocked(true);
         // Display
@@ -82,9 +79,7 @@ int Game::run() {
         main_window_renderer->setBorders({ 1, 1, 1, 1 });
         main_window_renderer->setBorderBelowTitleBar(1);
         main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
-        // Button callbacks
-        main_window->onMinimize(&Game::on_window_minimize, this);
-        main_window->onMaximize(&Game::on_window_maximize, this);
+        // Close button callback
         main_window->onClose(&Game::on_window_quit, this);
 
         // Create main window panel
@@ -129,25 +124,18 @@ int Game::run() {
         auto remainder = std::chrono::nanoseconds(_frame_time);
 
         // Handle events
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) { _gui.handleEvent(event); capture_state(event); }
-        if (!_metaflags[Metaflag::RUNNING]) { break; }
-        process_state();
-
-        // Begin rendering
-        render_background();
-
-        // Draw stars
-        SDL_SetRenderDrawColor(_renderer, 255, 255, 255, 255);
-        for (gameID id: _move_system.query(_map_camera.bounding_box())) {
-            const component::move& move = _move_system.get_component(id);
-            vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-            render::draw_circle(_renderer, screen_pos, 1.25, color::WHITE);
+        while (std::optional e = _main_window.pollEvent()) {
+            _gui.handleEvent(*e);
+            capture_state(*e);
         }
+        if (!_metaflags[Metaflag::RUNNING]) { break; }
+        if (_main_window.hasFocus()) { process_state(); }
 
-        // Finish rendering
+        // Rendering
+        render_background();
+        render_map();
         _gui.draw();
-        SDL_RenderPresent(_renderer);
+        _main_window.display();
 
         // Stabilize framerate
         remainder -= (std::chrono::steady_clock::now() - frame_begin);
@@ -155,109 +143,76 @@ int Game::run() {
     }
 
     // Exit game
-    _gui.setWindow(nullptr, nullptr);
-    SDL_DestroyRenderer(_renderer); _renderer = nullptr;
-    SDL_DestroyWindow(_main_window); _main_window = nullptr;
+    _main_window.close();
     return 0;
 }
 
-void Game::set_frame_rate(int frame_rate) {
-    _frame_rate = frame_rate;
+void Game::set_frame_rate(uint32 frame_rate) {
+    _frame_rate = std::clamp(frame_rate, MIN_FPS, MAX_FPS);
     _frame_time = 1000000000 / _frame_rate;
     // Recalculate steps per frame
     set_simulation_speed(_simulation_speed);
 }
 
-void Game::set_simulation_speed(int simulation_speed) {
+void Game::set_simulation_speed(uint32 simulation_speed) {
     _simulation_speed = simulation_speed;
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
 
-void Game::capture_state(const SDL_Event& e) {
+void Game::capture_state(const sf::Event& e) {
     // Process certain events immediately
-    if (e.type == SDL_EVENT_QUIT) { _metaflags.set(Metaflag::RUNNING, false); return; }
+    if (e.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
 
     // Get input state changes
-    _input_state.cursor.capture_state(e, _map_camera);
-    _input_state.keyboard.capture_state(e);
+    _input.capture_state(e);
 }
 
 void Game::process_state() {
-    const input::Cursor& cursor = _input_state.cursor;
-    const input::Keyboard& keyboard = _input_state.keyboard;
-
     // Process input state
     if (!cursor_on_gui()) {
         // Camera zoom
-        if (cursor.scroll() != input::scrolld::NONE) {
-            double scroll_multiplier = cursor.scroll() == input::scrolld::UP ? -1.0 : 1.0;
-            bool shift = SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_LSHIFT]
-                         || SDL_GetKeyboardState(nullptr)[SDL_Scancode::SDL_SCANCODE_RSHIFT];
-            scroll_multiplier *= shift ? 2.0 : 1.0;
-            _map_camera.zoom_preserve_point(0.1 * scroll_multiplier, cursor.position());
+        double scroll = _input.delta_scroll();
+        if (scroll != 0.0) {
+            scroll /= scroll > 0.0 ? scroll : -scroll;
+            scroll *= _input.pressed(Input::key::SHIFT) ? 2.0 : 1.0;
+            _map_camera.zoom_preserve_point(0.1 * -scroll, _input.mouse_position());
         }
 
         // Camera pan
-        if (!cursor.pressed()) {
-            constexpr int PIXEL_PAN = 5;
-            vec2 camera_pan = { 0, 0 };
-            if (keyboard.pressed(SDLK_W) || keyboard.pressed(SDLK_UP)) {
-                camera_pan += { 0, PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_A) || keyboard.pressed(SDLK_LEFT)) {
-                camera_pan += { -PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_S) || keyboard.pressed(SDLK_DOWN)) {
-                camera_pan += { 0, -PIXEL_PAN };
-            }
-            if (keyboard.pressed(SDLK_D) || keyboard.pressed(SDLK_RIGHT)) {
-                camera_pan += { PIXEL_PAN, 0 };
-            }
-            if (keyboard.pressed(SDLK_RSHIFT) || keyboard.pressed(SDLK_LSHIFT)) {
-                camera_pan *= 2;
-            }
-            _map_camera.shift(camera_pan * _map_camera.zoom_level());
-        } else if (cursor.last_button() == input::Cursor::button::LEFT) {
-            vec2 current_position = _map_camera.screen_to_galaxy(cursor.position());
-            vec2 offset = cursor.last_pressed().second - current_position;
+        if (_input.pressed(Input::button::LEFT)) {
+            vec2 cursor_pos = _map_camera.screen_to_galaxy(_input.mouse_position());
+            vec2 offset = _input.mouse_last_pressed().second - cursor_pos;
             _map_camera.shift(offset);
         }
     }
 
-    // State updates for next frame
-    _input_state.cursor.reset_scroll();
+    // Clear input state for next frame
+    _input.reset_delta_scroll();
 }
 
 // TODO: obviously this needs to be reworked
-bool Game::cursor_on_gui() const { return _input_state.cursor.position().y <= 40; }
+bool Game::cursor_on_gui() const { return _input.mouse_position().y <= 40; }
 
 void Game::render_background() {
-    // Clear renderer
-    SDL_SetRenderDrawColor(_renderer, _bg.color.r, _bg.color.g, _bg.color.b, _bg.color.a);
-    SDL_RenderClear(_renderer);
-
-    // Render background stars
+    render::clear(_main_window, _bg.color);
     uint8 intensity = 30;
     for (int i = 0; i < game::BG_LAYERS; i++, intensity += 25) {
         for (int j = 0; j < _bg.stars[i].size(); j++) {
             color::rgba c = { intensity, intensity, intensity, 255 };
-            render::draw_circle(_renderer, _bg.stars[i][j], 1.25, c);
+            render::draw_rect(_main_window, _bg.stars[i][j], 1.25, 1.25, c);
         }
     }
 }
 
-void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
-void Game::on_window_minimize() { SDL_MinimizeWindow(_main_window); }
-
-void Game::on_window_maximize() {
-    // Maximize or restore window
-    if (_metaflags[Metaflag::MAXIMIZED]) {
-        SDL_RestoreWindow(_main_window);
-    } else SDL_MaximizeWindow(_main_window);
-    SDL_GetWindowSizeInPixels(_main_window, &_window_h, &_window_v);
-    _metaflags.flip(Metaflag::MAXIMIZED);
-
-    // Update camera and background
-    _map_camera.set_screen_dimensions(_window_h, _window_v);
-    _bg = game::generate_background(_window_h, _window_v, _bg_density, _bg.color);
+void Game::render_map() {
+    std::vector<gameID> to_render = _move_system.query(_map_camera.bounding_box());
+    for (gameID id: to_render) {
+        const component::move& move = _move_system.get_component(id);
+        vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
+        if (to_render.size() > 25000) {
+            render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
+        } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
+    }
 }
+
+void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }

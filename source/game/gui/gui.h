@@ -1,14 +1,10 @@
 #ifndef __GUI_H
 #define __GUI_H
 
-// SDL
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
-
-// TGUI
+#include <SFML/Graphics.hpp>
 #include <TGUI/TGUI.hpp>
 #include <TGUI/AllWidgets.hpp>
-#include <TGUI/Backend/SDL-renderer.hpp>
+#include <TGUI/Backend/SFML-Graphics.hpp>
 
 namespace gui {
 
