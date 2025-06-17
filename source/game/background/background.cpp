@@ -1,6 +1,5 @@
 #include "background.h"
 #include "utils/random.h"
-#include "render/shapes.h"
 
 game::background game::generate_background(int width, int height, double density,
                                            const color::rgba& color) {

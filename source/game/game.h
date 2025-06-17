@@ -1,19 +1,17 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-#include "background.h"
+#include "background/background.h"
 #include "camera/map_camera.h"
 #include "gui/gui.h"
-#include "input/state.h"
+#include "input/input.h"
 
 #include "systems/move_system/move_system.h"
 #include <bitset>
-#include <chrono>
 
 class Game {
 public:
     Game();
-    ~Game();
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -32,23 +30,22 @@ public:
     /// Setter for frame rate.
     /// </summary>
     /// <param name="frame_rate">The frame rate in frames/second.</param>
-    void set_frame_rate(int frame_rate);
+    void set_frame_rate(uint32 frame_rate);
 
     /// <summary>
     /// Setter for simulation speed.
     /// </summary>
     /// <param name="simulation_speed">The simulation speed in steps/second.</param>
-    void set_simulation_speed(int simulation_speed);
+    void set_simulation_speed(uint32 simulation_speed);
 
 private:
     // Metadata
-    enum Metaflag {
+    enum Metaflag: uint8 {
         _NULL = 0,
         // Backend flags
         INITIALIZED,
         RUNNING,
         // GUI flags
-        MAXIMIZED,
         FULLSCREEN,
         // Simulation flags
         PAUSED,
@@ -56,28 +53,27 @@ private:
     std::bitset<64> _metaflags;
 
     // Game window
-    SDL_Window* _main_window;
-    SDL_Renderer* _renderer;
+    sf::RenderWindow _main_window;
     tgui::Gui _gui;
-    int _window_h;
-    int _window_v;
+    uint16 _window_h;
+    uint16 _window_v;
     // Background
-    double _bg_density;
+    float _bg_density;
     game::background _bg;
 
     // Game speed settings
-    int _frame_rate;
-    int _frame_time;
-    int _simulation_speed;
-    int _steps_per_frame;
+    uint32 _frame_rate;
+    uint32 _frame_time;
+    uint32 _simulation_speed;
+    uint32 _steps_per_frame;
 
     // Game systems
     MapCamera _map_camera;
     MoveSystem _move_system;
 
     // Event/Input handling
-    input::state _input_state;
-    void capture_state(const SDL_Event& e);
+    Input _input;
+    void capture_state(const sf::Event& e);
     void process_state();
 
     /// <summary>
@@ -88,11 +84,10 @@ private:
 
     // Rendering functions
     void render_background();
+    void render_map();
 
     // GUI callback functions
     void on_window_quit();
-    void on_window_minimize();
-    void on_window_maximize();
 };
 
 #endif
