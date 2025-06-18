@@ -135,7 +135,7 @@ int Game::run() {
         // Handle events
         while (std::optional e = _main_window.pollEvent()) {
             _gui.handleEvent(*e);
-            capture_state(*e);
+            handle_event(*e);
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
@@ -168,16 +168,19 @@ void Game::set_simulation_speed(uint32 simulation_speed) {
     _steps_per_frame = _simulation_speed / _frame_rate;
 }
 
-void Game::capture_state(const sf::Event& e) {
-    // Process certain events immediately
-    if (e.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
+void Game::handle_event(const sf::Event& event) {
+    // Forward event to internal systems
+    _console.handle_event(event);
+    _input.handle_event(event);
 
-    // Get input state changes
-    _input.capture_state(e);
+    // Process special events
+    if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
+    if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
+        if (e->scancode == sf::Keyboard::Scancode::Grave) { _console.toggle(); }
+    }
 }
 
 void Game::process_state() {
-    // Process input state
     if (!cursor_on_gui()) {
         // Camera zoom
         double scroll = _input.delta_scroll();
@@ -190,8 +193,21 @@ void Game::process_state() {
         // Camera pan
         if (_input.pressed(Input::button::LEFT)) {
             vec2 cursor_pos = _map_camera.screen_to_galaxy(_input.mouse_position());
-            vec2 offset = _input.mouse_last_pressed().second - cursor_pos;
-            _map_camera.shift(offset);
+            vec2 delta = _input.mouse_last_pressed().second - cursor_pos;
+            _map_camera.shift(delta);
+        }
+    }
+
+    // Window movement
+    if (!_metaflags[Metaflag::FULLSCREEN]) {
+        if ((_input.mouse_position().y <= 25 || _metaflags[Metaflag::MOVING_WINDOW])) {
+            if (_input.pressed(Input::button::LEFT)) {
+                _metaflags.set(Metaflag::MOVING_WINDOW, true);
+                auto cursor = sf::Mouse::getPosition();
+                const vec2& last_pressed = _input.mouse_last_pressed().first;
+                sf::Vector2i offset(last_pressed.x, last_pressed.y);
+                _main_window.setPosition(cursor - offset);
+            } else _metaflags.set(Metaflag::MOVING_WINDOW, false);
         }
     }
 
