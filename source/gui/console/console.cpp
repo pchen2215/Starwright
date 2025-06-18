@@ -52,12 +52,16 @@ tgui::ChildWindow::Ptr gui::Console::create() {
     }
 
     // Return
+    _window->setVisible(false);
     return _window;
 }
 
 void gui::Console::toggle() {
-    _window->setVisible(!_window->isVisible());
-    _window->setFocused(true);
+    if (!_window->isVisible()) {
+        _window->setVisible(true);
+        _window->setFocused(true);
+        _input_field->setFocused(true);
+    } else on_close();
 }
 
 std::string gui::Console::get_command() {
@@ -72,11 +76,9 @@ std::string gui::Console::get_command() {
 void gui::Console::handle_event(const sf::Event& event) {
     if (!_window->isVisible()) { return; }
 
-    // Input field focusing
-    if (_window->isFocused()) { _input_field->setFocused(true); }
-
     // Input history scrolling
-    if (_input_field->isFocused()) {
+    if (_window->isFocused()) {
+        _input_field->setFocused(true);
         if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
             switch (e->scancode) {
                 case sf::Keyboard::Scancode::Up:
@@ -107,7 +109,11 @@ bool gui::Console::is_valid_command(const std::string& st) {
     std::vector<std::string> args;
 }
 
-void gui::Console::on_close() { _window->setVisible(false); }
+void gui::Console::on_close() {
+    _input_field->setText("");
+    _text_field->removeAllLines();
+    _window->setVisible(false);
+}
 
 void gui::Console::on_input() {
     if (_input_field->getText() != "") {
@@ -116,12 +122,6 @@ void gui::Console::on_input() {
         if (is_valid_command(_history.back())) { _queue.push(_history.back()); }
         _input_field->setText("");
         _text_field->addLine(_history.back());
-
-        // auto it = _history.cbegin();
-        // tgui::String text(*it);
-        // while (++it != _history.cend()) { text += "\n" + *it; }
-        // _text_field->setText(text);
-        // _text_field->setScrollbarValue(_text_field->getScrollbarMaxValue());
     }
     _history_it = _history.cend();
 }

@@ -65,6 +65,7 @@ int Game::run() {
         // Set theme
         tgui::Theme theme("resources/themes/dark.txt");
         theme.setDefault("resources/themes/dark.txt");
+        _gui.setFont(tgui::Font("resources/fonts/OutfitMedium.ttf"));
         _gui.setTextSize(gui::TEXT_SIZE);
 
         // Create main panel
