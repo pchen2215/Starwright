@@ -2,9 +2,9 @@
 
 Input::Input(const MapCamera& camera): _camera(camera), _delta_scroll(0.0) { }
 
-void Input::capture_state(const sf::Event& event) {
+void Input::handle_event(const sf::Event& event) {
     if (const auto* e = event.getIf<sf::Event::MouseMoved>()) {
-        _position = { (double)e->position.x, (double)e->position.y };
+        _position = vec2(e->position.x, e->position.y);
     } else if (event.is<sf::Event::MouseButtonPressed>()) {
         _last_pressed.first = _position;
         _last_pressed.second = _camera.screen_to_galaxy(_position);
