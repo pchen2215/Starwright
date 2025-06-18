@@ -108,7 +108,16 @@ int Game::run() {
         main_panel_renderer->setBorders({ 0, 0, 0, 0 });
         main_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
 
-        // Add widgets to GUI
+        // Create map viewport
+        auto map_viewport = tgui::Panel::create();
+        // Layout
+        map_viewport->setAutoLayout(tgui::AutoLayout::Fill);
+        // Display
+        auto map_viewport_renderer = map_viewport->getRenderer();
+        map_viewport_renderer->setBorders({ 0, 0, 0, 0 });
+        map_viewport_renderer->setBackgroundColor(tgui::Color::Transparent);
+
+        main_panel->add(map_viewport, gui::widget::MAP_VIEWPORT);
         main_window_panel->add(topbar, gui::widget::TOPBAR);
         main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
         if (!_metaflags[Metaflag::FULLSCREEN]) {

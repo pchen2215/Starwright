@@ -15,6 +15,7 @@ namespace gui {
         constexpr const char* MAIN_WINDOW_PANEL = "MainWindowPanel";
         constexpr const char* TOPBAR = "Topbar";
         constexpr const char* MAIN_PANEL = "MainPanel";
+        constexpr const char* MAP_VIEWPORT = "MapViewport";
 
     }
 }
