@@ -47,7 +47,6 @@ private:
         RUNNING,
         // GUI flags
         FULLSCREEN,
-        MOVING_WINDOW,
         // Simulation flags
         PAUSED,
     };
@@ -63,6 +62,9 @@ private:
 
     // GUI
     tgui::Gui _gui;
+    gui::hierarchy _gui_hierarchy;
+    gui::Console _console;
+
     // Game speed settings
     uint32 _frame_rate;
     uint32 _frame_time;

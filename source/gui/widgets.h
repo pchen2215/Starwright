@@ -7,11 +7,15 @@ namespace gui {
     namespace widget {
 
         // Main widget hierarchy
-        constexpr const char* MAIN_WINDOW = "MainWindow";
-        constexpr const char* MAIN_WINDOW_PANEL = "MainWindowPanel";
-        constexpr const char* TOPBAR = "Topbar";
         constexpr const char* MAIN_PANEL = "MainPanel";
         constexpr const char* MAIN_VIEWPORT = "MainViewport";
+
+        // Console widgets
+        namespace console {
+            constexpr const char* CONSOLE = "Console";
+            constexpr const char* TEXT_FIELD = "ConsoleTextField";
+            constexpr const char* INPUT_FIELD = "ConsoleInputField";
+        }
 
     }
 
