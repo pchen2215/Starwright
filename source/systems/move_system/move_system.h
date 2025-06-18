@@ -63,7 +63,6 @@ public:
     /// <param name="id">The move ID of the entity.</param>
     void remove(moveID id);
 
-
     void test_generate_node(const vec2& pos);
 
 private:

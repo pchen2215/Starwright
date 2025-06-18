@@ -23,7 +23,7 @@ const component::move& MoveSystem::get_component(moveID id) const {
 
 std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
     std::vector<ID> result = _tree.query(bbox);
-    // for (ID& id: result) { id = _id_map[id].game_id; }
+    for (ID& id: result) { id = _id_map[id].game_id; }
     return result;
 }
 

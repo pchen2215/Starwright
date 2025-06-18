@@ -1,7 +1,7 @@
 #include "orbit_node.h"
 #include "utils/gravity.h"
 
-OrbitNode::OrbitNode(): _id(id::null), _foci_end(0), _planets_end(0) { }
+OrbitNode::OrbitNode(): _id(id::null), _foci_end(0), _planets_end(0), _moons_end(0) { }
 
 void OrbitNode::process() {
     for (index_t i = 0; i < _foci_end; i++) {
@@ -58,7 +58,8 @@ void OrbitNode::allocate(int planets, int moons) { _data.resize(planets + moons)
 
 OrbitNode::index_t OrbitNode::set_focus(const vec2& pos, float mass) {
     assert(_foci_end != ORBIT_NODE_FOCI_LIMIT);
-    assert(mass != 0.0f);
+    assert(mass > 0.0f);
+
     // Set next unset focus
     _foci[_foci_end].position = pos;
     _foci[_foci_end].mass = mass;
@@ -67,8 +68,11 @@ OrbitNode::index_t OrbitNode::set_focus(const vec2& pos, float mass) {
 
 OrbitNode::index_t OrbitNode::set_planet(index_t focus, const component::move& move,
                                          float mass) {
+    for (index_t i = 0; i < _data.size(); i++) { assert(_data[i].children_begin == null); }
     assert(_planets_end != _data.size());
-    assert(mass != 0.0f);
+    assert(_moons_end == _planets_end);
+    assert(mass > 0.0f);
+
     // Set next unset planet
     _data[_planets_end].move = move;
     _data[_planets_end].mass = mass;
@@ -79,29 +83,26 @@ OrbitNode::index_t OrbitNode::set_planet(index_t focus, const component::move& m
         _foci[focus].children_end = _planets_end + 1;
     } else _foci[focus].children_end++;
     assert(_foci[focus].children_end - 1 == _planets_end);
+    _moons_end++;
     return _planets_end++;
 }
 
 OrbitNode::index_t OrbitNode::set_moon(index_t planet, const component::move& move) {
-    assert(_planets_end != null);
+    assert(_planets_end != 0);
+    assert(_planets_end != _data.size());
+    assert(_moons_end != _data.size());
     body_data& parent = _data[planet];
-    // Find next unset moon
-    index_t i = null;
-    for (index_t j = 0; j < _planets_end; j++) if (_data[j].children_end != null) {
-        i = _data[j].children_end;
-    }
-    if (i == null) { i = _planets_end; }
 
-    // Set moon
-    _data[i].move = move;
+    // Set next unset moon
+    _data[_moons_end].move = move;
+    _data[_moons_end].mass = 0.0f;
 
     // Update planet to include moon as child
     if (parent.children_begin == null) {
-        parent.children_begin = i;
-        parent.children_end = i + 1;
+        parent.children_begin = _moons_end;
+        parent.children_end = _moons_end + 1;
     } else parent.children_end++;
-    assert(_data[planet].children_end - 1 == i);
-    return i;
+    return _moons_end++;
 }
 
 const vec2& OrbitNode::get_delta_v(index_t i) const { return _data[i].delta_v; }

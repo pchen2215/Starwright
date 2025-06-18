@@ -105,11 +105,13 @@ public:
 private:
     component::move _component;
     moveID _id;
-    index_t _foci_end, _planets_end;
+    index_t _foci_end;
+    index_t _planets_end;
+    index_t _moons_end;
 
     struct foci_data {
         vec2 position;
-        float mass = 0.0f;
+        float mass = -1.0f;
         index_t children_begin = null;
         index_t children_end = null;
     };
@@ -118,7 +120,7 @@ private:
     struct body_data {
         component::move move;
         vec2 delta_v;
-        float mass = 0.0f;
+        float mass = -1.0f;
         index_t children_begin = null;
         index_t children_end = null;
     };
