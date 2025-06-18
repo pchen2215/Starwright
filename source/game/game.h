@@ -54,12 +54,16 @@ private:
 
     // Game window
     sf::RenderWindow _main_window;
-    tgui::Gui _gui;
     uint16 _window_h;
     uint16 _window_v;
     // Background
     float _bg_density;
     game::background _bg;
+
+    // GUI
+    tgui::Gui _gui;
+    gui::hierarchy _gui_hierarchy;
+    gui::Console _console;
 
     // Game speed settings
     uint32 _frame_rate;
@@ -73,7 +77,7 @@ private:
 
     // Event/Input handling
     Input _input;
-    void capture_state(const sf::Event& e);
+    void handle_event(const sf::Event& event);
     void process_state();
 
     /// <summary>

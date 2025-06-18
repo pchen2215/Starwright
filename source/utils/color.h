@@ -21,6 +21,9 @@ namespace color {
     constexpr rgba BLACK = { 0, 0, 0, 255 };
     constexpr rgba TRANSPARENT = { 0, 0, 0, 0 };
 
+    constexpr rgba TEXT_WHITE = { 215, 215, 215, 255 };
+    constexpr rgba BODY_GRAY = { 30, 30, 30, 255 };
+
 }
 
 #endif

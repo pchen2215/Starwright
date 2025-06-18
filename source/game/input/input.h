@@ -20,10 +20,10 @@ public:
     Input(const MapCamera& camera);
 
     /// <summary>
-    /// Captures changes to input state from an event.
+    /// Handles an event.
     /// </summary>
-    /// <param name="event">The event.</param>
-    void capture_state(const sf::Event& event);
+    /// <param name="event">The event to handle.</param>
+    void handle_event(const sf::Event& event);
 
     /// <summary>
     /// Retrieves the current cursor location.
