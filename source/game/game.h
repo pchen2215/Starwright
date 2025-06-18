@@ -47,6 +47,7 @@ private:
         RUNNING,
         // GUI flags
         FULLSCREEN,
+        MOVING_WINDOW,
         // Simulation flags
         PAUSED,
     };
@@ -54,13 +55,14 @@ private:
 
     // Game window
     sf::RenderWindow _main_window;
-    tgui::Gui _gui;
     uint16 _window_h;
     uint16 _window_v;
     // Background
     float _bg_density;
     game::background _bg;
 
+    // GUI
+    tgui::Gui _gui;
     // Game speed settings
     uint32 _frame_rate;
     uint32 _frame_time;
@@ -73,7 +75,7 @@ private:
 
     // Event/Input handling
     Input _input;
-    void capture_state(const sf::Event& e);
+    void handle_event(const sf::Event& event);
     void process_state();
 
     /// <summary>
