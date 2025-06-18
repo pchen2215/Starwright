@@ -95,7 +95,7 @@ int Game::run() {
             handle_event(*e);
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
-        if (_main_window.hasFocus()) { process_input(); }
+        if (_main_window.hasFocus()) { process_state(); }
 
         // Rendering
         render_background();
