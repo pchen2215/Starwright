@@ -30,14 +30,15 @@ file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 FetchContent_Declare(SFML GIT_REPOSITORY https://github.com/SFML/SFML.git
                           GIT_TAG 3.0.1
 						  GIT_SHALLOW ON
-						  EXCLUDE_FROM_ALL
-						  SYSTEM)
+						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(SFML)
 
 # Add TGUI
 set(TGUI_BACKEND SFML_GRAPHICS)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
-                          GIT_TAG v1.9.0)
+                          GIT_TAG v1.9.0
+						  GIT_SHALLOW ON
+						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
 
 # =============================================================================
