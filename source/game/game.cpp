@@ -27,8 +27,8 @@ bool Game::initialize() {
     _metaflags.set(Metaflag::PAUSED, true);
 
     // Set window size and camera default state
-    _window_h = 1920;
-    _window_v = 1080;
+    _window_h = 1900;
+    _window_v = 1000;
     _map_camera.set_screen_dimensions(_window_h, _window_v);
     _map_camera.set_zoom_level(DBL_MAX);
 
@@ -65,10 +65,10 @@ int Game::run() {
         // TODO
 
         // Create main window
-        auto main_window = tgui::ChildWindow::create("Guidestar: The New Odyssey");
+        auto main_window = tgui::ChildWindow::create(" Guidestar: The New Odyssey"); {
         // Text
-        main_window->setTextSize(11);
-        main_window->setTitleTextSize(11);
+            main_window->setTitleTextSize(gui::GAME_TITLE_TEXT_SIZE);
+            main_window->setTitleAlignment(tgui::HorizontalAlignment::Left);
         // Layout
         main_window->setSize("100%", "100%");
         main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
@@ -76,48 +76,55 @@ int Game::run() {
         main_window->setPositionLocked(true);
         // Display
         auto main_window_renderer = main_window->getRenderer();
+            main_window_renderer->setTitleBarHeight(gui::GAME_TITLE_BAR_HEIGHT);
         main_window_renderer->setBorders({ 1, 1, 1, 1 });
         main_window_renderer->setBorderBelowTitleBar(1);
         main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
-        // Close button callback
+            // Close button behavior
         main_window->onClose(&Game::on_window_quit, this);
+        }
 
         // Create main window panel
-        auto main_window_panel = tgui::Panel::create();
+        auto main_window_panel = tgui::Panel::create(); {
         // Display
         auto main_window_panel_renderer = main_window_panel->getRenderer();
         main_window_panel_renderer->setBorders({ 0, 0, 0, 0 });
         main_window_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
+        }
 
         // Create topbar (WIP)
-        auto topbar = tgui::Tabs::create(); // TODO: consider changing this to a panel since it should probably have different types of widgets in it
+        auto topbar = tgui::Tabs::create(); { // TODO: consider changing this to a panel since it should probably have different types of widgets in it
         // Layout
-        topbar->setSize("100%", 20);
+            topbar->setSize("100%", gui::WINDOW_TITLE_BAR_HEIGHT);
         topbar->setAutoLayout(tgui::AutoLayout::Top);
         // Display
         topbar->getRenderer()->setBorders({ 0, 0, 0, 1 });
         // Make tabs
         for (int i = 0; i < 15; i++) { topbar->add("Tab " + tgui::String(i), false); }
+        }
 
         // Create main panel
-        auto main_panel = tgui::Panel::create();
+        auto main_panel = tgui::Panel::create(); {
         // Layout
         main_panel->setAutoLayout(tgui::AutoLayout::Fill);
         // Display
         auto main_panel_renderer = main_panel->getRenderer();
         main_panel_renderer->setBorders({ 0, 0, 0, 0 });
         main_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
+        }
 
         // Create map viewport
-        auto map_viewport = tgui::Panel::create();
+        auto main_viewport = tgui::Panel::create(); {
         // Layout
-        map_viewport->setAutoLayout(tgui::AutoLayout::Fill);
+            main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
         // Display
-        auto map_viewport_renderer = map_viewport->getRenderer();
-        map_viewport_renderer->setBorders({ 0, 0, 0, 0 });
-        map_viewport_renderer->setBackgroundColor(tgui::Color::Transparent);
+            auto main_viewport_renderer = main_viewport->getRenderer();
+            main_viewport_renderer->setBorders({ 0, 0, 0, 0 });
+            main_viewport_renderer->setBackgroundColor(tgui::Color::Transparent);
+        }
 
-        main_panel->add(map_viewport, gui::widget::MAP_VIEWPORT);
+        // Add widgets to GUI
+        main_panel->add(main_viewport, gui::widget::MAIN_VIEWPORT);
         main_window_panel->add(topbar, gui::widget::TOPBAR);
         main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
         if (!_metaflags[Metaflag::FULLSCREEN]) {
@@ -175,6 +182,11 @@ void Game::handle_event(const sf::Event& event) {
 
     // Process special events
     if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
+    if (const auto* e = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (e->position.y <= gui::GAME_TITLE_BAR_HEIGHT && _input.pressed(Input::button::LEFT)) {
+            _metaflags.set(Metaflag::MOVING_WINDOW, true);
+        }
+    }
     if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
         if (e->scancode == sf::Keyboard::Scancode::Grave) { _console.toggle(); }
     }
@@ -199,17 +211,14 @@ void Game::process_state() {
     }
 
     // Window movement
-    if (!_metaflags[Metaflag::FULLSCREEN]) {
-        if ((_input.mouse_position().y <= 25 || _metaflags[Metaflag::MOVING_WINDOW])) {
+    if (_metaflags[Metaflag::MOVING_WINDOW]) {
             if (_input.pressed(Input::button::LEFT)) {
-                _metaflags.set(Metaflag::MOVING_WINDOW, true);
                 auto cursor = sf::Mouse::getPosition();
                 const vec2& last_pressed = _input.mouse_last_pressed().first;
                 sf::Vector2i offset(last_pressed.x, last_pressed.y);
                 _main_window.setPosition(cursor - offset);
             } else _metaflags.set(Metaflag::MOVING_WINDOW, false);
         }
-    }
 
     // Clear input state for next frame
     _input.reset_delta_scroll();
