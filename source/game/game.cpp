@@ -66,72 +66,73 @@ int Game::run() {
         // TODO
 
         // Create main window
-        auto main_window = tgui::ChildWindow::create(" Guidestar: The New Odyssey"); {
+        _gui_hierarchy.main_window = tgui::ChildWindow::create(" Guidestar: The New Odyssey"); {
         // Text
-            main_window->setTitleTextSize(gui::GAME_TITLE_TEXT_SIZE);
-            main_window->setTitleAlignment(tgui::HorizontalAlignment::Left);
+            _gui_hierarchy.main_window->setTitleTextSize(gui::GAME_TITLE_TEXT_SIZE);
+            _gui_hierarchy.main_window->setTitleAlignment(tgui::HorizontalAlignment::Left);
         // Layout
-        main_window->setSize("100%", "100%");
-        main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
-        main_window->setResizable(false);
-        main_window->setPositionLocked(true);
+            _gui_hierarchy.main_window->setSize("100%", "100%");
+            _gui_hierarchy.main_window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
+            _gui_hierarchy.main_window->setResizable(false);
+            _gui_hierarchy.main_window->setPositionLocked(true);
         // Display
-        auto main_window_renderer = main_window->getRenderer();
-            main_window_renderer->setTitleBarHeight(gui::GAME_TITLE_BAR_HEIGHT);
+            auto main_window_renderer = _gui_hierarchy.main_window->getRenderer();
+            main_window_renderer->setTitleBarHeight(gui::GAME_TITLE_HEIGHT);
         main_window_renderer->setBorders({ 1, 1, 1, 1 });
         main_window_renderer->setBorderBelowTitleBar(1);
         main_window_renderer->setBackgroundColor(tgui::Color::Transparent);
             // Close button behavior
-        main_window->onClose(&Game::on_window_quit, this);
+            _gui_hierarchy.main_window->onClose(&Game::on_window_quit, this);
         }
 
         // Create main window panel
-        auto main_window_panel = tgui::Panel::create(); {
+        _gui_hierarchy.main_window_panel = tgui::Panel::create(); {
         // Display
-        auto main_window_panel_renderer = main_window_panel->getRenderer();
+            auto main_window_panel_renderer = _gui_hierarchy.main_window_panel->getRenderer();
         main_window_panel_renderer->setBorders({ 0, 0, 0, 0 });
         main_window_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
         }
 
         // Create topbar (WIP)
-        auto topbar = tgui::Tabs::create(); { // TODO: consider changing this to a panel since it should probably have different types of widgets in it
+        _gui_hierarchy.topbar = tgui::Tabs::create(); { // TODO: consider changing this to a panel since it should probably have different types of widgets in it
         // Layout
-            topbar->setSize("100%", gui::WINDOW_TITLE_BAR_HEIGHT);
-        topbar->setAutoLayout(tgui::AutoLayout::Top);
+            _gui_hierarchy.topbar->setSize("100%", gui::WINDOW_TITLE_HEIGHT);
+            _gui_hierarchy.topbar->setAutoLayout(tgui::AutoLayout::Top);
         // Display
-        topbar->getRenderer()->setBorders({ 0, 0, 0, 1 });
+            _gui_hierarchy.topbar->getRenderer()->setBorders({ 0, 0, 0, 1 });
         // Make tabs
-        for (int i = 0; i < 15; i++) { topbar->add("Tab " + tgui::String(i), false); }
+            for (int i = 0; i < 15; i++) { _gui_hierarchy.topbar->add("Tab " + tgui::String(i), false); }
         }
 
         // Create main panel
-        auto main_panel = tgui::Panel::create(); {
+        _gui_hierarchy.main_panel = tgui::Panel::create(); {
         // Layout
-        main_panel->setAutoLayout(tgui::AutoLayout::Fill);
+            _gui_hierarchy.main_panel->setAutoLayout(tgui::AutoLayout::Fill);
         // Display
-        auto main_panel_renderer = main_panel->getRenderer();
+            auto main_panel_renderer = _gui_hierarchy.main_panel->getRenderer();
         main_panel_renderer->setBorders({ 0, 0, 0, 0 });
         main_panel_renderer->setBackgroundColor(tgui::Color::Transparent);
         }
 
         // Create map viewport
-        auto main_viewport = tgui::Panel::create(); {
+        _gui_hierarchy.main_viewport = tgui::Panel::create(); {
         // Layout
-            main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
+            _gui_hierarchy.main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
         // Display
-            auto main_viewport_renderer = main_viewport->getRenderer();
+            auto main_viewport_renderer = _gui_hierarchy.main_viewport->getRenderer();
             main_viewport_renderer->setBorders({ 0, 0, 0, 0 });
             main_viewport_renderer->setBackgroundColor(tgui::Color::Transparent);
         }
 
         // Add widgets to GUI
-        main_panel->add(main_viewport, gui::widget::MAIN_VIEWPORT);
-        main_window_panel->add(topbar, gui::widget::TOPBAR);
-        main_window_panel->add(main_panel, gui::widget::MAIN_PANEL);
+        _gui_hierarchy.main_viewport->add(_console.create());
+        _gui_hierarchy.main_panel->add(_gui_hierarchy.main_viewport, gui::widget::MAIN_VIEWPORT);
+        _gui_hierarchy.main_window_panel->add(_gui_hierarchy.topbar, gui::widget::TOPBAR);
+        _gui_hierarchy.main_window_panel->add(_gui_hierarchy.main_panel, gui::widget::MAIN_PANEL);
         if (!_metaflags[Metaflag::FULLSCREEN]) {
-            main_window->add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
-            _gui.add(main_window, gui::widget::MAIN_WINDOW);
-        } else _gui.add(main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
+            _gui_hierarchy.main_window->add(_gui_hierarchy.main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
+            _gui.add(_gui_hierarchy.main_window, gui::widget::MAIN_WINDOW);
+        } else _gui.add(_gui_hierarchy.main_window_panel, gui::widget::MAIN_WINDOW_PANEL);
     }
 
     // Begin game loop
@@ -184,7 +185,7 @@ void Game::handle_event(const sf::Event& event) {
     // Process special events
     if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
     if (const auto* e = event.getIf<sf::Event::MouseButtonPressed>()) {
-        if (e->position.y <= gui::GAME_TITLE_BAR_HEIGHT && _input.pressed(Input::button::LEFT)) {
+        if (e->position.y <= gui::GAME_TITLE_HEIGHT && _input.pressed(Input::button::LEFT)) {
             _metaflags.set(Metaflag::MOVING_WINDOW, true);
         }
     }
@@ -225,8 +226,10 @@ void Game::process_state() {
     _input.reset_delta_scroll();
 }
 
-// TODO: obviously this needs to be reworked
-bool Game::cursor_on_gui() const { return _input.mouse_position().y <= 40; }
+bool Game::cursor_on_gui() const {
+    tgui::Vector2f cursor(_input.mouse_position().x, _input.mouse_position().y);
+    return _gui.getWidgetAtPos(cursor, true) != _gui_hierarchy.main_viewport;
+}
 
 void Game::render_background() {
     render::clear(_main_window, _bg.color);
