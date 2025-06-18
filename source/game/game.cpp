@@ -62,6 +62,7 @@ int Game::run() {
                             sf::State::Windowed, settings);
         _gui.setWindow(_main_window);
         // Set theme
+        _gui.setTextSize(gui::TEXT_SIZE);
         // TODO
 
         // Create main window
