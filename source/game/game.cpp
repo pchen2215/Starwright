@@ -30,7 +30,7 @@ bool Game::initialize() {
     _window_h = 1900;
     _window_v = 1000;
     _map_camera.set_screen_dimensions(_window_h, _window_v);
-    _map_camera.set_zoom_level(DBL_MAX);
+    _map_camera.set_scaling(DBL_MAX);
 
     // Set frame rate and simulation rate
     set_frame_rate(60);
@@ -96,6 +96,14 @@ int Game::run() {
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
+
+        // Handle console commands
+        // TODO: make an actual framework to do this
+        std::string cmd = _console.get_command();
+        while (cmd != "") {
+            if (cmd == "get camera scaling") { _console.log(std::to_string(_map_camera.scaling())); }
+            cmd = _console.get_command();
+        }
 
         // Rendering
         render_background();

@@ -10,10 +10,11 @@ tgui::ChildWindow::Ptr gui::Console::create() {
     // Main console window
     _window = tgui::ChildWindow::create("Console"); {
         // Text
-        _window->setTitleTextSize(gui::WINDOW_TITLE_TEXT_SIZE);
+        _window->setTitleTextSize(WINDOW_TITLE_TEXT_SIZE);
         _window->setTitleAlignment(tgui::HorizontalAlignment::Left);
         // Layout
-        _window->setPosition(DEFAULT_WINDOW_POSITION);
+        _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
+        _window->setPosition({ 10, 10 });
         _window->setTitleButtons(tgui::ChildWindow::TitleButton::Close);
         _window->setResizable(true);
         _window->setPositionLocked(false);
@@ -34,7 +35,7 @@ tgui::ChildWindow::Ptr gui::Console::create() {
         _text_field->setLinesStartFromTop(true);
         _text_field->getScrollbar()->setPolicy(tgui::Scrollbar::Policy::Never);
         // Add to console
-        _window->add(_text_field, gui::widget::console::TEXT_FIELD);
+        _window->add(_text_field, widget::console::TEXT_FIELD);
     }
 
     // Console input field
@@ -48,7 +49,7 @@ tgui::ChildWindow::Ptr gui::Console::create() {
         // Input behavior
         _input_field->onReturnKeyPress(&Console::on_input, this);
         // Add to console
-        _window->add(_input_field, gui::widget::console::INPUT_FIELD);
+        _window->add(_input_field, widget::console::INPUT_FIELD);
     }
 
     // Return
@@ -56,13 +57,7 @@ tgui::ChildWindow::Ptr gui::Console::create() {
     return _window;
 }
 
-void gui::Console::toggle() {
-    if (!_window->isVisible()) {
-        _window->setVisible(true);
-        _window->setFocused(true);
-        _input_field->setFocused(true);
-    } else on_close();
-}
+void gui::Console::log(const std::string& message) { _text_field->addLine(message); }
 
 std::string gui::Console::get_command() {
     if (!_queue.empty()) {
@@ -71,6 +66,14 @@ std::string gui::Console::get_command() {
         assert(is_valid_command(command));
         return command;
     } else return "";
+}
+
+void gui::Console::toggle() {
+    if (!_window->isVisible()) {
+        _window->setVisible(true);
+        _window->setFocused(true);
+        _input_field->setFocused(true);
+    } else _window->setVisible(false);
 }
 
 void gui::Console::handle_event(const sf::Event& event) {
@@ -99,6 +102,11 @@ void gui::Console::handle_event(const sf::Event& event) {
 
 // TODO: actually implement this
 bool gui::Console::is_valid_command(const std::string& st) {
+
+    // TEMP
+    if (st == "get camera scaling") { return true; }
+    // TEMP
+
     return false;
 
     // WIP implementation
@@ -113,6 +121,8 @@ void gui::Console::on_close() {
     _input_field->setText("");
     _text_field->removeAllLines();
     _window->setVisible(false);
+    _window->setPosition({ 10, 10 });
+    _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
 }
 
 void gui::Console::on_input() {

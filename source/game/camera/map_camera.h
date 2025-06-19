@@ -63,18 +63,18 @@ public:
     void shift(const vec2& offset);
 
     /// <summary>
-    /// Retrieves the current zoom level of the camera.
+    /// Retrieves the current scaling level of the camera.
     /// </summary>
-    /// <returns>The zoom level of the camera, in units AU per pixel
+    /// <returns>The scaling level of the camera, in units AU per pixel.
     /// on screen.</returns>
-    double zoom_level() const;
+    double scaling() const;
 
     /// <summary>
-    /// Setter for the camera's zoom level. The camera's bounding box
+    /// Setter for the camera's scaling level. The camera's bounding box
     /// in the galaxy will be adjusted accordingly.
     /// </summary>
-    /// <param name="zoom_level">The new zoom level.</param>
-    void set_zoom_level(double zoom_level);
+    /// <param name="zoom_level">The new scaling level.</param>
+    void set_scaling(double scaling);
 
     /// <summary>
     /// Zooms the camera in or out by a given percentage. The camera's
@@ -108,7 +108,7 @@ private:
     BoundingBox _bbox;
     int _screen_h;
     int _screen_v;
-    double _zoom_level;
+    double _scaling;
 
     /// <summary>
     /// Rebuilds the bounding box with current screen dimensions and zoom level.

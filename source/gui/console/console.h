@@ -8,6 +8,18 @@
 
 namespace gui {
 
+    constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };
+
+    namespace widget {
+        namespace console {
+
+            constexpr const char* CONSOLE = "Console";
+            constexpr const char* TEXT_FIELD = "ConsoleTextField";
+            constexpr const char* INPUT_FIELD = "ConsoleInputField";
+
+        }
+    }
+
     class Console {
     public:
         Console();
@@ -19,9 +31,10 @@ namespace gui {
         tgui::ChildWindow::Ptr create();
 
         /// <summary>
-        /// Toggles the console window on or off.
+        /// Logs a message to the console.
         /// </summary>
-        void toggle();
+        /// <param name="message">The message to log.</param>
+        void log(const std::string& message);
 
         /// <summary>
         /// Retrieves the earliest requested valid console command.
@@ -30,6 +43,11 @@ namespace gui {
         /// <returns>The earliest requested valid console command.
         /// If all commands have been executed, returns empty string.</returns>
         std::string get_command();
+
+        /// <summary>
+        /// Toggles the console window on or off.
+        /// </summary>
+        void toggle();
 
         /// <summary>
         /// Handles an event, if possible.
