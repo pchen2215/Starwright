@@ -105,6 +105,7 @@ bool gui::Console::is_valid_command(const std::string& st) {
 
     // TEMP
     if (st == "get camera scaling") { return true; }
+    if (st.substr(0, 18) == "set camera scaling") { return true; }
     // TEMP
 
     return false;
