@@ -1,11 +1,11 @@
-#ifndef __MAP_CAMERA_H
-#define __MAP_CAMERA_H
+#ifndef __CAMERA_H
+#define __CAMERA_H
 
 #include "utils/spatial/bounding_box.h"
 
-class MapCamera {
+class Camera {
 public:
-    MapCamera();
+    Camera();
 
     /// <summary>
     /// Translates a point on screen to the corresponding point in the galaxy.
@@ -106,8 +106,8 @@ public:
 
 private:
     BoundingBox _bbox;
-    int _screen_h;
-    int _screen_v;
+    uint32 _screen_h;
+    uint32 _screen_v;
     double _scaling;
 
     /// <summary>

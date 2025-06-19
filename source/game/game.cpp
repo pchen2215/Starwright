@@ -101,7 +101,15 @@ int Game::run() {
         // TODO: make an actual framework to do this
         std::string cmd = _console.get_command();
         while (cmd != "") {
-            if (cmd == "get camera scaling") { _console.log(std::to_string(_map_camera.scaling())); }
+            if (cmd == "get camera scaling") {
+                _console.log(std::to_string(_map_camera.scaling()));
+            } else {
+                std::string val = cmd.substr(18);
+                double vald = std::stod(val);
+                _console.log("Set scaling to " + val);
+                _map_camera.set_scaling(vald);
+            }
+
             cmd = _console.get_command();
         }
 
