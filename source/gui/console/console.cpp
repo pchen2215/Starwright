@@ -102,6 +102,11 @@ void gui::Console::handle_event(const sf::Event& event) {
 
 // TODO: actually implement this
 bool gui::Console::is_valid_command(const std::string& st) {
+
+    // TEMP
+    if (st == "get camera scaling") { return true; }
+    // TEMP
+
     return false;
 
     // WIP implementation
