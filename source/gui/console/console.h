@@ -31,9 +31,10 @@ namespace gui {
         tgui::ChildWindow::Ptr create();
 
         /// <summary>
-        /// Toggles the console window on or off.
+        /// Logs a message to the console.
         /// </summary>
-        void toggle();
+        /// <param name="message">The message to log.</param>
+        void log(const std::string& message);
 
         /// <summary>
         /// Retrieves the earliest requested valid console command.

@@ -57,6 +57,8 @@ tgui::ChildWindow::Ptr gui::Console::create() {
     return _window;
 }
 
+void gui::Console::log(const std::string& message) { _text_field->addLine(message); }
+
 std::string gui::Console::get_command() {
     if (!_queue.empty()) {
         std::string command = _queue.front();
