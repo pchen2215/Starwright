@@ -15,8 +15,6 @@ namespace gui {
 
     constexpr int WINDOW_TITLE_HEIGHT = 20;
 
-    constexpr tgui::Vector2f DEFAULT_WINDOW_POSITION = { 10, 10 };
-
     struct hierarchy {
         tgui::Panel::Ptr main_panel;
         tgui::Panel::Ptr main_viewport;

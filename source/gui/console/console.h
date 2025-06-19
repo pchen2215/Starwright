@@ -8,6 +8,8 @@
 
 namespace gui {
 
+    constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };
+
     namespace widget {
         namespace console {
 
