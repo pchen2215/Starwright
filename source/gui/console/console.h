@@ -8,6 +8,16 @@
 
 namespace gui {
 
+    namespace widget {
+        namespace console {
+
+            constexpr const char* CONSOLE = "Console";
+            constexpr const char* TEXT_FIELD = "ConsoleTextField";
+            constexpr const char* INPUT_FIELD = "ConsoleInputField";
+
+        }
+    }
+
     class Console {
     public:
         Console();
@@ -30,6 +40,11 @@ namespace gui {
         /// <returns>The earliest requested valid console command.
         /// If all commands have been executed, returns empty string.</returns>
         std::string get_command();
+
+        /// <summary>
+        /// Toggles the console window on or off.
+        /// </summary>
+        void toggle();
 
         /// <summary>
         /// Handles an event, if possible.

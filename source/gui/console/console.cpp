@@ -56,14 +56,6 @@ tgui::ChildWindow::Ptr gui::Console::create() {
     return _window;
 }
 
-void gui::Console::toggle() {
-    if (!_window->isVisible()) {
-        _window->setVisible(true);
-        _window->setFocused(true);
-        _input_field->setFocused(true);
-    } else on_close();
-}
-
 std::string gui::Console::get_command() {
     if (!_queue.empty()) {
         std::string command = _queue.front();
@@ -71,6 +63,14 @@ std::string gui::Console::get_command() {
         assert(is_valid_command(command));
         return command;
     } else return "";
+}
+
+void gui::Console::toggle() {
+    if (!_window->isVisible()) {
+        _window->setVisible(true);
+        _window->setFocused(true);
+        _input_field->setFocused(true);
+    } else _window->setVisible(false);
 }
 
 void gui::Console::handle_event(const sf::Event& event) {
