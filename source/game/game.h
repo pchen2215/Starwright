@@ -2,7 +2,7 @@
 #define __GAME_H
 
 #include "background/background.h"
-#include "camera/map_camera.h"
+#include "camera/camera.h"
 #include "gui/gui.h"
 #include "input/input.h"
 
@@ -72,7 +72,7 @@ private:
     uint32 _steps_per_frame;
 
     // Game systems
-    MapCamera _map_camera;
+    Camera _map_camera;
     MoveSystem _move_system;
 
     // Event/Input handling

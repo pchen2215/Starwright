@@ -1,6 +1,6 @@
 #include "input.h"
 
-Input::Input(const MapCamera& camera): _camera(camera), _delta_scroll(0.0) { }
+Input::Input(const Camera& camera): _camera(camera), _delta_scroll(0.0) { }
 
 void Input::handle_event(const sf::Event& event) {
     if (const auto* e = event.getIf<sf::Event::MouseMoved>()) {

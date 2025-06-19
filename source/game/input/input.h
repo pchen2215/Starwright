@@ -1,7 +1,7 @@
 #ifndef __INPUT_H
 #define __INPUT_H
 
-#include "game/camera/map_camera.h"
+#include "game/camera/camera.h"
 #include "SFML/Graphics.hpp"
 
 class Input {
@@ -17,7 +17,7 @@ public:
     };
 
     Input() = delete;
-    Input(const MapCamera& camera);
+    Input(const Camera& camera);
 
     /// <summary>
     /// Handles an event.
@@ -73,7 +73,7 @@ public:
     bool pressed(key k) const;
 
 private:
-    const MapCamera& _camera;
+    const Camera& _camera;
     vec2 _position;
     std::pair<vec2, vec2> _last_pressed;
     std::pair<vec2, vec2> _last_released;
