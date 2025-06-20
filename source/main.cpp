@@ -1,8 +1,19 @@
 #include "game/game.h"
+#include "utils/async.h"
 
 int main() {
-    Game game;
-    if (!game.initialize()) {
-        return 1;
-    } return game.run();
+    // Initialize systems
+    if (!async::initialize()) { return 1; }
+
+    // Run game
+    int exit_code = 0; {
+        Game game;
+        if (game.initialize()) {
+            exit_code = game.run();
+        } else exit_code = 1;
+    }
+
+    // Exit main process
+    async::deinitialize();
+    return exit_code;
 }

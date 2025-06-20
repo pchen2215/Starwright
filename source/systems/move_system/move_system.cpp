@@ -1,8 +1,8 @@
 #include "move_system.h"
+#include "utils/async.h"
 
-// TEMP IMPLEMENTATION
 void MoveSystem::run() {
-    for (moveID i = 0; i < _nodes.size(); i++) if (_nodes.valid(i)) { _nodes[i].process(); }
+    async::vector_operation<OrbitNode>(_nodes, [](OrbitNode& n){ n.process(); });
 }
 
 component::move& MoveSystem::get_component(moveID id) {

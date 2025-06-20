@@ -72,8 +72,8 @@ private:
 
     // Data storage
     MoveTree _tree;
-    recycle_array<OrbitNode, moveID> _nodes;
-    recycle_array<component::move, moveID> _data;
+    std::vector<OrbitNode> _nodes;
+    recycle_array<component::move, index_t> _data;
 };
 
 #endif

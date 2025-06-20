@@ -44,7 +44,7 @@ bool Game::initialize() {
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (size_t i = 0; i < galaxy.size(); i++) { _move_system.add(i, { galaxy[i] }); }
+    for (size_t i = 0; i < galaxy.size(); i++) { _move_system.test_generate_node(galaxy[i]); }
     // TEMP
 
     // Wrap up
@@ -83,6 +83,9 @@ int Game::run() {
         _gui.add(_gui_hierarchy.main_panel, gui::widget::MAIN_PANEL);
     }
 
+    _map_camera.set_scaling(units::LY_TO_AU / 10);
+    _metaflags.set(Metaflag::PAUSED, true);
+
     // Begin game loop
     while (_metaflags[Metaflag::RUNNING]) {
         // Mark frame begin time for framerate stabilization
@@ -96,6 +99,11 @@ int Game::run() {
         }
         if (!_metaflags[Metaflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
+
+        // Run simulation
+        if (!_metaflags[Metaflag::PAUSED]) { 
+            for (int i = 0; i < _steps_per_frame; i++) { _move_system.run(); }
+        }
 
         // Handle console commands
         // TODO: make an actual framework to do this
@@ -146,6 +154,7 @@ void Game::handle_event(const sf::Event& event) {
     if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
     if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
         if (e->scancode == sf::Keyboard::Scancode::Grave) { _console.toggle(); return; }
+        if (e->scancode == sf::Keyboard::Scancode::Space) { _metaflags.flip(Metaflag::PAUSED); return; }
     }
 
     // Forward event to internal systems
