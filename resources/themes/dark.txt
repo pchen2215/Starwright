@@ -13,11 +13,6 @@ BorderColor = rgba(75, 75, 75, 255);
 BorderColorHover = rgba(90, 90, 90, 255);
 BorderColorFocused = rgba(120, 120, 120, 255);
 
-RedButtonColor = rgba(155, 35, 25, 255);
-RedButtonColorDown = rgba(185, 65, 55, 255);
-RedButtonColorHover = rgba(170, 50, 40, 255);
-RedButtonColorDownHover = rgba(200, 80, 70, 255);
-
 Button {
 	Borders = (1);
 	TextColor = &TextColor;
@@ -30,9 +25,10 @@ Button {
 }
 
 CloseButton: Button {
-	BackgroundColorDown = &RedButtonColorDown;
-	BackgroundColorHover = &RedButtonColorHover;
-	BackgroundColorDownHover = &RedButtonColorDownHover;
+	Texture = "closebutton.png" part(0, 0, 60, 60) Smooth;
+	TextureDown = "closebutton.png" part(60, 0, 60, 60) Smooth;
+	TextureHover = "closebutton.png" part(120, 0, 60, 60) Smooth;
+	TextureDownHover = "closebutton.png" part(180, 0, 60, 60) Smooth;
 }
 
 ChatBox {
@@ -52,7 +48,7 @@ ChildWindow {
 	DistanceToSide = 2;
 	PaddingBetweenButtons = 1;
 	MinimumResizableBorderWidth = 5;
-	ShowTextOnTitleButtons = true;
+	ShowTextOnTitleButtons = false;
 	CloseButton = &CloseButton;
 	MinimizeButton = &Button;
 	MaximizeButton = &Button;
