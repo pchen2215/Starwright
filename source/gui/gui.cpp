@@ -1,4 +1,5 @@
 #include "gui.h"
+#include "constants.h"
 
 bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setWindow(window);
@@ -10,31 +11,43 @@ bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setTextSize(gui::TEXT_SIZE);
 
     // Create main panel
-    auto main_panel = tgui::Panel::create();
-    main_panel->setWidth("100%");
-    main_panel->setAutoLayout(tgui::AutoLayout::Fill);
-    main_panel->getRenderer()->setBorders({ 1, 1, 1, 1 });
+    _main_panel = tgui::Panel::create();
+    _main_panel->setSize("100%", "100%");
+    _main_panel->setAutoLayout(tgui::AutoLayout::Fill);
+    _main_panel->getRenderer()->setBorders({ 1, 1, 1, 1 });
 
     // Create main viewport
-    auto main_viewport = tgui::Panel::create();
-    main_viewport->setWidth("100%");
-    main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
+    _main_viewport = tgui::Panel::create();
+    _main_viewport->setWidth("100%");
+    _main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
 
-    // Create window bar
-    auto taskbar = tgui::Panel::create();
-    taskbar->setHeight(30);
-    taskbar->setAutoLayout(tgui::AutoLayout::Bottom);
-    taskbar->getRenderer()->setBorders({ 0, 1, 0, 0 });
-
-    // Add widgets to GUI
-    main_panel->add(main_viewport, gui::widget::MAIN_VIEWPORT);
-    main_panel->add(taskbar);
-    _gui.add(main_panel, gui::widget::MAIN_PANEL);
-
+    // Finalize
+    _main_panel->add(_main_viewport, gui::widget::MAIN_VIEWPORT);
+    _gui.add(_main_panel, gui::widget::MAIN_PANEL);
     return true;
 }
 
-void gui::GUI::handle_event(const sf::Event& event) { _gui.handleEvent(event); }
+void gui::GUI::handle_event(const sf::Event& event) {
+    _gui.handleEvent(event);
+
+    // Feed event to windows
+    bool text_field_focused = false;
+    for (Window* window: _windows) {
+        window->handle_event(event);
+        text_field_focused = std::max(text_field_focused, window->text_field_focused());
+    }
+
+    // If not typing in edit box, check if new window hotkey was pressed
+    if (text_field_focused) { return; }
+    if (const auto e = event.getIf<sf::Event::KeyPressed>()) {
+        _gui.stopTextInput();
+        switch (e->scancode) {
+            default: return;
+        }
+        _windows.back()->_window->setFocused(true);
+    }
+}
+
 void gui::GUI::render() { _gui.draw(); }
 
 bool gui::GUI::cursor_on_viewport(const vec2& cursor) const {

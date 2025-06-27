@@ -1,6 +1,7 @@
 #ifndef __GUI_H
 #define __GUI_H
 
+#include "window/window.h"
 #include "utils/spatial/vec2.h"
 
 #include <SFML/Graphics.hpp>
@@ -9,15 +10,9 @@
 
 namespace gui {
 
-    constexpr int WINDOW_TITLE_TEXT_SIZE = 14;
-    constexpr int TEXT_SIZE = 14;
-
-    constexpr int WINDOW_TITLE_HEIGHT = 20;
-
     // GUI widget names
     namespace widget {
 
-        // Main widget hierarchy
         constexpr const char* MAIN_PANEL = "MainPanel";
         constexpr const char* MAIN_VIEWPORT = "MainViewport";
 
@@ -56,6 +51,9 @@ namespace gui {
 
     private:
         tgui::Gui _gui;
+        tgui::Panel::Ptr _main_panel;
+        tgui::Panel::Ptr _main_viewport;
+        std::vector<Window*> _windows;
     };
 
 }
