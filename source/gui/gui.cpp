@@ -1,5 +1,6 @@
 #include "gui.h"
 #include "constants.h"
+#include "console/console.h"
 
 bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setWindow(window);
@@ -42,6 +43,10 @@ void gui::GUI::handle_event(const sf::Event& event) {
     if (const auto e = event.getIf<sf::Event::KeyPressed>()) {
         _gui.stopTextInput();
         switch (e->scancode) {
+            case sf::Keyboard::Scancode::Grave:
+                _windows.push_back(new Console);
+                _main_viewport->add(_windows.back()->_window);
+                break;
             default: return;
         }
         _windows.back()->_window->setFocused(true);
