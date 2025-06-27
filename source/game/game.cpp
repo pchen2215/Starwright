@@ -22,13 +22,13 @@ Game::Game():
 
 bool Game::initialize() {
     // Set default metaflags
-    _metaflags.set(Metaflag::RUNNING, true);
-    _metaflags.set(Metaflag::FULLSCREEN, false);
-    _metaflags.set(Metaflag::PAUSED, true);
+    _bitflags.set(bitflag::RUNNING, true);
+    _bitflags.set(bitflag::FULLSCREEN, false);
+    _bitflags.set(bitflag::PAUSED, true);
 
     // Set window size and camera default state
-    _window_h = 1900;
-    _window_v = 1000;
+    _window_h = 1920;
+    _window_v = 1080;
     _map_camera.set_screen_dimensions(_window_h, _window_v);
     _map_camera.set_scaling(DBL_MAX);
 
@@ -48,75 +48,36 @@ bool Game::initialize() {
     // TEMP
 
     // Wrap up
-    _metaflags.set(Metaflag::INITIALIZED, true);
+    _bitflags.set(bitflag::INITIALIZED, true);
     return true;
 }
 
 int Game::run() {
-    assert(_metaflags[Metaflag::INITIALIZED]);
+    assert(_bitflags[bitflag::INITIALIZED]);
     // Create game window and GUI
     {   sf::ContextSettings settings;
         settings.antiAliasingLevel = 4;
         _main_window.create(sf::VideoMode({ _window_h, _window_v }),
                             "Guidestar: The New Odyssey", sf::Style::None,
                             sf::State::Windowed, settings);
-        _gui.setWindow(_main_window);
-
-        // Set theme
-        tgui::Theme theme("resources/themes/dark.txt");
-        theme.setDefault("resources/themes/dark.txt");
-        _gui.setFont(tgui::Font("resources/fonts/OutfitMedium.ttf"));
-        _gui.setTextSize(gui::TEXT_SIZE);
-
-        // Create main panel
-        _gui_hierarchy.main_panel = tgui::Panel::create();
-        _gui_hierarchy.main_panel->setSize("100%", "100%");
-        _gui_hierarchy.main_panel->getRenderer()->setBorders({ 1, 1, 1, 1 });
-
-        // Create main viewport
-        _gui_hierarchy.main_viewport = tgui::Panel::create();
-        _gui_hierarchy.main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
-
-        // Add widgets to GUI
-        _gui_hierarchy.main_panel->add(_gui_hierarchy.main_viewport, gui::widget::MAIN_VIEWPORT);
-        _gui_hierarchy.main_panel->add(_console.create(), gui::widget::console::CONSOLE);
-        _gui.add(_gui_hierarchy.main_panel, gui::widget::MAIN_PANEL);
+        _gui.initialize(_main_window);
     }
 
     // Begin game loop
-    while (_metaflags[Metaflag::RUNNING]) {
+    while (_bitflags[bitflag::RUNNING]) {
         // Mark frame begin time for framerate stabilization
         auto frame_begin = std::chrono::steady_clock::now();
         auto remainder = std::chrono::nanoseconds(_frame_time);
 
         // Handle events
-        while (std::optional e = _main_window.pollEvent()) {
-            _gui.handleEvent(*e);
-            handle_event(*e);
-        }
-        if (!_metaflags[Metaflag::RUNNING]) { break; }
+        while (std::optional e = _main_window.pollEvent()) { handle_event(*e); }
+        if (!_bitflags[bitflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
-
-        // Handle console commands
-        // TODO: make an actual framework to do this
-        std::string cmd = _console.get_command();
-        while (cmd != "") {
-            if (cmd == "get camera scaling") {
-                _console.log(std::to_string(_map_camera.scaling()));
-            } else {
-                std::string val = cmd.substr(18);
-                double vald = std::stod(val);
-                _console.log("Set scaling to " + val);
-                _map_camera.set_scaling(vald);
-            }
-
-            cmd = _console.get_command();
-        }
 
         // Rendering
         render_background();
         render_map();
-        _gui.draw();
+        _gui.render();
         _main_window.display();
 
         // Stabilize framerate
@@ -143,18 +104,15 @@ void Game::set_simulation_speed(uint32 simulation_speed) {
 
 void Game::handle_event(const sf::Event& event) {
     // Process special events
-    if (event.is<sf::Event::Closed>()) { _metaflags.set(Metaflag::RUNNING, false); return; }
-    if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
-        if (e->scancode == sf::Keyboard::Scancode::Grave) { _console.toggle(); return; }
-    }
+    if (event.is<sf::Event::Closed>()) { on_window_close(); return; }
 
     // Forward event to internal systems
-    _console.handle_event(event);
+    _gui.handle_event(event);
     _input.handle_event(event);
 }
 
 void Game::process_state() {
-    if (!cursor_on_gui()) {
+    if (_gui.cursor_on_viewport(_input.mouse_position())) {
         // Camera zoom
         double scroll = _input.delta_scroll();
         if (scroll != 0.0) {
@@ -173,11 +131,6 @@ void Game::process_state() {
 
     // Clear input state for next frame
     _input.reset_delta_scroll();
-}
-
-bool Game::cursor_on_gui() const {
-    tgui::Vector2f cursor(_input.mouse_position().x, _input.mouse_position().y);
-    return _gui.getWidgetAtPos(cursor, true) != _gui_hierarchy.main_viewport;
 }
 
 void Game::render_background() {
@@ -202,4 +155,4 @@ void Game::render_map() {
     }
 }
 
-void Game::on_window_quit() { _metaflags.set(Metaflag::RUNNING, false); }
+void Game::on_window_close() { _bitflags.set(bitflag::RUNNING, false); }

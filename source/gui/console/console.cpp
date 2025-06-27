@@ -1,6 +1,5 @@
 #include "console.h"
 #include "gui/gui.h"
-#include "gui/widgets.h"
 #include "utils/spatial/bounding_box.h"
 #include "utils/color.h"
 

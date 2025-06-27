@@ -40,7 +40,7 @@ public:
 
 private:
     // Metadata
-    enum Metaflag: uint8 {
+    enum bitflag: uint8 {
         _NULL = 0,
         // Backend flags
         INITIALIZED,
@@ -50,20 +50,16 @@ private:
         // Simulation flags
         PAUSED,
     };
-    std::bitset<64> _metaflags;
+    std::bitset<64> _bitflags;
 
     // Game window
     sf::RenderWindow _main_window;
+    gui::GUI _gui;
     uint16 _window_h;
     uint16 _window_v;
     // Background
     float _bg_density;
     game::background _bg;
-
-    // GUI
-    tgui::Gui _gui;
-    gui::hierarchy _gui_hierarchy;
-    gui::Console _console;
 
     // Game speed settings
     uint32 _frame_rate;
@@ -80,18 +76,12 @@ private:
     void handle_event(const sf::Event& event);
     void process_state();
 
-    /// <summary>
-    /// Checks if the cursor is on a GUI widget.
-    /// </summary>
-    /// <returns>true if the cursor is on a GUI widget, else false.</returns>
-    bool cursor_on_gui() const;
-
     // Rendering functions
     void render_background();
     void render_map();
 
     // GUI callback functions
-    void on_window_quit();
+    void on_window_close();
 };
 
 #endif
