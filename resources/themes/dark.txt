@@ -24,13 +24,6 @@ Button {
 	TextStyle = "Regular";
 }
 
-CloseButton: Button {
-	Texture = "closebutton.png" part(0, 0, 60, 60) Smooth;
-	TextureDown = "closebutton.png" part(60, 0, 60, 60) Smooth;
-	TextureHover = "closebutton.png" part(120, 0, 60, 60) Smooth;
-	TextureDownHover = "closebutton.png" part(180, 0, 60, 60) Smooth;
-}
-
 ChatBox {
 	Padding = (2);
 	BackgroundColor = &TransparentBackgroundColor;
@@ -49,7 +42,7 @@ ChildWindow {
 	PaddingBetweenButtons = 1;
 	MinimumResizableBorderWidth = 5;
 	ShowTextOnTitleButtons = false;
-	CloseButton = &CloseButton;
+	CloseButton = &Button;
 	MinimizeButton = &Button;
 	MaximizeButton = &Button;
 }
