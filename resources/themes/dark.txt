@@ -1,19 +1,17 @@
 TextColor = rgba(215, 215, 215, 255);
 
 BackgroundColor = rgba(30, 30, 30, 255);
-BackgroundColorDown = rgba(50, 50, 50, 255);
-BackgroundColorHover = rgba(40, 40, 40, 255);
-BackgroundColorDownHover = rgba(60, 60, 60, 255);
+BackgroundColorDown = rgba(60, 60, 60, 255);
+BackgroundColorHover = rgba(45, 45, 45, 255);
+BackgroundColorDownHover = rgba(75, 75, 75, 255);
 
 TransparentBackgroundColor = rgba(0, 0, 0, 0);
 OpaqueBackgroundColor = rgba(5, 5, 5, 200);
 OpaqueBackgroundColorHover = rgba(255, 255, 255, 10);
 
-BorderColor = rgba(80, 80, 80, 255);
+BorderColor = rgba(75, 75, 75, 255);
 BorderColorHover = rgba(90, 90, 90, 255);
 BorderColorFocused = rgba(120, 120, 120, 255);
-
-RedColor = rgba(170, 50, 40, 255);
 
 Button {
 	Borders = (1);
@@ -24,12 +22,6 @@ Button {
 	BackgroundColorDownHover = &BackgroundColorDownHover;
 	BorderColor = &BorderColor;
 	TextStyle = "Regular";
-}
-
-CloseButton: Button {
-	BackgroundColorDown = &RedColor;
-	BackgroundColorHover = &RedColor;
-	BackgroundColorDownHover = &RedColor;
 }
 
 ChatBox {
@@ -49,8 +41,10 @@ ChildWindow {
 	DistanceToSide = 2;
 	PaddingBetweenButtons = 1;
 	MinimumResizableBorderWidth = 5;
-	ShowTextOnTitleButtons = true;
-	CloseButton = &CloseButton;
+	ShowTextOnTitleButtons = false;
+	CloseButton = &Button;
+	MinimizeButton = &Button;
+	MaximizeButton = &Button;
 }
 
 EditBox {
