@@ -14,7 +14,8 @@ namespace gui {
 
     class Console: public Window {
     public:
-        Console();
+        Console() = delete;
+        Console(windowID id);
 
         /// <summary>
         /// Logs a message to the console.
@@ -35,12 +36,6 @@ namespace gui {
         /// </summary>
         /// <param name="event">The event.</param>
         void handle_event(const sf::Event& event) override;
-
-        /// <summary>
-        /// Checks if an editable text field is focused.
-        /// </summary>
-        /// <returns>true if an editable field is focused, else false.</returns>
-        bool text_field_focused() const override;
 
     private:
         tgui::ChatBox::Ptr _text_field;

@@ -3,7 +3,7 @@
 #include "utils/spatial/bounding_box.h"
 #include "utils/color.h"
 
-gui::Console::Console(): Window("Console"), _history_limit(100) {
+gui::Console::Console(windowID id): Window(id, "Console"), _history_limit(100) {
     _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
 
     // Console text field
@@ -72,8 +72,6 @@ void gui::Console::handle_event(const sf::Event& event) {
         }
     }
 }
-
-bool gui::Console::text_field_focused() const { return _input_field->isFocused(); }
 
 void gui::Console::on_input() {
     if (_input_field->getText() != "") {

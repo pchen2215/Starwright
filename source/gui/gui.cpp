@@ -30,21 +30,19 @@ bool gui::GUI::initialize(sf::RenderWindow& window) {
 
 void gui::GUI::handle_event(const sf::Event& event) {
     _gui.handleEvent(event);
+    for (Window* window: _windows) { window->handle_event(event); }
 
-    // Feed event to windows
-    bool text_field_focused = false;
-    for (Window* window: _windows) {
-        window->handle_event(event);
-        text_field_focused = std::max(text_field_focused, window->text_field_focused());
+    // Check if user is currently focused on an editable text field
+    if (const auto widget = _gui.getFocusedLeaf()) {
+        if (widget->getWidgetType() == "EditBox") { return; }
     }
 
-    // If not typing in edit box, check if new window hotkey was pressed
-    if (text_field_focused) { return; }
+    // Check for window opening signals
     if (const auto e = event.getIf<sf::Event::KeyPressed>()) {
         _gui.stopTextInput();
         switch (e->scancode) {
             case sf::Keyboard::Scancode::Grave:
-                _windows.push_back(new Console);
+                _windows.push_back(new Console(_windows.size()));
                 _main_viewport->add(_windows.back()->_window);
                 break;
             default: return;
