@@ -1,7 +1,7 @@
 #include "window.h"
 #include "gui/constants.h"
 
-gui::Window::Window(const std::string& title) {
+gui::Window::Window(windowID id, const std::string& title): _id(id) {
     _window = tgui::ChildWindow::create(title);
     // Text
     _window->setTitleTextSize(WINDOW_TITLE_TEXT_SIZE);
@@ -16,4 +16,3 @@ gui::Window::Window(const std::string& title) {
 }
 
 void gui::Window::handle_event(const sf::Event& event) { }
-bool gui::Window::text_field_focused() const { return false; }
