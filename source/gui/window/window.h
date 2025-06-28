@@ -7,6 +7,8 @@
 
 namespace gui {
 
+    using windowID = uint64;
+
     class Window {
         friend class GUI;
     public:
