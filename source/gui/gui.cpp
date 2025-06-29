@@ -2,8 +2,6 @@
 #include "constants.h"
 #include "console/console.h"
 
-gui::GUI::GUI(): _maximized_window(-1) { }
-
 bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setWindow(window);
 

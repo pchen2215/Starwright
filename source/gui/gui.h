@@ -20,7 +20,7 @@ namespace gui {
 
     class GUI {
     public:
-        GUI();
+        GUI() = default;
 
         /// <summary>
         /// Initializes the GUI.
@@ -55,10 +55,9 @@ namespace gui {
         tgui::Panel::Ptr _main_viewport;
 
         // Window management
-        tgui::GrowHorizontalLayout::Ptr _window_bar;
         std::vector<Window*> _windows;
         std::vector<tgui::ToggleButton::Ptr> _window_tabs;
-        windowID _maximized_window;
+        tgui::GrowHorizontalLayout::Ptr _window_bar;
 
         /// <summary>
         /// Binds a new window to the GUI.
