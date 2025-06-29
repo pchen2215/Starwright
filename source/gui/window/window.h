@@ -13,7 +13,7 @@ namespace gui {
         friend class GUI;
     public:
         Window() = delete;
-        Window(windowID id, const std::string& title);
+        Window(const std::string& title);
 
         /// <summary>
         /// Handles an event, if possible.

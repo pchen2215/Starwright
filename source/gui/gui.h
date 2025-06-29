@@ -20,7 +20,7 @@ namespace gui {
 
     class GUI {
     public:
-        GUI() = default;
+        GUI();
 
         /// <summary>
         /// Initializes the GUI.
@@ -53,7 +53,32 @@ namespace gui {
         tgui::Gui _gui;
         tgui::Panel::Ptr _main_panel;
         tgui::Panel::Ptr _main_viewport;
+
+        // Window management
+        tgui::GrowHorizontalLayout::Ptr _window_bar;
         std::vector<Window*> _windows;
+        std::vector<tgui::ToggleButton::Ptr> _window_tabs;
+        windowID _maximized_window;
+
+        /// <summary>
+        /// Binds a new window to the GUI.
+        /// This function will handle creating callbacks and
+        /// the window bar tab for the new window.
+        /// </summary>
+        /// <param name="window">The window to bind.</param>
+        void bind_window(Window* window);
+
+        /// <summary>
+        /// Binds or rebinds callbacks for the window/tab pair with
+        /// the given ID.
+        /// </summary>
+        /// <param name="id">The ID of the window to bind callbacks for.</param>
+        void bind_callbacks(windowID id);
+
+        // Window callbacks
+        void on_window_minimize(windowID id);
+        void on_window_maximize(windowID id);
+        void on_window_close(windowID id);
     };
 
 }

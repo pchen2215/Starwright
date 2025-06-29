@@ -3,7 +3,8 @@
 #include "utils/spatial/bounding_box.h"
 #include "utils/color.h"
 
-gui::Console::Console(windowID id): Window(id, "Console"), _history_limit(100) {
+gui::Console::Console():
+    Window("Console"), _history_limit(100), _history_it(_history.cbegin()) {
     _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
 
     // Console text field
@@ -44,7 +45,7 @@ std::string gui::Console::get_command() {
     if (!_queue.empty()) {
         std::string command = _queue.front();
         _queue.pop();
-        assert(is_valid_command(command));
+        // assert(is_valid_command(command));
         return command;
     } else return "";
 }
@@ -59,7 +60,7 @@ void gui::Console::handle_event(const sf::Event& event) {
             switch (e->scancode) {
                 case sf::Keyboard::Scancode::Up:
                     if (_history_it != _history.cbegin()) { _history_it--; }
-                    _input_field->setText(*_history_it);
+                    if (!_history.empty()) { _input_field->setText(*_history_it); }
                     return;
                 case sf::Keyboard::Scancode::Down:
                     if (_history_it != _history.cend()) { _history_it++; }
