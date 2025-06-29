@@ -66,7 +66,7 @@ namespace gui {
         /// the window bar tab for the new window.
         /// </summary>
         /// <param name="window">The window to bind.</param>
-        void bind_window(Window* window);
+        void bind_window(Window& window);
 
         // Window callbacks
         void on_window_minimize(windowID id);
