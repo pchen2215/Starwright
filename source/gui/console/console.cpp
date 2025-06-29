@@ -52,6 +52,7 @@ std::string gui::Console::get_command() {
 
 void gui::Console::handle_event(const sf::Event& event) {
     if (!_window->isVisible()) { return; }
+    _input_field->setFocused(_window->isFocused());
 
     // Input history scrolling
     if (_input_field->isFocused()) {
