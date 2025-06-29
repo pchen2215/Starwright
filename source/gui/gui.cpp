@@ -84,15 +84,11 @@ void gui::GUI::bind_window(Window* window) {
     _window_bar->add(tab);
 
     // Bind callbacks
-    bind_callbacks(window->_id);
-}
-
-void gui::GUI::bind_callbacks(windowID id) {
-    _windows[id]->_window->onMinimize(&GUI::on_window_minimize, this, id);
-    _windows[id]->_window->onMaximize(&GUI::on_window_maximize, this, id);
-    _windows[id]->_window->onClose(&GUI::on_window_close, this, id);
-    _window_tabs[id]->onClick(&GUI::on_window_minimize, this, id);
-    _window_tabs[id]->onRightClick(&GUI::on_window_close, this, id);
+    window->_window->onMinimize(&GUI::on_window_minimize, this, std::ref(window->_id));
+    window->_window->onMaximize(&GUI::on_window_maximize, this, std::ref(window->_id));
+    window->_window->onClose(&GUI::on_window_close, this, std::ref(window->_id));
+    tab->onClick(&GUI::on_window_minimize, this, std::ref(window->_id));
+    tab->onRightClick(&GUI::on_window_close, this, std::ref(window->_id));
 }
 
 void gui::GUI::on_window_minimize(windowID id) {
@@ -120,13 +116,11 @@ void gui::GUI::on_window_close(windowID id) {
     _window_bar->remove(_window_tabs[id]);
     delete _windows[id];
 
-    // Reorganize vectors and update callbacks if needed
+    // Reorganize vectors
     if (id != _windows.size() - 1) {
         _windows[id] = _windows.back();
         _window_tabs[id] = _window_tabs.back();
         _windows[id]->_id = id;
-        delete _windows.back();
-        bind_callbacks(id);
     }
 
     // Memory cleanup

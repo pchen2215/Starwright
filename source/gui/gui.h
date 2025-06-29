@@ -68,13 +68,6 @@ namespace gui {
         /// <param name="window">The window to bind.</param>
         void bind_window(Window* window);
 
-        /// <summary>
-        /// Binds or rebinds callbacks for the window/tab pair with
-        /// the given ID.
-        /// </summary>
-        /// <param name="id">The ID of the window to bind callbacks for.</param>
-        void bind_callbacks(windowID id);
-
         // Window callbacks
         void on_window_minimize(windowID id);
         void on_window_maximize(windowID id);
