@@ -1,7 +1,7 @@
 #include "window.h"
 #include "gui/constants.h"
 
-gui::Window::Window(windowID id, const std::string& title): _id(id) {
+gui::Window::Window(const std::string& title): _id(-1) {
     _window = tgui::ChildWindow::create(title);
     // Text
     _window->setTitleTextSize(WINDOW_TITLE_TEXT_SIZE);

@@ -53,7 +53,24 @@ namespace gui {
         tgui::Gui _gui;
         tgui::Panel::Ptr _main_panel;
         tgui::Panel::Ptr _main_viewport;
+
+        // Window management
         std::vector<Window*> _windows;
+        std::vector<tgui::ToggleButton::Ptr> _window_tabs;
+        tgui::GrowHorizontalLayout::Ptr _window_bar;
+
+        /// <summary>
+        /// Binds a new window to the GUI.
+        /// This function will handle creating callbacks and
+        /// the window bar tab for the new window.
+        /// </summary>
+        /// <param name="window">The window to bind.</param>
+        void bind_window(Window& window);
+
+        // Window callbacks
+        void on_window_minimize(windowID id);
+        void on_window_maximize(windowID id);
+        void on_window_close(windowID id);
     };
 
 }

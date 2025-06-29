@@ -14,8 +14,7 @@ namespace gui {
 
     class Console: public Window {
     public:
-        Console() = delete;
-        Console(windowID id);
+        Console();
 
         /// <summary>
         /// Logs a message to the console.

@@ -9,7 +9,7 @@
 /// </summary>
 /// <typeparam name="T">The data type to store.</typeparam>
 /// <typeparam name="I">The unsigned integer type to use for container indexing.</typeparam>
-template <typename T, typename I>
+template <typename T, typename I = size_t>
 class recycle_array {
 public:
     inline static const I null = -1;
