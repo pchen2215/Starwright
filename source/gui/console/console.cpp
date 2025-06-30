@@ -80,12 +80,32 @@ void gui::Console::handle_event(const sf::Event& event) {
 }
 
 void gui::Console::on_input() {
-    if (_input_field->getText() != "") {
-        _history.emplace_back(_input_field->getText());
+    std::string text(_input_field->getText());
+    if (text != "") {
+        if (_history.back() != text) { _history.emplace_back(text); }
         if (_history.size() > _history_limit) { _history.pop_front(); }
         // if (is_valid_command(_history.back())) { _queue.push(_history.back()); }
         _input_field->setText("");
         _text_field->addLine(_history.back());
     }
     _history_it = _history.cend();
+
+    // TEMP
+    std::string st = _history.back();
+    std::stringstream sstream(st);
+    std::string word;
+    while (sstream >> word) {
+        if (word == "set") {
+            sstream >> word;
+            if (word == "dpi") {
+                sstream >> word;
+                float dpi = std::stof(word);
+                _window->getParentGui()->setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
+                tgui::getBackend()->setFontScale(dpi);
+                break;
+            } else break;
+        } else break;
+    }
+    // TEMP
+
 }

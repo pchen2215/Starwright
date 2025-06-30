@@ -60,6 +60,7 @@ int Game::run() {
                             "Guidestar: The New Odyssey",
                             sf::Style::None, sf::State::Windowed, settings);
         _gui.initialize(_main_window);
+        _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
 
     _map_camera.set_scaling(units::LY_TO_AU / 10);
