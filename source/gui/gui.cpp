@@ -35,6 +35,11 @@ bool gui::GUI::initialize(sf::RenderWindow& window) {
     return true;
 }
 
+void gui::GUI::set_dpi_scaling(float dpi_scaling) {
+    _gui.setRelativeView({ 0, 0, 1 / dpi_scaling, 1 / dpi_scaling });
+    tgui::getBackend()->setFontScale(dpi_scaling);
+}
+
 void gui::GUI::handle_event(const sf::Event& event) {
     _gui.handleEvent(event);
     for (Window* window: _windows) { window->handle_event(event); }

@@ -31,6 +31,12 @@ namespace gui {
         bool initialize(sf::RenderWindow& window);
 
         /// <summary>
+        /// Sets the GUI's DPI scaling.
+        /// </summary>
+        /// <param name="dpi_scaling">The DPI scaling factor.</param>
+        void set_dpi_scaling(float dpi_scaling);
+
+        /// <summary>
         /// Handles an event.
         /// </summary>
         /// <param name="event">The event to handle.</param>
