@@ -89,4 +89,23 @@ void gui::Console::on_input() {
         _text_field->addLine(_history.back());
     }
     _history_it = _history.cend();
+
+    // TEMP
+    std::string st = _history.back();
+    std::stringstream sstream(st);
+    std::string word;
+    while (sstream >> word) {
+        if (word == "set") {
+            sstream >> word;
+            if (word == "dpi") {
+                sstream >> word;
+                float dpi = std::stof(word);
+                _window->getParentGui()->setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
+                tgui::getBackend()->setFontScale(dpi);
+                break;
+            } else break;
+        } else break;
+    }
+    // TEMP
+
 }
