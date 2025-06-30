@@ -22,6 +22,11 @@ bool Game::initialize() {
     _bitflags.set(bitflag::FULLSCREEN, false);
     _bitflags.set(bitflag::PAUSED, true);
 
+    // Load settings
+    if (_settings.set_file("settings.txt")) {
+        _settings.load();
+    } else _settings.save();
+
     // Set window size and camera default state
     _map_camera.set_screen_dimensions(_settings.window_x, _settings.window_y);
     _map_camera.set_scaling(DBL_MAX);
