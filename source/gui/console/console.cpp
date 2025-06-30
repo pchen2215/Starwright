@@ -31,8 +31,10 @@ gui::Console::Console(): Window("Console"),
         _input_field->setSize("100%", TEXT_SIZE + 6);
         _input_field->setAutoLayout(tgui::AutoLayout::Bottom);
         // Display
-        auto input_field_renderer = _input_field->getRenderer();
-        input_field_renderer->setBorders({ 0, 0, 0, 0 });
+        auto renderer = _input_field->getRenderer();
+        renderer->setBorders({ 0, 0, 0, 0 });
+        renderer->setBackgroundColorFocused(renderer->getBackgroundColor());
+        renderer->setBackgroundColorHover(renderer->getBackgroundColor());
         // Input behavior
         _input_field->setReadOnly(true);
         _input_field->onReturnKeyPress(&Console::on_input, this);
@@ -41,6 +43,10 @@ gui::Console::Console(): Window("Console"),
         _window->onUnfocus(&tgui::ChatBox::setFocused, _input_field, false);
         _window->add(_input_field);
     }
+
+    // Set cursor icon
+    _text_field->setMouseCursor(tgui::Cursor::Type::Text);
+    _input_field->setMouseCursor(tgui::Cursor::Type::Text);
 }
 
 void gui::Console::log(const std::string& message) { _text_field->addLine(message); }

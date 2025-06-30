@@ -99,9 +99,11 @@ void gui::GUI::on_window_minimize(windowID id) {
     // Display or hide window
     if (window->isVisible()) {
         window->setVisible(false);
+        window->setFocused(false);
         tab->setDown(false);
     } else {
         window->setVisible(true);
+        window->setFocused(true);
         window->moveToFront();
         tab->setDown(true);
     }
