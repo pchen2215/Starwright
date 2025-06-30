@@ -1,7 +1,6 @@
 #ifndef __GAME_SETTINGS_H
 #define __GAME_SETTINGS_H
 
-#include "utils/spatial/vec2.h"
 #include <chrono>
 
 class GameSettings {
@@ -11,6 +10,24 @@ public:
     float dpi_scaling;
 
     GameSettings();
+
+    /// <summary>
+    /// Setter for settings file.
+    /// </summary>
+    /// <param name="filepath">the path to the settings file,
+    /// relative to the executable directory.</param>
+    /// <returns>true if the file exists, false otherwise.</returns>
+    bool set_file(const std::string& filepath);
+
+    /// <summary>
+    /// Saves the current settings to the settings file.
+    /// </summary>
+    void save() const;
+
+    /// <summary>
+    /// Loads settings from the settings file.
+    /// </summary>
+    void load();
 
     /// <summary>
     /// Retrieves the desired frame rate.
@@ -36,6 +53,7 @@ public:
     void reset();
 
 private:
+    std::string _file;
     uint32 _frame_rate;
     uint32 _frame_time;
 };
