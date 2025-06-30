@@ -10,8 +10,6 @@
 
 namespace gui {
 
-    constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };
-
     class Console: public Window {
     public:
         Console();

@@ -2,8 +2,16 @@
 #define __VEC2_H
 
 struct vec2 {
-    double x = 0.0;
-    double y = 0.0;
+    double x;
+    double y;
+
+    constexpr vec2(double x = 0, double y = 0): x(x), y(y) { }
+
+    template <typename T, typename U>
+    constexpr vec2(T x = 0, T y = 0): x(x), y(x) {
+        static_assert(std::is_arithmetic<T>::value, "vec2 type must be numeric");
+        static_assert(std::is_arithmetic<U>::value, "vec2 type must be numeric");
+    }
 
     /// <summary>
     /// Calculates the magnitude of the vec2.
@@ -23,7 +31,7 @@ struct vec2 {
 
     // Assignment Operators
     constexpr inline vec2& operator=(const vec2& v) = default;
-    constexpr inline vec2& operator+=(const vec2& v) {x += v.x; y += v.y; return *this; }
+    constexpr inline vec2& operator+=(const vec2& v) { x += v.x; y += v.y; return *this; }
     constexpr inline vec2& operator-=(const vec2& v) { x -= v.x; y -= v.y; return *this; }
     constexpr inline vec2& operator*=(double val) { x *= val; y *= val; return *this; }
     constexpr inline vec2& operator/=(double val) { x /= val; y /= val; return *this;}
