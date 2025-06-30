@@ -3,8 +3,12 @@
 #include "utils/spatial/bounding_box.h"
 #include "utils/color.h"
 
-gui::Console::Console():
-    Window("Console"), _history_limit(100), _history_it(_history.cbegin()) {
+constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };
+constexpr int CONSOLE_HISTORY_LIMIT = 100;
+
+gui::Console::Console(): Window("Console"),
+    _history_limit(CONSOLE_HISTORY_LIMIT),
+    _history_it(_history.cbegin()) {
     _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
 
     // Console text field
@@ -52,6 +56,7 @@ std::string gui::Console::get_command() {
 
 void gui::Console::handle_event(const sf::Event& event) {
     if (!_window->isVisible()) { return; }
+    _input_field->setFocused(_window->isFocused());
 
     // Input history scrolling
     if (_input_field->isFocused()) {
