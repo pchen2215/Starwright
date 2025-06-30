@@ -11,12 +11,8 @@
 #include "utils/units.h"
 #include "utils/random.h"
 
-constexpr uint32 MIN_FPS = 10;
-constexpr uint32 MAX_FPS = 120;
-
 Game::Game():
-    _window_h(0), _window_v(0), _bg_density(0),
-    _frame_rate(0), _frame_time(0),
+    _bg_density(0),
     _simulation_speed(0), _steps_per_frame(0),
     _input(_map_camera) { }
 
@@ -27,19 +23,17 @@ bool Game::initialize() {
     _bitflags.set(bitflag::PAUSED, true);
 
     // Set window size and camera default state
-    _window_h = 1920;
-    _window_v = 1080;
-    _map_camera.set_screen_dimensions(_window_h, _window_v);
+    _map_camera.set_screen_dimensions(_settings.window_x, _settings.window_y);
     _map_camera.set_scaling(DBL_MAX);
 
-    // Set frame rate and simulation rate
-    set_frame_rate(60);
+    // Set simulation speed
     set_simulation_speed(6 * 24);
 
     // Generate background
     _bg_density = 0;
     color::rgba bg_color = game::BG_DEFAULT_COLOR;
-    _bg = game::generate_background(_window_h, _window_v, _bg_density, bg_color);
+    _bg = game::generate_background(_settings.window_x, _settings.window_y,
+                                    _bg_density, bg_color);
 
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
@@ -57,9 +51,9 @@ int Game::run() {
     // Create game window and GUI
     {   sf::ContextSettings settings;
         settings.antiAliasingLevel = 4;
-        _main_window.create(sf::VideoMode({ _window_h, _window_v }),
-                            "Guidestar: The New Odyssey", sf::Style::None,
-                            sf::State::Windowed, settings);
+        _main_window.create(sf::VideoMode({ _settings.window_x, _settings.window_y }),
+                            "Guidestar: The New Odyssey",
+                            sf::Style::None, sf::State::Windowed, settings);
         _gui.initialize(_main_window);
     }
 
@@ -67,7 +61,7 @@ int Game::run() {
     while (_bitflags[bitflag::RUNNING]) {
         // Mark frame begin time for framerate stabilization
         auto frame_begin = std::chrono::steady_clock::now();
-        auto remainder = std::chrono::nanoseconds(_frame_time);
+        auto remainder = _settings.frame_time();
 
         // Handle events
         while (std::optional e = _main_window.pollEvent()) { handle_event(*e); }
@@ -91,15 +85,14 @@ int Game::run() {
 }
 
 void Game::set_frame_rate(uint32 frame_rate) {
-    _frame_rate = std::clamp(frame_rate, MIN_FPS, MAX_FPS);
-    _frame_time = 1000000000 / _frame_rate;
+    _settings.set_frame_rate(frame_rate);
     // Recalculate steps per frame
     set_simulation_speed(_simulation_speed);
 }
 
 void Game::set_simulation_speed(uint32 simulation_speed) {
     _simulation_speed = simulation_speed;
-    _steps_per_frame = _simulation_speed / _frame_rate;
+    _steps_per_frame = _simulation_speed / _settings.frame_rate();
 }
 
 void Game::handle_event(const sf::Event& event) {

@@ -1,6 +1,7 @@
 #ifndef __GAME_H
 #define __GAME_H
 
+#include "settings.h"
 #include "background/background.h"
 #include "camera/camera.h"
 #include "gui/gui.h"
@@ -39,7 +40,7 @@ public:
     void set_simulation_speed(uint32 simulation_speed);
 
 private:
-    // Metadata
+    GameSettings _settings;
     enum bitflag: uint8 {
         _NULL = 0,
         // Backend flags
@@ -55,15 +56,11 @@ private:
     // Game window
     sf::RenderWindow _main_window;
     gui::GUI _gui;
-    uint16 _window_h;
-    uint16 _window_v;
     // Background
     float _bg_density;
     game::background _bg;
 
     // Game speed settings
-    uint32 _frame_rate;
-    uint32 _frame_time;
     uint32 _simulation_speed;
     uint32 _steps_per_frame;
 
