@@ -80,8 +80,9 @@ void gui::Console::handle_event(const sf::Event& event) {
 }
 
 void gui::Console::on_input() {
-    if (_input_field->getText() != "") {
-        _history.emplace_back(_input_field->getText());
+    std::string text(_input_field->getText());
+    if (text != "") {
+        if (_history.back() != text) { _history.emplace_back(text); }
         if (_history.size() > _history_limit) { _history.pop_front(); }
         // if (is_valid_command(_history.back())) { _queue.push(_history.back()); }
         _input_field->setText("");
