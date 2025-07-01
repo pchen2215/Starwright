@@ -42,8 +42,6 @@ public:
 private:
     GameSettings _settings;
     enum bitflag: uint8 {
-        _NULL = 0,
-        // Backend flags
         INITIALIZED,
         RUNNING,
         // GUI flags
