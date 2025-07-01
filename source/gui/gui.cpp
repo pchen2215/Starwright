@@ -56,7 +56,7 @@ void gui::GUI::handle_event(const sf::Event& event) {
         tgui::Button::Ptr tab;
         switch (e->scancode) {
             case sf::Keyboard::Scancode::Grave:
-                bind_window(*new Console);
+                bind_window(new Console);
                 break;
             default: return;
         }
@@ -71,25 +71,28 @@ bool gui::GUI::cursor_on_viewport(const vec2& cursor) const {
     return _gui.getWidgetBelowMouseCursor(pos) == _gui.get(widget::MAIN_VIEWPORT);
 }
 
-void gui::GUI::bind_window(Window& window) {
+void gui::GUI::bind_window(Window* window) {
+    assert(window != nullptr);
+
     // Add window to GUI
-    window._id = _windows.size();
-    _windows.emplace_back(&window);
-    _main_viewport->add(window._window);
+    window->_id = _windows.size();
+    _windows.emplace_back(window);
+    _main_viewport->add(window->_window);
 
     // Create window bar tab
     auto tab = tgui::ToggleButton::create();
-    tab->setText(window._window->getTitle());
+    tab->setText(window->_window->getTitle());
     tab->setDown(true);
     _window_tabs.emplace_back(tab);
     _window_bar->add(tab);
 
     // Bind callbacks
-    window._window->onMinimize(&GUI::on_window_minimize, this, std::ref(window._id));
-    window._window->onMaximize(&GUI::on_window_maximize, this, std::ref(window._id));
-    window._window->onClose(&GUI::on_window_close, this, std::ref(window._id));
-    tab->onClick(&GUI::on_window_minimize, this, std::ref(window._id));
-    tab->onRightClick(&GUI::on_window_close, this, std::ref(window._id));
+    auto id = std::ref(window->_id);
+    window->_window->onMinimize(&GUI::on_window_minimize, this, id);
+    window->_window->onMaximize(&GUI::on_window_maximize, this, id);
+    window->_window->onClose(&GUI::on_window_close, this, id);
+    tab->onClick(&GUI::on_window_minimize, this, id);
+    tab->onRightClick(&GUI::on_window_close, this, id);
 }
 
 void gui::GUI::on_window_minimize(windowID id) {

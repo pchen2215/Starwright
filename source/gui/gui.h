@@ -70,8 +70,8 @@ namespace gui {
         /// This function will handle creating callbacks and
         /// the window bar tab for the new window.
         /// </summary>
-        /// <param name="window">The window to bind.</param>
-        void bind_window(Window& window);
+        /// <param name="window">A pointer to the window to bind.</param>
+        void bind_window(Window* window);
 
         // Window callbacks
         void on_window_minimize(windowID id);
