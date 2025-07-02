@@ -1,6 +1,7 @@
 #include "gui.h"
 #include "constants.h"
 #include "console/console.h"
+#include "game/input/input.h"
 
 bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setWindow(window);
@@ -41,26 +42,27 @@ void gui::GUI::set_dpi_scaling(float dpi_scaling) {
 }
 
 void gui::GUI::handle_event(const sf::Event& event) {
+    using namespace input;
     _gui.handleEvent(event);
     for (Window* window: _windows) { window->handle_event(event); }
 
-    // Check if user is currently focused on an editable text field
-    if (const auto widget = _gui.getFocusedLeaf()) {
-        if (widget->getWidgetType() == "EditBox") { return; }
+    // Check for window close key
+    if (is_key_press(event, key::ESC)) for (Window* window: _windows) {
+        if (window->_window->isFocused()) { cb_window_close(window->_id); return; }
     }
 
-    // Check for window opening signals
-    if (const auto e = event.getIf<sf::Event::KeyPressed>()) {
-        _gui.stopTextInput();
+    // Check if user is currently focused on an editable text field
+    if (textbox_focused()) { return; }
 
-        tgui::Button::Ptr tab;
-        switch (e->scancode) {
-            case sf::Keyboard::Scancode::Grave:
-                bind_window(new Console);
-                break;
-            default: return;
-        }
-        _windows.back()->_window->setFocused(true);
+    // Check for window opening signals
+    _gui.stopTextInput();
+    Window* new_window = nullptr;
+    if (is_key_press(event, key::GRAVE)) { new_window = new Console; }
+
+    // Focus new window
+    if (new_window != nullptr) {
+        bind_window(new_window);
+        new_window->_window->setFocused(true);
     }
 }
 
@@ -72,6 +74,13 @@ bool gui::GUI::cursor_on_viewport(const vec2& cursor) const {
     }
     tgui::Vector2i pos(cursor.x, cursor.y);
     return _gui.getWidgetBelowMouseCursor(pos) == _gui.get(widget::MAIN_VIEWPORT);
+}
+
+bool gui::GUI::textbox_focused() const {
+    const auto widget = _gui.getFocusedLeaf();
+    if (widget != nullptr) {
+        return widget->getWidgetType() == "EditBox";
+    } else return false;
 }
 
 void gui::GUI::bind_window(Window* window) {

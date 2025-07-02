@@ -1,38 +1,155 @@
 #include "input.h"
 
-Input::Input(const Camera& camera): _camera(camera), _delta_scroll(0.0) { }
+namespace input {
 
-void Input::handle_event(const sf::Event& event) {
-    if (const auto* e = event.getIf<sf::Event::MouseMoved>()) {
-        _position = vec2(e->position.x, e->position.y);
-    } else if (event.is<sf::Event::MouseButtonPressed>()) {
-        _last_pressed.first = _position;
-        _last_pressed.second = _camera.screen_to_galaxy(_position);
-    } else if (event.is<sf::Event::MouseButtonReleased>()) {
-        _last_released.first = _position;
-        _last_released.second = _camera.screen_to_galaxy(_position);
-    } else if (const auto* e = event.getIf<sf::Event::MouseWheelScrolled>()) {
-        _delta_scroll += e->delta;
-    }
+    struct priv {
+        // References
+        const sf::RenderWindow* window;
+        const Camera* camera;
+
+        // Cursor
+        vec2 mouse_down;
+        vec2 mouse_down_map;
+        vec2 mouse_up;
+        vec2 mouse_up_map;
+        void handle_cursor_click(const sf::Event& event);
+
+        // Scrolling
+        double delta_scroll = 0;
+        void handle_delta_scroll(const sf::Event& event);
+    };
+
+    priv __priv;
+
 }
 
-const vec2& Input::mouse_position() const { return _position; }
-const std::pair<vec2, vec2>& Input::mouse_last_pressed() const { return _last_pressed; }
-const std::pair<vec2, vec2>& Input::mouse_last_released() const { return _last_released; }
-double Input::delta_scroll() const { return _delta_scroll; }
-void Input::reset_delta_scroll() { _delta_scroll = 0.0; }
+void input::initialize(const sf::RenderWindow& window, const Camera& camera) {
+    __priv.window = &window;
+    __priv.camera = &camera;
+}
 
-bool Input::pressed(button b) const {
+void input::handle_event(const sf::Event& event) {
+    __priv.handle_cursor_click(event);
+    __priv.handle_delta_scroll(event);
+}
+
+vec2 input::get_mouse_position() {
+    auto cursor = sf::Mouse::getPosition(*__priv.window);
+    return vec2(cursor.x, cursor.y);
+}
+
+const vec2& input::get_mouse_down() { return __priv.mouse_down; }
+const vec2& input::get_mouse_down_map() { return __priv.mouse_down_map; }
+const vec2& input::get_mouse_up() { return __priv.mouse_up; }
+const vec2& input::get_mouse_up_map() { return __priv.mouse_up_map; }
+
+bool input::is_button_held(button b) {
     using namespace sf::Mouse;
+    bool left = isButtonPressed(Button::Left);
+    bool right = isButtonPressed(Button::Right);
     switch (b) {
-        case button::NONE: return !pressed(button::RIGHT) && !pressed(button::LEFT);
-        case button::LEFT: return isButtonPressed(Button::Left);
-        case button::RIGHT: return isButtonPressed(Button::Right);
+        case button::NONE: return !left && !right;
+        case button::LEFT: return left;
+        case button::RIGHT: return right;
         default: abort();
     }
 }
 
-bool Input::pressed(key k) const {
+double input::get_delta_scroll() { return __priv.delta_scroll; }
+void input::reset_delta_scroll() { __priv.delta_scroll = 0; }
+
+bool input::is_key_press(const sf::Event& event, key k) {
+    using namespace sf::Keyboard;
+    const auto* e = event.getIf<sf::Event::KeyPressed>();
+    if (e == nullptr) return false;
+    Scancode sc = e->scancode;
+    switch (k) {
+        case key::ESC: return sc == Scancode::Escape;
+        case key::F1: return sc == Scancode::F1;
+        case key::F2: return sc == Scancode::F2;
+        case key::F3: return sc == Scancode::F3;
+        case key::F4: return sc == Scancode::F4;
+        case key::F5: return sc == Scancode::F5;
+        case key::F6: return sc == Scancode::F6;
+        case key::F7: return sc == Scancode::F7;
+        case key::F8: return sc == Scancode::F8;
+        case key::F9: return sc == Scancode::F9;
+        case key::F10: return sc == Scancode::F10;
+        case key::F11: return sc == Scancode::F11;
+        case key::F12: return sc == Scancode::F12;
+        case key::GRAVE: return sc == Scancode::Grave;
+        case key::NUM1: return sc == Scancode::Num1;
+        case key::NUM2: return sc == Scancode::Num2;
+        case key::NUM3: return sc == Scancode::Num3;
+        case key::NUM4: return sc == Scancode::Num4;
+        case key::NUM5: return sc == Scancode::Num5;
+        case key::NUM6: return sc == Scancode::Num6;
+        case key::NUM7: return sc == Scancode::Num7;
+        case key::NUM8: return sc == Scancode::Num8;
+        case key::NUM9: return sc == Scancode::Num9;
+        case key::NUM0: return sc == Scancode::Num0;
+        case key::HYPHEN: return sc == Scancode::Hyphen;
+        case key::EQUALS: return sc == Scancode::Equal;
+        case key::BACKSPACE: return sc == Scancode::Backspace;
+        case key::TAB: return sc == Scancode::Tab;
+        case key::Q: return sc == Scancode::Q;
+        case key::W: return sc == Scancode::W;
+        case key::E: return sc == Scancode::E;
+        case key::R: return sc == Scancode::R;
+        case key::T: return sc == Scancode::T;
+        case key::Y: return sc == Scancode::Y;
+        case key::U: return sc == Scancode::U;
+        case key::I: return sc == Scancode::I;
+        case key::O: return sc == Scancode::O;
+        case key::P: return sc == Scancode::P;
+        case key::LBRACKET: return sc == Scancode::LBracket;
+        case key::RBRACKET: return sc == Scancode::RBracket;
+        case key::BSLASH: return sc == Scancode::Backslash;
+        case key::CAPS: return sc == Scancode::CapsLock;
+        case key::A: return sc == Scancode::A;
+        case key::S: return sc == Scancode::S;
+        case key::D: return sc == Scancode::D;
+        case key::F: return sc == Scancode::F;
+        case key::G: return sc == Scancode::G;
+        case key::H: return sc == Scancode::H;
+        case key::J: return sc == Scancode::J;
+        case key::K: return sc == Scancode::K;
+        case key::L: return sc == Scancode::L;
+        case key::SEMICOLON: return sc == Scancode::Semicolon;
+        case key::APOSTROPHE: return sc == Scancode::Apostrophe;
+        case key::ENTER: return sc == Scancode::Enter;
+        case key::SHIFT: return sc == Scancode::LShift || sc == Scancode::RShift;
+        case key::Z: return sc == Scancode::Z;
+        case key::X: return sc == Scancode::X;
+        case key::C: return sc == Scancode::C;
+        case key::V: return sc == Scancode::V;
+        case key::B: return sc == Scancode::B;
+        case key::N: return sc == Scancode::N;
+        case key::M: return sc == Scancode::M;
+        case key::COMMA: return sc == Scancode::Comma;
+        case key::PERIOD: return sc == Scancode::Period;
+        case key::FSLASH: return sc == Scancode::Slash;
+        case key::CTRL: return sc == Scancode::LControl || sc == Scancode::RControl;
+        case key::ALT: return sc == Scancode::LAlt || sc == Scancode::RAlt;
+        case key::SPACE: return sc == Scancode::Space;
+        case key::PRINT: return sc == Scancode::PrintScreen;
+        case key::SCRLK: return sc == Scancode::ScrollLock;
+        case key::PAUSE: return sc == Scancode::Pause;
+        case key::INS: return sc == Scancode::Insert;
+        case key::HOME: return sc == Scancode::Home;
+        case key::PGUP: return sc == Scancode::PageUp;
+        case key::DEL: return sc == Scancode::Delete;
+        case key::END: return sc == Scancode::End;
+        case key::PGDOWN: return sc == Scancode::PageDown;
+        case key::UP: return sc == Scancode::Up;
+        case key::LEFT: return sc == Scancode::Left;
+        case key::DOWN: return sc == Scancode::Down;
+        case key::RIGHT: return sc == Scancode::Right;
+        default: abort();
+    }
+}
+
+bool input::is_key_held(key k) {
     using namespace sf::Keyboard;
     switch (k) {
         case key::ESC: return isKeyPressed(Scancode::Escape);
@@ -118,4 +235,21 @@ bool Input::pressed(key k) const {
         case key::RIGHT: return isKeyPressed(Scancode::Right);
         default: abort();
     }
+}
+
+void input::priv::handle_cursor_click(const sf::Event& event) {
+    vec2 position = get_mouse_position();
+    vec2 map_position = camera->screen_to_galaxy(position);
+    if (event.is<sf::Event::MouseButtonPressed>()) {
+        mouse_down = position;
+        mouse_down_map = map_position;
+    } else if (event.is<sf::Event::MouseButtonReleased>()) {
+        mouse_up = position;
+        mouse_up_map = map_position;
+    }
+}
+
+void input::priv::handle_delta_scroll(const sf::Event& event) {
+    const auto* e = event.getIf<sf::Event::MouseWheelScrolled>();
+    if (e != nullptr) { delta_scroll += e->delta; }
 }

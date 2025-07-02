@@ -1,4 +1,5 @@
 #include "game.h"
+#include "input/input.h"
 #include "render/render.h"
 #include <chrono>
 #include <optional>
@@ -11,10 +12,7 @@
 #include "utils/units.h"
 #include "utils/random.h"
 
-Game::Game():
-    _bg_density(0),
-    _simulation_speed(0), _steps_per_frame(0),
-    _input(_map_camera) { }
+Game::Game(): _bg_density(0), _simulation_speed(0), _steps_per_frame(0) { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -59,6 +57,7 @@ int Game::run() {
         _main_window.create(sf::VideoMode({ _settings.window_x, _settings.window_y }),
                             "Guidestar: The New Odyssey",
                             sf::Style::None, sf::State::Windowed, settings);
+        input::initialize(_main_window, _map_camera);
         _gui.initialize(_main_window);
         _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
@@ -110,37 +109,35 @@ void Game::set_simulation_speed(uint32 simulation_speed) {
 }
 
 void Game::handle_event(const sf::Event& event) {
-    // Process special events
-    if (event.is<sf::Event::Closed>()) { _bitflags.set(bitflag::RUNNING, false); return; }
-    if (const auto* e = event.getIf<sf::Event::KeyPressed>()) {
-        if (e->scancode == sf::Keyboard::Scancode::Space) { _bitflags.flip(bitflag::PAUSED); return; }
-    }
+    // Check game close event
+    if (event.is<sf::Event::Closed>()) { on_window_close(); return; }
 
     // Forward event to internal systems
+    input::handle_event(event);
     _gui.handle_event(event);
-    _input.handle_event(event);
 }
 
 void Game::process_state() {
-    if (_gui.cursor_on_viewport(_input.mouse_position())) {
+    vec2 mouse_position = input::get_mouse_position();
+    if (_gui.cursor_on_viewport(mouse_position)) {
         // Camera zoom
-        double scroll = _input.delta_scroll();
+        double scroll = input::get_delta_scroll();
         if (scroll != 0.0) {
             scroll /= scroll > 0.0 ? scroll : -scroll;
-            scroll *= _input.pressed(Input::key::SHIFT) ? 2.0 : 1.0;
-            _map_camera.zoom_preserve_point(0.1 * -scroll, _input.mouse_position());
+            scroll *= input::is_key_held(input::key::SHIFT) ? 2.0 : 1.0;
+            _map_camera.zoom_preserve_point(0.1 * -scroll, mouse_position);
         }
 
         // Camera pan
-        if (_input.pressed(Input::button::LEFT)) {
-            vec2 cursor_pos = _map_camera.screen_to_galaxy(_input.mouse_position());
-            vec2 delta = _input.mouse_last_pressed().second - cursor_pos;
+        if (input::is_button_held(input::button::LEFT)) {
+            vec2 cursor_pos = _map_camera.screen_to_galaxy(mouse_position);
+            vec2 delta = input::get_mouse_down_map() - cursor_pos;
             _map_camera.shift(delta);
         }
     }
 
     // Clear input state for next frame
-    _input.reset_delta_scroll();
+    input::reset_delta_scroll();
 }
 
 void Game::render_background() {
