@@ -115,6 +115,12 @@ void Game::handle_event(const sf::Event& event) {
     // Forward event to internal systems
     input::handle_event(event);
     _gui.handle_event(event);
+
+    // Check keybinds
+    if (!_gui.textbox_focused() && input::is_key_press(event, input::key::SPACE)) {
+        _bitflags.flip(bitflag::PAUSED);
+        return;
+    }
 }
 
 void Game::process_state() {
