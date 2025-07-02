@@ -126,7 +126,7 @@ void Game::handle_event(const sf::Event& event) {
 
 void Game::process_state() {
     vec2 mouse_position = input::get_mouse_position();
-    if (_gui.cursor_on_viewport(mouse_position)) {
+    if (_gui.cursor_on_viewport()) {
         // Camera zoom
         double scroll = input::get_delta_scroll();
         if (scroll != 0.0) {

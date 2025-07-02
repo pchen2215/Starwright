@@ -51,10 +51,9 @@ namespace gui {
         /// <summary>
         /// Checks if the cursor is on the map viewport.
         /// </summary>
-        /// <param name="cursor">The position of the cursor.</param>
         /// <returns>true if the cursor is directly over the viewport,
         /// else false.</returns>
-        bool cursor_on_viewport(const vec2& cursor) const;
+        bool cursor_on_viewport() const;
 
         /// <summary>
         /// Checks if a textfield in the GUI is focused.

@@ -68,12 +68,16 @@ void gui::GUI::handle_event(const sf::Event& event) {
 
 void gui::GUI::render() { _gui.draw(); }
 
-bool gui::GUI::cursor_on_viewport(const vec2& cursor) const {
+bool gui::GUI::cursor_on_viewport() const {
+    // If a window is maximized and visible the cursor is never on viewport
     if (_maximize.window != nullptr) {
         if (_maximize.window->_window->isVisible()) { return false; }
     }
-    tgui::Vector2i pos(cursor.x, cursor.y);
-    return _gui.getWidgetBelowMouseCursor(pos) == _gui.get(widget::MAIN_VIEWPORT);
+
+    // Check if there is widget beneath cursor
+    vec2 cursor = input::get_mouse_position();
+    auto widget = _gui.getWidgetBelowMouseCursor(tgui::Vector2i(cursor.x, cursor.y));
+    return widget == _gui.get(widget::MAIN_VIEWPORT);
 }
 
 bool gui::GUI::textbox_focused() const {
