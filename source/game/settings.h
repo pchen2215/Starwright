@@ -8,6 +8,7 @@ public:
     uint16 window_x;
     uint16 window_y;
     float dpi_scaling;
+    uint8 fps;
 
     GameSettings();
 
@@ -30,32 +31,12 @@ public:
     void load();
 
     /// <summary>
-    /// Retrieves the desired frame rate.
-    /// </summary>
-    /// <returns>The desired frame rate.</returns>
-    uint32 frame_rate() const;
-
-    /// <summary>
-    /// Setter for desired frame rate.
-    /// </summary>
-    /// <param name="frame_rate">The desired frame rate in FPS.</param>
-    void set_frame_rate(uint32 frame_rate);
-
-    /// <summary>
-    /// Retrieves the time allocated per frame.
-    /// </summary>
-    /// <returns>The time allocated for each frame in nanoseconds.</returns>
-    std::chrono::nanoseconds frame_time() const;
-
-    /// <summary>
     /// Reset settings to default.
     /// </summary>
     void reset();
 
 private:
     std::string _file;
-    uint32 _frame_rate;
-    uint32 _frame_time;
 };
 
 #endif
