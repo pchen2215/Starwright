@@ -15,6 +15,7 @@ namespace gui {
 
         constexpr const char* MAIN_PANEL = "MainPanel";
         constexpr const char* MAIN_VIEWPORT = "MainViewport";
+        constexpr const char* WINDOW_BAR = "WindowBar";
 
     }
 
@@ -56,6 +57,7 @@ namespace gui {
         bool cursor_on_viewport(const vec2& cursor) const;
 
     private:
+        // Main widgets
         tgui::Gui _gui;
         tgui::Panel::Ptr _main_panel;
         tgui::Panel::Ptr _main_viewport;
@@ -65,6 +67,14 @@ namespace gui {
         std::vector<tgui::ToggleButton::Ptr> _window_tabs;
         tgui::GrowHorizontalLayout::Ptr _window_bar;
 
+        // Window maximizing
+        struct maximize {
+            Window* window = nullptr;
+            tgui::Vector2f position;
+            tgui::Vector2f size;
+        };
+        maximize _maximize;
+
         /// <summary>
         /// Binds a new window to the GUI.
         /// This function will handle creating callbacks and
@@ -73,10 +83,14 @@ namespace gui {
         /// <param name="window">A pointer to the window to bind.</param>
         void bind_window(Window* window);
 
-        // Window callbacks
-        void on_window_minimize(windowID id);
-        void on_window_maximize(windowID id);
-        void on_window_close(windowID id);
+        // Callbacks
+        void cb_window_tab_lclick(windowID id);
+        void cb_window_tab_rclick(windowID id);
+        void cb_window_minimize(windowID id);
+        void cb_window_unminimize(windowID id);
+        void cb_window_maximize(windowID id);
+        windowID cb_window_unmaximize();
+        void cb_window_close(windowID id);
     };
 
 }
