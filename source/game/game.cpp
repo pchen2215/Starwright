@@ -57,6 +57,7 @@ int Game::run() {
         _main_window.create(sf::VideoMode({ _settings.window_x, _settings.window_y }),
                             "Guidestar: The New Odyssey",
                             sf::Style::None, sf::State::Windowed, settings);
+        _main_window.setFramerateLimit(_settings.fps);
         input::initialize(_main_window, _map_camera);
         _gui.initialize(_main_window);
         _gui.set_dpi_scaling(_settings.dpi_scaling);
@@ -68,10 +69,6 @@ int Game::run() {
 
     // Begin game loop
     while (_bitflags[bitflag::RUNNING]) {
-        // Mark frame begin time for framerate stabilization
-        auto frame_begin = std::chrono::steady_clock::now();
-        auto remainder = _settings.frame_time();
-
         // Handle events
         while (std::optional e = _main_window.pollEvent()) { handle_event(*e); }
         if (!_bitflags[bitflag::RUNNING]) { break; }
@@ -87,10 +84,6 @@ int Game::run() {
         render_map();
         _gui.render();
         _main_window.display();
-
-        // Stabilize framerate
-        remainder -= (std::chrono::steady_clock::now() - frame_begin);
-        if (remainder.count() > 0) { std::this_thread::sleep_for(remainder); }
     }
 
     // Exit game
@@ -98,15 +91,9 @@ int Game::run() {
     return 0;
 }
 
-void Game::set_frame_rate(uint32 frame_rate) {
-    _settings.set_frame_rate(frame_rate);
-    // Recalculate steps per frame
-    set_simulation_speed(_simulation_speed);
-}
-
 void Game::set_simulation_speed(uint32 simulation_speed) {
     _simulation_speed = simulation_speed;
-    _steps_per_frame = _simulation_speed / _settings.frame_rate();
+    _steps_per_frame = _simulation_speed / _settings.fps;
 }
 
 void Game::handle_event(const sf::Event& event) {

@@ -27,12 +27,6 @@ public:
     int run();
 
     /// <summary>
-    /// Setter for frame rate.
-    /// </summary>
-    /// <param name="frame_rate">The frame rate in frames/second.</param>
-    void set_frame_rate(uint32 frame_rate);
-
-    /// <summary>
     /// Setter for simulation speed.
     /// </summary>
     /// <param name="simulation_speed">The simulation speed in steps/second.</param>
