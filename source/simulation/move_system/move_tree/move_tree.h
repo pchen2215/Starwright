@@ -1,7 +1,7 @@
 #ifndef __MOVE_TREE_H
 #define __MOVE_TREE_H
 
-#include "systems/id.h"
+#include "common/id.h"
 #include "utils/spatial/bounding_box.h"
 #include "utils/data_structures/recycle_array.h"
 

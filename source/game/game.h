@@ -6,7 +6,7 @@
 #include "camera/camera.h"
 #include "gui/gui.h"
 
-#include "systems/move_system/move_system.h"
+#include "simulation/move_system/move_system.h"
 #include <bitset>
 
 class Game {

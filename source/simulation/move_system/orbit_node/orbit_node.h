@@ -2,7 +2,7 @@
 #define __ORBIT_NODE_H
 
 #include "components/move.h"
-#include "systems/id.h"
+#include "common/id.h"
 #include "utils/spatial/vec2.h"
 
 constexpr int ORBIT_NODE_FOCI_LIMIT = 8;

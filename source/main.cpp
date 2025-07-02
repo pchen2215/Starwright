@@ -1,5 +1,5 @@
 #include "game/game.h"
-#include "utils/async.h"
+#include "common/async.h"
 
 int main() {
     // Initialize systems

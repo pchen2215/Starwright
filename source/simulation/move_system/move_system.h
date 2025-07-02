@@ -5,7 +5,7 @@
 #include "orbit_node/orbit_node.h"
 
 #include "components/move.h"
-#include "systems/id.h"
+#include "common/id.h"
 #include "utils/data_structures/recycle_array.h"
 #include "utils/units.h"
 
