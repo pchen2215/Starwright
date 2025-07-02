@@ -5,7 +5,6 @@
 #include "background/background.h"
 #include "camera/camera.h"
 #include "gui/gui.h"
-#include "input/input.h"
 
 #include "systems/move_system/move_system.h"
 #include <bitset>
@@ -67,7 +66,6 @@ private:
     MoveSystem _move_system;
 
     // Event/Input handling
-    Input _input;
     void handle_event(const sf::Event& event);
     void process_state();
 

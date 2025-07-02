@@ -17,10 +17,47 @@ namespace input {
     };
 
     /// <summary>
+    /// Initializes the input system.
+    /// </summary>
+    /// <param name="window">The game window.</param>
+    /// <param name="camera">The game's map camera.</param>
+    void initialize(const sf::RenderWindow& window, const Camera& camera);
+
+    /// <summary>
     /// Reads an event and handles any necessary input state updates.
     /// </summary>
     /// <param name="event">The event.</param>
     void handle_event(const sf::Event& event);
+
+    /// <summary>
+    /// Retrieves the current mouse position relative to the window.
+    /// </summary>
+    /// <returns>The current mouse position.</returns>
+    vec2 get_mouse_position();
+
+    /// <summary>
+    /// Retrieves the mouse position when it was last pressed.
+    /// </summary>
+    /// <returns>The mouse position when it was last pressed.</returns>
+    const vec2& get_mouse_down();
+
+    /// <summary>
+    /// Retrieves the mouse position in the map when it was last pressed.
+    /// </summary>
+    /// <returns>The mouse position in the map when it was last pressed.</returns>
+    const vec2& get_mouse_down_map();
+
+    /// <summary>
+    /// Retrieves the mouse position when it was last released.
+    /// </summary>
+    /// <returns>The mouse position when it was last released.</returns>
+    const vec2& get_mouse_up();
+
+    /// <summary>
+    /// Retrieves the mouse position in the map when it was last released.
+    /// </summary>
+    /// <returns>The mouse position in the map when it was last released.</returns>
+    const vec2& get_mouse_up_map();
 
     /// <summary>
     /// Checks if a mouse button is currently being held down.
@@ -63,43 +100,5 @@ namespace input {
     bool is_key_held(key k);
 
 }
-
-class Input {
-public:
-    Input() = delete;
-    Input(const Camera& camera);
-
-    /// <summary>
-    /// Handles an event.
-    /// </summary>
-    /// <param name="event">The event to handle.</param>
-    void handle_event(const sf::Event& event);
-
-    /// <summary>
-    /// Retrieves the current cursor location.
-    /// </summary>
-    /// <returns>The current cursor location.</returns>
-    const vec2& mouse_position() const;
-
-    /// <summary>
-    /// Retrieves the mouse location when it was last pressed.
-    /// </summary>
-    /// <returns>A pair whose first item is the mouse position on
-    /// screen and second item is the mouse position in the galaxy.</returns>
-    const std::pair<vec2, vec2>& mouse_last_pressed() const;
-
-    /// <summary>
-    /// Retrieves the mouse location when it was last released.
-    /// </summary>
-    /// <returns>A pair whose first item is the mouse position on
-    /// screen and second item is the mouse position in the galaxy.</returns>
-    const std::pair<vec2, vec2>& mouse_last_released() const;
-
-private:
-    const Camera& _camera;
-    vec2 _position;
-    std::pair<vec2, vec2> _last_pressed;
-    std::pair<vec2, vec2> _last_released;
-};
 
 #endif
