@@ -62,8 +62,9 @@ int Game::run() {
         _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
 
+    // TEMP
     _map_camera.set_scaling(units::LY_TO_AU / 10);
-    _bitflags.set(bitflag::PAUSED, true);
+    // TEMP
 
     // Begin game loop
     while (_bitflags[bitflag::RUNNING]) {
