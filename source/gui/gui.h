@@ -56,6 +56,13 @@ namespace gui {
         /// else false.</returns>
         bool cursor_on_viewport(const vec2& cursor) const;
 
+        /// <summary>
+        /// Checks if a textfield in the GUI is focused.
+        /// </summary>
+        /// <returns>true if a textfield is focused,
+        /// else false.</returns>
+        bool textbox_focused() const;
+
     private:
         // Main widgets
         tgui::Gui _gui;
