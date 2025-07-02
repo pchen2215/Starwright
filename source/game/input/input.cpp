@@ -1,45 +1,47 @@
 #include "input.h"
 
 namespace input {
-    namespace priv {
 
+    struct priv {
         // References
-        const sf::RenderWindow* __window;
-        const Camera* __camera;
+        const sf::RenderWindow* window;
+        const Camera* camera;
 
         // Cursor
-        vec2 __mouse_down;
-        vec2 __mouse_down_map;
-        vec2 __mouse_up;
-        vec2 __mouse_up_map;
+        vec2 mouse_down;
+        vec2 mouse_down_map;
+        vec2 mouse_up;
+        vec2 mouse_up_map;
         void handle_cursor_click(const sf::Event& event);
 
         // Scrolling
-        double __delta_scroll = 0;
+        double delta_scroll = 0;
         void handle_delta_scroll(const sf::Event& event);
+    };
 
-    }
+    priv __priv;
+
 }
 
 void input::initialize(const sf::RenderWindow& window, const Camera& camera) {
-    priv::__window = &window;
-    priv::__camera = &camera;
+    __priv.window = &window;
+    __priv.camera = &camera;
 }
 
 void input::handle_event(const sf::Event& event) {
-    priv::handle_cursor_click(event);
-    priv::handle_delta_scroll(event);
+    __priv.handle_cursor_click(event);
+    __priv.handle_delta_scroll(event);
 }
 
 vec2 input::get_mouse_position() {
-    auto cursor = sf::Mouse::getPosition(*priv::__window);
+    auto cursor = sf::Mouse::getPosition(*__priv.window);
     return vec2(cursor.x, cursor.y);
 }
 
-const vec2& input::get_mouse_down() { return priv::__mouse_down; }
-const vec2& input::get_mouse_down_map() { return priv::__mouse_down_map; }
-const vec2& input::get_mouse_up() { return priv::__mouse_up; }
-const vec2& input::get_mouse_up_map() { return priv::__mouse_up_map; }
+const vec2& input::get_mouse_down() { return __priv.mouse_down; }
+const vec2& input::get_mouse_down_map() { return __priv.mouse_down_map; }
+const vec2& input::get_mouse_up() { return __priv.mouse_up; }
+const vec2& input::get_mouse_up_map() { return __priv.mouse_up_map; }
 
 bool input::is_button_held(button b) {
     using namespace sf::Mouse;
@@ -53,8 +55,8 @@ bool input::is_button_held(button b) {
     }
 }
 
-double input::get_delta_scroll() { return priv::__delta_scroll; }
-void input::reset_delta_scroll() { priv::__delta_scroll = 0; }
+double input::get_delta_scroll() { return __priv.delta_scroll; }
+void input::reset_delta_scroll() { __priv.delta_scroll = 0; }
 
 bool input::is_key_press(const sf::Event& event, key k) {
     using namespace sf::Keyboard;
@@ -237,17 +239,17 @@ bool input::is_key_held(key k) {
 
 void input::priv::handle_cursor_click(const sf::Event& event) {
     vec2 position = get_mouse_position();
-    vec2 map_position = __camera->screen_to_galaxy(position);
+    vec2 map_position = camera->screen_to_galaxy(position);
     if (event.is<sf::Event::MouseButtonPressed>()) {
-        priv::__mouse_down = position;
-        priv::__mouse_down_map = map_position;
+        mouse_down = position;
+        mouse_down_map = map_position;
     } else if (event.is<sf::Event::MouseButtonReleased>()) {
-        priv::__mouse_up = position;
-        priv::__mouse_up_map = map_position;
+        mouse_up = position;
+        mouse_up_map = map_position;
     }
 }
 
 void input::priv::handle_delta_scroll(const sf::Event& event) {
     const auto* e = event.getIf<sf::Event::MouseWheelScrolled>();
-    if (e != nullptr) { __delta_scroll += e->delta; }
+    if (e != nullptr) { delta_scroll += e->delta; }
 }
