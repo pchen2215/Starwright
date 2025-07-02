@@ -16,22 +16,22 @@ bool gui::GUI::initialize(sf::RenderWindow& window) {
     _main_panel->setSize("100%", "100%");
     _main_panel->setAutoLayout(tgui::AutoLayout::Fill);
     _main_panel->getRenderer()->setBorders({ 1, 1, 1, 1 });
+    _gui.add(_main_panel, gui::widget::MAIN_PANEL);
 
     // Create main viewport
     _main_viewport = tgui::Panel::create();
     _main_viewport->setWidth("100%");
     _main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
+    _main_panel->add(_main_viewport, gui::widget::MAIN_VIEWPORT);
 
     // Create window bar
     _window_bar = tgui::GrowHorizontalLayout::create();
     _window_bar->setHeight(20);
     _window_bar->setAutoLayout(tgui::AutoLayout::Bottom);
     _window_bar->getRenderer()->setPadding({ 1, 1, 1, 1 });
-    _main_viewport->add(_window_bar);
+    _main_viewport->add(_window_bar, widget::WINDOW_BAR);
 
-    // Finalize
-    _main_panel->add(_main_viewport, gui::widget::MAIN_VIEWPORT);
-    _gui.add(_main_panel, gui::widget::MAIN_PANEL);
+    // Return
     return true;
 }
 
@@ -67,6 +67,9 @@ void gui::GUI::handle_event(const sf::Event& event) {
 void gui::GUI::render() { _gui.draw(); }
 
 bool gui::GUI::cursor_on_viewport(const vec2& cursor) const {
+    if (_maximize.window != nullptr) {
+        if (_maximize.window->_window->isVisible()) { return false; }
+    }
     tgui::Vector2i pos(cursor.x, cursor.y);
     return _gui.getWidgetBelowMouseCursor(pos) == _gui.get(widget::MAIN_VIEWPORT);
 }
@@ -88,38 +91,84 @@ void gui::GUI::bind_window(Window* window) {
 
     // Bind callbacks
     auto id = std::ref(window->_id);
-    window->_window->onMinimize(&GUI::on_window_minimize, this, id);
-    window->_window->onMaximize(&GUI::on_window_maximize, this, id);
-    window->_window->onClose(&GUI::on_window_close, this, id);
-    tab->onClick(&GUI::on_window_minimize, this, id);
-    tab->onRightClick(&GUI::on_window_close, this, id);
+    window->_window->onMinimize(&GUI::cb_window_minimize, this, id);
+    window->_window->onMaximize(&GUI::cb_window_maximize, this, id);
+    window->_window->onClose(&GUI::cb_window_close, this, id);
+    tab->onClick(&GUI::cb_window_tab_lclick, this, id);
+    tab->onRightClick(&GUI::cb_window_tab_rclick, this, id);
 }
 
-void gui::GUI::on_window_minimize(windowID id) {
+void gui::GUI::cb_window_tab_lclick(windowID id) {
+    tgui::ChildWindow::Ptr window = _windows[id]->_window;
+    if (!window->isVisible()) { cb_window_unminimize(id); }
+    window->setFocused(true);
+    window->moveToFront();
+    _window_tabs[id]->setDown(true);
+}
+
+void gui::GUI::cb_window_tab_rclick(windowID id) { cb_window_close(id); }
+
+void gui::GUI::cb_window_minimize(windowID id) {
     tgui::ChildWindow::Ptr window = _windows[id]->_window;
     tgui::ToggleButton::Ptr tab = _window_tabs[id];
+    window->setVisible(false);
+    window->setFocused(false);
+    tab->setDown(false);
+}
 
-    // Display or hide window
-    if (window->isVisible()) {
-        window->setVisible(false);
-        window->setFocused(false);
-        tab->setDown(false);
-    } else {
-        window->setVisible(true);
-        window->setFocused(true);
-        window->moveToFront();
-        tab->setDown(true);
+void gui::GUI::cb_window_unminimize(windowID id) {
+    tgui::ChildWindow::Ptr window = _windows[id]->_window;
+    tgui::ToggleButton::Ptr tab = _window_tabs[id];
+    window->setVisible(true);
+    window->setFocused(true);
+    tab->setDown(true);
+}
+
+void gui::GUI::cb_window_maximize(windowID id) {
+    tgui::ChildWindow::Ptr window = _windows[id]->_window;
+
+    // Only maximize if the window wasn't already maximized
+    if (cb_window_unmaximize() != id) {
+        _maximize.window = _windows[id];
+
+        // Save layout
+        _maximize.size = window->getSize();
+        _maximize.position = window->getPosition();
+
+        // Maximize
+        window->setPosition(5, 5);
+        window->setWidth("100% - 10");
+        window->setHeight("100% - 10 - " + tgui::String(widget::WINDOW_BAR) + ".h");
+
+        // Set window properties
+        window->setPositionLocked(true);
+        window->setResizable(false);
     }
 }
 
-void gui::GUI::on_window_maximize(windowID id) {
-    // TODO: implement
+gui::windowID gui::GUI::cb_window_unmaximize() {
+    if (_maximize.window == nullptr) { return -1; }
+    tgui::ChildWindow::Ptr window = _maximize.window->_window;
+    windowID id = _maximize.window->_id;
+
+    // Restore layout
+    window->setSize(_maximize.size);
+    window->setPosition(_maximize.position);
+
+    // Set window properties
+    window->setPositionLocked(false);
+    window->setResizable(true);
+
+    // Return
+    _maximize.window = nullptr;
+    return id;
 }
 
-void gui::GUI::on_window_close(windowID id) {
+void gui::GUI::cb_window_close(windowID id) {
     // Remove from GUI
     _main_viewport->remove(_windows[id]->_window);
     _window_bar->remove(_window_tabs[id]);
+    if (_maximize.window == _windows[id]) { _maximize.window = nullptr; }
     delete _windows[id];
 
     // Reorganize vectors
