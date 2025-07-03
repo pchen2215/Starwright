@@ -4,8 +4,8 @@ namespace input {
 
     struct priv {
         // References
-        const sf::RenderWindow* window;
-        const Camera* camera;
+        const sf::RenderWindow* window = nullptr;
+        const Camera* camera = nullptr;
 
         // Cursor
         vec2 mouse_down;
