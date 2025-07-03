@@ -1,5 +1,5 @@
-#ifndef __COMPONENT_MOVE_H
-#define __COMPONENT_MOVE_H
+#ifndef __MOVE_COMPONENT_H
+#define __MOVE_COMPONENT_H
 
 #include "utils/spatial/vec2.h"
 

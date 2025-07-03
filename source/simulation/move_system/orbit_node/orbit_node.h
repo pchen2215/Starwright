@@ -1,7 +1,7 @@
 #ifndef __ORBIT_NODE_H
 #define __ORBIT_NODE_H
 
-#include "components/move.h"
+#include "simulation/move_system/move_component.h"
 #include "common/id.h"
 #include "utils/spatial/vec2.h"
 

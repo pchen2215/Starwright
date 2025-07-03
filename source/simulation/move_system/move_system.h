@@ -4,7 +4,7 @@
 #include "move_tree/move_tree.h"
 #include "orbit_node/orbit_node.h"
 
-#include "components/move.h"
+#include "move_component.h"
 #include "common/id.h"
 #include "utils/data_structures/recycle_array.h"
 #include "utils/units.h"
