@@ -14,6 +14,7 @@ class recycle_array {
 public:
     inline static const I null = -1;
     recycle_array() = default;
+    recycle_array(const recycle_array& other) = default;
 
     /// <summary>
     /// Inserts a default-constructed item into the recycle_arary.
@@ -109,7 +110,10 @@ public:
         return null;
     }
 
-    // Subscript Operator
+    // Assignment operator
+    recycle_array& operator=(const recycle_array& other) = default;
+
+    // Subscript operator
     T& operator[](I i) { assert(_valid[i]); return _data[i]; }
     const T& operator[](I i) const { assert(_valid[i]); return _data[i]; }
 

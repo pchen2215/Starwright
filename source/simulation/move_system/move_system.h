@@ -6,7 +6,7 @@
 
 #include "move_component.h"
 #include "common/id.h"
-#include "utils/data_structures/recycle_array.h"
+#include "common/data_structures/recycle_array.h"
 #include "utils/units.h"
 
 class MoveSystem {

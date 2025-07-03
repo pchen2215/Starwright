@@ -3,7 +3,7 @@
 
 #include "common/id.h"
 #include "utils/spatial/bounding_box.h"
-#include "utils/data_structures/recycle_array.h"
+#include "common/data_structures/recycle_array.h"
 
 class MoveSystem;
 
