@@ -19,7 +19,7 @@ namespace async {
         void worker_loop();
 
         // Jobs
-        std::queue<std::function<void()>> jobs;
+        std::vector<std::function<void()>> jobs;
     };
 
     priv __priv;
@@ -28,7 +28,7 @@ namespace async {
 
 bool async::initialize() {
     // Create worker threads
-    __priv.num_workers = std::thread::hardware_concurrency() / 2;
+    __priv.num_workers = std::thread::hardware_concurrency() * 2 / 3;
     __priv.active_workers = __priv.num_workers;
     __priv.workers = new std::thread[__priv.num_workers];
 
@@ -53,32 +53,32 @@ void async::terminate() {
 
 void async::queue_job(const std::function<void()>& job) {
     std::lock_guard<std::mutex> lock(__priv.mtx);
-    __priv.jobs.push(job);
+    __priv.jobs.emplace_back(job);
     __priv.cv_worker.notify_one();
 }
 
 void async::wait() {
+    #define WAIT_CHECK __priv.active_workers == 0 && __priv.jobs.empty()
     std::unique_lock<std::mutex> lock(__priv.mtx);
     if (__priv.active_workers != 0 || !__priv.jobs.empty()) {
-        static const auto check = [&] { return __priv.active_workers == 0 || !__priv.jobs.empty(); };
-        __priv.cv_pool.wait(lock, check);
+        __priv.cv_pool.wait(lock, [&]{ return WAIT_CHECK; });
     }
 }
 
 uint8 async::num_workers() { return __priv.num_workers; }
 
 void async::priv::worker_loop() {
+    #define WORKER_LOOP_CHECK !running || !jobs.empty()
     std::unique_lock<std::mutex> lock(mtx);
     while (running) {
         active_workers--;
         cv_pool.notify_one();
-        static const auto check = [&]{ return !running || !jobs.empty(); };
-        cv_worker.wait(lock, check);
+        cv_worker.wait(lock, [&]{ return WORKER_LOOP_CHECK; });
         active_workers++;
         if (!running) { return; }
         if (!jobs.empty()) {
-            auto job = jobs.front();
-            jobs.pop();
+            auto job = jobs.back();
+            jobs.pop_back();
 
             // Execute job
             lock.unlock();

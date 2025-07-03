@@ -2,9 +2,12 @@
 #include "common/async/async.h"
 
 void MoveSystem::run() {
-    const uint16 num_jobs = async::num_workers() * 16;
+    constexpr int JOBS_PER_WORKER = 2;
+    const uint16 num_jobs = async::num_workers() * JOBS_PER_WORKER;
     const size_t job_size = _nodes.size() / num_jobs;
-    for (int i = 0; i < num_jobs - 1; i++) {
+
+    // Queue async jobs
+    for (int i = 0; i < num_jobs - JOBS_PER_WORKER; i++) {
         size_t begin = job_size * i;
         size_t end = begin + job_size;
         auto job = [j = begin, k = end, &nodes = _nodes]() mutable {
@@ -12,7 +15,13 @@ void MoveSystem::run() {
         };
         async::queue_job(job);
     }
-    for (size_t i = job_size * (num_jobs - 1); i < _nodes.size(); i++) { _nodes[i].process(); }
+
+    // Process some jobs on current thread
+    for (size_t i = job_size * (num_jobs - JOBS_PER_WORKER); i < _nodes.size(); i++) {
+        _nodes[i].process();
+    }
+
+    // Wait for asynchronous processing to finish
     async::wait();
 }
 
