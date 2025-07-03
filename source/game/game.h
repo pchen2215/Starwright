@@ -6,7 +6,7 @@
 #include "camera/camera.h"
 #include "gui/gui.h"
 
-#include "simulation/move_system/move_system.h"
+#include "simulation/simulation.h"
 #include <bitset>
 
 class Game {
@@ -51,13 +51,11 @@ private:
     float _bg_density;
     game::background _bg;
 
-    // Game speed settings
+    // Simulation
+    simulation::system_list _system_list;
+    Camera _map_camera;
     uint32 _simulation_speed;
     uint32 _steps_per_frame;
-
-    // Game systems
-    Camera _map_camera;
-    MoveSystem _move_system;
 
     // Event/Input handling
     void handle_event(const sf::Event& event);

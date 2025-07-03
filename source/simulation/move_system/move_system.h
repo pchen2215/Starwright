@@ -15,9 +15,13 @@ class MoveSystem {
     static inline const index_t FREE_MOVING = -2;
     static inline const index_t NODE = -3;
 public:
-    // TODO: formalize ctor
-    MoveSystem(): _tree(*this, BoundingBox({ vec2{ -5500 * units::LY_TO_AU, 5500 * units::LY_TO_AU },
-                                             vec2{ 5500 * units::LY_TO_AU, -5500 * units::LY_TO_AU } })) { }
+    MoveSystem();
+
+    /// <summary>
+    /// Initializes the move system.
+    /// </summary>
+    /// <param name="area">The area to be managed by the move system.</param>
+    void initialize(const BoundingBox& area);
 
     /// <summary>
     /// Runs the move system.

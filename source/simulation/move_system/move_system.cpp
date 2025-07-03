@@ -1,6 +1,9 @@
 #include "move_system.h"
 #include "common/async/async.h"
 
+MoveSystem::MoveSystem(): _tree(*this) { }
+void MoveSystem::initialize(const BoundingBox& area) { _tree.initialize(area); }
+
 void MoveSystem::run() {
     constexpr int JOBS_PER_WORKER = 2;
     const uint16 num_jobs = async::num_workers() * JOBS_PER_WORKER;

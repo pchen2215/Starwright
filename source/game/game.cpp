@@ -29,8 +29,9 @@ bool Game::initialize() {
     _map_camera.set_screen_dimensions(_settings.window_x, _settings.window_y);
     _map_camera.set_scaling(DBL_MAX);
 
-    // Set simulation speed
-    set_simulation_speed(6 * 24);
+    // Initialize simulation
+    simulation::initialize(_system_list);
+    set_simulation_speed(60 * 24);
 
     // Generate background
     _bg_density = 0;
@@ -41,7 +42,7 @@ bool Game::initialize() {
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (size_t i = 0; i < galaxy.size(); i++) { _move_system.test_generate_node(galaxy[i]); }
+    for (size_t i = 0; i < galaxy.size() / 4; i++) { _system_list.move_system.test_generate_node(galaxy[i]); }
     // TEMP
 
     // Wrap up
@@ -65,6 +66,11 @@ int Game::run() {
 
     // TEMP
     _map_camera.set_scaling(units::LY_TO_AU / 10);
+    sf::Font font("resources/fonts/OutfitMedium.ttf");
+    sf::Text text(font);
+    text.setCharacterSize(12);
+    text.setFillColor(sf::Color::White);
+    text.setPosition({ 10, 10 });
     // TEMP
 
     // Begin game loop
@@ -75,14 +81,22 @@ int Game::run() {
         if (_main_window.hasFocus()) { process_state(); }
 
         // Run simulation
-        if (!_bitflags[bitflag::PAUSED]) {
-            for (int i = 0; i < _steps_per_frame; i++) { _move_system.run(); }
-        }
+        if (!_bitflags[bitflag::PAUSED]) { simulation::run(_system_list, _steps_per_frame); }
 
         // Rendering
         render_background();
         render_map();
         _gui.render();
+
+        simulation::time::Moment& m = _system_list.moment_time;
+        std::string time = std::to_string(m.hour());
+        time += ":" + std::to_string(m.minute());
+        time += "\n" + std::to_string(m.day());
+        time += " " + std::string(simulation::time::MONTH_TO_STRING[m.month()]);
+        time += " " + std::to_string(m.year());
+        text.setString(time);
+
+        _main_window.draw(text);
         _main_window.display();
     }
 
@@ -146,9 +160,10 @@ void Game::render_background() {
 }
 
 void Game::render_map() {
-    std::vector<gameID> to_render = _move_system.query(_map_camera.bounding_box());
+    MoveSystem& move_system = _system_list.move_system;
+    std::vector<gameID> to_render = move_system.query(_map_camera.bounding_box());
     for (gameID id: to_render) {
-        const component::move& move = _move_system.get_component(id);
+        const component::move& move = move_system.get_component(id);
         vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
         if (to_render.size() > 25000) {
             render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);

@@ -10,8 +10,12 @@ constexpr int NODE_LIMIT = 50;
 /// <returns>The position of the entity.</returns>
 #define get_position(id) _move_system.get_component(id).position
 
-MoveTree::MoveTree(const MoveSystem& move_system, const BoundingBox& area):
-    _move_system(move_system) { _nodes.emplace_back(area, null, null, null, 0); }
+MoveTree::MoveTree(const MoveSystem& move_system): _move_system(move_system) { }
+
+void MoveTree::initialize(const BoundingBox& area) {
+    assert(_nodes.empty());
+    _nodes.emplace_back(area, null, null, null, 0);
+}
 
 // revisit (refactor to iteration maybe)
 std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {

@@ -17,13 +17,13 @@ class MoveTree {
     inline static const index_t null = -1;
 public:
     MoveTree() = delete;
+    MoveTree(const MoveSystem& move_system);
 
     /// <summary>
-    /// Value constructor.
+    /// Initializes the move tree.
     /// </summary>
-    /// <param name="move_system">The move system owner of the tree.</param>
-    /// <param name="area">The area to be managed by the tree.</param>
-    MoveTree(const MoveSystem& move_system, const BoundingBox& area);
+    /// <param name="area">The area to be managed by the move tree.</param>
+    void initialize(const BoundingBox& area);
 
     /// <summary>
     /// Finds the move ID of all entities in the tree within a given bounding box.
