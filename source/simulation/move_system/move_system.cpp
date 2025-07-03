@@ -1,8 +1,19 @@
 #include "move_system.h"
-#include "common/async.h"
+#include "common/async/async.h"
 
 void MoveSystem::run() {
-    async::vector_operation<OrbitNode>(_nodes, [](OrbitNode& n){ n.process(); });
+    const uint16 num_jobs = async::num_workers() * 16;
+    const size_t job_size = _nodes.size() / num_jobs;
+    for (int i = 0; i < num_jobs - 1; i++) {
+        size_t begin = job_size * i;
+        size_t end = begin + job_size;
+        auto job = [j = begin, k = end, &nodes = _nodes]() mutable {
+            for (; j < k; j++) { nodes[j].process(); }
+        };
+        async::queue_job(job);
+    }
+    for (size_t i = job_size * (num_jobs - 1); i < _nodes.size(); i++) { _nodes[i].process(); }
+    async::wait();
 }
 
 component::move& MoveSystem::get_component(moveID id) {

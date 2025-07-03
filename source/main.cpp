@@ -1,5 +1,5 @@
 #include "game/game.h"
-#include "common/async.h"
+#include "common/async/async.h"
 
 int main() {
     // Initialize systems
@@ -14,6 +14,6 @@ int main() {
     }
 
     // Exit main process
-    async::deinitialize();
+    async::terminate();
     return exit_code;
 }
