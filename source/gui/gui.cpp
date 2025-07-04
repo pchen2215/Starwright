@@ -155,10 +155,9 @@ void gui::GUI::bind_window(Window* window) {
 
 void gui::GUI::cb_window_tab_lclick(windowID id) {
     tgui::ChildWindow::Ptr window = _windows[id]->_window;
-    if (!window->isVisible()) { cb_window_unminimize(id); }
-    window->setFocused(true);
-    window->moveToFront();
-    _window_tabs[id]->setDown(true);
+    if (window->isVisible()) {
+        cb_window_minimize(id);
+    } else cb_window_unminimize(id);
 }
 
 void gui::GUI::cb_window_tab_rclick(windowID id) { cb_window_close(id); }
@@ -176,6 +175,7 @@ void gui::GUI::cb_window_unminimize(windowID id) {
     tgui::ToggleButton::Ptr tab = _window_tabs[id];
     window->setVisible(true);
     window->setFocused(true);
+    window->moveToFront();
     tab->setDown(true);
 }
 
