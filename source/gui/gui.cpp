@@ -3,8 +3,11 @@
 #include "console/console.h"
 #include "game/input/input.h"
 
-bool gui::GUI::initialize(sf::RenderWindow& window) {
+gui::GUI::GUI(): _simulation(nullptr) { }
+
+bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulation) {
     _gui.setWindow(window);
+    _simulation = &simulation;
 
     // Set theme
     tgui::Theme theme("resources/themes/dark.txt");
@@ -13,24 +16,63 @@ bool gui::GUI::initialize(sf::RenderWindow& window) {
     _gui.setTextSize(gui::TEXT_SIZE);
 
     // Create main panel
-    _main_panel = tgui::Panel::create();
-    _main_panel->setSize("100%", "100%");
-    _main_panel->setAutoLayout(tgui::AutoLayout::Fill);
-    _main_panel->getRenderer()->setBorders({ 1, 1, 1, 1 });
-    _gui.add(_main_panel, gui::widget::MAIN_PANEL);
+    _main_panel = tgui::Panel::create(); {
+        // Layout
+        _main_panel->setSize("100%", "100%");
+        _main_panel->setAutoLayout(tgui::AutoLayout::Fill);
+        // Display
+        auto renderer = _main_panel->getRenderer();
+        renderer->setBorders({ 1, 1, 1, 1 });
+        // Add to GUI
+        _gui.add(_main_panel, widget::MAIN_PANEL);
+    }
+
+    // Create topbar
+    _topbar = tgui::Panel::create(); {
+        // Display
+        auto renderer = _topbar->getRenderer();
+        renderer->setBorders({ 1, 1, 1, 1 });
+        renderer->setBackgroundColor({ 30, 30, 30, 255 });
+
+        // Make wrapper
+        auto wrapper = tgui::Group::create(); {
+            // Layout
+            wrapper->setHeight(30);
+            wrapper->setAutoLayout(tgui::AutoLayout::Top);
+            // Display
+            auto renderer = wrapper->getRenderer();
+            renderer->setPadding({ 2, 2, 2, 2 });
+            // Add to GUI
+            wrapper->add(_topbar, widget::TOPBAR);
+            _main_panel->add(wrapper, widget::TOPBAR_WRAPPER);
+        }
+
+        // TODO:
+        // - make timer widget
+        // - should display the time
+        // - should be able to press - and + buttons to increase simulation speed
+    }
 
     // Create main viewport
-    _main_viewport = tgui::Panel::create();
-    _main_viewport->setWidth("100%");
-    _main_viewport->setAutoLayout(tgui::AutoLayout::Fill);
-    _main_panel->add(_main_viewport, gui::widget::MAIN_VIEWPORT);
+    _window_port = tgui::Panel::create(); {
+        // Layout
+        _window_port->setPosition(2, tgui::String(widget::TOPBAR_WRAPPER) + ".h");
+        _window_port->setSize("100% - 4", "100% - 52");
+        // Add to GUI
+        _main_panel->add(_window_port, widget::WINDOW_PORT);
+    }
 
     // Create window bar
-    _window_bar = tgui::GrowHorizontalLayout::create();
-    _window_bar->setHeight(20);
-    _window_bar->setAutoLayout(tgui::AutoLayout::Bottom);
-    _window_bar->getRenderer()->setPadding({ 1, 1, 1, 1 });
-    _main_viewport->add(_window_bar, widget::WINDOW_BAR);
+    _window_bar = tgui::GrowHorizontalLayout::create(); {
+        // Layout
+        _window_bar->setHeight(22);
+        _window_bar->setAutoLayout(tgui::AutoLayout::Bottom);
+        // Display
+        auto renderer = _window_bar->getRenderer();
+        renderer->setPadding({ 2, 2, 2, 2 });
+        // Add to GUI
+        _main_panel->add(_window_bar, widget::WINDOW_BAR);
+    }
 
     // Return
     return true;
@@ -68,8 +110,8 @@ void gui::GUI::handle_event(const sf::Event& event) {
 
 void gui::GUI::render() { _gui.draw(); }
 
-bool gui::GUI::cursor_on_viewport() const {
-    // If a window is maximized and visible the cursor is never on viewport
+bool gui::GUI::cursor_on_map() const {
+    // If a window is maximized and visible the cursor is never on map
     if (_maximize.window != nullptr) {
         if (_maximize.window->_window->isVisible()) { return false; }
     }
@@ -77,7 +119,7 @@ bool gui::GUI::cursor_on_viewport() const {
     // Check if there is widget beneath cursor
     vec2 cursor = input::get_mouse_position();
     auto widget = _gui.getWidgetBelowMouseCursor(tgui::Vector2i(cursor.x, cursor.y));
-    return widget == _gui.get(widget::MAIN_VIEWPORT);
+    return widget == _main_panel || widget == _window_port;
 }
 
 bool gui::GUI::textbox_focused() const {
@@ -93,7 +135,7 @@ void gui::GUI::bind_window(Window* window) {
     // Add window to GUI
     window->_id = _windows.size();
     _windows.emplace_back(window);
-    _main_viewport->add(window->_window);
+    _window_port->add(window->_window);
 
     // Create window bar tab
     auto tab = tgui::ToggleButton::create();
@@ -149,9 +191,8 @@ void gui::GUI::cb_window_maximize(windowID id) {
         _maximize.position = window->getPosition();
 
         // Maximize
-        window->setPosition(5, 5);
-        window->setWidth("100% - 10");
-        window->setHeight("100% - 10 - " + tgui::String(widget::WINDOW_BAR) + ".h");
+        window->setPosition(0, 0);
+        window->setSize("100%", "100%");
 
         // Set window properties
         window->setPositionLocked(true);
@@ -179,7 +220,7 @@ gui::windowID gui::GUI::cb_window_unmaximize() {
 
 void gui::GUI::cb_window_close(windowID id) {
     // Remove from GUI
-    _main_viewport->remove(_windows[id]->_window);
+    _window_port->remove(_windows[id]->_window);
     _window_bar->remove(_window_tabs[id]);
     if (_maximize.window == _windows[id]) { _maximize.window = nullptr; }
     delete _windows[id];

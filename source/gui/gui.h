@@ -3,6 +3,7 @@
 
 #include "window/window.h"
 #include "utils/spatial/vec2.h"
+#include "simulation/simulation.h"
 
 #include <SFML/Graphics.hpp>
 #include <TGUI/TGUI.hpp>
@@ -14,22 +15,25 @@ namespace gui {
     namespace widget {
 
         constexpr const char* MAIN_PANEL = "MainPanel";
-        constexpr const char* MAIN_VIEWPORT = "MainViewport";
+        constexpr const char* TOPBAR_WRAPPER = "TopbarWrapper";
+        constexpr const char* TOPBAR = "Topbar";
+        constexpr const char* WINDOW_PORT = "WindowPort";
         constexpr const char* WINDOW_BAR = "WindowBar";
 
     }
 
     class GUI {
     public:
-        GUI() = default;
+        GUI();
 
         /// <summary>
         /// Initializes the GUI.
         /// </summary>
         /// <param name="window">The window.</param>
+        /// <param name="simulation">The simulation state.</param>
         /// <returns>true if the GUI was initialized successfully,
         /// else false.</returns>
-        bool initialize(sf::RenderWindow& window);
+        bool initialize(sf::RenderWindow& window, simulation::state& simulation);
 
         /// <summary>
         /// Sets the GUI's DPI scaling.
@@ -49,11 +53,11 @@ namespace gui {
         void render();
 
         /// <summary>
-        /// Checks if the cursor is on the map viewport.
+        /// Checks if the cursor is on the map.
         /// </summary>
-        /// <returns>true if the cursor is directly over the viewport,
+        /// <returns>true if the cursor is directly over the map,
         /// else false.</returns>
-        bool cursor_on_viewport() const;
+        bool cursor_on_map() const;
 
         /// <summary>
         /// Checks if a textfield in the GUI is focused.
@@ -63,12 +67,16 @@ namespace gui {
         bool textbox_focused() const;
 
     private:
+        // References
+        simulation::state* _simulation;
+
         // Main widgets
         tgui::Gui _gui;
         tgui::Panel::Ptr _main_panel;
-        tgui::Panel::Ptr _main_viewport;
+        tgui::Panel::Ptr _topbar;
 
         // Window management
+        tgui::Panel::Ptr _window_port;
         std::vector<Window*> _windows;
         std::vector<tgui::ToggleButton::Ptr> _window_tabs;
         tgui::GrowHorizontalLayout::Ptr _window_bar;

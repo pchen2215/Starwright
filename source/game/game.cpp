@@ -56,7 +56,7 @@ int Game::run() {
                             sf::Style::None, sf::State::Windowed, settings);
         _main_window.setFramerateLimit(_settings.fps);
         input::initialize(_main_window, _map_camera);
-        _gui.initialize(_main_window);
+        _gui.initialize(_main_window, _simulation_state);
         _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
 
@@ -129,7 +129,7 @@ void Game::handle_event(const sf::Event& event) {
 
 void Game::process_state() {
     vec2 mouse_position = input::get_mouse_position();
-    if (_gui.cursor_on_viewport()) {
+    if (_gui.cursor_on_map()) {
         // Camera zoom
         double scroll = input::get_delta_scroll();
         if (scroll != 0.0) {
