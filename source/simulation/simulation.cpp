@@ -1,6 +1,7 @@
 #include "simulation.h"
 
 void simulation::initialize(state& state) {
+    state.speed = speed::SPEED_2;
     state.move_system.initialize(BoundingBox({ vec2(5500, 5500) * units::LY_TO_AU,
                                               vec2(-5500, -5500) * units::LY_TO_AU }));
 }

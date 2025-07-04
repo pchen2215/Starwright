@@ -14,6 +14,7 @@ namespace simulation {
     struct state {
         // Simulation time
         time::Moment moment_time;
+        speed speed;
 
         // Systems
         MoveSystem move_system;
