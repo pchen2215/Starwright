@@ -26,12 +26,6 @@ public:
     /// <returns>0 if the game exited properly, 1 otherwise.</returns>
     int run();
 
-    /// <summary>
-    /// Setter for simulation speed.
-    /// </summary>
-    /// <param name="simulation_speed">The simulation speed in steps/second.</param>
-    void set_simulation_speed(uint32 simulation_speed);
-
 private:
     GameSettings _settings;
     enum bitflag: uint8 {
@@ -47,15 +41,12 @@ private:
     // Game window
     sf::RenderWindow _main_window;
     gui::GUI _gui;
-    // Background
-    float _bg_density;
     game::background _bg;
 
     // Simulation
-    simulation::system_list _system_list;
+    simulation::state _simulation_state;
+    simulation::speed _simulation_speed;
     Camera _map_camera;
-    uint32 _simulation_speed;
-    uint32 _steps_per_frame;
 
     // Event/Input handling
     void handle_event(const sf::Event& event);
