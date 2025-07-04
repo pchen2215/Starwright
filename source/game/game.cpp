@@ -12,7 +12,7 @@
 #include "utils/units.h"
 #include "utils/random.h"
 
-Game::Game(): _simulation_speed(simulation::speed::SPEED_2) { }
+Game::Game() { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -33,12 +33,12 @@ bool Game::initialize() {
     game::generate_background(_bg, _settings.window_x, _settings.window_y);
 
     // Initialize simulation
-    simulation::initialize(_simulation_state);
+    simulation::initialize(_simulation);
 
     // TEMP - Generate galaxy and load into move system
     std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (size_t i = 0; i < galaxy.size(); i++) { _simulation_state.move_system.test_generate_node(galaxy[i]); }
+    for (size_t i = 0; i < galaxy.size(); i++) { _simulation.move_system.test_generate_node(galaxy[i]); }
     // TEMP
 
     // Wrap up
@@ -67,8 +67,7 @@ int Game::run() {
     text.setCharacterSize(12);
     text.setFillColor(sf::Color::White);
     text.setPosition({ 10, 10 });
-    _simulation_state.moment_time.step(60 * 24 * 365 * 3728);
-    _simulation_speed = simulation::speed::SPEED_3;
+    _simulation.moment_time.step(60 * 24 * 365 * 3728);
     // TEMP
 
     // Begin game loop
@@ -80,13 +79,13 @@ int Game::run() {
 
         // Run simulation
         if (!_bitflags[bitflag::PAUSED]) {
-            if (_simulation_speed == simulation::speed::SPEED_MAX) {
+            if (_simulation.speed == simulation::speed::SPEED_MAX) {
                 std::chrono::nanoseconds duration(1000000000 / _settings.fps);
-                simulation::run_for(_simulation_state, duration);
+                simulation::run_for(_simulation, duration);
             } else {
-                uint64 steps = simulation::STEPS_PER_SECOND[_simulation_speed];
+                uint64 steps = simulation::STEPS_PER_SECOND[_simulation.speed];
                 steps = std::ceil((double)steps / _settings.fps);
-                simulation::run(_simulation_state, steps);
+                simulation::run(_simulation, steps);
             }
         }
 
@@ -95,7 +94,7 @@ int Game::run() {
         render_map();
         _gui.render();
 
-        simulation::time::Moment& m = _simulation_state.moment_time;
+        simulation::time::Moment& m = _simulation.moment_time;
         std::string time = std::to_string(m.hour());
         time += ":" + std::to_string(m.minute());
         time += "\n" + std::to_string(m.day());
@@ -162,7 +161,7 @@ void Game::render_background() {
 }
 
 void Game::render_map() {
-    MoveSystem& move_system = _simulation_state.move_system;
+    MoveSystem& move_system = _simulation.move_system;
     std::vector<gameID> to_render = move_system.query(_map_camera.bounding_box());
     for (gameID id: to_render) {
         const component::move& move = move_system.get_component(id);

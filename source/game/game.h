@@ -44,8 +44,7 @@ private:
     game::background _bg;
 
     // Simulation
-    simulation::state _simulation_state;
-    simulation::speed _simulation_speed;
+    simulation::state _simulation;
     Camera _map_camera;
 
     // Event/Input handling
