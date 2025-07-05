@@ -56,7 +56,7 @@ int Game::run() {
                             sf::Style::None, sf::State::Windowed, settings);
         _main_window.setFramerateLimit(_settings.fps);
         input::initialize(_main_window, _map_camera);
-        _gui.initialize(_main_window, _simulation_state);
+        _gui.initialize(_main_window, _simulation);
         _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
 

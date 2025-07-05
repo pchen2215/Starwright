@@ -73,6 +73,8 @@ namespace gui {
         // Main widgets
         tgui::Gui _gui;
         tgui::Panel::Ptr _main_panel;
+
+        // Topbar
         tgui::Panel::Ptr _topbar;
 
         // Window management
