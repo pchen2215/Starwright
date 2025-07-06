@@ -25,7 +25,7 @@ void GameSettings::save() const {
     file << WINDOW_WIDTH << "=" << window_x << "\n";
     file << WINDOW_HEIGHT << "=" << window_y << "\n";
     file << DPI_SCALING << "=" << dpi_scaling << "\n";
-    file << FPS << "=" << fps << "\n";
+    file << FPS << "=" << (int)fps << "\n";
     file.close();
 }
 
