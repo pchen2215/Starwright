@@ -12,7 +12,7 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulatio
     tgui::Theme theme("resources/themes/dark.txt");
     theme.setDefault("resources/themes/dark.txt");
     _gui.setFont(tgui::Font("resources/fonts/OutfitMedium.ttf"));
-    _gui.setTextSize(gui::TEXT_SIZE);
+    _gui.setTextSize(TEXT_SIZE);
 
     // Create main panel
     _main_panel = tgui::Panel::create(); {
