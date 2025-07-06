@@ -1,13 +1,10 @@
 #ifndef __GUI_H
 #define __GUI_H
 
+#include "include.h"
 #include "window/window.h"
 #include "utils/spatial/vec2.h"
 #include "simulation/simulation.h"
-
-#include <SFML/Graphics.hpp>
-#include <TGUI/TGUI.hpp>
-#include <TGUI/Backend/SFML-Graphics.hpp>
 
 namespace gui {
 

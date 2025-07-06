@@ -1,9 +1,7 @@
 #ifndef __GUI_WINDOW_H
 #define __GUI_WINDOW_H
 
-#include <SFML/Graphics.hpp>
-#include <TGUI/TGUI.hpp>
-#include <TGUI/Backend/SFML-Graphics.hpp>
+#include "gui/include.h"
 
 namespace gui {
 

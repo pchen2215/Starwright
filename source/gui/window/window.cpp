@@ -1,5 +1,4 @@
 #include "window.h"
-#include "gui/constants.h"
 
 constexpr tgui::Vector2f DEFAULT_WINDOW_POSITION = { 10, 10 };
 

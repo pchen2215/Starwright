@@ -1,5 +1,4 @@
 #include "gui.h"
-#include "constants.h"
 #include "console/console.h"
 #include "game/input/input.h"
 

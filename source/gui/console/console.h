@@ -1,12 +1,9 @@
 #ifndef __GUI_CONSOLE_H
 #define __GUI_CONSOLE_H
 
+#include "gui/include.h"
 #include "gui/window/window.h"
 #include "utils/spatial/vec2.h"
-
-#include <SFML/Graphics.hpp>
-#include <TGUI/TGUI.hpp>
-#include <TGUI/Backend/SFML-Graphics.hpp>
 
 namespace gui {
 
