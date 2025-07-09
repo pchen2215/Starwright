@@ -1,31 +1,26 @@
 #include "move_system.h"
-#include "common/async.h"
+#include "common/async/async.h"
 
 MoveSystem::MoveSystem(): _tree(*this) { }
 void MoveSystem::initialize(const BoundingBox& area) { _tree.initialize(area); }
 
 void MoveSystem::run() {
     constexpr int JOBS_PER_WORKER = 2;
-    const size_t num_jobs = async::pool.num_workers() * JOBS_PER_WORKER;
+    const size_t num_jobs = async::worker_count() * JOBS_PER_WORKER;
     const size_t job_size = _nodes.size() / num_jobs;
 
     // Queue async jobs
-    for (int i = 0; i < num_jobs - JOBS_PER_WORKER; i++) {
+    for (int i = 0; i < num_jobs; i++) {
         size_t begin = job_size * i;
         size_t end = begin + job_size;
         auto job = [j = begin, k = end, &nodes = _nodes]() mutable {
             for (; j < k; j++) { nodes[j].process(); }
         };
-        async::pool.queue_job(job);
+        async::queue_job(job);
     }
 
-    // Process some jobs on current thread
-    for (size_t i = job_size * (num_jobs - JOBS_PER_WORKER); i < _nodes.size(); i++) {
-        _nodes[i].process();
-    }
-
-    // Wait for asynchronous processing to finish
-    async::pool.wait();
+    // Wait for async jobs to finish
+    async::wait();
 }
 
 move_component& MoveSystem::get_component(moveID id) {

@@ -1,9 +1,9 @@
-#ifndef __ASYNC_H
-#define __ASYNC_H
+#ifndef __ASYNC_POOL_H
+#define __ASYNC_POOL_H
 
+// External headers
 #include <condition_variable>
 #include <functional>
-#include <mutex>
 #include <thread>
 
 namespace async {
@@ -37,12 +37,6 @@ namespace async {
         /// </summary>
         void wait();
 
-        /// <summary>
-        /// Retrieves the number of worker threads managed by the pool.
-        /// </summary>
-        /// <returns>The number of worker threads.</returns>
-        size_t num_workers() const;
-
     private:
         // Workers
         std::vector<std::thread> _workers;
@@ -58,8 +52,6 @@ namespace async {
         std::condition_variable _cv_pool;
         std::condition_variable _cv_workers;
     };
-
-    extern Pool pool;
 
 }
 
