@@ -1,11 +1,12 @@
 #ifndef __MOVE_SYSTEM_H
 #define __MOVE_SYSTEM_H
 
-#include "move_tree/move_tree.h"
-#include "orbit_node/orbit_node.h"
+// Same-directory headers
+#include "include.h"
+#include "move_tree.h"
+#include "orbit_node.h"
 
-#include "move_component.h"
-#include "common/id.h"
+// Other-directory headers
 #include "common/data_structures/recycle_array.h"
 #include "utils/units.h"
 
@@ -33,14 +34,14 @@ public:
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
-    component::move& get_component(moveID id);
+    move_component& get_component(moveID id);
 
     /// <summary>
     /// Retrieves an entity's move component from the move system.
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
-    const component::move& get_component(moveID id) const;
+    const move_component& get_component(moveID id) const;
 
     /// <summary>
     /// Retrieves a list of all entities within a given bounding box.
@@ -57,7 +58,7 @@ public:
     /// <param name="component">The entity's initial move component data.
     /// By default, it will be placed at (0, 0) with no velocity.</param>
     /// <returns>The move ID assigned to the entity.</returns>
-    moveID add(gameID id, const component::move& component = { });
+    moveID add(gameID id, const move_component& component = { });
 
     /// <summary>
     /// Removes an entity from the move system.
@@ -77,7 +78,7 @@ private:
     // Data storage
     MoveTree _tree;
     std::vector<OrbitNode> _nodes;
-    recycle_array<component::move, index_t> _data;
+    recycle_array<move_component, index_t> _data;
 };
 
 #endif

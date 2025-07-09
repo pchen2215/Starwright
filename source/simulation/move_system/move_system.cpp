@@ -28,7 +28,7 @@ void MoveSystem::run() {
     async::pool.wait();
 }
 
-component::move& MoveSystem::get_component(moveID id) {
+move_component& MoveSystem::get_component(moveID id) {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -36,7 +36,7 @@ component::move& MoveSystem::get_component(moveID id) {
     }
 }
 
-const component::move& MoveSystem::get_component(moveID id) const {
+const move_component& MoveSystem::get_component(moveID id) const {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -50,7 +50,7 @@ std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
     return result;
 }
 
-moveID MoveSystem::add(gameID id, const component::move& component) {
+moveID MoveSystem::add(gameID id, const move_component& component) {
     moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;

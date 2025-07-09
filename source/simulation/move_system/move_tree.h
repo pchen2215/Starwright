@@ -1,9 +1,12 @@
 #ifndef __MOVE_TREE_H
 #define __MOVE_TREE_H
 
-#include "common/id.h"
-#include "utils/spatial/bounding_box.h"
+// Same-directory headers
+#include "include.h"
+
+// Other-directory headers
 #include "common/data_structures/recycle_array.h"
+#include "utils/spatial/bounding_box.h"
 
 class MoveSystem;
 
