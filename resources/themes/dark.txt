@@ -44,8 +44,8 @@ ChildWindow {
 	BorderColor = &BorderColor;
 	BorderColorFocused = &BorderColorFocused;
 	BorderBelowTitleBar = 0;
-	DistanceToSide = 2;
-	PaddingBetweenButtons = 1;
+	DistanceToSide = 4;
+	PaddingBetweenButtons = 2;
 	MinimumResizableBorderWidth = 5;
 	ShowTextOnTitleButtons = true;
 	CloseButton = &CloseButton;
