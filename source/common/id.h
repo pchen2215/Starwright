@@ -3,7 +3,6 @@
 
 using ID = uint32;
 using gameID = ID;
-using moveID = ID;
 
 namespace id { constexpr ID null = -1; }
 

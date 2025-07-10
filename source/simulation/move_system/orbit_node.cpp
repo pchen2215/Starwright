@@ -44,10 +44,10 @@ void OrbitNode::process() {
     }
 }
 
-component::move& OrbitNode::component() { return _component; }
-const component::move& OrbitNode::component() const { return _component; }
+move_component& OrbitNode::component() { return _component; }
+const move_component& OrbitNode::component() const { return _component; }
 
-void OrbitNode::set_component(const component::move& move) {
+void OrbitNode::set_component(const move_component& move) {
     assert(move.velocity == vec2());
     _component = move;
 }
@@ -66,7 +66,7 @@ OrbitNode::index_t OrbitNode::set_focus(const vec2& pos, float mass) {
     return _foci_end++;
 }
 
-OrbitNode::index_t OrbitNode::set_planet(index_t focus, const component::move& move,
+OrbitNode::index_t OrbitNode::set_planet(index_t focus, const move_component& move,
                                          float mass) {
     for (index_t i = 0; i < _data.size(); i++) { assert(_data[i].children_begin == null); }
     assert(_planets_end != _data.size());
@@ -87,7 +87,7 @@ OrbitNode::index_t OrbitNode::set_planet(index_t focus, const component::move& m
     return _planets_end++;
 }
 
-OrbitNode::index_t OrbitNode::set_moon(index_t planet, const component::move& move) {
+OrbitNode::index_t OrbitNode::set_moon(index_t planet, const move_component& move) {
     assert(_planets_end != 0);
     assert(_planets_end != _data.size());
     assert(_moons_end != _data.size());
@@ -106,5 +106,5 @@ OrbitNode::index_t OrbitNode::set_moon(index_t planet, const component::move& mo
 }
 
 const vec2& OrbitNode::get_delta_v(index_t i) const { return _data[i].delta_v; }
-component::move& OrbitNode::operator[](index_t i) { return _data[i].move; }
-const component::move& OrbitNode::operator[](index_t i) const { return _data[i].move; }
+move_component& OrbitNode::operator[](index_t i) { return _data[i].move; }
+const move_component& OrbitNode::operator[](index_t i) const { return _data[i].move; }
