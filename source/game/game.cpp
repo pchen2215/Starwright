@@ -164,7 +164,7 @@ void Game::render_map() {
     MoveSystem& move_system = _simulation.move_system;
     std::vector<gameID> to_render = move_system.query(_map_camera.bounding_box());
     for (gameID id: to_render) {
-        const component::move& move = move_system.get_component(id);
+        const move_component& move = move_system.get_component(id);
         vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
         if (to_render.size() > 25000) {
             render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);

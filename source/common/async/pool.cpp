@@ -1,13 +1,12 @@
+#include "pool.h"
 #include "async.h"
-
-async::Pool async::pool;
 
 async::Pool::Pool(): _running(false), _remaining_jobs(0) { }
 async::Pool::~Pool() { terminate(); }
 
 void async::Pool::initialize() {
     _running = true;
-    size_t num_workers = std::thread::hardware_concurrency() * 2 / 3;
+    size_t num_workers = worker_count();
     _workers.reserve(num_workers);
     for (size_t i = 0; i < num_workers; i++) { _workers.emplace_back(&Pool::work_loop, this); }
 }
@@ -59,5 +58,3 @@ void async::Pool::work_loop() {
         _cv_pool.notify_all();
     }
 }
-
-size_t async::Pool::num_workers() const { return _workers.size(); }

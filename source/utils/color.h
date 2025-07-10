@@ -8,10 +8,6 @@ namespace color {
         uint8 g = 0;
         uint8 b = 0;
         uint8 a = 0;
-
-        // Comparison operators
-        inline bool operator==(const rgba& other) const = default;
-        inline bool operator!=(const rgba& other) const = default;
     };
 
     constexpr rgba RED = { 255, 0, 0, 255 };

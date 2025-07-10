@@ -1,9 +1,8 @@
 #ifndef __ORBIT_NODE_H
 #define __ORBIT_NODE_H
 
-#include "simulation/move_system/move_component.h"
-#include "common/id.h"
-#include "utils/spatial/vec2.h"
+// Same-directory headers
+#include "include.h"
 
 constexpr int ORBIT_NODE_FOCI_LIMIT = 8;
 
@@ -22,20 +21,20 @@ public:
     /// Retrieves the move component of the node.
     /// </summary>
     /// <returns>The move component of the node.</returns>
-    component::move& component();
+    move_component& component();
 
     /// <summary>
     /// Retrieves the move component of the node.
     /// </summary>
     /// <returns>The move component of the node.</returns>
-    const component::move& component() const;
+    const move_component& component() const;
 
     /// <summary>
     /// Setter for the move component of the node.
     /// </summary>
     /// <param name="move">The move component of the node.
     /// The velocity portion of the component should be (0, 0).</param>
-    void set_component(const component::move& move);
+    void set_component(const move_component& move);
 
     /// <summary>
     /// Retrieves the move ID of the node.
@@ -77,7 +76,7 @@ public:
     /// <param name="move">The move component of the planet.</param>
     /// <param name="mass">The mass of the planet.</param>
     /// <returns>The internal index of the planet in the node.</returns>
-    index_t set_planet(index_t focus, const component::move& move, float mass);
+    index_t set_planet(index_t focus, const move_component& move, float mass);
 
     /// <summary>
     /// Sets data for a moon in the node.
@@ -89,7 +88,7 @@ public:
     /// <param name="planet">The index of the planet that the moon orbits.</param>
     /// <param name="move">The move component of the moon.</param>
     /// <returns>The internal index of the moon in the node.</returns>
-    index_t set_moon(index_t planet, const component::move& move);
+    index_t set_moon(index_t planet, const move_component& move);
 
     /// <summary>
     /// Retrieves the most recent delta-v tick of a planet or moon.
@@ -99,11 +98,11 @@ public:
     const vec2& get_delta_v(index_t i) const;
 
     // Subscript Operator
-    component::move& operator[](index_t i);
-    const component::move& operator[](index_t i) const;
+    move_component& operator[](index_t i);
+    const move_component& operator[](index_t i) const;
 
 private:
-    component::move _component;
+    move_component _component;
     moveID _id;
     index_t _foci_end;
     index_t _planets_end;
@@ -118,7 +117,7 @@ private:
     std::array<foci_data, ORBIT_NODE_FOCI_LIMIT> _foci;
 
     struct body_data {
-        component::move move;
+        move_component move;
         vec2 delta_v;
         float mass = -1.0f;
         index_t children_begin = null;
