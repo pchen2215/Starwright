@@ -21,7 +21,7 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulatio
         _main_panel->setAutoLayout(tgui::AutoLayout::Fill);
         // Display
         auto renderer = _main_panel->getRenderer();
-        renderer->setBorders({ 1, 1, 1, 1 });
+        renderer->setBorders(1);
         // Add to GUI
         _gui.add(_main_panel, widget::MAIN_PANEL);
     }
@@ -30,20 +30,67 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulatio
     _topbar = tgui::Panel::create(); {
         // Display
         auto renderer = _topbar->getRenderer();
-        renderer->setBorders({ 1, 1, 1, 1 });
+        renderer->setPadding(2);
+        renderer->setBorders(1);
         renderer->setBackgroundColor({ 30, 30, 30, 255 });
 
         // Make wrapper
-        auto wrapper = tgui::Group::create(); {
+        auto topbar_wrapper = tgui::Group::create(); {
             // Layout
-            wrapper->setHeight(30);
-            wrapper->setAutoLayout(tgui::AutoLayout::Top);
+            topbar_wrapper->setHeight(34);
+            topbar_wrapper->setAutoLayout(tgui::AutoLayout::Top);
             // Display
-            auto renderer = wrapper->getRenderer();
-            renderer->setPadding({ 2, 2, 2, 2 });
+            auto renderer = topbar_wrapper->getRenderer();
+            renderer->setPadding(2);
             // Add to GUI
-            wrapper->add(_topbar, widget::TOPBAR);
-            _main_panel->add(wrapper, widget::TOPBAR_WRAPPER);
+            topbar_wrapper->add(_topbar, widget::TOPBAR);
+            _main_panel->add(topbar_wrapper, widget::TOPBAR_WRAPPER);
+        }
+
+        // Make clock wrapper
+        auto clock_wrapper = tgui::Panel::create(); {
+            // Layout
+            clock_wrapper->setWidth(190);
+            clock_wrapper->setAutoLayout(tgui::AutoLayout::Rightmost);
+            // Display
+            auto renderer = clock_wrapper->getRenderer();
+            renderer->setPadding(1);
+            renderer->setBorders(1);
+            // Add to GUI
+            _topbar->add(clock_wrapper);
+
+            // Clock date label
+            _clock_date = tgui::Label::create(); {
+                // Layout
+                _clock_date->setWidth("75%");
+                _clock_date->setAutoLayout(tgui::AutoLayout::Left);
+                _clock_date->setHorizontalAlignment(tgui::HorizontalAlignment::Left);
+                _clock_date->setVerticalAlignment(tgui::VerticalAlignment::Center);
+                // Disable scrollbar
+                auto scrollbar = _clock_date->getScrollbar();
+                scrollbar->setPolicy(tgui::Scrollbar::Policy::Never);
+                _clock_date->setIgnoreMouseEvents(true);
+                // Display
+                auto renderer = _clock_date->getRenderer();
+                renderer->setPadding({ 2, 0, 0, 0 });
+                // Add to GUI
+                clock_wrapper->add(_clock_date);
+            }
+
+            // Clock time label
+            _clock_time = tgui::Label::create(); {
+                // Layout
+                _clock_time->setWidth("25%");
+                _clock_time->setAutoLayout(tgui::AutoLayout::Right);
+                _clock_time->setHorizontalAlignment(tgui::HorizontalAlignment::Center);
+                _clock_time->setVerticalAlignment(tgui::VerticalAlignment::Center);
+                // Disable scrollbar
+                auto scrollbar = _clock_time->getScrollbar();
+                scrollbar->setPolicy(tgui::Scrollbar::Policy::Never);
+                _clock_time->setIgnoreMouseEvents(true);
+            // Add to GUI
+                clock_wrapper->add(_clock_time);
+        }
         }
 
         // TODO:
@@ -68,7 +115,7 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulatio
         _window_bar->setAutoLayout(tgui::AutoLayout::Bottom);
         // Display
         auto renderer = _window_bar->getRenderer();
-        renderer->setPadding({ 2, 2, 2, 2 });
+        renderer->setPadding(2);
         // Add to GUI
         _main_panel->add(_window_bar, widget::WINDOW_BAR);
     }
@@ -107,7 +154,27 @@ void gui::GUI::handle_event(const sf::Event& event) {
     }
 }
 
-void gui::GUI::render() { _gui.draw(); }
+void gui::GUI::display() {
+    // Update clock
+    const simulation::time::Moment& time = _simulation->moment_time; {
+        // Update date
+        std::string st = std::to_string(time.day()) + " ";
+        st += simulation::time::MONTH_TO_STRING[time.month()];
+        st += " " + std::to_string(time.year());
+        _clock_date->setText(st);
+
+        // Update time
+        st.clear();
+        if (time.hour() < 10) { st += "0"; }
+        st += std::to_string(time.hour()) + ":";
+        if (time.minute() < 10) { st += "0"; }
+        st += std::to_string(time.minute());
+        _clock_time->setText(st);
+    }
+
+    // Display GUI
+    _gui.draw();
+}
 
 bool gui::GUI::cursor_on_map() const {
     // If a window is maximized and visible the cursor is never on map

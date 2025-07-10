@@ -92,17 +92,7 @@ int Game::run() {
         // Rendering
         render_background();
         render_map();
-        _gui.render();
-
-        simulation::time::Moment& m = _simulation.moment_time;
-        std::string time = std::to_string(m.hour());
-        time += ":" + std::to_string(m.minute());
-        time += "\n" + std::to_string(m.day());
-        time += " " + std::string(simulation::time::MONTH_TO_STRING[m.month()]);
-        time += " " + std::to_string(m.year());
-        text.setString(time);
-
-        _main_window.draw(text);
+        _gui.display();
         _main_window.display();
     }
 

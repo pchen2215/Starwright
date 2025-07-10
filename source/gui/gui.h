@@ -45,9 +45,9 @@ namespace gui {
         void handle_event(const sf::Event& event);
 
         /// <summary>
-        /// Renders the GUI.
+        /// Updates and displays the GUI.
         /// </summary>
-        void render();
+        void display();
 
         /// <summary>
         /// Checks if the cursor is on the map.
@@ -73,6 +73,8 @@ namespace gui {
 
         // Topbar
         tgui::Panel::Ptr _topbar;
+        tgui::Label::Ptr _clock_date;
+        tgui::Label::Ptr _clock_time;
 
         // Window management
         tgui::Panel::Ptr _window_port;
