@@ -11,12 +11,12 @@ public:
     /// <summary>
     /// Initializes the system.
     /// </summary>
-    void initialize() = 0;
+    void initialize();
 
     /// <summary>
     /// Runs the system.
     /// </summary>
-    void run() = 0;
+    void run();
 
 };
 
