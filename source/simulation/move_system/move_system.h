@@ -19,13 +19,13 @@ public:
     MoveSystem();
 
     /// <summary>
-    /// Initializes the move system.
+    /// Initializes the system.
     /// </summary>
     /// <param name="area">The area to be managed by the move system.</param>
     void initialize(const BoundingBox& area);
 
     /// <summary>
-    /// Runs the move system.
+    /// Runs the system.
     /// </summary>
     void run();
 
