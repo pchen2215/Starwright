@@ -62,9 +62,9 @@ int Game::run() {
     text.setFillColor(sf::Color::White);
     text.setPosition({ 10, 10 });
 
-    constexpr int SPEED = 0;
     constexpr int SPEED_MAX = 1;
     constexpr std::array<uint64, 1> STEPS_PER_SECOND = { 60 * 24 };
+    constexpr int SPEED = SPEED_MAX;
 
     double scaling = -1;
     double screen_w = _settings.window_x;
