@@ -4,7 +4,7 @@
 
 gui::GUI::GUI(): _simulation(nullptr) { }
 
-bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulation) {
+bool gui::GUI::initialize(sf::RenderWindow& window, Simulation& simulation) {
     _gui.setWindow(window);
     _simulation = &simulation;
 
@@ -88,9 +88,9 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation::state& simulatio
                 auto scrollbar = _clock_time->getScrollbar();
                 scrollbar->setPolicy(tgui::Scrollbar::Policy::Never);
                 _clock_time->setIgnoreMouseEvents(true);
-            // Add to GUI
+                // Add to GUI
                 clock_wrapper->add(_clock_time);
-        }
+            }
         }
 
         // TODO:
@@ -156,10 +156,10 @@ void gui::GUI::handle_event(const sf::Event& event) {
 
 void gui::GUI::display() {
     // Update clock
-    const simulation::time::Moment& time = _simulation->moment_time; {
+    const calendar::Moment& time = _simulation->get_moment(); {
         // Update date
         std::string st = std::to_string(time.day()) + " ";
-        st += simulation::time::MONTH_TO_STRING[time.month()];
+        st += calendar::MONTH_TO_STRING[time.month()];
         st += " " + std::to_string(time.year());
         _clock_date->setText(st);
 

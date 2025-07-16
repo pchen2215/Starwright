@@ -26,11 +26,11 @@ namespace gui {
         /// <summary>
         /// Initializes the GUI.
         /// </summary>
-        /// <param name="window">The window.</param>
-        /// <param name="simulation">The simulation state.</param>
+        /// <param name="window">The game window.</param>
+        /// <param name="simulation">The simulation.</param>
         /// <returns>true if the GUI was initialized successfully,
         /// else false.</returns>
-        bool initialize(sf::RenderWindow& window, simulation::state& simulation);
+        bool initialize(sf::RenderWindow& window, Simulation& simulation);
 
         /// <summary>
         /// Sets the GUI's DPI scaling.
@@ -65,7 +65,7 @@ namespace gui {
 
     private:
         // References
-        simulation::state* _simulation;
+        Simulation* _simulation;
 
         // Main widgets
         tgui::Gui _gui;

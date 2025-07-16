@@ -1,12 +1,16 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-#include "settings.h"
+// Same-directory headers
 #include "background/background.h"
 #include "camera/camera.h"
-#include "gui/gui.h"
+#include "settings.h"
 
+// Other-directory headers
+#include "gui/gui.h"
 #include "simulation/simulation.h"
+
+// External headers
 #include <bitset>
 
 class Game {
@@ -44,7 +48,7 @@ private:
     game::background _bg;
 
     // Simulation
-    simulation::state _simulation;
+    Simulation _simulation;
     Camera _map_camera;
 
     // Event/Input handling
@@ -53,7 +57,6 @@ private:
 
     // Rendering functions
     void render_background();
-    void render_map();
 
     // GUI callback functions
     void on_window_close();
