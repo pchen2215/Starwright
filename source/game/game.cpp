@@ -33,13 +33,7 @@ bool Game::initialize() {
     game::generate_background(_bg, _settings.window_x, _settings.window_y);
 
     // Initialize simulation
-    simulation::initialize(_simulation);
-
-    // TEMP - Generate galaxy and load into move system
-    std::vector<ellipse> waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-    std::vector<vec2> galaxy = generate::make_galaxy(5000 * units::LY_TO_AU, waves);
-    for (size_t i = 0; i < galaxy.size(); i++) { _simulation.move_system.test_generate_node(galaxy[i]); }
-    // TEMP
+    _simulation.initialize();
 
     // Wrap up
     _bitflags.set(bitflag::INITIALIZED, true);
@@ -67,7 +61,10 @@ int Game::run() {
     text.setCharacterSize(12);
     text.setFillColor(sf::Color::White);
     text.setPosition({ 10, 10 });
-    _simulation.moment_time.step(60 * 24 * 365 * 3728);
+
+    constexpr int SPEED = 0;
+    constexpr int SPEED_MAX = 1;
+    constexpr std::array<uint64, 1> STEPS_PER_SECOND = { 60 };
     // TEMP
 
     // Begin game loop
@@ -77,17 +74,19 @@ int Game::run() {
         if (!_bitflags[bitflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
 
+        // TEMP
         // Run simulation
         if (!_bitflags[bitflag::PAUSED]) {
-            if (_simulation.speed == simulation::speed::SPEED_MAX) {
+            if (SPEED == SPEED_MAX) {
                 std::chrono::nanoseconds duration(1000000000 / _settings.fps);
-                simulation::run_for(_simulation, duration);
+                _simulation.run_for(duration);
             } else {
-                uint64 steps = simulation::STEPS_PER_SECOND[_simulation.speed];
+                uint64 steps = STEPS_PER_SECOND[SPEED];
                 steps = std::ceil((double)steps / _settings.fps);
-                simulation::run(_simulation, steps);
+                _simulation.run(steps);
             }
         }
+        // TEMP
 
         // Rendering
         render_background();
@@ -151,6 +150,7 @@ void Game::render_background() {
 }
 
 void Game::render_map() {
+    /*
     MoveSystem& move_system = _simulation.move_system;
     std::vector<gameID> to_render = move_system.query(_map_camera.bounding_box());
     for (gameID id: to_render) {
@@ -160,6 +160,7 @@ void Game::render_map() {
             render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
         } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
     }
+    */
 }
 
 void Game::on_window_close() { _bitflags.set(bitflag::RUNNING, false); }

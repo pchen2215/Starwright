@@ -1,52 +1,48 @@
 #ifndef __SIMULATION_H
 #define __SIMULATION_H
 
-#include "time.h"
+// Same-directory headers
+#include "calendar.h"
 #include "move_system/move_system.h"
+
+// External headers
 #include <chrono>
 
-namespace simulation {
-
-    // Speed settings
-    enum speed: uint8 { SPEED_1, SPEED_2, SPEED_3, SPEED_4, SPEED_5, SPEED_MAX };
-    constexpr std::array<uint64, 5> STEPS_PER_SECOND = { 10, 60, 360, 720, 1440 };
-
-    struct state {
-        // Simulation time
-        time::Moment moment_time;
-        speed speed;
-
-        // Systems
-        MoveSystem move_system;
-    };
+class Simulation {
+public:
+    Simulation() = default;
 
     /// <summary>
     /// Initializes the simulation.
     /// </summary>
-    /// <param name="list">The system state to initialize.</param>
-    void initialize(state& list);
+    void initialize();
 
     /// <summary>
     /// Terminates the simulation.
     /// </summary>
-    /// <param name="list">The system state to terminate.</param>
-    void terminate(state& list);
+    void terminate();
 
     /// <summary>
-    /// Advances the simulation by the given number of steps.
+    /// Runs the simulation for the given number of steps.
     /// </summary>
-    /// <param name="list">The system state holding the simulation.</param>
-    /// <param name="steps">The number of steps to advance by.</param>
-    void run(state& list, uint64 steps);
+    /// <param name="steps">The number of steps to run.</param>
+    void run(uint64 steps);
 
     /// <summary>
-    /// Runs the simulation for a duration of time.
+    /// Runs the simulation for the given duration of time.
     /// </summary>
-    /// <param name="list">The system state holding the simulation.</param>
-    /// <param name="duration">The real-world time in nanoseconds
-    /// to run the simulation for.</param>
-    void run_for(state& list, std::chrono::nanoseconds duration);
+    /// <param name="duration">The number of nanoseconds to run for.</param>
+    void run_for(std::chrono::nanoseconds duration);
 
-}
+    /// <summary>
+    /// Retrieves the current moment in the simulation.
+    /// </summary>
+    /// <returns>The moment.</returns>
+    const calendar::Moment& get_moment() const;
+
+private:
+    calendar::Moment _moment;
+    MoveSystem _move_system;
+};
 
 #endif

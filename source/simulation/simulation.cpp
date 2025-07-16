@@ -1,28 +1,31 @@
 #include "simulation.h"
 
-void simulation::initialize(state& state) {
-    state.speed = speed::SPEED_2;
-    state.move_system.initialize(BoundingBox({ vec2(5500, 5500) * units::LY_TO_AU,
-                                              vec2(-5500, -5500) * units::LY_TO_AU }));
+void Simulation::initialize() {
+    // Initialize move system with galaxy bounding box
+    vec2 corner = { 5500, 5500 };
+    corner *= units::LY_TO_AU;
+    _move_system.initialize(BoundingBox({ corner, corner * -1 }));
 }
 
-void simulation::terminate(state& state) {
+void Simulation::terminate() {
     // TODO: gotta do this eventually
     // Basically, after terminate()-ing a system list,
     // you should be able to initialize it again and everything should work fine.
 }
 
-void simulation::run(state& state, uint64 steps) {
-    for (time::unit i = 0; i < steps; i++) {
+void Simulation::run(uint64 steps) {
+    for (uint64 i = 0; i < steps; i++) {
         // Advance the current moment
-        state.moment_time.step(1);
+        _moment.step(1);
 
         // Check for update cycles
-        if (state.moment_time.minute() % 10 == 0) { state.move_system.run(); }
+        if (_moment.minute() % 10 == 0) { _move_system.run(); }
     }
 }
 
-void simulation::run_for(state& state, std::chrono::nanoseconds duration) {
+void Simulation::run_for(std::chrono::nanoseconds duration) {
     auto start = std::chrono::steady_clock::now();
-    while (std::chrono::steady_clock::now() - start < duration) { run(state, 1); }
+    while (std::chrono::steady_clock::now() - start < duration) { run(1); }
 }
+
+const calendar::Moment& Simulation::get_moment() const { return _moment; }

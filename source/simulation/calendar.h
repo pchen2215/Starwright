@@ -1,7 +1,7 @@
-#ifndef __SIMULATION_TIME_H
-#define __SIMULATION_TIME_H
+#ifndef __CALENDAR_H
+#define __CALENDAR_H
 
-namespace simulation { namespace time {
+namespace calendar {
 
     using unit = uint64;
 
@@ -141,6 +141,6 @@ namespace simulation { namespace time {
         unit _minute;
     };
 
-}}
+}
 
 #endif
