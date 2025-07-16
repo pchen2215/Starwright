@@ -55,6 +55,7 @@ public:
     void render_map(sf::RenderWindow& window, const Camera& camera) const;
 
 private:
+    // Time
     calendar::Moment _moment;
 
     // Entities
