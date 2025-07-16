@@ -6,12 +6,11 @@ int main() {
     async::initialize();
 
     // Run game
-    int exit_code = 0; {
-        Game game;
-        if (game.initialize()) {
-            exit_code = game.run();
-        } else exit_code = 1;
-    }
+    int exit_code = 0;
+    Game game;
+    if (game.initialize()) {
+        exit_code = game.run();
+    } else exit_code = 1;
 
     // Exit main process
     async::terminate();
