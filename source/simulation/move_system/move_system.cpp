@@ -19,10 +19,8 @@ void MoveSystem::run() {
         async::queue_job(job);
     }
 
-    // Compute remaining nodes on main thread
+    // Compute remaining nodes and wait for async jobs to finish
     for (size_t i = job_size * num_jobs; i < _nodes.size(); i++) { _nodes[i].process(); }
-
-    // Wait for async jobs to finish
     async::wait();
 }
 
@@ -49,15 +47,15 @@ std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
 }
 
 moveID MoveSystem::add(gameID id, const move_component& component) {
-    moveID move_id = _id_map.allocate({ id, FREE_MOVING, _data.insert(component) });
+    moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;
 }
 
 void MoveSystem::remove(moveID id) {
     _tree.detach(id);
-    _data.recycle(id);
-    _id_map.free(id);
+    _data.erase(id);
+    _id_map.erase(id);
 }
 
 // TEMP
@@ -66,8 +64,8 @@ void MoveSystem::test_generate_node(const vec2& pos) {
     static gameID id = 0;
 
     // Add node
-    index_t node_index = _nodes.size();
-    moveID node_move_id = _id_map.allocate({ id++, NODE, node_index });
+    idx_t node_index = _nodes.size();
+    moveID node_move_id = _id_map.insert({ id++, NODE, node_index });
     _nodes.emplace_back();
     OrbitNode& node = _nodes[node_index];
     node.allocate(8, 18);
@@ -107,14 +105,14 @@ void MoveSystem::test_generate_node(const vec2& pos) {
     for (int i = 0; i < 8; i++) {
         planet_init_velocities[i].y = MOVEMENT_INTERVAL * gravity::init_velocity(STAR_MASS, planet_distances[i]);
         vec2 planet_pos = { planet_distances[i], 0 };
-        OrbitNode::index_t index = node.set_planet(0, { planet_pos + pos, planet_init_velocities[i] }, planet_masses[i]);
-        planet_move_ids[i] = _id_map.allocate({ id++, node_index, index });
+        OrbitNode::idx_t index = node.set_planet(0, { planet_pos + pos, planet_init_velocities[i] }, planet_masses[i]);
+        planet_move_ids[i] = _id_map.insert({ id++, node_index, index });
         _tree.attach(planet_move_ids[i]);
     }
 
     // Add moons
     std::array<double, 18> moon_distances;
-    std::array<index_t, 18> moon_planets;
+    std::array<idx_t, 18> moon_planets;
 
     // Luna
     moon_distances[0] = 384000 * units::KM_TO_AU;
@@ -153,8 +151,8 @@ void MoveSystem::test_generate_node(const vec2& pos) {
         vec2 init_velocity = { 0, MOVEMENT_INTERVAL * gravity::init_velocity(planet_masses[moon_planets[i]], moon_distances[i]) };
         init_velocity += planet_init_velocities[moon_planets[i]];
         vec2 moon_pos = { moon_distances[i] + planet_distances[moon_planets[i]], 0 };
-        OrbitNode::index_t index = node.set_moon(moon_planets[i], { moon_pos + pos, init_velocity });
-        moveID moon_move_id = _id_map.allocate({ id++, node_index, index });
+        OrbitNode::idx_t index = node.set_moon(moon_planets[i], { moon_pos + pos, init_velocity });
+        moveID moon_move_id = _id_map.insert({ id++, node_index, index });
         _tree.attach(moon_move_id);
     }
 }

@@ -6,7 +6,7 @@
 #include "move_system/move_system.h"
 
 // Other-directory headers
-#include "common/data_structures/id_map.h"
+#include "common/data_structures/index_map.h"
 #include "common/id.h"
 #include "utils/spatial/bounding_box.h"
 #include "game/camera/camera.h"
@@ -62,7 +62,7 @@ private:
     struct entity {
         moveID move_id = id::null;
     };
-    ds::id_map<entity> _entities;
+    ds::index_map<gameID, entity> _entities;
 
     // Systems
     MoveSystem _move_system;

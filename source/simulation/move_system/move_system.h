@@ -7,15 +7,14 @@
 #include "orbit_node.h"
 
 // Other-directory headers
-#include "common/data_structures/recycle_array.h"
-#include "common/data_structures/id_map.h"
+#include "common/data_structures/index_map.h"
 #include "utils/units.h"
 
 class MoveSystem {
-    using index_t = uint32;
-    static inline const index_t null = -1;
-    static inline const index_t FREE_MOVING = -2;
-    static inline const index_t NODE = -3;
+    using idx_t = uint32;
+    static inline const idx_t null = -1;
+    static inline const idx_t FREE_MOVING = -2;
+    static inline const idx_t NODE = -3;
 public:
     MoveSystem();
 
@@ -73,13 +72,13 @@ public:
 
 private:
     // ID handling
-    struct id_data { gameID game_id; index_t outer; index_t inner; };
-    ds::id_map<id_data> _id_map;
+    struct id_data { gameID game_id; idx_t outer; idx_t inner; };
+    ds::index_map<moveID, id_data> _id_map;
 
     // Data storage
     MoveTree _tree;
     std::vector<OrbitNode> _nodes;
-    ds::recycle_array<move_component, index_t> _data;
+    ds::index_map<idx_t, move_component> _data;
 };
 
 #endif

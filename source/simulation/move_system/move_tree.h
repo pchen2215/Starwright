@@ -5,19 +5,19 @@
 #include "include.h"
 
 // Other-directory headers
-#include "common/data_structures/recycle_array.h"
+#include "common/data_structures/index_map.h"
 #include "utils/spatial/bounding_box.h"
 
 class MoveSystem;
 
 /// <summary>
-/// Class MoveTree organizes database entities by position for efficient proximity
+/// Class MoveTree organizes simulation entities by position for efficient proximity
 /// lookup. It is attached to the MoveSystem and provides logarithmic-time collection
 /// of entities by position.
 /// </summary>
 class MoveTree {
-    using index_t = uint32;
-    inline static const index_t null = -1;
+    using idx_t = uint32;
+    inline static const idx_t null = -1;
 public:
     MoveTree() = delete;
     MoveTree(const MoveSystem& move_system);
@@ -70,16 +70,16 @@ private:
     // Internal structs
     struct item_node {
         gameID id = id::null;
-        index_t node = null;
-        index_t prev = null;
-        index_t next = null;
+        idx_t node = null;
+        idx_t prev = null;
+        idx_t next = null;
     };
     struct tree_node {
         BoundingBox bbox;
-        index_t parent = null;
-        index_t children = null;
-        index_t items = null;
-        index_t num_items = null;
+        idx_t parent = null;
+        idx_t children = null;
+        idx_t items = null;
+        idx_t num_items = null;
 
         /// <summary>
         /// Checks if the tree node is a leaf.
@@ -89,9 +89,8 @@ private:
     };
 
     // Data storage
-    std::vector<tree_node> _nodes;
-    std::vector<index_t> _recycle_nodes;
-    ds::recycle_array<item_node, index_t> _items;
+    ds::index_map<idx_t, tree_node> _nodes;
+    ds::index_map<idx_t, item_node> _items;
 
     /// <summary>
     /// Moves an item to the leaf node whose bounding box contains it.
@@ -99,33 +98,33 @@ private:
     /// does not make sure the old node's list is updated properly.
     /// </summary>
     /// <param name="i">The index of the item to percolate.</param>
-    void percolate(index_t i);
+    void percolate(idx_t i);
 
     /// <summary>
     /// Removes an item from its node. This function only removes the item from
     /// the node's list. It does not modify the item data in any way.
     /// </summary>
     /// <param name="i">The index of the item to remove from its node.</param>
-    void remove_from_node(index_t i);
+    void remove_from_node(idx_t i);
 
     /// <summary>
     /// Rebalances a subtree with root node n.
     /// </summary>
     /// <param name="n">The root node of the subtree to balance.</param>
     /// <returns>The number of items in the subtree.</returns>
-    index_t rebalance(index_t n);
+    idx_t rebalance(idx_t n);
 
     /// <summary>
     /// Splits a leaf node into its four quadrant subnodes.
     /// </summary>
     /// <param name="n">The node to partition.</param>
-    void partition(index_t n);
+    void partition(idx_t n);
 
     /// <summary>
     /// Splits an existing leaf node into four child leaf nodes.
     /// </summary>
     /// <param name="n">The node whose children to make.</param>
-    void make_children(index_t n);
+    void make_children(idx_t n);
 
     /// <summary>
     /// Turns a node into a leaf by deleting its entire subtree.
@@ -133,7 +132,7 @@ private:
     /// any node in the subtree had a non-empty item list.
     /// </summary>
     /// <param name="n"></param>
-    void destroy_children(index_t n);
+    void destroy_children(idx_t n);
 
     /// <summary>
     /// Finds the leaf node whose bounding box contains the given point.
@@ -142,7 +141,7 @@ private:
     /// <param name="n">The index of the node to begin searching from.
     /// The function will start searching from the root by default.</param>
     /// <returns>The index of the leaf node that contains the point.</returns>
-    index_t find_leaf(const vec2& pt, index_t n = 0) const;
+    idx_t find_leaf(const vec2& pt, idx_t n = 0) const;
 
     /// <summary>
     /// Recursively collects items contained in a bounding box in the subtree with
@@ -151,8 +150,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(const BoundingBox& bbox, std::vector<ID>& vec,
-                       index_t n) const;
+    void collect_items(const BoundingBox& bbox, std::vector<ID>& vec, idx_t n) const;
 };
 
 #endif

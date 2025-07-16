@@ -8,8 +8,8 @@ constexpr int ORBIT_NODE_FOCI_LIMIT = 8;
 
 class OrbitNode {
 public:
-    using index_t = uint8;
-    static inline const index_t null = -1;
+    using idx_t = uint8;
+    static inline const idx_t null = -1;
     OrbitNode();
 
     /// <summary>
@@ -63,7 +63,7 @@ public:
     /// <param name="pos">The position of the focus.</param>
     /// <param name="mass">The mass of the focus.</param>
     /// <returns>The internal index of the focus in the node.</returns>
-    index_t set_focus(const vec2& pos, float mass);
+    idx_t set_focus(const vec2& pos, float mass);
 
     /// <summary>
     /// Sets data for a planet in the node.
@@ -76,7 +76,7 @@ public:
     /// <param name="move">The move component of the planet.</param>
     /// <param name="mass">The mass of the planet.</param>
     /// <returns>The internal index of the planet in the node.</returns>
-    index_t set_planet(index_t focus, const move_component& move, float mass);
+    idx_t set_planet(idx_t focus, const move_component& move, float mass);
 
     /// <summary>
     /// Sets data for a moon in the node.
@@ -88,31 +88,31 @@ public:
     /// <param name="planet">The index of the planet that the moon orbits.</param>
     /// <param name="move">The move component of the moon.</param>
     /// <returns>The internal index of the moon in the node.</returns>
-    index_t set_moon(index_t planet, const move_component& move);
+    idx_t set_moon(idx_t planet, const move_component& move);
 
     /// <summary>
     /// Retrieves the most recent delta-v tick of a planet or moon.
     /// </summary>
     /// <param name="i">The index of the body.</param>
     /// <returns>The move recent delta-v vector of the body.</returns>
-    const vec2& get_delta_v(index_t i) const;
+    const vec2& get_delta_v(idx_t i) const;
 
     // Subscript Operator
-    move_component& operator[](index_t i);
-    const move_component& operator[](index_t i) const;
+    move_component& operator[](idx_t i);
+    const move_component& operator[](idx_t i) const;
 
 private:
     move_component _component;
     moveID _id;
-    index_t _foci_end;
-    index_t _planets_end;
-    index_t _moons_end;
+    idx_t _foci_end;
+    idx_t _planets_end;
+    idx_t _moons_end;
 
     struct foci_data {
         vec2 position;
         float mass = -1.0f;
-        index_t children_begin = null;
-        index_t children_end = null;
+        idx_t children_begin = null;
+        idx_t children_end = null;
     };
     std::array<foci_data, ORBIT_NODE_FOCI_LIMIT> _foci;
 
@@ -120,8 +120,8 @@ private:
         move_component move;
         vec2 delta_v;
         float mass = -1.0f;
-        index_t children_begin = null;
-        index_t children_end = null;
+        idx_t children_begin = null;
+        idx_t children_end = null;
     };
     std::vector<body_data> _data;
 };
