@@ -10,7 +10,7 @@ void MoveSystem::run() {
     const size_t job_size = _nodes.size() / num_jobs;
 
     // Queue async jobs
-    for (int i = 0; i < num_jobs; i++) {
+    for (size_t i = 0; i < num_jobs; i++) {
         size_t begin = job_size * i;
         size_t end = begin + job_size;
         auto job = [j = begin, k = end, &nodes = _nodes]() mutable {
@@ -18,6 +18,9 @@ void MoveSystem::run() {
         };
         async::queue_job(job);
     }
+
+    // Compute remaining nodes on main thread
+    for (size_t i = job_size * num_jobs; i < _nodes.size(); i++) { _nodes[i].process(); }
 
     // Wait for async jobs to finish
     async::wait();
