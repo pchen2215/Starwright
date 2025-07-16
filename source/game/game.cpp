@@ -64,7 +64,13 @@ int Game::run() {
 
     constexpr int SPEED = 0;
     constexpr int SPEED_MAX = 1;
-    constexpr std::array<uint64, 1> STEPS_PER_SECOND = { 60 };
+    constexpr std::array<uint64, 1> STEPS_PER_SECOND = { 60 * 24 };
+
+    double scaling = -1;
+    double screen_w = _settings.window_x;
+    double system_w = 50;
+    scaling = 2 * system_w / screen_w;
+    _map_camera.set_scaling(scaling);
     // TEMP
 
     // Begin game loop
@@ -90,7 +96,7 @@ int Game::run() {
 
         // Rendering
         render_background();
-        render_map();
+        _simulation.render_map(_main_window, _map_camera);
         _gui.display();
         _main_window.display();
     }
@@ -147,20 +153,6 @@ void Game::render_background() {
             render::draw_rect(_main_window, _bg.stars[i][j], 1.25, 1.25, c);
         }
     }
-}
-
-void Game::render_map() {
-    /*
-    MoveSystem& move_system = _simulation.move_system;
-    std::vector<gameID> to_render = move_system.query(_map_camera.bounding_box());
-    for (gameID id: to_render) {
-        const move_component& move = move_system.get_component(id);
-        vec2 screen_pos = _map_camera.galaxy_to_screen(move.position);
-        if (to_render.size() > 25000) {
-            render::draw_rect(_main_window, screen_pos, 1.25, 1.25, color::WHITE);
-        } else render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
-    }
-    */
 }
 
 void Game::on_window_close() { _bitflags.set(bitflag::RUNNING, false); }

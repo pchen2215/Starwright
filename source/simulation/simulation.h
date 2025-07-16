@@ -5,8 +5,14 @@
 #include "calendar.h"
 #include "move_system/move_system.h"
 
+// Other-directory headers
+#include "common/id.h"
+#include "utils/spatial/bounding_box.h"
+#include "game/camera/camera.h"
+
 // External headers
 #include <chrono>
+#include <SFML/Graphics.hpp>
 
 class Simulation {
 public:
@@ -39,6 +45,13 @@ public:
     /// </summary>
     /// <returns>The moment.</returns>
     const calendar::Moment& get_moment() const;
+
+    /// <summary>
+    /// Renders the galaxy map to the window.
+    /// </summary>
+    /// <param name="window">The window to render to.</param>
+    /// <param name="camera">The game camera.</param>
+    void render_map(sf::RenderWindow& window, const Camera& camera) const;
 
 private:
     calendar::Moment _moment;

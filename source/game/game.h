@@ -57,7 +57,6 @@ private:
 
     // Rendering functions
     void render_background();
-    void render_map();
 
     // GUI callback functions
     void on_window_close();
