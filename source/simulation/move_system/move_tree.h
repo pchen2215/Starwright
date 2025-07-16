@@ -91,7 +91,7 @@ private:
     // Data storage
     std::vector<tree_node> _nodes;
     std::vector<index_t> _recycle_nodes;
-    recycle_array<item_node, index_t> _items;
+    ds::recycle_array<item_node, index_t> _items;
 
     /// <summary>
     /// Moves an item to the leaf node whose bounding box contains it.

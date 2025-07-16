@@ -49,7 +49,7 @@ std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
 }
 
 moveID MoveSystem::add(gameID id, const move_component& component) {
-    moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
+    moveID move_id = _id_map.allocate({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;
 }
@@ -57,7 +57,7 @@ moveID MoveSystem::add(gameID id, const move_component& component) {
 void MoveSystem::remove(moveID id) {
     _tree.detach(id);
     _data.recycle(id);
-    _id_map.recycle(id);
+    _id_map.free(id);
 }
 
 // TEMP
@@ -67,7 +67,7 @@ void MoveSystem::test_generate_node(const vec2& pos) {
 
     // Add node
     index_t node_index = _nodes.size();
-    moveID node_move_id = _id_map.insert({ id++, NODE, node_index });
+    moveID node_move_id = _id_map.allocate({ id++, NODE, node_index });
     _nodes.emplace_back();
     OrbitNode& node = _nodes[node_index];
     node.allocate(8, 18);
@@ -108,7 +108,7 @@ void MoveSystem::test_generate_node(const vec2& pos) {
         planet_init_velocities[i].y = MOVEMENT_INTERVAL * gravity::init_velocity(STAR_MASS, planet_distances[i]);
         vec2 planet_pos = { planet_distances[i], 0 };
         OrbitNode::index_t index = node.set_planet(0, { planet_pos + pos, planet_init_velocities[i] }, planet_masses[i]);
-        planet_move_ids[i] = _id_map.insert({ id++, node_index, index });
+        planet_move_ids[i] = _id_map.allocate({ id++, node_index, index });
         _tree.attach(planet_move_ids[i]);
     }
 
@@ -154,7 +154,7 @@ void MoveSystem::test_generate_node(const vec2& pos) {
         init_velocity += planet_init_velocities[moon_planets[i]];
         vec2 moon_pos = { moon_distances[i] + planet_distances[moon_planets[i]], 0 };
         OrbitNode::index_t index = node.set_moon(moon_planets[i], { moon_pos + pos, init_velocity });
-        moveID moon_move_id = _id_map.insert({ id++, node_index, index });
+        moveID moon_move_id = _id_map.allocate({ id++, node_index, index });
         _tree.attach(moon_move_id);
     }
 }

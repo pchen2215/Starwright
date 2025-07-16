@@ -8,6 +8,7 @@
 
 // Other-directory headers
 #include "common/data_structures/recycle_array.h"
+#include "common/data_structures/id_map.h"
 #include "utils/units.h"
 
 class MoveSystem {
@@ -73,12 +74,12 @@ public:
 private:
     // ID handling
     struct id_data { gameID game_id; index_t outer; index_t inner; };
-    recycle_array<id_data, moveID> _id_map;
+    ds::id_map<id_data> _id_map;
 
     // Data storage
     MoveTree _tree;
     std::vector<OrbitNode> _nodes;
-    recycle_array<move_component, index_t> _data;
+    ds::recycle_array<move_component, index_t> _data;
 };
 
 #endif
