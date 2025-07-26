@@ -124,6 +124,18 @@ namespace ds {
             reuse(idx);
         }
 
+        /// <summary>
+        /// Retreives the number of elements in the list.
+        /// </summary>
+        /// <returns>The number of elements in the list.</returns>
+        constexpr size_t size() const { return _size; }
+
+        /// <summary>
+        /// Checks if the list ie empty.
+        /// </summary>
+        /// <returns>true if the list if empty, else false.</returns>
+        constexpr bool empty() const { return _size == 0; }
+
         // Iterators
         constexpr iterator begin() { return iterator(*this, _first); }
         constexpr iterator end() { return iterator(*this, null); }
