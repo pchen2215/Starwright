@@ -135,7 +135,7 @@ namespace ds {
             if (_first == _last) { clear(); return; }
             size_t idx = _first;
             _first = _data[idx].next;
-            _data[_last].prev = -1;
+            _data[_first].prev = -1;
             free(idx);
         }
 
