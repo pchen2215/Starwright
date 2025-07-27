@@ -27,6 +27,22 @@ namespace ds {
         }
 
         /// <summary>
+        /// Increases the capacity of the list to the requested value.
+        /// </summary>
+        /// <param name="capacity">The new capacity.</param>
+        constexpr void reserve(size_t capacity) {
+            _data.reserve(capacity);
+            if (_reuse == -1) {
+                _reuse = _data.size();
+                _data.emplace_back();
+            }
+            while (_data.size() < capacity) {
+                _data.emplace_back(-1, _reuse);
+                _reuse = _data.size() - 1;
+            }
+        }
+
+        /// <summary>
         /// Inserts a value before a specified position.
         /// </summary>
         /// <param name="val">The value.</param>
