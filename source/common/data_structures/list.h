@@ -157,6 +157,9 @@ namespace ds {
         constexpr iterator begin() const { return iterator(*this, _first); }
         constexpr iterator end() const { return iterator(*this, -1); }
 
+        // Assignment operator
+        constexpr list& operator=(const list& other) = default;
+
     private:
         size_t _size;
         size_t _first;
