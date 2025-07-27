@@ -10,7 +10,7 @@
 #include "render/shapes.h"
 #include "generate/galaxy.h"
 #include "utils/units.h"
-#include "utils/random.h"
+#include "common/random.h"
 
 Game::Game() { }
 

@@ -1,5 +1,5 @@
 #include "background.h"
-#include "utils/random.h"
+#include "common/random.h"
 
 void game::generate_background(background& bg, int width, int height) {
     int stars = (width * bg.density) * (height * bg.density) / 4;

@@ -1,5 +1,5 @@
 #include "galaxy.h"
-#include "utils/random.h"
+#include "common/random.h"
 #include "utils/units.h"
 
 std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
