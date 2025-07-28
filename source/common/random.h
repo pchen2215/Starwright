@@ -14,6 +14,6 @@ inline double randf() { return (double)rand() / RAND_MAX; }
 /// </summary>
 /// <param name="c">The percentage chance to return true.</param>
 /// <returns>true or false based on the provided probability.</returns>
-inline bool chance(double c) { return randf() < c; }
+inline bool chance(double c) { return c >= 1.0 ? true : randf() < c; }
 
 #endif
