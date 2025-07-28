@@ -151,6 +151,30 @@ namespace ds {
         /// <returns>true if the list if empty, else false.</returns>
         constexpr bool empty() const { return _size == 0; }
 
+        /// <summary>
+        /// Retrieves the first element in the list.
+        /// </summary>
+        /// <returns>The first element in the list.</returns>
+        constexpr T& front() { return _data[_first].val; }
+
+        /// <summary>
+        /// Retrieves the first element in the list.
+        /// </summary>
+        /// <returns>The first element in the list.</returns>
+        constexpr const T& front() const { return _data[_first].val; }
+
+        /// <summary>
+        /// Retrieves the last element in the list.
+        /// </summary>
+        /// <returns>The last element in the list.</returns>
+        constexpr T& back() { return _data[_last].val; }
+
+        /// <summary>
+        /// Retrieves the last element in the list.
+        /// </summary>
+        /// <returns>The last element in the list.</returns>
+        constexpr const T& back() const { return _data[_last].val; }
+
         // Iterators
         constexpr iterator begin() { return iterator(*this, _first); }
         constexpr iterator end() { return iterator(*this, -1); }

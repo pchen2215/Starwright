@@ -1,0 +1,75 @@
+#ifndef __ORDER_BOOK_H
+#define __ORDER_BOOK_H
+
+// Same-directory headers
+#include "include.h"
+
+// Other-directory headers
+#include "common/data_structures/index_map.h"
+#include "common/data_structures/list.h"
+
+class OrderBook {
+public:
+    using idx_t = uint64;
+    static const idx_t null = -1;
+
+    // Construction
+    OrderBook() = default;
+
+    /// <summary>
+    /// Posts a sell offer to the order book.
+    /// </summary>
+    /// <param name="ask">The ask offer.</param>
+    /// <returns>The index of the order in the book, or idx_t::null if the
+    /// order was completely filled immediately.</returns>
+    idx_t ask(market_order ask);
+
+    /// <summary>
+    /// Posts a buy offer to the order book.
+    /// </summary>
+    /// <param name="bid">The bid offer.</param>
+    /// <returns>The index of the order in the book, or idx_t::null if the
+    /// order was completely filled immediately.</returns>
+    idx_t bid(market_order bid);
+
+    /// <summary>
+    /// Removes an ask offer from the order book.
+    /// </summary>
+    /// <param name="idx">The index of the ask offer.</param>
+    void remove_ask(idx_t idx);
+
+    /// <summary>
+    /// Removes a bid offer from the order book.
+    /// </summary>
+    /// <param name="idx">The index of the bid offer.</param>
+    void remove_bid(idx_t idx);
+
+    // TEMP
+    void print() {
+        auto it = _asks.rbegin();
+        while (it != _asks.rend()) {
+            uint64 sum = 0;
+            for (idx_t idx: it->second) { sum += _orders[idx].quantity; }
+            std::cout << "SELL PEW x" << sum << " @ " << it->first << "\n";
+            it++;
+        }
+        for (auto& level: _bids) {
+            uint64 sum = 0;
+            for (idx_t idx: level.second) { sum += _orders[idx].quantity; }
+            std::cout << "BUY PEW x" << sum << " @ " << level.first << "\n";
+
+        }
+    }
+    // TEMP
+
+private:
+    // Order sorting
+    using Level = ds::list<idx_t>;
+    std::map<price, Level, std::less<price>> _asks;
+    std::map<price, Level, std::greater<price>> _bids;
+
+    // Order data
+    ds::index_map<idx_t, market_order> _orders;
+};
+
+#endif
