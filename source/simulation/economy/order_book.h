@@ -45,7 +45,7 @@ public:
     void remove_bid(idx_t idx);
 
     // TEMP
-    void print() {
+    void print() const {
         auto it = _asks.rbegin();
         while (it != _asks.rend()) {
             uint64 sum = 0;
@@ -53,7 +53,7 @@ public:
             std::cout << "SELL PEW x" << sum << " @ " << it->first << "\n";
             it++;
         }
-        for (auto& level: _bids) {
+        for (const auto& level: _bids) {
             uint64 sum = 0;
             for (idx_t idx: level.second) { sum += _orders[idx].quantity; }
             std::cout << "BUY PEW x" << sum << " @ " << level.first << "\n";
