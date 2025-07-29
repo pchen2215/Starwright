@@ -40,13 +40,13 @@ const move_component& MoveSystem::get_component(moveID id) const {
     }
 }
 
-std::vector<gameID> MoveSystem::query(const BoundingBox& bbox) const {
+std::vector<entityID> MoveSystem::query(const BoundingBox& bbox) const {
     std::vector<ID> result = _tree.query(bbox);
-    for (ID& id: result) { id = _id_map[id].game_id; }
+    for (ID& id: result) { id = _id_map[id].entity_id; }
     return result;
 }
 
-moveID MoveSystem::add(gameID id, const move_component& component) {
+moveID MoveSystem::add(entityID id, const move_component& component) {
     moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;
@@ -61,7 +61,7 @@ void MoveSystem::remove(moveID id) {
 // TEMP
 #include "utils/gravity.h"
 void MoveSystem::test_generate_node(const vec2& pos) {
-    static gameID id = 0;
+    static entityID id = 0;
 
     // Add node
     idx_t node_index = _nodes.size();

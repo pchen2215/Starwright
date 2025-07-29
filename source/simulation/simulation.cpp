@@ -43,8 +43,8 @@ void Simulation::run_for(std::chrono::nanoseconds duration) {
 const calendar::Moment& Simulation::get_moment() const { return _moment; }
 
 void Simulation::render_map(sf::RenderWindow& window, const Camera& camera) const {
-    std::vector<gameID> to_render = _move_system.query(camera.bounding_box());
-    for (gameID id: to_render) {
+    std::vector<entityID> to_render = _move_system.query(camera.bounding_box());
+    for (entityID id: to_render) {
         const move_component& move = _move_system.get_component(id);
         vec2 screen_pos = camera.galaxy_to_screen(move.position);
         if (to_render.size() > 25000) {

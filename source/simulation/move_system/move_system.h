@@ -47,18 +47,18 @@ public:
     /// Retrieves a list of all entities within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the game ids of all entities within
+    /// <returns>A vector containing the IDs of all entities within
     /// the bounding box.</returns>
-    std::vector<gameID> query(const BoundingBox& bbox) const;
+    std::vector<entityID> query(const BoundingBox& bbox) const;
 
     /// <summary>
     /// Adds an entity to the move system.
     /// </summary>
-    /// <param name="id">The game ID of the entity.</param>
+    /// <param name="id">The entity's ID.</param>
     /// <param name="component">The entity's initial move component data.
     /// By default, it will be placed at (0, 0) with no velocity.</param>
     /// <returns>The move ID assigned to the entity.</returns>
-    moveID add(gameID id, const move_component& component = { });
+    moveID add(entityID id, const move_component& component = { });
 
     /// <summary>
     /// Removes an entity from the move system.
@@ -72,7 +72,7 @@ public:
 
 private:
     // ID handling
-    struct id_data { gameID game_id; idx_t outer; idx_t inner; };
+    struct id_data { entityID entity_id; idx_t outer; idx_t inner; };
     ds::index_map<moveID, id_data> _id_map;
 
     // Data storage

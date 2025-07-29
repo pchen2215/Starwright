@@ -62,7 +62,7 @@ private:
     struct entity {
         moveID move_id = id::null;
     };
-    ds::index_map<gameID, entity> _entities;
+    ds::index_map<entityID, entity> _entities;
 
     // Systems
     MoveSystem _move_system;
