@@ -1,10 +1,10 @@
-#include "move_system.h"
+#include "move_module.h"
 #include "common/async/async.h"
 
-MoveSystem::MoveSystem(): _tree(*this) { }
-void MoveSystem::initialize(const BoundingBox& area) { _tree.initialize(area); }
+MoveModule::MoveModule(): _tree(*this) { }
+void MoveModule::initialize(const BoundingBox& area) { _tree.initialize(area); }
 
-void MoveSystem::run() {
+void MoveModule::run() {
     constexpr int JOBS_PER_WORKER = 2;
     const size_t num_jobs = async::worker_count() * JOBS_PER_WORKER;
     const size_t job_size = _nodes.size() / num_jobs;
@@ -24,7 +24,7 @@ void MoveSystem::run() {
     async::wait();
 }
 
-move_component& MoveSystem::get_component(moveID id) {
+move_component& MoveModule::get_component(moveID id) {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -32,7 +32,7 @@ move_component& MoveSystem::get_component(moveID id) {
     }
 }
 
-const move_component& MoveSystem::get_component(moveID id) const {
+const move_component& MoveModule::get_component(moveID id) const {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -40,19 +40,19 @@ const move_component& MoveSystem::get_component(moveID id) const {
     }
 }
 
-std::vector<entityID> MoveSystem::query(const BoundingBox& bbox) const {
+std::vector<entityID> MoveModule::query(const BoundingBox& bbox) const {
     std::vector<ID> result = _tree.query(bbox);
     for (ID& id: result) { id = _id_map[id].entity_id; }
     return result;
 }
 
-moveID MoveSystem::add(entityID id, const move_component& component) {
+moveID MoveModule::add(entityID id, const move_component& component) {
     moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;
 }
 
-void MoveSystem::remove(moveID id) {
+void MoveModule::remove(moveID id) {
     _tree.detach(id);
     _data.erase(id);
     _id_map.erase(id);
@@ -60,7 +60,7 @@ void MoveSystem::remove(moveID id) {
 
 // TEMP
 #include "utils/gravity.h"
-void MoveSystem::test_generate_node(const vec2& pos) {
+void MoveModule::test_generate_node(const vec2& pos) {
     static entityID id = 0;
 
     // Add node

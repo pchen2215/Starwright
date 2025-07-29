@@ -6,16 +6,16 @@
 // TEMP
 
 void Simulation::initialize() {
-    // Initialize move system with galaxy bounding box
+    // Initialize move module with galaxy bounding box
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
-    _move_system.initialize(BoundingBox({ corner, corner * -1 }));
+    _move_module.initialize(BoundingBox({ corner, corner * -1 }));
 
     // TEMP
     auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
     auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
     systems.push_back({ 0, 0 });
-    for (const vec2& system: systems) { _move_system.test_generate_node(system); }
+    for (const vec2& system: systems) { _move_module.test_generate_node(system); }
     // TEMP
 }
 
@@ -31,7 +31,7 @@ void Simulation::run(uint64 steps) {
         _moment.step(1);
 
         // Check for update cycles
-        if (_moment.minute() % 10 == 0) { _move_system.run(); }
+        if (_moment.minute() % 10 == 0) { _move_module.run(); }
     }
 }
 
@@ -43,9 +43,9 @@ void Simulation::run_for(std::chrono::nanoseconds duration) {
 const calendar::Moment& Simulation::get_moment() const { return _moment; }
 
 void Simulation::render_map(sf::RenderWindow& window, const Camera& camera) const {
-    std::vector<entityID> to_render = _move_system.query(camera.bounding_box());
+    std::vector<entityID> to_render = _move_module.query(camera.bounding_box());
     for (entityID id: to_render) {
-        const move_component& move = _move_system.get_component(id);
+        const move_component& move = _move_module.get_component(id);
         vec2 screen_pos = camera.galaxy_to_screen(move.position);
         if (to_render.size() > 25000) {
             render::draw_rect(window, screen_pos, 1.25, 1.25, color::WHITE);

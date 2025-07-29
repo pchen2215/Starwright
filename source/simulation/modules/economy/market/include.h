@@ -10,6 +10,7 @@ using price = uint64;
 using marketID = ID;
 using orderID = ID;
 
+enum order_type { BUY, SELL };
 struct market_order {
     price price = 0;
     uint64 quantity = 0;

@@ -1,5 +1,5 @@
 #include "move_tree.h"
-#include "move_system.h"
+#include "move_module.h"
 
 constexpr int NODE_LIMIT = 50;
 
@@ -8,9 +8,9 @@ constexpr int NODE_LIMIT = 50;
 /// </summary>
 /// <param name="id">The move id of the entity.</param>
 /// <returns>The position of the entity.</returns>
-#define get_position(id) _move_system.get_component(id).position
+#define get_position(id) _move_module.get_component(id).position
 
-MoveTree::MoveTree(const MoveSystem& move_system): _move_system(move_system) { }
+MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 
 void MoveTree::initialize(const BoundingBox& area) {
     assert(_nodes.size() == 0);

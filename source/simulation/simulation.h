@@ -3,7 +3,7 @@
 
 // Same-directory headers
 #include "calendar.h"
-#include "move_system/move_system.h"
+#include "modules/move/move_module.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
@@ -64,8 +64,8 @@ private:
     };
     ds::index_map<entityID, entity> _entities;
 
-    // Systems
-    MoveSystem _move_system;
+    // Modules
+    MoveModule _move_module;
 };
 
 #endif

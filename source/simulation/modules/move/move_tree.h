@@ -8,11 +8,11 @@
 #include "common/data_structures/index_map.h"
 #include "utils/spatial/bounding_box.h"
 
-class MoveSystem;
+class MoveModule;
 
 /// <summary>
 /// Class MoveTree organizes simulation entities by position for efficient proximity
-/// lookup. It is attached to the MoveSystem and provides logarithmic-time collection
+/// lookup. It is attached to the MoveModule and provides logarithmic-time collection
 /// of entities by position.
 /// </summary>
 class MoveTree {
@@ -20,7 +20,7 @@ class MoveTree {
     inline static const idx_t null = -1;
 public:
     MoveTree() = delete;
-    MoveTree(const MoveSystem& move_system);
+    MoveTree(const MoveModule& move_module);
 
     /// <summary>
     /// Initializes the move tree.
@@ -65,7 +65,7 @@ public:
     void update();
 
 private:
-    const MoveSystem& _move_system;
+    const MoveModule& _move_module;
 
     // Internal structs
     struct item_node {

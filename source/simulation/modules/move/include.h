@@ -1,5 +1,5 @@
-#ifndef __MOVE_SYSTEM_INCLUDE_H
-#define __MOVE_SYSTEM_INCLUDE_H
+#ifndef __MOVE_MODULE_INCLUDE_H
+#define __MOVE_MODULE_INCLUDE_H
 
 #include "utils/spatial/vec2.h"
 #include "common/id.h"

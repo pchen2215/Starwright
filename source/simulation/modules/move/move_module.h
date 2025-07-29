@@ -1,5 +1,5 @@
-#ifndef __MOVE_SYSTEM_H
-#define __MOVE_SYSTEM_H
+#ifndef __MOVE_MODULE_H
+#define __MOVE_MODULE_H
 
 // Same-directory headers
 #include "include.h"
@@ -10,18 +10,18 @@
 #include "common/data_structures/index_map.h"
 #include "utils/units.h"
 
-class MoveSystem {
+class MoveModule {
     using idx_t = uint32;
     static inline const idx_t null = -1;
     static inline const idx_t FREE_MOVING = -2;
     static inline const idx_t NODE = -3;
 public:
-    MoveSystem();
+    MoveModule();
 
     /// <summary>
     /// Initializes the system.
     /// </summary>
-    /// <param name="area">The area to be managed by the move system.</param>
+    /// <param name="area">The area to be managed by the move module.</param>
     void initialize(const BoundingBox& area);
 
     /// <summary>
@@ -30,14 +30,14 @@ public:
     void run();
 
     /// <summary>
-    /// Retrieves an entity's move component from the move system.
+    /// Retrieves an entity's move component from the move module.
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
     move_component& get_component(moveID id);
 
     /// <summary>
-    /// Retrieves an entity's move component from the move system.
+    /// Retrieves an entity's move component from the move module.
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
@@ -52,7 +52,7 @@ public:
     std::vector<entityID> query(const BoundingBox& bbox) const;
 
     /// <summary>
-    /// Adds an entity to the move system.
+    /// Adds an entity to the move module.
     /// </summary>
     /// <param name="id">The entity's ID.</param>
     /// <param name="component">The entity's initial move component data.
@@ -61,9 +61,9 @@ public:
     moveID add(entityID id, const move_component& component = { });
 
     /// <summary>
-    /// Removes an entity from the move system.
+    /// Removes an entity from the move module.
     /// The entity's ID may be reused in the future whenever another entity
-    /// is added to the move system.
+    /// is added to the move module.
     /// </summary>
     /// <param name="id">The move ID of the entity.</param>
     void remove(moveID id);
