@@ -9,6 +9,7 @@ namespace ds {
     class list {
     public:
         class iterator;
+        class const_iterator;
 
         // Construction
         constexpr list(): _size(0), _first(-1), _last(-1), _reuse(-1) { }
@@ -178,8 +179,8 @@ namespace ds {
         // Iterators
         constexpr iterator begin() { return iterator(*this, _first); }
         constexpr iterator end() { return iterator(*this, -1); }
-        constexpr iterator begin() const { return iterator(*this, _first); }
-        constexpr iterator end() const { return iterator(*this, -1); }
+        constexpr const_iterator begin() const { return const_iterator(*this, _first); }
+        constexpr const_iterator end() const { return const_iterator(*this, -1); }
 
         // Assignment operator
         constexpr list& operator=(const list& other) = default;
@@ -225,6 +226,7 @@ namespace ds {
     template <typename T>
     class list<T>::iterator {
         friend class list<T>;
+        friend class list<T>::const_iterator;
     public:
         // Construction
         constexpr iterator() = delete;
@@ -258,15 +260,81 @@ namespace ds {
         }
 
         // Comparison operators
-        constexpr bool operator==(const iterator& other) {
+        template <typename I>
+        constexpr bool operator==(const I& other) const {
+            static_assert(std::is_same<I, iterator>::value ||
+                          std::is_same<I, const_iterator>::value);
             return &_list == &other._list && _idx == other._idx;
         }
-        constexpr bool operator!=(const iterator& other) { return !(*this == other); }
+        template <typename I>
+        constexpr bool operator!=(const I& other) const {
+            static_assert(std::is_same<I, iterator>::value ||
+                          std::is_same<I, const_iterator>::value);
+            return !(*this == other);
+        }
 
     private:
         constexpr iterator(list& list, size_t idx): _list(list), _idx(idx) { }
-
         list& _list;
+        size_t _idx;
+    };
+
+    template <typename T>
+    class list<T>::const_iterator {
+        friend class list<T>;
+        friend class list<T>::iterator;
+    public:
+        // Construction
+        constexpr const_iterator() = delete;
+        constexpr const_iterator(const iterator& other): _list(other._list), _idx(other._idx) { }
+        constexpr const_iterator(const const_iterator& other) = default;
+
+        // Dereference operator
+        constexpr const T& operator*() const { return _list._data[_idx].val; }
+
+        // Assignment operator
+        template <typename I>
+        constexpr const_iterator& operator=(const I& other) {
+            static_assert(std::is_same<I, iterator>::value ||
+                          std::is_same<I, const_iterator>::value);
+            assert(&_list == &other._list);
+            _idx = other._idx;
+            return *this;
+        }
+
+        // Increment operator
+        constexpr const_iterator& operator++() { _idx = _list._data[_idx].next; return *this; }
+        constexpr const_iterator operator++(int) {
+            size_t old = _idx;
+            _idx = _list._data[_idx].next;
+            return const_iterator(_list, old);
+        }
+
+        // Decrement operator
+        constexpr const_iterator& operator--() { _idx = _list._data[_idx].prev; return *this; }
+        constexpr const_iterator operator--(int) {
+            size_t old = _idx;
+            _idx = _list._data[_idx].prev;
+            return const_iterator(_list, old);
+        }
+
+        // Comparison operators
+        template <typename I>
+        constexpr bool operator==(const I& other) const {
+            static_assert(std::is_same<I, iterator>::value ||
+                          std::is_same<I, const_iterator>::value);
+            return &_list == &other._list && _idx == other._idx;
+        }
+        template <typename I>
+        constexpr bool operator!=(const I& other) const {
+            static_assert(std::is_same<I, iterator>::value ||
+                          std::is_same<I, const_iterator>::value);
+            return !(*this == other);
+        }
+
+    private:
+        constexpr const_iterator(const list& list, size_t idx): _list(list), _idx(idx) { }
+        const list& _list;
         size_t _idx;
     };
 
