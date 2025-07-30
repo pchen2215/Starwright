@@ -1,0 +1,60 @@
+#ifndef __MARKET_H
+#define __MARKET_H
+
+// Same-directory headers
+#include "include.h"
+#include "order_book.h"
+
+// Other-directory headers
+#include "common/data_structures/index_map.h"
+#include "simulation/modules/economy/agent/agent_module.h"
+#include "simulation/modules/economy/asset/asset_module.h"
+
+class Market {
+public:
+	Market() = default;
+
+    /// <summary>
+    /// Adds an order to the market.
+    /// </summary>
+    /// <param name="asset">The asset to order for.</param>
+    /// <param name="type">Whether the order is to buy or sell.</param>
+    /// <param name="order">The order.</param>
+    /// <returns>The ID of the order, or id::null if it was filled immediately.</returns>
+    orderID add_order(assetID asset, order_type type, const market_order& order);
+    
+    /// <summary>
+    /// Adds an order to the market.
+    /// </summary>
+    /// <param name="asset">The asset to order for.</param>
+    /// <param name="type">Whether the order is to buy or sell.</param>
+    /// <param name="agent">The ID of the agent making the order.</param>
+    /// <param name="price">The price point of the order.</param>
+    /// <param name="quantity">The quantity of the order.</param>
+    /// <returns>The ID of the order, or id::null if it was filled immediately.</returns>
+    orderID add_order(assetID asset, order_type type,
+                      agentID agent, price price, uint64 quantity);
+
+    /// <summary>
+    /// Retrieves an order from the module.
+    /// </summary>
+    /// <param name="id">The ID of the order.</param>
+    /// <returns>The order.</returns>
+    const market_order& get_order(orderID id) const;
+
+    /// <summary>
+    /// Removes an order from the module.
+    /// </summary>
+    /// <param name="id">The ID of the order.</param>
+    void remove_order(orderID id);
+
+private:
+    // Orders
+    struct order_info { assetID asset; OrderBook::idx_t idx; };
+	ds::index_map<orderID, order_info> _order_info_map;
+
+    // Order books
+    std::unordered_map<assetID, OrderBook> _order_books;
+};
+
+#endif

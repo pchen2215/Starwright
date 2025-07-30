@@ -19,48 +19,48 @@ public:
     /// <summary>
     /// Posts a sell offer to the order book.
     /// </summary>
+    /// <param name="id">The ID of the order.</param>
     /// <param name="ask">The ask offer.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t ask(market_order ask);
+    idx_t ask(orderID id, market_order ask);
 
     /// <summary>
     /// Posts a buy offer to the order book.
     /// </summary>
+    /// <param name="id">The ID of the order.</param>
     /// <param name="bid">The bid offer.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t bid(market_order bid);
+    idx_t bid(orderID id, market_order bid);
 
     /// <summary>
-    /// Removes an ask offer from the order book.
+    /// Removes an order from the book.
     /// </summary>
-    /// <param name="idx">The index of the ask offer.</param>
-    void remove_ask(idx_t idx);
-
-    /// <summary>
-    /// Removes a bid offer from the order book.
-    /// </summary>
-    /// <param name="idx">The index of the bid offer.</param>
-    void remove_bid(idx_t idx);
+    /// <param name="idx">The index of the order.</param>
+    void remove(idx_t idx);
 
     // TEMP
     void print() const {
         auto it = _asks.rbegin();
         while (it != _asks.rend()) {
             uint64 sum = 0;
-            for (idx_t idx: it->second) { sum += _orders[idx].quantity; }
+            for (idx_t idx: it->second) { sum += _orders[idx].data.quantity; }
             std::cout << "SELL PEW x" << sum << " @ " << it->first << "\n";
             it++;
         }
         for (const auto& level: _bids) {
             uint64 sum = 0;
-            for (idx_t idx: level.second) { sum += _orders[idx].quantity; }
+            for (idx_t idx: level.second) { sum += _orders[idx].data.quantity; }
             std::cout << "BUY PEW x" << sum << " @ " << level.first << "\n";
 
         }
     }
     // TEMP
+
+    // Subscript operator
+    market_order& operator[](idx_t idx);
+    const market_order& operator[](idx_t idx) const;
 
 private:
     // Order sorting
@@ -69,7 +69,8 @@ private:
     std::map<price, Level, std::greater<price>> _bids;
 
     // Order data
-    ds::index_map<idx_t, market_order> _orders;
+    struct order_data { orderID id; market_order data; };
+    ds::index_map<idx_t, order_data> _orders;
 };
 
 #endif

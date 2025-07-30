@@ -22,9 +22,8 @@ namespace ds {
         /// </summary>
         /// <returns>The index of the index-value pair.</returns>
         constexpr I insert() {
-            I idx = _data.size();
-            if (!_reuse.empty()) {
-                idx = _reuse.back();
+            I idx = next();
+            if (idx != _data.size()) {
                 _reuse.pop_back();
             } else _data.emplace_back();
             return idx;
@@ -64,7 +63,8 @@ namespace ds {
 
         /// <summary>
         /// Checks what the index of the next index-value pair would be if insert() were
-        /// called instead.
+        /// called instead. The return value is guaranteed to be exactly equal to the return value
+        /// of the next call to insert(), unless elements were removed in the meantime.
         /// </summary>
         /// <returns>The index that would be used if insert() were called instead.</returns>
         constexpr I next() const { return _reuse.empty() ? _data.size() : _reuse.back(); }
