@@ -1,15 +1,28 @@
 #include "order_market.h"
 
+std::vector<match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
+
 orderID OrderMarket::add_order(assetID asset, order_type type, const order& order) {
+    assert(_order_books.contains(asset));
     orderID id = _order_info_map.next();
-    OrderBook& book = _order_books[asset];
-    OrderBook::idx_t idx = type == order_type::BUY ? book.bid(id, order) : book.ask(id, order);
+    OrderBook& book = _order_books.at(asset);
+    OrderBook::idx_t idx = OrderBook::null;
+
+    // Add order to book
+    if (type == order_type::BUY) {
+        idx = book.bid(id, order, _matches);
+    } else idx = book.ask(id, order, _matches);
+
+    // Clean up filled orders
+    for (orderID filled: book.get_filled()) { _order_info_map.erase(filled); }
+
+    // Return new order if not completely filled
     if (idx == OrderBook::null) { return id::null; }
     return _order_info_map.insert({ asset, idx });
 }
 
 orderID OrderMarket::add_order(assetID asset, order_type type,
-                          agentID agent, price price, uint64 quantity) {
+                               agentID agent, price_t price, uint64 quantity) {
     return add_order(asset, type, { agent, price, quantity });
 }
 
@@ -20,6 +33,8 @@ const order& OrderMarket::get_order(orderID id) const {
 
 void OrderMarket::remove_order(orderID id) {
     const order_info& info = _order_info_map[id];
-    _order_books[info.asset].remove(info.idx);
+    _order_books.at(info.asset).remove(info.idx);
     _order_info_map.erase(id);
 }
+
+void OrderMarket::add_asset(assetID id) { _order_books.emplace(id, id); }

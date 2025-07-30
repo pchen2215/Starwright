@@ -15,12 +15,21 @@ public:
     OrderMarket() = default;
 
     /// <summary>
+    /// Retrieves a list of order matches that have been made by the market
+    /// since this function was last called.
+    /// </summary>
+    /// <returns>A vector containing all matchmaking results since the last
+    /// time this function was called.</returns>
+    std::vector<match> get_matches();
+
+    /// <summary>
     /// Adds an order to the market.
     /// </summary>
     /// <param name="asset">The asset to order for.</param>
     /// <param name="type">Whether the order is to buy or sell.</param>
     /// <param name="order">The order.</param>
-    /// <returns>The ID of the order, or id::null if it was filled immediately.</returns>
+    /// <returns>The ID of the order, or id::null if it was filled
+    /// immediately.</returns>
     orderID add_order(assetID asset, order_type type, const order& order);
     
     /// <summary>
@@ -31,30 +40,39 @@ public:
     /// <param name="agent">The ID of the agent making the order.</param>
     /// <param name="price">The price point of the order.</param>
     /// <param name="quantity">The quantity of the order.</param>
-    /// <returns>The ID of the order, or id::null if it was filled immediately.</returns>
+    /// <returns>The ID of the order, or id::null if it was filled
+    /// immediately.</returns>
     orderID add_order(assetID asset, order_type type,
-                      agentID agent, price price, uint64 quantity);
+                      agentID agent, price_t price, uint64 quantity);
 
     /// <summary>
-    /// Retrieves an order from the module.
+    /// Retrieves an order from the market.
     /// </summary>
     /// <param name="id">The ID of the order.</param>
     /// <returns>The order.</returns>
     const order& get_order(orderID id) const;
 
     /// <summary>
-    /// Removes an order from the module.
+    /// Removes an order from the market.
     /// </summary>
     /// <param name="id">The ID of the order.</param>
     void remove_order(orderID id);
+
+    /// <summary>
+    /// Adds an asset to the market. Must be called before the market can
+    /// operate with orders of that asset.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    void add_asset(assetID id);
 
 private:
     // Orders
     struct order_info { assetID asset; OrderBook::idx_t idx; };
 	ds::index_map<orderID, order_info> _order_info_map;
 
-    // Order books
+    // Matchmaking
     std::unordered_map<assetID, OrderBook> _order_books;
+    std::vector<match> _matches;
 };
 
 #endif

@@ -4,18 +4,28 @@
 // Other-directory headers
 #include "common/id.h"
 #include "simulation/modules/economy/agent/agent_module.h"
+#include "simulation/modules/economy/asset/asset_module.h"
 
 // TEMP
-using price = uint64;
+using price_t = uint64;
 // TEMP
 
 using marketID = ID;
 using orderID = ID;
 
 enum order_type { BUY, SELL };
+
 struct order {
     agentID agent = id::null;
-    price price = 0;
+    price_t price = 0;
+    uint64 quantity = 0;
+};
+
+struct match {
+    assetID asset = id::null;
+    agentID buyer = id::null;
+    agentID seller = id::null;
+    price_t cost = 0;
     uint64 quantity = 0;
 };
 
