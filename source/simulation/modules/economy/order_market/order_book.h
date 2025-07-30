@@ -23,7 +23,7 @@ public:
     /// <param name="ask">The ask offer.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t ask(orderID id, market_order ask);
+    idx_t ask(orderID id, order ask);
 
     /// <summary>
     /// Posts a buy offer to the order book.
@@ -32,7 +32,7 @@ public:
     /// <param name="bid">The bid offer.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t bid(orderID id, market_order bid);
+    idx_t bid(orderID id, order bid);
 
     /// <summary>
     /// Removes an order from the book.
@@ -59,8 +59,8 @@ public:
     // TEMP
 
     // Subscript operator
-    market_order& operator[](idx_t idx);
-    const market_order& operator[](idx_t idx) const;
+    order& operator[](idx_t idx);
+    const order& operator[](idx_t idx) const;
 
 private:
     // Order sorting
@@ -69,7 +69,7 @@ private:
     std::map<price, Level, std::greater<price>> _bids;
 
     // Order data
-    struct order_data { orderID id; market_order data; };
+    struct order_data { orderID id; order data; };
     ds::index_map<idx_t, order_data> _orders;
 };
 

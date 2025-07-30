@@ -1,16 +1,16 @@
-#ifndef __MARKET_MODULE_H
-#define __MARKET_MODULE_H
+#ifndef __ORDER_MARKET_MODULE_H
+#define __ORDER_MARKET_MODULE_H
 
 // Same-directory headers
 #include "include.h"
-#include "market.h"
+#include "order_market.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
 
-class MarketModule {
+class OrderMarketModule {
 public:
-    MarketModule() = default;
+    OrderMarketModule() = default;
 
     /// <summary>
     /// Initializes the system.
@@ -28,17 +28,17 @@ public:
     /// </summary>
     /// <param name="id">The market ID of the market to retrieve.</param>
     /// <returns>The market.</returns>
-    Market& get_market(marketID id);
+    OrderMarket& get_market(marketID id);
 
     /// <summary>
     /// Retrieves a market from the market system.
     /// </summary>
     /// <param name="id">The market ID of the market to retrieve.</param>
     /// <returns>The market.</returns>
-    const Market& get_market(marketID id) const;
+    const OrderMarket& get_market(marketID id) const;
 
 private:
-    ds::index_map<marketID, Market> _markets;
+    ds::index_map<marketID, OrderMarket> _markets;
 };
 
 #endif

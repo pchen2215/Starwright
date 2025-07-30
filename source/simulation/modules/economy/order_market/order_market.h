@@ -10,9 +10,9 @@
 #include "simulation/modules/economy/agent/agent_module.h"
 #include "simulation/modules/economy/asset/asset_module.h"
 
-class Market {
+class OrderMarket {
 public:
-	Market() = default;
+    OrderMarket() = default;
 
     /// <summary>
     /// Adds an order to the market.
@@ -21,7 +21,7 @@ public:
     /// <param name="type">Whether the order is to buy or sell.</param>
     /// <param name="order">The order.</param>
     /// <returns>The ID of the order, or id::null if it was filled immediately.</returns>
-    orderID add_order(assetID asset, order_type type, const market_order& order);
+    orderID add_order(assetID asset, order_type type, const order& order);
     
     /// <summary>
     /// Adds an order to the market.
@@ -40,7 +40,7 @@ public:
     /// </summary>
     /// <param name="id">The ID of the order.</param>
     /// <returns>The order.</returns>
-    const market_order& get_order(orderID id) const;
+    const order& get_order(orderID id) const;
 
     /// <summary>
     /// Removes an order from the module.

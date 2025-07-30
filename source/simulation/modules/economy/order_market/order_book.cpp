@@ -1,7 +1,7 @@
 #include "order_book.h"
-#include "market.h"
+#include "order_market.h"
 
-OrderBook::idx_t OrderBook::ask(orderID id, market_order ask) {
+OrderBook::idx_t OrderBook::ask(orderID id, order ask) {
     // Repeatedly check best bid price for matches
     while (!_bids.empty() && _bids.begin()->first >= ask.price) {
         Level& level = _bids.begin()->second;
@@ -9,7 +9,7 @@ OrderBook::idx_t OrderBook::ask(orderID id, market_order ask) {
         // Match orders on level until level or order has been completely filled
         while (!level.empty()) {
             idx_t bid_idx = level.front();
-            market_order& bid = _orders[bid_idx].data;
+            order& bid = _orders[bid_idx].data;
             uint64 amount = std::min(ask.quantity, bid.quantity);
             ask.quantity -= amount;
             bid.quantity -= amount;
@@ -41,7 +41,7 @@ OrderBook::idx_t OrderBook::ask(orderID id, market_order ask) {
     return idx;
 }
 
-OrderBook::idx_t OrderBook::bid(orderID id, market_order bid) {
+OrderBook::idx_t OrderBook::bid(orderID id, order bid) {
     // Repeatedly check best ask price for matches
     while (!_asks.empty() && _asks.begin()->first <= bid.price) {
         Level& level = _asks.begin()->second;
@@ -49,7 +49,7 @@ OrderBook::idx_t OrderBook::bid(orderID id, market_order bid) {
         // Match orders on level until level or order has been completely filled
         while (!level.empty()) {
             idx_t ask_idx = level.front();
-            market_order& ask = _orders[ask_idx].data;
+            order& ask = _orders[ask_idx].data;
             uint64 amount = std::min(ask.quantity, bid.quantity);
             ask.quantity -= amount;
             bid.quantity -= amount;
@@ -97,5 +97,5 @@ void OrderBook::remove(idx_t idx) {
     _orders.erase(idx);
 }
 
-market_order& OrderBook::operator[](idx_t idx) { return _orders[idx].data; }
-const market_order& OrderBook::operator[](idx_t idx) const { return _orders[idx].data; }
+order& OrderBook::operator[](idx_t idx) { return _orders[idx].data; }
+const order& OrderBook::operator[](idx_t idx) const { return _orders[idx].data; }
