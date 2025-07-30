@@ -79,9 +79,8 @@ private:
     const assetID _asset;
 
     // Order sorting
-    using Level = ds::list<idx_t>;
-    std::map<price_t, Level, std::less<price_t>> _asks;
-    std::map<price_t, Level, std::greater<price_t>> _bids;
+    std::map<price_t, ds::list<idx_t>, std::less<price_t>> _asks;
+    std::map<price_t, ds::list<idx_t>, std::greater<price_t>> _bids;
 
     // Order data
     struct order_data { orderID id = id::null; order data; };

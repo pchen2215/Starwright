@@ -6,9 +6,9 @@ OrderBook::OrderBook(assetID asset): _asset(asset) { }
 OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& matches) {
     // Repeatedly check best bid price for matches
     while (!_bids.empty() && _bids.begin()->first >= ask.price) {
-        Level& level = _bids.begin()->second;
+        ds::list<idx_t>& level = _bids.begin()->second;
 
-        // Match orders on level until level or order has been completely filled
+        // Fill bids on the level until either the level or ask is completely filled
         while (!level.empty()) {
             idx_t bid_idx = level.front();
             order& bid = _orders[bid_idx].data;
@@ -24,15 +24,15 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
                 level.pop_front();
                 _orders.erase(bid_idx);
                 _filled.emplace_back(bid_idx);
-            }
+                if (level.empty()) {
+                    _bids.erase(_bids.begin());
+                    break;
+                }
+            } else return null;
 
             // Check if ask has been filled completely
-            if (ask.quantity == 0) {
-                if (level.empty()) { _bids.erase(_bids.begin()); }
-                return null;
-            }
+            if (ask.quantity == 0) { return null; }
         }
-        _bids.erase(_bids.begin());
     }
 
     // Store order if not filled completely
@@ -44,9 +44,9 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
 OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& matches) {
     // Repeatedly check best ask price for matches
     while (!_asks.empty() && _asks.begin()->first <= bid.price) {
-        Level& level = _asks.begin()->second;
+        ds::list<idx_t>& level = _asks.begin()->second;
 
-        // Match orders on level until level or order has been completely filled
+        // Fill asks on the level until either the level or bid is completely filled
         while (!level.empty()) {
             idx_t ask_idx = level.front();
             order& ask = _orders[ask_idx].data;
@@ -56,21 +56,21 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& match
 
             // Record match
             matches.emplace_back(_asset, bid.agent, ask.agent, ask.price, amount);
-
+            
             // Remove current ask if it was completely filled
             if (ask.quantity == 0) {
                 level.pop_front();
                 _orders.erase(ask_idx);
                 _filled.emplace_back(ask_idx);
-            }
+                if (level.empty()) {
+                    _asks.erase(_asks.begin());
+                    break;
+                }
+            } else return null;
 
             // Check if bid has been filled completely
-            if (bid.quantity == 0) {
-                if (level.empty()) { _asks.erase(_asks.begin()); }
-                return null;
-            }
+            if (bid.quantity == 0) { return null; }
         }
-        _asks.erase(_asks.begin());
     }
 
     // Store order if not filled completely
@@ -82,7 +82,7 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& match
 void OrderBook::remove(idx_t idx) {
     // Check if order is an ask or bid
     price_t price = _orders[idx].data.price;
-    Level& level = _asks.contains(price) ? _asks[price] : _bids[price];
+    ds::list<idx_t>& level = _asks.contains(price) ? _asks[price] : _bids[price];
 
     // Remove order from price level
     for (auto it = level.begin(); it != level.end(); it++) if (*it == idx) {
