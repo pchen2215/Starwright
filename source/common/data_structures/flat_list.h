@@ -247,7 +247,7 @@ namespace ds {
         constexpr iterator& operator++() { _idx = _list._data[_idx].next; return *this; }
         constexpr iterator operator++(int) {
             size_t old = _idx;
-            _idx = _list._data[_idx].next;
+            ++(*this);
             return iterator(_list, old);
         }
 
@@ -255,7 +255,7 @@ namespace ds {
         constexpr iterator& operator--() { _idx = _list._data[_idx].prev; return *this; }
         constexpr iterator operator--(int) {
             size_t old = _idx;
-            _idx = _list._data[_idx].prev;
+            --(*this);
             return iterator(_list, old);
         }
 
@@ -293,10 +293,10 @@ namespace ds {
         constexpr const T& operator*() const { return _list._data[_idx].val; }
 
         // Assignment operator
-        template <typename I>
-        constexpr const_iterator& operator=(const I& other) {
-            static_assert(std::is_same<I, iterator>::value ||
-                          std::is_same<I, const_iterator>::value);
+        template <typename it>
+        constexpr const_iterator& operator=(const it& other) {
+            static_assert(std::is_same<it, iterator>::value ||
+                          std::is_same<it, const_iterator>::value);
             assert(&_list == &other._list);
             _idx = other._idx;
             return *this;
@@ -306,29 +306,29 @@ namespace ds {
         constexpr const_iterator& operator++() { _idx = _list._data[_idx].next; return *this; }
         constexpr const_iterator operator++(int) {
             size_t old = _idx;
-            _idx = _list._data[_idx].next;
-            return const_iterator(_list, old);
+            ++(*this);
+            return iterator(_list, old);
         }
 
         // Decrement operator
         constexpr const_iterator& operator--() { _idx = _list._data[_idx].prev; return *this; }
         constexpr const_iterator operator--(int) {
             size_t old = _idx;
-            _idx = _list._data[_idx].prev;
-            return const_iterator(_list, old);
+            --(*this);
+            return iterator(_list, old);
         }
 
         // Comparison operators
-        template <typename I>
-        constexpr bool operator==(const I& other) const {
-            static_assert(std::is_same<I, iterator>::value ||
-                          std::is_same<I, const_iterator>::value);
+        template <typename it>
+        constexpr bool operator==(const it& other) const {
+            static_assert(std::is_same<it, iterator>::value ||
+                          std::is_same<it, const_iterator>::value);
             return &_list == &other._list && _idx == other._idx;
         }
-        template <typename I>
-        constexpr bool operator!=(const I& other) const {
-            static_assert(std::is_same<I, iterator>::value ||
-                          std::is_same<I, const_iterator>::value);
+        template <typename it>
+        constexpr bool operator!=(const it& other) const {
+            static_assert(std::is_same<it, iterator>::value ||
+                          std::is_same<it, const_iterator>::value);
             return !(*this == other);
         }
 
