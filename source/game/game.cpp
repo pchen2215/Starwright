@@ -110,6 +110,14 @@ void Game::handle_event(const sf::Event& event) {
     // Check game close event
     if (event.is<sf::Event::Closed>()) { on_window_close(); return; }
 
+    // TEMP
+    static bool generated = false;
+    if (!generated && input::is_key_press(event, input::key::G)) {
+        _simulation.generate();
+        generated = true;
+    }
+    // TEMP
+
     // Forward event to internal systems
     input::handle_event(event);
     _gui.handle_event(event);

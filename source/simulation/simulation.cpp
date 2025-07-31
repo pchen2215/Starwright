@@ -1,22 +1,11 @@
 #include "simulation.h"
 #include "render/shapes.h"
 
-// TEMP
-#include "generate/galaxy.h"
-// TEMP
-
 void Simulation::initialize() {
     // Initialize move module with galaxy bounding box
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
     _move_module.initialize(BoundingBox({ corner, corner * -1 }));
-
-    // TEMP
-    auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-    auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
-    systems.push_back({ 0, 0 });
-    for (const vec2& system: systems) { _move_module.test_generate_node(system); }
-    // TEMP
 }
 
 void Simulation::terminate() {

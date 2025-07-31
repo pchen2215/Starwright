@@ -15,6 +15,10 @@
 #include <chrono>
 #include <SFML/Graphics.hpp>
 
+// TEMP
+#include "generate/galaxy.h"
+// TEMP
+
 class Simulation {
 public:
     Simulation() = default;
@@ -53,6 +57,15 @@ public:
     /// <param name="window">The window to render to.</param>
     /// <param name="camera">The game camera.</param>
     void render_map(sf::RenderWindow& window, const Camera& camera) const;
+
+    // TEMP
+    void generate() {
+        auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+        auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
+        systems.push_back({ 0, 0 });
+        for (const vec2& system: systems) { _move_module.test_generate_node(system); }
+    }
+    // TEMP
 
 private:
     // Time
