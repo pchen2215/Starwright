@@ -30,10 +30,10 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<order_match>&
                     break;
                 }
             } else return null;
-
-            // Check if ask has been filled completely
-            if (ask.quantity == 0) { return null; }
         }
+
+        // Check if ask has been filled completely
+        if (ask.quantity == 0) { return null; }
     }
 
     // Store order if not filled completely
@@ -69,10 +69,10 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<order_match>&
                     break;
                 }
             } else return null;
-
-            // Check if bid has been filled completely
-            if (bid.quantity == 0) { return null; }
         }
+
+        // Check if bid has been filled completely
+        if (bid.quantity == 0) { return null; }
     }
 
     // Store order if not filled completely
