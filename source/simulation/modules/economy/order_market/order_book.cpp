@@ -23,8 +23,8 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
             // Remove current bid if it was completely filled
             if (bid.quantity == 0) {
                 level.pop_front();
+                filled.emplace_back(bid.agent, _orders[bid_idx].id);
                 _orders.erase(bid_idx);
-                filled.emplace_back(bid.agent, bid_idx);
                 if (level.empty()) {
                     _bids.erase(_bids.begin());
                     break;
@@ -62,8 +62,8 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& match
             // Remove current ask if it was completely filled
             if (ask.quantity == 0) {
                 level.pop_front();
+                filled.emplace_back(bid.agent, _orders[ask_idx].id);
                 _orders.erase(ask_idx);
-                filled.emplace_back(ask.agent, ask_idx);
                 if (level.empty()) {
                     _asks.erase(_asks.begin());
                     break;
