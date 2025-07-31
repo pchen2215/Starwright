@@ -1,6 +1,7 @@
 #include "order_market.h"
 
 std::vector<match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
+std::vector<filled_order> OrderMarket::get_filled() { return std::exchange(_filled, { }); }
 
 orderID OrderMarket::add_order(assetID asset, order_type type, const order& order) {
     assert(_order_books.contains(asset));
@@ -9,12 +10,13 @@ orderID OrderMarket::add_order(assetID asset, order_type type, const order& orde
     OrderBook::idx_t idx = OrderBook::null;
 
     // Add order to book
+    size_t i = _filled.size();
     if (type == order_type::BUY) {
-        idx = book.bid(id, order, _matches);
-    } else idx = book.ask(id, order, _matches);
+        idx = book.bid(id, order, _matches, _filled);
+    } else idx = book.ask(id, order, _matches, _filled);
 
     // Clean up filled orders
-    for (orderID filled: book.get_filled()) { _order_info_map.erase(filled); }
+    for (; i < _filled.size(); i++) { _order_info_map.erase(_filled[i].order); }
 
     // Return new order if not completely filled
     if (idx == OrderBook::null) { return id::null; }

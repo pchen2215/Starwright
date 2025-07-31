@@ -23,9 +23,11 @@ public:
     /// <param name="id">The ID of the order.</param>
     /// <param name="ask">The ask offer.</param>
     /// <param name="matches">A vector to store order matches in.</param>
+    /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t ask(orderID id, order ask, std::vector<match>& matches);
+    idx_t ask(orderID id, order ask, std::vector<match>& matches,
+              std::vector<filled_order>& filled);
 
     /// <summary>
     /// Posts a buy offer to the order book.
@@ -33,25 +35,17 @@ public:
     /// <param name="id">The ID of the order.</param>
     /// <param name="bid">The bid offer.</param>
     /// <param name="matches">A vector to store order matches in.</param>
+    /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t bid(orderID id, order bid, std::vector<match>& matches);
+    idx_t bid(orderID id, order bid, std::vector<match>& matches,
+              std::vector<filled_order>& filled);
 
     /// <summary>
     /// Removes an order from the book.
     /// </summary>
     /// <param name="idx">The index of the order.</param>
     void remove(idx_t idx);
-
-    /// <summary>
-    /// Retrieves a list of all orders that have been filled since this
-    /// function was last called. The list will only contain orders that
-    /// were completely filled; i.e. those whose remaining order quantity
-    /// is zero.
-    /// </summary>
-    /// <returns>A vector containing the orderID of all orders that have
-    /// been completely filled.</returns>
-    std::vector<orderID> get_filled();
 
     // TEMP
     void print() const {
@@ -85,7 +79,6 @@ private:
     // Order data
     struct order_data { orderID id = id::null; order data; };
     ds::index_map<idx_t, order_data> _orders;
-    std::vector<orderID> _filled;
 };
 
 #endif

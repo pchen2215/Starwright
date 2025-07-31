@@ -29,4 +29,9 @@ struct match {
     uint64 quantity = 0;
 };
 
+struct filled_order {
+    agentID agent = id::null;
+    orderID order = id::null;
+};
+
 #endif

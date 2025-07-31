@@ -23,6 +23,15 @@ public:
     std::vector<match> get_matches();
 
     /// <summary>
+    /// Retrieves a list of orders that have been completely filled since this
+    /// function was last called.
+    /// </summary>
+    /// <returns>A vector containing agentID-orderID pairs representing orders
+    /// that were completely filled in this order market since the last time
+    /// this function was called.</returns>
+    std::vector<filled_order> get_filled();
+
+    /// <summary>
     /// Adds an order to the market.
     /// </summary>
     /// <param name="asset">The asset to order for.</param>
@@ -73,6 +82,7 @@ private:
     // Matchmaking
     std::unordered_map<assetID, OrderBook> _order_books;
     std::vector<match> _matches;
+    std::vector<filled_order> _filled;
 };
 
 #endif

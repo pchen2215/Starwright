@@ -3,7 +3,8 @@
 
 OrderBook::OrderBook(assetID asset): _asset(asset) { }
 
-OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& matches) {
+OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& matches,
+                                std::vector<filled_order>& filled) {
     // Repeatedly check best bid price for matches
     while (!_bids.empty() && _bids.begin()->first >= ask.price) {
         ds::flat_list<idx_t>& level = _bids.begin()->second;
@@ -23,7 +24,7 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
             if (bid.quantity == 0) {
                 level.pop_front();
                 _orders.erase(bid_idx);
-                _filled.emplace_back(bid_idx);
+                filled.emplace_back(bid.agent, bid_idx);
                 if (level.empty()) {
                     _bids.erase(_bids.begin());
                     break;
@@ -41,7 +42,8 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
     return idx;
 }
 
-OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& matches) {
+OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& matches,
+                                std::vector<filled_order>& filled) {
     // Repeatedly check best ask price for matches
     while (!_asks.empty() && _asks.begin()->first <= bid.price) {
         ds::flat_list<idx_t>& level = _asks.begin()->second;
@@ -61,7 +63,7 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& match
             if (ask.quantity == 0) {
                 level.pop_front();
                 _orders.erase(ask_idx);
-                _filled.emplace_back(ask_idx);
+                filled.emplace_back(ask.agent, ask_idx);
                 if (level.empty()) {
                     _asks.erase(_asks.begin());
                     break;
@@ -95,6 +97,5 @@ void OrderBook::remove(idx_t idx) {
     _orders.erase(idx);
 }
 
-std::vector<orderID> OrderBook::get_filled() { return std::exchange(_filled, { }); }
 order& OrderBook::operator[](idx_t idx) { return _orders[idx].data; }
 const order& OrderBook::operator[](idx_t idx) const { return _orders[idx].data; }
