@@ -20,7 +20,7 @@ public:
     /// </summary>
     /// <returns>A vector containing all matchmaking results since the last
     /// time this function was called.</returns>
-    std::vector<match> get_matches();
+    std::vector<order_match> get_matches();
 
     /// <summary>
     /// Retrieves a list of orders that have been completely filled since this
@@ -81,7 +81,7 @@ private:
 
     // Matchmaking
     std::unordered_map<assetID, OrderBook> _order_books;
-    std::vector<match> _matches;
+    std::vector<order_match> _matches;
     std::vector<filled_order> _filled;
 };
 

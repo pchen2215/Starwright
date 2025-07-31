@@ -3,7 +3,7 @@
 
 OrderBook::OrderBook(assetID asset): _asset(asset) { }
 
-OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& matches,
+OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<order_match>& matches,
                                 std::vector<filled_order>& filled) {
     // Repeatedly check best bid price for matches
     while (!_bids.empty() && _bids.begin()->first >= ask.price) {
@@ -42,7 +42,7 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
     return idx;
 }
 
-OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& matches,
+OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<order_match>& matches,
                                 std::vector<filled_order>& filled) {
     // Repeatedly check best ask price for matches
     while (!_asks.empty() && _asks.begin()->first <= bid.price) {

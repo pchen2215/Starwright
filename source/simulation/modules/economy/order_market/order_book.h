@@ -26,7 +26,7 @@ public:
     /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t ask(orderID id, order ask, std::vector<match>& matches,
+    idx_t ask(orderID id, order ask, std::vector<order_match>& matches,
               std::vector<filled_order>& filled);
 
     /// <summary>
@@ -38,7 +38,7 @@ public:
     /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t bid(orderID id, order bid, std::vector<match>& matches,
+    idx_t bid(orderID id, order bid, std::vector<order_match>& matches,
               std::vector<filled_order>& filled);
 
     /// <summary>

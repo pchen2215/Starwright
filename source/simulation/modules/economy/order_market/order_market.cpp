@@ -1,6 +1,6 @@
 #include "order_market.h"
 
-std::vector<match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
+std::vector<order_match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
 std::vector<filled_order> OrderMarket::get_filled() { return std::exchange(_filled, { }); }
 
 orderID OrderMarket::add_order(assetID asset, order_type type, const order& order) {

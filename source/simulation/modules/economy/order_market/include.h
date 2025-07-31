@@ -21,7 +21,7 @@ struct order {
     uint64 quantity = 0;
 };
 
-struct match {
+struct order_match {
     assetID asset = id::null;
     agentID buyer = id::null;
     agentID seller = id::null;
