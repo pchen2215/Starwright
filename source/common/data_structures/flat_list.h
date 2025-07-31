@@ -1,20 +1,20 @@
-#ifndef __LIST_H
-#define __LIST_H
+#ifndef __FLAT_LIST_H
+#define __FLAT_LIST_H
 
 #include <initializer_list>
 
 namespace ds {
 
     template <typename T>
-    class list {
+    class flat_list {
     public:
         class iterator;
         class const_iterator;
 
         // Construction
-        constexpr list(): _size(0), _first(-1), _last(-1), _reuse(-1) { }
-        constexpr list(const list& other) = default;
-        constexpr list(std::initializer_list<T> init):
+        constexpr flat_list(): _size(0), _first(-1), _last(-1), _reuse(-1) { }
+        constexpr flat_list(const flat_list& other) = default;
+        constexpr flat_list(std::initializer_list<T> init):
             _size(init.size()), _first(-1), _last(-1), _reuse(-1) {
             if (auto it = init.begin()) {
                 _first = 0;
@@ -183,7 +183,7 @@ namespace ds {
         constexpr const_iterator end() const { return const_iterator(*this, -1); }
 
         // Assignment operator
-        constexpr list& operator=(const list& other) = default;
+        constexpr flat_list& operator=(const flat_list& other) = default;
 
     private:
         size_t _size;
@@ -224,9 +224,9 @@ namespace ds {
     };
 
     template <typename T>
-    class list<T>::iterator {
-        friend class list<T>;
-        friend class list<T>::const_iterator;
+    class flat_list<T>::iterator {
+        friend class flat_list<T>;
+        friend class flat_list<T>::const_iterator;
     public:
         // Construction
         constexpr iterator() = delete;
@@ -274,15 +274,15 @@ namespace ds {
         }
 
     private:
-        constexpr iterator(list& list, size_t idx): _list(list), _idx(idx) { }
-        list& _list;
+        constexpr iterator(flat_list& list, size_t idx): _list(list), _idx(idx) { }
+        flat_list& _list;
         size_t _idx;
     };
 
     template <typename T>
-    class list<T>::const_iterator {
-        friend class list<T>;
-        friend class list<T>::iterator;
+    class flat_list<T>::const_iterator {
+        friend class flat_list<T>;
+        friend class flat_list<T>::iterator;
     public:
         // Construction
         constexpr const_iterator() = delete;
@@ -333,8 +333,8 @@ namespace ds {
         }
 
     private:
-        constexpr const_iterator(const list& list, size_t idx): _list(list), _idx(idx) { }
-        const list& _list;
+        constexpr const_iterator(const flat_list& list, size_t idx): _list(list), _idx(idx) { }
+        const flat_list& _list;
         size_t _idx;
     };
 

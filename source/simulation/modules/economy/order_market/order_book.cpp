@@ -6,7 +6,7 @@ OrderBook::OrderBook(assetID asset): _asset(asset) { }
 OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& matches) {
     // Repeatedly check best bid price for matches
     while (!_bids.empty() && _bids.begin()->first >= ask.price) {
-        ds::list<idx_t>& level = _bids.begin()->second;
+        ds::flat_list<idx_t>& level = _bids.begin()->second;
 
         // Fill bids on the level until either the level or ask is completely filled
         while (!level.empty()) {
@@ -44,7 +44,7 @@ OrderBook::idx_t OrderBook::ask(orderID id, order ask, std::vector<match>& match
 OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& matches) {
     // Repeatedly check best ask price for matches
     while (!_asks.empty() && _asks.begin()->first <= bid.price) {
-        ds::list<idx_t>& level = _asks.begin()->second;
+        ds::flat_list<idx_t>& level = _asks.begin()->second;
 
         // Fill asks on the level until either the level or bid is completely filled
         while (!level.empty()) {
@@ -82,7 +82,7 @@ OrderBook::idx_t OrderBook::bid(orderID id, order bid, std::vector<match>& match
 void OrderBook::remove(idx_t idx) {
     // Check if order is an ask or bid
     price_t price = _orders[idx].data.price;
-    ds::list<idx_t>& level = _asks.contains(price) ? _asks[price] : _bids[price];
+    ds::flat_list<idx_t>& level = _asks.contains(price) ? _asks[price] : _bids[price];
 
     // Remove order from price level
     for (auto it = level.begin(); it != level.end(); it++) if (*it == idx) {
