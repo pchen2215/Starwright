@@ -43,9 +43,8 @@ void MoveTree::detach(moveID id) {
 }
 
 void MoveTree::update() {
-    for (idx_t i = 0; i < _items.size(); i++) if (_items[i].id != id::null) {
-        percolate(i);
-    }
+    auto it = _items.begin();
+    while (it != _items.end()) { percolate(it.idx()); }
     rebalance(0);
 }
 
