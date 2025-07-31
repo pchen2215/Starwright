@@ -7,22 +7,23 @@ namespace ds {
 
     template <typename T>
     class flat_list {
+        static const size_t null = -1;
     public:
         class iterator;
         class const_iterator;
 
         // Construction
-        constexpr flat_list(): _size(0), _first(-1), _last(-1), _reuse(-1) { }
+        constexpr flat_list(): _size(0), _first(null), _last(null), _reuse(null) { }
         constexpr flat_list(const flat_list& other) = default;
         constexpr flat_list(std::initializer_list<T> init):
-            _size(init.size()), _first(-1), _last(-1), _reuse(-1) {
+            _size(init.size()), _first(null), _last(null), _reuse(null) {
             if (auto it = init.begin()) {
                 _first = 0;
                 _last = init.size() - 1;
-                _data.emplace_back(-1, -1, *it);
+                _data.emplace_back(null, null, *it);
                 while (++it != init.end()) {
                     _data.back().next = _data.size();
-                    _data.emplace_back(_data.size() - 1, -1, *it);
+                    _data.emplace_back(_data.size() - 1, null, *it);
                 }
             }
         }
@@ -33,12 +34,12 @@ namespace ds {
         /// <param name="capacity">The new capacity.</param>
         constexpr void reserve(size_t capacity) {
             _data.reserve(capacity);
-            if (_reuse == -1) {
+            if (_reuse == null) {
                 _reuse = _data.size();
                 _data.emplace_back();
             }
             while (_data.size() < capacity) {
-                _data.emplace_back(-1, _reuse);
+                _data.emplace_back(null, _reuse);
                 _reuse = _data.size() - 1;
             }
         }
@@ -52,12 +53,12 @@ namespace ds {
         constexpr iterator insert(const T& val, const iterator& it) {
             // Handle insertion at front and back
             if (it._idx == _first) { return push_front(val); }
-            if (it._idx == -1) { return push_back(val); }
+            if (it._idx == null) { return push_back(val); }
 
             // Handle mid-list insertion
             size_t prev = _data[it._idx].prev;
             size_t idx = allocate(prev, it._idx, val);
-            if (prev != -1) { _data[prev].next = idx; }
+            if (prev != null) { _data[prev].next = idx; }
             _data[it._idx].prev = idx;
             return iterator(*this, idx);
         }
@@ -74,8 +75,8 @@ namespace ds {
 
             // Handle mid-list erasure
             node& node = _data[it._idx];
-            if (node.prev != -1) { _data[node.prev].next = node.next; }
-            if (node.next != -1) { _data[node.next].prev = node.prev; }
+            if (node.prev != null) { _data[node.prev].next = node.next; }
+            if (node.next != null) { _data[node.next].prev = node.prev; }
             iterator next(*this, node.next);
             free(it._idx);
             return next;
@@ -87,7 +88,7 @@ namespace ds {
         /// <param name="val">The value.</param>
         /// <returns>An iterator to the new value.</returns>
         constexpr iterator push_back(const T& val) {
-            _last = allocate(_last, -1, val);
+            _last = allocate(_last, null, val);
             if (_size == 1) {
                 _first = _last;
             } else _data[_data[_last].prev].next = _last;
@@ -100,7 +101,7 @@ namespace ds {
         /// <param name="val">The value.</param>
         /// <returns>An iterator to the new value.</returns>
         constexpr iterator push_front(const T& val) {
-            _first = allocate(-1, _first, val);
+            _first = allocate(null, _first, val);
             if (_size == 1) {
                 _last = _first;
             } else _data[_data[_first].next].prev = _first;
@@ -112,7 +113,7 @@ namespace ds {
         /// </summary>
         constexpr void clear() {
             _size = 0;
-            _first = _last = _reuse = -1;
+            _first = _last = _reuse = null;
             _data.clear();
         }
 
@@ -124,7 +125,7 @@ namespace ds {
             if (_first == _last) { clear(); return; }
             size_t idx = _last;
             _last = _data[idx].prev;
-            _data[_last].next = -1;
+            _data[_last].next = null;
             free(idx);
         }
 
@@ -136,7 +137,7 @@ namespace ds {
             if (_first == _last) { clear(); return; }
             size_t idx = _first;
             _first = _data[idx].next;
-            _data[_first].prev = -1;
+            _data[_first].prev = null;
             free(idx);
         }
 
@@ -178,9 +179,9 @@ namespace ds {
 
         // Iterators
         constexpr iterator begin() { return iterator(*this, _first); }
-        constexpr iterator end() { return iterator(*this, -1); }
+        constexpr iterator end() { return iterator(*this, null); }
         constexpr const_iterator begin() const { return const_iterator(*this, _first); }
-        constexpr const_iterator end() const { return const_iterator(*this, -1); }
+        constexpr const_iterator end() const { return const_iterator(*this, null); }
 
         // Assignment operator
         constexpr flat_list& operator=(const flat_list& other) = default;
@@ -192,7 +193,7 @@ namespace ds {
         size_t _reuse;
 
         // Data storage
-        struct node { size_t prev = -1; size_t next = -1; T val; };
+        struct node { size_t prev = null; size_t next = null; T val; };
         std::vector<node> _data;
 
         /// <summary>
@@ -205,7 +206,7 @@ namespace ds {
         /// <returns>The index of the new node.</returns>
         constexpr size_t allocate(size_t prev, size_t next, const T& val) {
             _size++;
-            if (_reuse == -1) {
+            if (_reuse == null) {
                 _data.emplace_back(prev, next, val);
                 return _data.size() - 1;
             } else {
