@@ -1,5 +1,5 @@
-#ifndef __MARKET_H
-#define __MARKET_H
+#ifndef __ORDER_MARKET_H
+#define __ORDER_MARKET_H
 
 // Same-directory headers
 #include "include.h"
