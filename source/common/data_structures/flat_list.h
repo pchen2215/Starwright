@@ -5,6 +5,13 @@
 
 namespace ds {
 
+    /// <summary>
+    /// Class flat_list implements a doubly-linked list using an underlying array
+    /// and indices instead of nodes and pointers. It provides cache-efficient list
+    /// operations but does not not guarantee reference stability or provide any
+    /// splicing functionality.
+    /// </summary>
+    /// <typeparam name="T">The data type.</typeparam>
     template <typename T>
     class flat_list {
         static const size_t null = -1;
