@@ -1,6 +1,8 @@
 #include "simulation.h"
 #include "render/shapes.h"
 
+Simulation::Simulation(): _effect_system(*this) { }
+
 void Simulation::initialize() {
     // Initialize move module with galaxy bounding box
     vec2 corner = { 5500, 5500 };
