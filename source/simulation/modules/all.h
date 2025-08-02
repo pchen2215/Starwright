@@ -1,5 +1,5 @@
-#ifndef __SIMULATION_MODULE_ALL_H
-#define __SIMULATION_MODULE_ALL_H
+#ifndef __ALL_MODULES_H
+#define __ALL_MODULES_H
 
 // Economy modules
 #include "economy/agent/agent_module.h"
