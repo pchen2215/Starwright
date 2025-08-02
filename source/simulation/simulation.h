@@ -2,8 +2,8 @@
 #define __SIMULATION_H
 
 // Same-directory headers
-#include "calendar.h"
-#include "modules/move/move_module.h"
+#include "effect_system.h"
+#include "modules/all.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
@@ -20,8 +20,9 @@
 // TEMP
 
 class Simulation {
+    friend class EffectSystem;
 public:
-    Simulation() = default;
+    Simulation();
 
     /// <summary>
     /// Initializes the simulation.
@@ -46,10 +47,10 @@ public:
     void run_for(std::chrono::nanoseconds duration);
 
     /// <summary>
-    /// Retrieves the current moment in the simulation.
+    /// Retrieves the current timestamp in the simulation.
     /// </summary>
-    /// <returns>The moment.</returns>
-    const calendar::Moment& get_moment() const;
+    /// <returns>The timestamp.</returns>
+    const Timestamp& now() const;
 
     /// <summary>
     /// Renders the galaxy map to the window.
@@ -68,17 +69,21 @@ public:
     // TEMP
 
 private:
-    // Time
-    calendar::Moment _moment;
-
     // Entities
     struct entity {
         moveID move_id = id::null;
     };
     ds::index_map<entityID, entity> _entities;
 
+    // Effects
+    EffectSystem _effect_system;
+
     // Modules
+    AgentModule _agent_module;
+    AssetModule _asset_module;
+    OrderMarketModule _order_market_module;
     MoveModule _move_module;
+    TimeModule _time_module;
 };
 
 #endif

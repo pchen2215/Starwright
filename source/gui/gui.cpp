@@ -156,10 +156,10 @@ void gui::GUI::handle_event(const sf::Event& event) {
 
 void gui::GUI::display() {
     // Update clock
-    const calendar::Moment& time = _simulation->get_moment(); {
+    const Timestamp& time = _simulation->now(); {
         // Update date
         std::string st = std::to_string(time.day()) + " ";
-        st += calendar::MONTH_TO_STRING[time.month()];
+        st += MONTH_TO_STRING[time.month()];
         st += " " + std::to_string(time.year());
         _clock_date->setText(st);
 
