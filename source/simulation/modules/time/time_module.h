@@ -6,7 +6,23 @@
 #include "timestamp.h"
 
 class TimeModule {
+public:
+    TimeModule() = default;
 
+    /// <summary>
+    /// Retrieves the current timestamp.
+    /// </summary>
+    /// <returns>The timestamp.</returns>
+    Timestamp& now();
+
+    /// <summary>
+    /// Retrieves the current timestamp.
+    /// </summary>
+    /// <returns>The timestamp.</returns>
+    const Timestamp& now() const;
+
+private:
+    Timestamp _now;
 };
 
 #endif

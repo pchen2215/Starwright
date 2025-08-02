@@ -69,9 +69,6 @@ public:
     // TEMP
 
 private:
-    // Time
-    Timestamp _now;
-
     // Entities
     struct entity {
         moveID move_id = id::null;
@@ -86,6 +83,7 @@ private:
     AssetModule _asset_module;
     OrderMarketModule _order_market_module;
     MoveModule _move_module;
+    TimeModule _time_module;
 };
 
 #endif

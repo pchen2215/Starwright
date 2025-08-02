@@ -19,10 +19,10 @@ void Simulation::terminate() {
 void Simulation::run(uint64 steps) {
     for (uint64 i = 0; i < steps; i++) {
         // Advance the current moment
-        _now.step(1);
+        _time_module.now().step(1);
 
         // Check for update cycles
-        if (_now.minute() % 10 == 0) { _move_module.run(); }
+        if (_time_module.now().minute() % 10 == 0) { _move_module.run(); }
     }
 }
 
@@ -31,7 +31,7 @@ void Simulation::run_for(std::chrono::nanoseconds duration) {
     while (std::chrono::steady_clock::now() - start < duration) { run(1); }
 }
 
-const Timestamp& Simulation::now() const { return _now; }
+const Timestamp& Simulation::now() const { return _time_module.now(); }
 
 void Simulation::render_map(sf::RenderWindow& window, const Camera& camera) const {
     std::vector<entityID> to_render = _move_module.query(camera.bounding_box());
