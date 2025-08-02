@@ -2,7 +2,6 @@
 #define __SIMULATION_H
 
 // Same-directory headers
-#include "calendar.h"
 #include "effect_system.h"
 #include "modules/all.h"
 
@@ -48,10 +47,10 @@ public:
     void run_for(std::chrono::nanoseconds duration);
 
     /// <summary>
-    /// Retrieves the current moment in the simulation.
+    /// Retrieves the current timestamp in the simulation.
     /// </summary>
-    /// <returns>The moment.</returns>
-    const calendar::Moment& get_moment() const;
+    /// <returns>The timestamp.</returns>
+    const Timestamp& now() const;
 
     /// <summary>
     /// Renders the galaxy map to the window.
@@ -71,7 +70,7 @@ public:
 
 private:
     // Time
-    calendar::Moment _moment;
+    Timestamp _now;
 
     // Entities
     struct entity {

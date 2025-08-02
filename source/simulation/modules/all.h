@@ -8,5 +8,6 @@
 
 // General modules
 #include "move/move_module.h"
+#include "time/time_module.h"
 
 #endif
