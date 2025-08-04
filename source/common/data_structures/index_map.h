@@ -10,7 +10,7 @@ namespace ds {
     /// future insertions. Erased indices will be reused in FIFO order.
     /// </summary>
     /// <typeparam name="I">The integer index type.</typeparam>
-    /// <typeparam name="T">The value type. It must be default-constructable.</typeparam>
+    /// <typeparam name="T">The value type.</typeparam>
     template <typename I, typename T>
     class index_map {
         static_assert(std::is_integral<I>::value, "The index type must be an integer type.");
