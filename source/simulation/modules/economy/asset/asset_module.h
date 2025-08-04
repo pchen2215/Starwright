@@ -17,14 +17,14 @@ public:
     /// </summary>
     /// <param name="id">The ID of the asset.</param>
     /// <returns>The asset data.</returns>
-    asset& get_asset(assetID id);
+    asset& get_asset(asset_ID id);
 
     /// <summary>
     /// Retrieves asset data from the module.
     /// </summary>
     /// <param name="id">The ID of the asset.</param>
     /// <returns>The asset data.</returns>
-    const asset& get_asset(assetID id) const;
+    const asset& get_asset(asset_ID id) const;
 
 private:
     std::vector<asset> _assets;

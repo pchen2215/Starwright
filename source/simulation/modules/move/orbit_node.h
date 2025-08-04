@@ -40,13 +40,13 @@ public:
     /// Retrieves the move ID of the node.
     /// </summary>
     /// <returns>The move ID of the node.</returns>
-    moveID id() const;
+    move_ID id() const;
 
     /// <summary>
     /// Setter for the move ID of the node.
     /// </summary>
     /// <param name="id">The move ID of the node.</param>
-    void set_id(moveID id);
+    void set_id(move_ID id);
 
     /// <summary>
     /// Allocates internal space for a given set of orbit bodies.
@@ -103,7 +103,7 @@ public:
 
 private:
     move_component _component;
-    moveID _id;
+    move_ID _id;
     idx_t _foci_end;
     idx_t _planets_end;
     idx_t _moons_end;

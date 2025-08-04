@@ -5,7 +5,7 @@
 #include "include.h"
 
 struct asset {
-    assetID id;
+    asset_ID id;
     // TODO: a way to store any tags an asset might have
     // TODO: mass and volume per unit
 };

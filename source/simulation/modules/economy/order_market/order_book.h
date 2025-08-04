@@ -15,7 +15,7 @@ public:
 
     // Construction
     OrderBook() = delete;
-    OrderBook(assetID asset);
+    OrderBook(asset_ID asset);
 
     /// <summary>
     /// Posts a sell offer to the order book.
@@ -26,7 +26,7 @@ public:
     /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t ask(orderID id, order ask, std::vector<order_match>& matches,
+    idx_t ask(order_ID id, order ask, std::vector<order_match>& matches,
               std::vector<filled_order>& filled);
 
     /// <summary>
@@ -38,7 +38,7 @@ public:
     /// <param name="filled">A vector to store filled orders in.</param>
     /// <returns>The index of the order in the book, or idx_t::null if the
     /// order was completely filled immediately.</returns>
-    idx_t bid(orderID id, order bid, std::vector<order_match>& matches,
+    idx_t bid(order_ID id, order bid, std::vector<order_match>& matches,
               std::vector<filled_order>& filled);
 
     /// <summary>
@@ -70,14 +70,14 @@ public:
     const order& operator[](idx_t idx) const;
 
 private:
-    const assetID _asset;
+    const asset_ID _asset;
 
     // Order sorting
     std::map<price_t, ds::flat_list<idx_t>, std::less<price_t>> _asks;
     std::map<price_t, ds::flat_list<idx_t>, std::greater<price_t>> _bids;
 
     // Order data
-    struct order_data { orderID id = id::null; order data; };
+    struct order_data { order_ID id = id::null; order data; };
     ds::index_map<idx_t, order_data> _orders;
 };
 

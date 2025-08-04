@@ -4,7 +4,7 @@
 #include "utils/spatial/vec2.h"
 #include "common/id.h"
 
-using moveID = ID;
+using move_ID = ID;
 struct move_component { vec2 position; vec2 velocity; };
 
 #endif

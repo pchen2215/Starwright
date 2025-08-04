@@ -10,7 +10,7 @@
 class AgentModule {
 public:
 private:
-    ds::index_map<agentID, int> _agents;
+    ds::index_map<agent_ID, int> _agents;
 };
 
 #endif

@@ -18,19 +18,19 @@ void MoveTree::initialize(const BoundingBox& area) {
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {
-    std::vector<moveID> result;
+std::vector<move_ID> MoveTree::query(const BoundingBox& bbox) const {
+    std::vector<move_ID> result;
     query(bbox, result);
     return result;
 }
 
-void MoveTree::query(const BoundingBox& bbox, std::vector<moveID>& vec) const {
+void MoveTree::query(const BoundingBox& bbox, std::vector<move_ID>& vec) const {
     collect_items(bbox, vec, 0);
 }
 
-void MoveTree::attach(moveID id) { percolate(_items.insert(item_node{ id })); }
+void MoveTree::attach(move_ID id) { percolate(_items.insert(item_node{ id })); }
 
-void MoveTree::detach(moveID id) {
+void MoveTree::detach(move_ID id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
     while (i != null) {

@@ -10,28 +10,28 @@
 using price_t = uint64;
 // TEMP
 
-using marketID = ID;
-using orderID = ID;
+using order_market_ID = ID;
+using order_ID = ID;
 
 enum order_type { BUY, SELL };
 
 struct order {
-    agentID agent = id::null;
+    agent_ID agent = id::null;
     price_t price = 0;
     uint64 quantity = 0;
 };
 
 struct order_match {
-    assetID asset = id::null;
-    agentID buyer = id::null;
-    agentID seller = id::null;
+    asset_ID asset = id::null;
+    agent_ID buyer = id::null;
+    agent_ID seller = id::null;
     price_t cost = 0;
     uint64 quantity = 0;
 };
 
 struct filled_order {
-    agentID agent = id::null;
-    orderID order = id::null;
+    agent_ID agent = id::null;
+    order_ID order = id::null;
 };
 
 #endif

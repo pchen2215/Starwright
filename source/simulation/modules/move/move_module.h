@@ -34,14 +34,14 @@ public:
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
-    move_component& get_component(moveID id);
+    move_component& get_component(move_ID id);
 
     /// <summary>
     /// Retrieves an entity's move component from the move module.
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
-    const move_component& get_component(moveID id) const;
+    const move_component& get_component(move_ID id) const;
 
     /// <summary>
     /// Retrieves a list of all entities within a given bounding box.
@@ -49,7 +49,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all entities within
     /// the bounding box.</returns>
-    std::vector<entityID> query(const BoundingBox& bbox) const;
+    std::vector<entity_ID> query(const BoundingBox& bbox) const;
 
     /// <summary>
     /// Adds an entity to the move module.
@@ -58,7 +58,7 @@ public:
     /// <param name="component">The entity's initial move component data.
     /// By default, it will be placed at (0, 0) with no velocity.</param>
     /// <returns>The move ID assigned to the entity.</returns>
-    moveID add(entityID id, const move_component& component = { });
+    move_ID add(entity_ID id, const move_component& component = { });
 
     /// <summary>
     /// Removes an entity from the move module.
@@ -66,14 +66,14 @@ public:
     /// is added to the move module.
     /// </summary>
     /// <param name="id">The move ID of the entity.</param>
-    void remove(moveID id);
+    void remove(move_ID id);
 
     void test_generate_node(const vec2& pos);
 
 private:
     // ID handling
-    struct id_data { entityID entity_id; idx_t outer; idx_t inner; };
-    ds::index_map<moveID, id_data> _id_map;
+    struct id_data { entity_ID entity_id; idx_t outer; idx_t inner; };
+    ds::index_map<move_ID, id_data> _id_map;
 
     // Data storage
     MoveTree _tree;

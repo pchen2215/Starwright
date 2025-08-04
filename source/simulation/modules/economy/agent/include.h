@@ -4,6 +4,6 @@
 // Other-directory headers
 #include "common/id.h"
 
-using agentID = ID;
+using agent_ID = ID;
 
 #endif

@@ -18,27 +18,33 @@ public:
     void initialize();
 
     /// <summary>
-    /// Creates a new market.
+    /// Creates an order market.
     /// </summary>
-    /// <returns>The market ID of the new market.</returns>
-    marketID create_market();
+    /// <returns>The ID of the new market.</returns>
+    order_market_ID create_market();
 
     /// <summary>
-    /// Retrieves a market from the market system.
+    /// Destroys an order market.
     /// </summary>
-    /// <param name="id">The market ID of the market to retrieve.</param>
-    /// <returns>The market.</returns>
-    OrderMarket& get_market(marketID id);
+    /// <param name="id">The ID of the market.</param>
+    void destroy_market(order_market_ID id);
 
     /// <summary>
-    /// Retrieves a market from the market system.
+    /// Retrieves an order market from the module.
     /// </summary>
-    /// <param name="id">The market ID of the market to retrieve.</param>
+    /// <param name="id">The ID of the order market.</param>
     /// <returns>The market.</returns>
-    const OrderMarket& get_market(marketID id) const;
+    OrderMarket& get_market(order_market_ID id);
+
+    /// <summary>
+    /// Retrieves an order market from the module.
+    /// </summary>
+    /// <param name="id">The ID of the order market.</param>
+    /// <returns>The market.</returns>
+    const OrderMarket& get_market(order_market_ID id) const;
 
 private:
-    ds::index_map<marketID, OrderMarket> _markets;
+    ds::index_map<order_market_ID, OrderMarket> _markets;
 };
 
 #endif

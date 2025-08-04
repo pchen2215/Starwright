@@ -7,6 +7,7 @@ void OrderMarketModule::initialize() {
     /// (MarketModule is little more than a container after all)
 }
 
-marketID OrderMarketModule::create_market() { return _markets.insert(); }
-OrderMarket& OrderMarketModule::get_market(marketID id) { return _markets[id]; }
-const OrderMarket& OrderMarketModule::get_market(marketID id) const { return _markets[id]; }
+order_market_ID OrderMarketModule::create_market() { return _markets.insert(); }
+void OrderMarketModule::destroy_market(order_market_ID id) { _markets.erase(id); }
+OrderMarket& OrderMarketModule::get_market(order_market_ID id) { return _markets[id]; }
+const OrderMarket& OrderMarketModule::get_market(order_market_ID id) const { return _markets[id]; }

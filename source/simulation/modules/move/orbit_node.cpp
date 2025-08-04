@@ -52,8 +52,8 @@ void OrbitNode::set_component(const move_component& move) {
     _component = move;
 }
 
-moveID OrbitNode::id() const { return _id; }
-void OrbitNode::set_id(moveID id) { _id = id; }
+move_ID OrbitNode::id() const { return _id; }
+void OrbitNode::set_id(move_ID id) { _id = id; }
 void OrbitNode::allocate(int planets, int moons) { _data.resize(planets + moons); }
 
 OrbitNode::idx_t OrbitNode::set_focus(const vec2& pos, float mass) {

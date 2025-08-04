@@ -24,7 +24,7 @@ void MoveModule::run() {
     async::wait();
 }
 
-move_component& MoveModule::get_component(moveID id) {
+move_component& MoveModule::get_component(move_ID id) {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -32,7 +32,7 @@ move_component& MoveModule::get_component(moveID id) {
     }
 }
 
-const move_component& MoveModule::get_component(moveID id) const {
+const move_component& MoveModule::get_component(move_ID id) const {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
         case NODE: return _nodes[_id_map[id].inner].component();
@@ -40,19 +40,19 @@ const move_component& MoveModule::get_component(moveID id) const {
     }
 }
 
-std::vector<entityID> MoveModule::query(const BoundingBox& bbox) const {
+std::vector<entity_ID> MoveModule::query(const BoundingBox& bbox) const {
     std::vector<ID> result = _tree.query(bbox);
     for (ID& id: result) { id = _id_map[id].entity_id; }
     return result;
 }
 
-moveID MoveModule::add(entityID id, const move_component& component) {
-    moveID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
+move_ID MoveModule::add(entity_ID id, const move_component& component) {
+    move_ID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
     _tree.attach(move_id);
     return move_id;
 }
 
-void MoveModule::remove(moveID id) {
+void MoveModule::remove(move_ID id) {
     _tree.detach(id);
     _data.erase(id);
     _id_map.erase(id);
@@ -61,11 +61,11 @@ void MoveModule::remove(moveID id) {
 // TEMP
 #include "utils/gravity.h"
 void MoveModule::test_generate_node(const vec2& pos) {
-    static entityID id = 0;
+    static entity_ID id = 0;
 
     // Add node
     idx_t node_index = _nodes.size();
-    moveID node_move_id = _id_map.insert({ id++, NODE, node_index });
+    move_ID node_move_id = _id_map.insert({ id++, NODE, node_index });
     _nodes.emplace_back();
     OrbitNode& node = _nodes[node_index];
     node.allocate(8, 18);
@@ -76,7 +76,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
     // Add star
     constexpr double STAR_MASS = 332946.0;
     node.set_focus(pos, STAR_MASS);
-    moveID star_move_id = add(id++, { pos });
+    move_ID star_move_id = add(id++, { pos });
     _tree.attach(star_move_id);
 
     // Add planets
@@ -152,7 +152,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
         init_velocity += planet_init_velocities[moon_planets[i]];
         vec2 moon_pos = { moon_distances[i] + planet_distances[moon_planets[i]], 0 };
         OrbitNode::idx_t index = node.set_moon(moon_planets[i], { moon_pos + pos, init_velocity });
-        moveID moon_move_id = _id_map.insert({ id++, node_index, index });
+        move_ID moon_move_id = _id_map.insert({ id++, node_index, index });
         _tree.attach(moon_move_id);
     }
 }

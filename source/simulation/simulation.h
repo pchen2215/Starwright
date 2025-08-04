@@ -71,9 +71,9 @@ public:
 private:
     // Entities
     struct entity {
-        moveID move_id = id::null;
+        move_ID move_id = id::null;
     };
-    ds::index_map<entityID, entity> _entities;
+    ds::index_map<entity_ID, entity> _entities;
 
     // Effects
     EffectSystem _effect_system;
