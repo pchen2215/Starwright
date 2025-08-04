@@ -24,18 +24,23 @@ namespace ds {
         constexpr index_map(const index_map& other) = default;
 
         /// <summary>
-        /// Creates a new index-value pair. The value will be default-constructed.
+        /// Creates a new index-value pair.
         /// </summary>
+        /// <param name="args">The constructor arguments.</param>
         /// <returns>The index of the index-value pair.</returns>
-        constexpr I insert() {
+        template <typename... Args>
+        constexpr I insert(Args&&... args) {
             _size++;
             I idx = next();
             if (idx == _data.size()) {
-                _data.emplace_back();
+                _data.emplace_back(std::forward<Args>(args)...);
                 _valid.emplace_back(true);
             } else {
                 _reuse.pop_back();
                 assert(!_valid[idx]);
+                T* pt = _data.data() + idx;
+                pt->~T();
+                new (pt) T(std::forward<Args>(args)...);
                 _valid[idx] = true;
             }
             assert(_data.size() == _valid.size());
@@ -43,19 +48,7 @@ namespace ds {
         }
 
         /// <summary>
-        /// Creates a new index-value pair.
-        /// </summary>
-        /// <param name="val">The value.</param>
-        /// <returns>The index of the index-value pair.</returns>
-        constexpr I insert(const T& val) {
-            I idx = insert();
-            _data[idx] = val;
-            return idx;
-        }
-
-        /// <summary>
-        /// Erases an index-value pair. The value will be overwritten by a default-constructed
-        /// instance of the value type.
+        /// Erases an index-value pair.
         /// </summary>
         /// <param name="idx">The index of the index-value pair.</param>
         constexpr void erase(I idx) { _size--; _valid[idx] = false; _reuse.emplace_back(idx); }

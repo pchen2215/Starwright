@@ -37,7 +37,7 @@ OrderBook::idx_t OrderBook::ask(order_ID id, order ask, std::vector<order_match>
     }
 
     // Store order if not filled completely
-    idx_t idx = _orders.insert({ id, ask });
+    idx_t idx = _orders.insert(id, ask);
     _asks[ask.price].push_back(idx);
     return idx;
 }
@@ -76,7 +76,7 @@ OrderBook::idx_t OrderBook::bid(order_ID id, order bid, std::vector<order_match>
     }
 
     // Store order if not filled completely
-    idx_t idx = _orders.insert({ id, bid });
+    idx_t idx = _orders.insert(id, bid);
     _bids[bid.price].push_back(idx);
     return idx;
 }

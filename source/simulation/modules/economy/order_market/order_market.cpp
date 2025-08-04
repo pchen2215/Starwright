@@ -20,7 +20,7 @@ order_ID OrderMarket::add_order(asset_ID asset, order_type type, const order& or
 
     // Return new order if not completely filled
     if (idx == OrderBook::null) { return id::null; }
-    return _order_info_map.insert({ asset, idx });
+    return _order_info_map.insert(asset, idx);
 }
 
 order_ID OrderMarket::add_order(asset_ID asset, order_type type,

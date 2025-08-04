@@ -47,7 +47,7 @@ std::vector<entity_ID> MoveModule::query(const BoundingBox& bbox) const {
 }
 
 move_ID MoveModule::add(entity_ID id, const move_component& component) {
-    move_ID move_id = _id_map.insert({ id, FREE_MOVING, _data.insert(component) });
+    move_ID move_id = _id_map.insert(id, FREE_MOVING, _data.insert(component));
     _tree.attach(move_id);
     return move_id;
 }
@@ -65,7 +65,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
 
     // Add node
     idx_t node_index = _nodes.size();
-    move_ID node_move_id = _id_map.insert({ id++, NODE, node_index });
+    move_ID node_move_id = _id_map.insert(id++, NODE, node_index);
     _nodes.emplace_back();
     OrbitNode& node = _nodes[node_index];
     node.allocate(8, 18);
@@ -106,7 +106,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
         planet_init_velocities[i].y = MOVEMENT_INTERVAL * gravity::init_velocity(STAR_MASS, planet_distances[i]);
         vec2 planet_pos = { planet_distances[i], 0 };
         OrbitNode::idx_t index = node.set_planet(0, { planet_pos + pos, planet_init_velocities[i] }, planet_masses[i]);
-        planet_move_ids[i] = _id_map.insert({ id++, node_index, index });
+        planet_move_ids[i] = _id_map.insert(id++, node_index, index);
         _tree.attach(planet_move_ids[i]);
     }
 
@@ -152,7 +152,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
         init_velocity += planet_init_velocities[moon_planets[i]];
         vec2 moon_pos = { moon_distances[i] + planet_distances[moon_planets[i]], 0 };
         OrbitNode::idx_t index = node.set_moon(moon_planets[i], { moon_pos + pos, init_velocity });
-        move_ID moon_move_id = _id_map.insert({ id++, node_index, index });
+        move_ID moon_move_id = _id_map.insert(id++, node_index, index);
         _tree.attach(moon_move_id);
     }
 }

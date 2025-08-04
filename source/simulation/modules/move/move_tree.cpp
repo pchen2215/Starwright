@@ -14,7 +14,7 @@ MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 
 void MoveTree::initialize(const BoundingBox& area) {
     assert(_nodes.size() == 0);
-    _nodes.insert({ area, null, null, null, 0 });
+    _nodes.insert(area, null, null, null, 0);
 }
 
 // revisit (refactor to iteration maybe)
