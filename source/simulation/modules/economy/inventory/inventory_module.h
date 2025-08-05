@@ -12,8 +12,13 @@
 
 class InventoryModule {
 public:
-    InventoryModule() = delete;
-    InventoryModule(const AssetModule& asset_module);
+    InventoryModule();
+
+    /// <summary>
+    /// Initializes the inventory module.
+    /// </summary>
+    /// <param name="asset_module"The asset module to use.</param>
+    void initialize(const AssetModule& asset_module);
 
     /// <summary>
     /// Creates an inventory.
@@ -44,7 +49,7 @@ public:
 
 private:
     // Reference to asset module
-    const AssetModule& _asset_module;
+    const AssetModule* _asset_module;
 
     // Inventories
     ds::index_map<inventory_ID, Inventory> _inventories;
