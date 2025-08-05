@@ -6,8 +6,8 @@
 
 struct asset {
     asset_ID id;
+    uint64 size;
     // TODO: a way to store any tags an asset might have
-    // TODO: mass and volume per unit
 };
 
 #endif

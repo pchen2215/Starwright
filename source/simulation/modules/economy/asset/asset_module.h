@@ -13,6 +13,12 @@ public:
     AssetModule() = default;
 
     /// <summary>
+    /// Creates a new asset.
+    /// </summary>
+    /// <returns>The ID of the new asset.</returns>
+    asset_ID create_asset();
+
+    /// <summary>
     /// Retrieves asset data from the module.
     /// </summary>
     /// <param name="id">The ID of the asset.</param>
