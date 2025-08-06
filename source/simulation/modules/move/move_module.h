@@ -34,13 +34,6 @@ public:
     /// </summary>
     /// <param name="id">The move id of the entity.</param>
     /// <returns>The entity's move component.</returns>
-    move_component& get_component(move_ID id);
-
-    /// <summary>
-    /// Retrieves an entity's move component from the move module.
-    /// </summary>
-    /// <param name="id">The move id of the entity.</param>
-    /// <returns>The entity's move component.</returns>
     const move_component& get_component(move_ID id) const;
 
     /// <summary>

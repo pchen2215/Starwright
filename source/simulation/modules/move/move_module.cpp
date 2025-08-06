@@ -24,14 +24,6 @@ void MoveModule::run() {
     async::wait();
 }
 
-move_component& MoveModule::get_component(move_ID id) {
-    switch (_id_map[id].outer) {
-        case FREE_MOVING: return _data[_id_map[id].inner];
-        case NODE: return _nodes[_id_map[id].inner].component();
-        default: return _nodes[_id_map[id].outer][_id_map[id].inner];
-    }
-}
-
 const move_component& MoveModule::get_component(move_ID id) const {
     switch (_id_map[id].outer) {
         case FREE_MOVING: return _data[_id_map[id].inner];
