@@ -9,7 +9,7 @@ constexpr int ORBIT_NODE_FOCI_LIMIT = 8;
 class OrbitNode {
 public:
     using idx_t = uint8;
-    static inline const idx_t null = -1;
+    static const idx_t null = -1;
 
     // Construction
     OrbitNode();

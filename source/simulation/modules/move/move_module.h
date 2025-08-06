@@ -12,9 +12,9 @@
 
 class MoveModule {
     using idx_t = uint32;
-    static inline const idx_t null = -1;
-    static inline const idx_t FREE = -2;
-    static inline const idx_t NODE = -3;
+    static const idx_t null = -1;
+    static const idx_t FREE = -2;
+    static const idx_t NODE = -3;
 public:
     MoveModule();
 
