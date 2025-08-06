@@ -5,7 +5,7 @@
 #include "include.h"
 
 struct asset {
-    asset_ID id;
+    std::string name;
     uint64 size;
     // TODO: a way to store any tags an asset might have
 };
