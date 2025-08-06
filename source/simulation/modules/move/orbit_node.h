@@ -10,6 +10,8 @@ class OrbitNode {
 public:
     using idx_t = uint8;
     static inline const idx_t null = -1;
+
+    // Construction
     OrbitNode();
 
     /// <summary>
@@ -30,11 +32,10 @@ public:
     const move_component& component() const;
 
     /// <summary>
-    /// Setter for the move component of the node.
+    /// Sets the position of the node.
     /// </summary>
-    /// <param name="move">The move component of the node.
-    /// The velocity portion of the component should be (0, 0).</param>
-    void set_component(const move_component& move);
+    /// <param name="pos">The position.</param>
+    void set_position(const vec2& pos);
 
     /// <summary>
     /// Retrieves the move ID of the node.

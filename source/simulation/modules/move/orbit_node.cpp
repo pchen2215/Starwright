@@ -46,12 +46,7 @@ void OrbitNode::process() {
 
 move_component& OrbitNode::component() { return _component; }
 const move_component& OrbitNode::component() const { return _component; }
-
-void OrbitNode::set_component(const move_component& move) {
-    assert(move.velocity == vec2());
-    _component = move;
-}
-
+void OrbitNode::set_position(const vec2& pos) { _component.position = pos; }
 move_ID OrbitNode::id() const { return _id; }
 void OrbitNode::set_id(move_ID id) { _id = id; }
 void OrbitNode::allocate(int planets, int moons) { _data.resize(planets + moons); }

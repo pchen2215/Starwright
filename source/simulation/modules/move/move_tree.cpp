@@ -28,7 +28,7 @@ void MoveTree::query(const BoundingBox& bbox, std::vector<move_ID>& vec) const {
     collect_items(bbox, vec, 0);
 }
 
-void MoveTree::attach(move_ID id) { percolate(_items.insert(item_node{ id })); }
+void MoveTree::attach(move_ID id) { percolate(_items.insert(id)); }
 
 void MoveTree::detach(move_ID id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
