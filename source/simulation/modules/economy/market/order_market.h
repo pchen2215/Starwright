@@ -52,7 +52,7 @@ public:
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
     order_ID add_order(asset_ID asset, order_type type,
-                      agent_ID agent, price_t price, uint64 quantity);
+                       agent_ID agent, price_t price, uint64 quantity);
 
     /// <summary>
     /// Retrieves an order from the market.

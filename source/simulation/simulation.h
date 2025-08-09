@@ -81,7 +81,8 @@ private:
     // Modules
     AgentModule _agent_module;
     AssetModule _asset_module;
-    OrderMarketModule _order_market_module;
+    InventoryModule _inventory_module;
+    MarketModule _market_module;
     MoveModule _move_module;
     TimeModule _time_module;
 };

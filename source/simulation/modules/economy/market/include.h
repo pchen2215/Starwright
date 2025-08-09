@@ -1,5 +1,5 @@
-#ifndef __ORDER_MARKET_MODULE_INCLUDE_H
-#define __ORDER_MARKET_MODULE_INCLUDE_H
+#ifndef __MARKET_MODULE_INCLUDE_H
+#define __MARKET_MODULE_INCLUDE_H
 
 // Other-directory headers
 #include "common/id.h"
@@ -10,7 +10,7 @@
 using price_t = uint64;
 // TEMP
 
-using order_market_ID = ID;
+using market_ID = ID;
 using order_ID = ID;
 
 enum order_type { BUY, SELL };

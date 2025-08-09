@@ -4,7 +4,10 @@
 Simulation::Simulation(): _effect_system(*this) { }
 
 void Simulation::initialize() {
-    // Initialize move module with galaxy bounding box
+    // Initialize economy modules
+    _inventory_module.initialize(_asset_module);
+
+    // Initialize move module 
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
     _move_module.initialize(BoundingBox({ corner, corner * -1 }));

@@ -70,7 +70,7 @@ public:
     const order& operator[](idx_t idx) const;
 
 private:
-    const asset_ID _asset;
+    asset_ID _asset;
 
     // Order sorting
     std::map<price_t, ds::flat_list<idx_t>, std::less<price_t>> _asks;
