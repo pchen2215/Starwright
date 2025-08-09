@@ -82,7 +82,8 @@ public:
     // TEMP
     void print() const {
         for (const auto& item: _items) {
-            std::cout << "Contains " << item.first << " x" << item.second << "\n";
+            const std::string& name = _asset_module.get_asset(item.first).name;
+            std::cout << "Contains " << name << " x" << item.second << "\n";
         }
     }
     // TEMP
