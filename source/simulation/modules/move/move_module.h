@@ -30,56 +30,45 @@ public:
     void run();
 
     /// <summary>
-    /// Retrieves an entity's move component from the move module.
+    /// Retrieves a move state from the module.
     /// </summary>
-    /// <param name="id">The move id of the entity.</param>
-    /// <returns>The entity's move component.</returns>
-    move_component& get_component(move_ID id);
+    /// <param name="id">The ID of the state.</param>
+    /// <returns>The move state.</returns>
+    move_state& get_state(move_ID id);
 
     /// <summary>
-    /// Retrieves an entity's move component from the move module.
+    /// Retrieves a move state from the module.
     /// </summary>
-    /// <param name="id">The move id of the entity.</param>
-    /// <returns>The entity's move component.</returns>
-    const move_component& get_component(move_ID id) const;
+    /// <param name="id">The ID of the state.</param>
+    /// <returns>The move state.</returns>
+    const move_state& get_state(move_ID id) const;
 
     /// <summary>
-    /// Retrieves a list of all entities within a given bounding box.
+    /// Retrieves a list of all move objects within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the IDs of all entities within
+    /// <returns>A vector containing the IDs of all move objects within
     /// the bounding box.</returns>
-    std::vector<entity_ID> query(const BoundingBox& bbox) const;
+    std::vector<move_ID> query(const BoundingBox& bbox) const;
 
-    /// <summary>
-    /// Adds a move component to the module.
-    /// </summary>
-    /// <param name="id">The ID of the entity associated with the component.</param>
-    /// <param name="position">The initial position. If no value is provided,
-    /// it will default to (0, 0).</param>
-    /// <param name="velocity">The initial velocity. If no value is provided,
-    /// it will default to (0, 0).</param>
-    /// <returns>The ID of the component.</returns>
-    move_ID create_component(entity_ID id, const vec2& position = { 0, 0 },
-                             const vec2& velocity = { 0, 0 });
+    // TEMP
+    move_ID create_state(const vec2& position = { 0, 0 },
+                         const vec2& velocity = { 0, 0 });
 
-    /// <summary>
-    /// Removes a move component from the module.
-    /// </summary>
-    /// <param name="id">The ID of the component.</param>
     void destroy_component(move_ID id);
 
     void test_generate_node(const vec2& pos);
+    // TEMP
 
 private:
-    // Component info
-    struct component_info { entity_ID entity_id; idx_t outer; idx_t inner; };
-    ds::index_map<move_ID, component_info> _component_info_map;
+    // State info
+    struct state_info { move_ID id; idx_t outer; idx_t inner; };
+    ds::index_map<move_ID, state_info> _state_info_map;
 
     // Data storage
     MoveTree _tree;
     std::vector<OrbitNode> _nodes;
-    ds::index_map<idx_t, move_component> _data;
+    ds::index_map<idx_t, move_state> _free_data;
 };
 
 #endif

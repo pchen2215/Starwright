@@ -3,12 +3,7 @@
 
 constexpr int NODE_LIMIT = 50;
 
-/// <summary>
-/// Retrieves the current position of an entity.
-/// </summary>
-/// <param name="id">The move id of the entity.</param>
-/// <returns>The position of the entity.</returns>
-#define get_position(id) _move_module.get_component(id).position
+#define get_position(id) _move_module.get_state(id).position
 
 MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 

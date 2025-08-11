@@ -5,6 +5,6 @@
 #include "common/id.h"
 
 using move_ID = ID;
-struct move_component { vec2 position; vec2 velocity; };
+struct move_state { vec2 position; vec2 velocity; };
 
 #endif

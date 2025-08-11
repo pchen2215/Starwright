@@ -20,16 +20,16 @@ public:
     void process();
 
     /// <summary>
-    /// Retrieves the move component of the node.
+    /// Retrieves the move state of the node.
     /// </summary>
-    /// <returns>The move component of the node.</returns>
-    move_component& component();
+    /// <returns>The move state of the node.</returns>
+    move_state& state();
 
     /// <summary>
-    /// Retrieves the move component of the node.
+    /// Retrieves the move state of the node.
     /// </summary>
-    /// <returns>The move component of the node.</returns>
-    const move_component& component() const;
+    /// <returns>The move state of the node.</returns>
+    const move_state& state() const;
 
     /// <summary>
     /// Sets the position of the node.
@@ -74,10 +74,10 @@ public:
     /// set_moon() is also an error.
     /// </summary>
     /// <param name="focus">The index of the focus that the planet orbits.</param>
-    /// <param name="move">The move component of the planet.</param>
+    /// <param name="state">The move state of the planet.</param>
     /// <param name="mass">The mass of the planet.</param>
     /// <returns>The internal index of the planet in the node.</returns>
-    idx_t set_planet(idx_t focus, const move_component& move, float mass);
+    idx_t set_planet(idx_t focus, const move_state& state, float mass);
 
     /// <summary>
     /// Sets data for a moon in the node.
@@ -87,23 +87,23 @@ public:
     /// set_planet() is also an error.
     /// </summary>
     /// <param name="planet">The index of the planet that the moon orbits.</param>
-    /// <param name="move">The move component of the moon.</param>
+    /// <param name="state">The move state of the moon.</param>
     /// <returns>The internal index of the moon in the node.</returns>
-    idx_t set_moon(idx_t planet, const move_component& move);
+    idx_t set_moon(idx_t planet, const move_state& state);
 
     /// <summary>
     /// Retrieves the most recent delta-v tick of a planet or moon.
     /// </summary>
     /// <param name="i">The index of the body.</param>
     /// <returns>The move recent delta-v vector of the body.</returns>
-    const vec2& get_delta_v(idx_t i) const;
+    const vec2& get_delta_v(idx_t idx) const;
 
     // Subscript Operator
-    move_component& operator[](idx_t i);
-    const move_component& operator[](idx_t i) const;
+    move_state& operator[](idx_t idx);
+    const move_state& operator[](idx_t idx) const;
 
 private:
-    move_component _component;
+    move_state _state;
     move_ID _id;
     idx_t _foci_end;
     idx_t _planets_end;
@@ -118,7 +118,7 @@ private:
     std::array<foci_data, ORBIT_NODE_FOCI_LIMIT> _foci;
 
     struct body_data {
-        move_component move;
+        move_state state;
         vec2 delta_v;
         float mass = -1.0f;
         idx_t children_begin = null;

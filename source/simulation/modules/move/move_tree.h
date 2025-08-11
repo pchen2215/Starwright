@@ -69,7 +69,7 @@ private:
 
     // Internal structs
     struct item_node {
-        entity_ID id = id::null;
+        move_ID id = id::null;
         idx_t node = null;
         idx_t prev = null;
         idx_t next = null;
