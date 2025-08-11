@@ -69,19 +69,14 @@ public:
     // TEMP
 
 private:
-    // Entities
-    struct entity {
-        moveID move_id = id::null;
-    };
-    ds::index_map<entityID, entity> _entities;
-
     // Effects
     EffectSystem _effect_system;
 
     // Modules
     AgentModule _agent_module;
     AssetModule _asset_module;
-    OrderMarketModule _order_market_module;
+    InventoryModule _inventory_module;
+    MarketModule _market_module;
     MoveModule _move_module;
     TimeModule _time_module;
 };

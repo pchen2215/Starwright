@@ -5,9 +5,9 @@
 #include "include.h"
 
 struct asset {
-    assetID id;
+    std::string name;
+    uint64 size;
     // TODO: a way to store any tags an asset might have
-    // TODO: mass and volume per unit
 };
 
 #endif

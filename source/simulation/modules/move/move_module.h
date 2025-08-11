@@ -10,11 +10,17 @@
 #include "common/data_structures/index_map.h"
 #include "utils/units.h"
 
+/// <summary>
+/// Class MoveModule handles movement behavior and collision detection for all
+/// entities in the simulation world (the galaxy). The module operates on internal move
+/// objects. The module operates solely on arguments passed into it through the public
+/// member functions and requires no references to external modules to operate.
+/// </summary>
 class MoveModule {
     using idx_t = uint32;
-    static inline const idx_t null = -1;
-    static inline const idx_t FREE_MOVING = -2;
-    static inline const idx_t NODE = -3;
+    static const idx_t null = -1;
+    static const idx_t FREE = -2;
+    static const idx_t NODE = -3;
 public:
     MoveModule();
 
@@ -30,55 +36,101 @@ public:
     void run();
 
     /// <summary>
-    /// Retrieves an entity's move component from the move module.
+    /// Retrieves a move object from the module. A move object contains what type of
+    /// entity the object is and its ID in the external module that stores its data.
     /// </summary>
-    /// <param name="id">The move id of the entity.</param>
-    /// <returns>The entity's move component.</returns>
-    move_component& get_component(moveID id);
+    /// <param name="id">The move ID of the object.</param>
+    /// <returns>The move object.</returns>
+    move_object get_object(move_ID id) const;
 
     /// <summary>
-    /// Retrieves an entity's move component from the move module.
+    /// Retrieves an object's move state from the module. A move state contains the
+    /// current position and velocity of a move object.
     /// </summary>
-    /// <param name="id">The move id of the entity.</param>
-    /// <returns>The entity's move component.</returns>
-    const move_component& get_component(moveID id) const;
+    /// <param name="id">The ID of the object.</param>
+    /// <returns>The move state.</returns>
+    const move_state& get_state(move_ID id) const;
 
     /// <summary>
-    /// Retrieves a list of all entities within a given bounding box.
+    /// Creates a new move state for a star system.
+    /// </summary>
+    /// <param name="id">The ID associated with the star system in the module that
+    /// contains its data.</param>
+    /// <param name="pos">The position of the system.</param>
+    /// <returns>The ID of the new move object.</returns>
+    move_ID create_system(ID id, const vec2& pos);
+
+    /// <summary>
+    /// Creates a new move state for a star or other static orbital focus.
+    /// </summary>
+    /// <param name="id">The ID associated with the star in the module that
+    /// contains its data, or id::null if the focus is not a star.</param>
+    /// <param name="system">The move ID of the star system to which the focus belongs.</param>
+    /// <param name="pos">The position of the focus.</param>
+    /// <param name="mass">The mass of the focus.</param>
+    /// <returns>The ID of the new move object.</returns>
+    move_ID create_focus(ID id, move_ID system, const vec2& pos, float mass);
+
+    /// <summary>
+    /// Creates a new move state for a planet.
+    /// </summary>
+    /// <param name="id">The ID associated with the planet in the module that
+    /// contains its data.</param>
+    /// <param name="system">The move ID of the focus which the planet orbits.</param>
+    /// <param name="pos">The initial position of the planet.</param>
+    /// <param name="vel">The initial velocity of the planet.</param>
+    /// <param name="mass">The mass of the planet.</param>
+    /// <returns>The ID of the new move object.</returns>
+    move_ID create_planet(ID id, move_ID focus, const vec2& pos, const vec2& vel, float mass);
+
+    /// <summary>
+    /// Creates a new move state for a moon.
+    /// </summary>
+    /// <param name="id">The ID associated with the moon in the module that
+    /// contains its data.</param>
+    /// <param name="system">The move ID of the planet which the moon orbits.</param>
+    /// <param name="pos">The initial position of the moon.</param>
+    /// <param name="vel">The initial velocity of the moon.</param>
+    /// <param name="mass">The mass of the moon.</param>
+    /// <returns>The ID of the new move object.</returns>
+    move_ID create_moon(ID id, move_ID planet, const vec2& pos, const vec2& vel, float mass);
+
+    // TODO
+    move_ID create_spacecraft();
+    // TODO
+
+    /// <summary>
+    /// Destroys a move object.
+    /// </summary>
+    /// <param name="id">The ID of the move object.</param>
+    void destroy_object(move_ID id);
+
+    /// <summary>
+    /// Retrieves a list of all move objects within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the IDs of all entities within
+    /// <returns>A vector containing the IDs of all move objects within
     /// the bounding box.</returns>
-    std::vector<entityID> query(const BoundingBox& bbox) const;
+    std::vector<move_ID> query(const BoundingBox& bbox) const;
 
-    /// <summary>
-    /// Adds an entity to the move module.
-    /// </summary>
-    /// <param name="id">The entity's ID.</param>
-    /// <param name="component">The entity's initial move component data.
-    /// By default, it will be placed at (0, 0) with no velocity.</param>
-    /// <returns>The move ID assigned to the entity.</returns>
-    moveID add(entityID id, const move_component& component = { });
-
-    /// <summary>
-    /// Removes an entity from the move module.
-    /// The entity's ID may be reused in the future whenever another entity
-    /// is added to the move module.
-    /// </summary>
-    /// <param name="id">The move ID of the entity.</param>
-    void remove(moveID id);
-
+    // TEMP
     void test_generate_node(const vec2& pos);
+    // TEMP
 
 private:
-    // ID handling
-    struct id_data { entityID entity_id; idx_t outer; idx_t inner; };
-    ds::index_map<moveID, id_data> _id_map;
+    // Object info
+    struct object_info {
+        move_object_type type = NONE;
+        ID id = id::null;
+        idx_t outer = null;
+        idx_t inner = null;
+    };
+    ds::index_map<move_ID, object_info> _object_info_map;
 
     // Data storage
     MoveTree _tree;
     std::vector<OrbitNode> _nodes;
-    ds::index_map<idx_t, move_component> _data;
+    ds::index_map<idx_t, move_state> _free_data;
 };
 
 #endif

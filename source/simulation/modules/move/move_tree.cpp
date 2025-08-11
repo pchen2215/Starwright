@@ -3,34 +3,29 @@
 
 constexpr int NODE_LIMIT = 50;
 
-/// <summary>
-/// Retrieves the current position of an entity.
-/// </summary>
-/// <param name="id">The move id of the entity.</param>
-/// <returns>The position of the entity.</returns>
-#define get_position(id) _move_module.get_component(id).position
+#define get_position(id) _move_module.get_state(id).position
 
 MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 
 void MoveTree::initialize(const BoundingBox& area) {
     assert(_nodes.size() == 0);
-    _nodes.insert({ area, null, null, null, 0 });
+    _nodes.insert(area, null, null, null, 0);
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<moveID> MoveTree::query(const BoundingBox& bbox) const {
-    std::vector<moveID> result;
+std::vector<move_ID> MoveTree::query(const BoundingBox& bbox) const {
+    std::vector<move_ID> result;
     query(bbox, result);
     return result;
 }
 
-void MoveTree::query(const BoundingBox& bbox, std::vector<moveID>& vec) const {
+void MoveTree::query(const BoundingBox& bbox, std::vector<move_ID>& vec) const {
     collect_items(bbox, vec, 0);
 }
 
-void MoveTree::attach(moveID id) { percolate(_items.insert(item_node{ id })); }
+void MoveTree::attach(move_ID id) { percolate(_items.insert(id)); }
 
-void MoveTree::detach(moveID id) {
+void MoveTree::detach(move_ID id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
     while (i != null) {

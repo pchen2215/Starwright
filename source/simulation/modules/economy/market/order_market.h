@@ -26,7 +26,7 @@ public:
     /// Retrieves a list of orders that have been completely filled since this
     /// function was last called.
     /// </summary>
-    /// <returns>A vector containing agentID-orderID pairs representing orders
+    /// <returns>A vector containing agent ID-order ID pairs representing orders
     /// that were completely filled in this order market since the last time
     /// this function was called.</returns>
     std::vector<filled_order> get_filled();
@@ -39,7 +39,7 @@ public:
     /// <param name="order">The order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    orderID add_order(assetID asset, order_type type, const order& order);
+    order_ID add_order(asset_ID asset, order_type type, const order& order);
     
     /// <summary>
     /// Adds an order to the market.
@@ -51,36 +51,36 @@ public:
     /// <param name="quantity">The quantity of the order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    orderID add_order(assetID asset, order_type type,
-                      agentID agent, price_t price, uint64 quantity);
+    order_ID add_order(asset_ID asset, order_type type,
+                       agent_ID agent, price_t price, uint64 quantity);
 
     /// <summary>
     /// Retrieves an order from the market.
     /// </summary>
     /// <param name="id">The ID of the order.</param>
     /// <returns>The order.</returns>
-    const order& get_order(orderID id) const;
+    const order& get_order(order_ID id) const;
 
     /// <summary>
     /// Removes an order from the market.
     /// </summary>
     /// <param name="id">The ID of the order.</param>
-    void remove_order(orderID id);
+    void remove_order(order_ID id);
 
     /// <summary>
     /// Adds an asset to the market. Must be called before the market can
     /// operate with orders of that asset.
     /// </summary>
     /// <param name="id">The asset ID.</param>
-    void add_asset(assetID id);
+    void add_asset(asset_ID id);
 
 private:
     // Orders
-    struct order_info { assetID asset; OrderBook::idx_t idx; };
-	ds::index_map<orderID, order_info> _order_info_map;
+    struct order_info { asset_ID asset; OrderBook::idx_t idx; };
+	ds::index_map<order_ID, order_info> _order_info_map;
 
     // Matchmaking
-    std::unordered_map<assetID, OrderBook> _order_books;
+    std::unordered_map<asset_ID, OrderBook> _order_books;
     std::vector<order_match> _matches;
     std::vector<filled_order> _filled;
 };

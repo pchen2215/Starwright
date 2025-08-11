@@ -8,16 +8,17 @@
 #include "common/data_structures/index_map.h"
 #include "utils/spatial/bounding_box.h"
 
+// Forward declaration
 class MoveModule;
 
 /// <summary>
-/// Class MoveTree organizes simulation entities by position for efficient proximity
+/// Class MoveTree organizes move states by position for efficient proximity
 /// lookup. It is attached to the MoveModule and provides logarithmic-time collection
-/// of entities by position.
+/// of states by position.
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
-    inline static const idx_t null = -1;
+    static const idx_t null = -1;
 public:
     MoveTree() = delete;
     MoveTree(const MoveModule& move_module);
@@ -34,7 +35,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the move ID of all entities within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<moveID> query(const BoundingBox& bbox) const;
+    std::vector<move_ID> query(const BoundingBox& bbox) const;
 
     /// <summary>
     /// Finds the move ID of all entities in the tree within a given bounding box.
@@ -42,20 +43,20 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to add the entities' move IDs to.
     /// There is no guarantee about the order of elements in the vector.</param>
-    void query(const BoundingBox& bbox, std::vector<moveID>& vec) const;
+    void query(const BoundingBox& bbox, std::vector<move_ID>& vec) const;
 
     /// <summary>
     /// Attaches an entity to the tree. Its position will be fetched for
     /// internal operations automatically using the provided move ID.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
-    void attach(moveID id);
+    void attach(move_ID id);
 
     /// <summary>
     /// Detaches an entity from the tree.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
-    void detach(moveID id);
+    void detach(move_ID id);
 
     /// <summary>
     /// Updates the tree. This function should be called after items have
@@ -65,11 +66,12 @@ public:
     void update();
 
 private:
+    // Reference to owner module
     const MoveModule& _move_module;
 
     // Internal structs
     struct item_node {
-        entityID id = id::null;
+        move_ID id = id::null;
         idx_t node = null;
         idx_t prev = null;
         idx_t next = null;

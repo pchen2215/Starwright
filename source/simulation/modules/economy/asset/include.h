@@ -4,6 +4,6 @@
 // Other-directory headers
 #include "common/id.h"
 
-using assetID = ID;
+using asset_ID = ID;
 
 #endif
