@@ -24,78 +24,76 @@ void MoveModule::run() {
     async::wait();
 }
 
+move_object MoveModule::get_object(move_ID id) const {
+    const object_info& obj = _object_info_map[id];
+    return { obj.type, obj.id };
+}
+
 const move_state& MoveModule::get_state(move_ID id) const {
-    const state_info& state = _state_info_map[id];
-    switch (state.outer) {
-        case FREE: return _free_data[state.inner];
-        case NODE: return _nodes[state.inner].state();
-        default: return _nodes[state.outer][state.inner];
+    const object_info& obj = _object_info_map[id];
+    switch (obj.outer) {
+        case FREE: return _free_data[obj.inner];
+        case NODE: return _nodes[obj.inner].state();
+        default: return _nodes[obj.outer][obj.inner];
     }
 }
 
-move_ID MoveModule::create_system(const vec2& pos) {
-    move_ID id = _state_info_map.next();
+move_ID MoveModule::create_system(ID id, const vec2& pos) {
     _nodes.emplace_back(pos);
-    _state_info_map.insert(id, NODE, (idx_t)_nodes.size() - 1);
+    id = _object_info_map.insert(move_object_type::SYSTEM, id, NODE, (idx_t)_nodes.size() - 1);
     _tree.attach(id);
     return id;
 }
 
-move_ID MoveModule::create_focus(move_ID system, const vec2& pos, float mass) {
-    const state_info& node_info = _state_info_map[system];
+move_ID MoveModule::create_focus(ID id, move_ID system, const vec2& pos, float mass) {
+    const object_info& obj = _object_info_map[system];
 
     // Find orbit node
-    assert(node_info.outer == NODE);
-    OrbitNode& node = _nodes[node_info.inner];
+    assert(obj.outer == NODE);
+    OrbitNode& node = _nodes[obj.inner];
 
     // Add to module and return
-    move_ID id = _state_info_map.next();
-    _state_info_map.insert(id, node_info.inner, node.add_focus(pos, mass));
+    move_object_type type = id == id::null ? NONE : STAR;
+    id = _object_info_map.insert(type, id, obj.inner, node.add_focus(pos, mass));
     _tree.attach(id);
     return id;
 }
 
-move_ID MoveModule::create_planet(move_ID star, const vec2& pos, const vec2& vel, float mass) {
-    const state_info& primary = _state_info_map[star];
+move_ID MoveModule::create_planet(ID id, move_ID star, const vec2& pos,
+                                  const vec2& vel, float mass) {
+    const object_info& obj = _object_info_map[star];
 
     // Find orbit node
-    OrbitNode& node = _nodes[primary.outer];
+    OrbitNode& node = _nodes[obj.outer];
 
     // Add to module and return
-    move_ID id = _state_info_map.next();
-    _state_info_map.insert(id, primary.outer, node.add_planet(primary.inner, pos, vel, mass));
+    OrbitNode::idx_t idx = node.add_planet(obj.inner, pos, vel, mass);
+    id = _object_info_map.insert(move_object_type::PLANET, id, obj.outer, idx);
     _tree.attach(id);
     return id;
 }
 
-move_ID MoveModule::create_moon(move_ID planet, const vec2& pos, const vec2& vel, float mass) {
-    const state_info& primary = _state_info_map[planet];
+move_ID MoveModule::create_moon(ID id, move_ID planet, const vec2& pos,
+                                const vec2& vel, float mass) {
+    const object_info& obj = _object_info_map[planet];
 
     // Find orbit node
-    OrbitNode& node = _nodes[primary.outer];
+    OrbitNode& node = _nodes[obj.outer];
 
     // Add to module and return
-    move_ID id = _state_info_map.next();
-    _state_info_map.insert(id, primary.outer, node.add_moon(primary.inner, pos, vel, mass));
+    OrbitNode::idx_t idx = node.add_moon(obj.inner, pos, vel, mass);
+    id = _object_info_map.insert(move_object_type::PLANET, id, obj.outer, idx);
     _tree.attach(id);
     return id;
+}
+
+void MoveModule::destroy_object(move_ID id) {
+    _tree.detach(id);
+    _free_data.erase(id);
+    _object_info_map.erase(id);
 }
 
 std::vector<move_ID> MoveModule::query(const BoundingBox& bbox) const { return _tree.query(bbox); }
-
-move_ID MoveModule::create_state(const vec2& position, const vec2& velocity) {
-    // TODO: come back and make this make sense (instead of adding as free by default make it check if it should be in a node)
-    move_ID id = _state_info_map.next();
-    _state_info_map.insert(id, FREE, _free_data.insert(position, velocity));
-    _tree.attach(id);
-    return id;
-}
-
-void MoveModule::destroy_component(move_ID id) {
-    _tree.detach(id);
-    _free_data.erase(id);
-    _state_info_map.erase(id);
-}
 
 #include "utils/gravity.h"
 void MoveModule::test_generate_node(const vec2& pos) {
@@ -153,12 +151,12 @@ void MoveModule::test_generate_node(const vec2& pos) {
         moon_init_velocities[i] += planet_init_velocities[MOON_PLANETS[i]];
     }
 
-    move_ID system = create_system(pos);
-    move_ID star = create_focus(system, pos, STAR_MASS);
+    move_ID system = create_system(id::null, pos);
+    move_ID star = create_focus(id::null, system, pos, STAR_MASS);
     std::array<move_ID, 8> planet_move_ids;
-    for (int i = 0; i < 8; i++) { planet_move_ids[i] = create_planet(star, planet_init_positions[i], planet_init_velocities[i], PLANET_MASSES[i]); }
+    for (int i = 0; i < 8; i++) { planet_move_ids[i] = create_planet(id::null, star, planet_init_positions[i], planet_init_velocities[i], PLANET_MASSES[i]); }
     for (int i = 0; i < 18; i++) {
         int planet = MOON_PLANETS[i];
-        create_moon(planet_move_ids[planet], moon_init_positions[i], moon_init_velocities[i], 0);
+        create_moon(id::null, planet_move_ids[planet], moon_init_positions[i], moon_init_velocities[i], 0);
     }
 }
