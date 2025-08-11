@@ -34,14 +34,47 @@ public:
     /// </summary>
     /// <param name="id">The ID of the state.</param>
     /// <returns>The move state.</returns>
-    move_state& get_state(move_ID id);
+    const move_state& get_state(move_ID id) const;
 
     /// <summary>
-    /// Retrieves a move state from the module.
+    /// Creates a new move state for a star system.
     /// </summary>
-    /// <param name="id">The ID of the state.</param>
-    /// <returns>The move state.</returns>
-    const move_state& get_state(move_ID id) const;
+    /// <param name="pos">The position of the system.</param>
+    /// <returns>The ID of the new move state.</returns>
+    move_ID create_system(const vec2& pos);
+
+    /// <summary>
+    /// Creates a new move state for a star or other static orbital focus.
+    /// </summary>
+    /// <param name="system">The move ID of the star system to which the focus belongs.</param>
+    /// <param name="pos">The position of the focus.</param>
+    /// <param name="mass">The mass of the focus.</param>
+    /// <returns>The ID of the new move state.</returns>
+    move_ID create_focus(move_ID system, const vec2& pos, float mass);
+
+    /// <summary>
+    /// Creates a new move state for a planet.
+    /// </summary>
+    /// <param name="system">The move ID of the focus which the planet orbits.</param>
+    /// <param name="pos">The initial position of the planet.</param>
+    /// <param name="vel">The initial velocity of the planet.</param>
+    /// <param name="mass">The mass of the planet.</param>
+    /// <returns>The ID of the new move state.</returns>
+    move_ID create_planet(move_ID focus, const vec2& pos, const vec2& vel, float mass);
+
+    /// <summary>
+    /// Creates a new move state for a moon.
+    /// </summary>
+    /// <param name="system">The move ID of the planet which the moon orbits.</param>
+    /// <param name="pos">The initial position of the moon.</param>
+    /// <param name="vel">The initial velocity of the moon.</param>
+    /// <param name="mass">The mass of the moon.</param>
+    /// <returns>The ID of the new move state.</returns>
+    move_ID create_moon(move_ID planet, const vec2& pos, const vec2& vel, float mass);
+
+    // TODO
+    move_ID create_spacecraft();
+    // TODO
 
     /// <summary>
     /// Retrieves a list of all move objects within a given bounding box.
@@ -62,7 +95,11 @@ public:
 
 private:
     // State info
-    struct state_info { move_ID id; idx_t outer; idx_t inner; };
+    struct state_info {
+        move_ID id = id::null;
+        idx_t outer = null;
+        idx_t inner = null;
+    };
     ds::index_map<move_ID, state_info> _state_info_map;
 
     // Data storage

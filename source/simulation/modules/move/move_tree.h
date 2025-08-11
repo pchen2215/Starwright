@@ -8,12 +8,13 @@
 #include "common/data_structures/index_map.h"
 #include "utils/spatial/bounding_box.h"
 
+// Forward declaration
 class MoveModule;
 
 /// <summary>
-/// Class MoveTree organizes simulation entities by position for efficient proximity
+/// Class MoveTree organizes move states by position for efficient proximity
 /// lookup. It is attached to the MoveModule and provides logarithmic-time collection
-/// of entities by position.
+/// of states by position.
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
@@ -65,6 +66,7 @@ public:
     void update();
 
 private:
+    // Reference to owner module
     const MoveModule& _move_module;
 
     // Internal structs
