@@ -69,12 +69,6 @@ public:
     // TEMP
 
 private:
-    // Entities
-    struct entity {
-        move_ID move_id = id::null;
-    };
-    ds::index_map<entity_ID, entity> _entities;
-
     // Effects
     EffectSystem _effect_system;
 
