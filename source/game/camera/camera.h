@@ -1,7 +1,7 @@
 #ifndef __CAMERA_H
 #define __CAMERA_H
 
-#include "utils/spatial/bounding_box.h"
+#include "common/math/aabb.h"
 
 class Camera {
 public:
@@ -25,7 +25,7 @@ public:
     /// Retrieves the camera's bounding box in the galaxy.
     /// </summary>
     /// <returns>The camera's bounding box in the galaxy.</returns>
-    const BoundingBox& bounding_box() const;
+    const AABB& bounding_box() const;
 
     /// <summary>
     /// Setter for the camera's bounding box in the galaxy. If the new bounding
@@ -34,7 +34,7 @@ public:
     /// The zoom level of the camera will be adjusted accordingly.
     /// </summary>
     /// <param name="bbox">The bounding box to set to.</param>
-    void set_bounding_box(const BoundingBox& bbox);
+    void set_bounding_box(const AABB& bbox);
 
     /// <summary>
     /// Retrieves the center of the camera in the galaxy.
@@ -105,7 +105,7 @@ public:
     void set_screen_dimensions(int width, int height);
 
 private:
-    BoundingBox _bbox;
+    AABB _bbox;
     uint32 _screen_h;
     uint32 _screen_v;
     double _scaling;

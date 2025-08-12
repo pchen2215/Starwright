@@ -2,7 +2,7 @@
 #define __SHAPES_H
 
 #include "utils/color.h"
-#include "utils/spatial/vec2.h"
+#include "common/math/vec2.h"
 #include <SFML/Graphics.hpp>
 
 namespace render {

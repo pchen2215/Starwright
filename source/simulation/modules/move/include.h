@@ -3,7 +3,7 @@
 
 // Other-directory headers
 #include "common/id.h"
-#include "utils/spatial/vec2.h"
+#include "common/math/vec2.h"
 
 using move_ID = ID;
 struct move_state { vec2 position; vec2 velocity; };

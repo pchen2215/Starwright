@@ -6,7 +6,7 @@
 #include <thread>
 
 // TEMP INCLUDES
-#include "utils/spatial/bounding_box.h"
+#include "common/math/aabb.h"
 #include "render/shapes.h"
 #include "generate/galaxy.h"
 #include "utils/units.h"

@@ -1,8 +1,8 @@
 #ifndef __GENERATE_GALAXY_H
 #define __GENERATE_GALAXY_H
 
-#include "utils/ellipse.h"
-#include "utils/spatial/vec2.h"
+#include "common/math/ellipse.h"
+#include "common/math/vec2.h"
 
 namespace generate {
 

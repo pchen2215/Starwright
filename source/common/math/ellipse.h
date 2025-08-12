@@ -1,7 +1,8 @@
 #ifndef __ELLIPSE_H
 #define __ELLIPSE_H
 
-#include "spatial/vec2.h"
+// Same-directory headers
+#include "vec2.h"
 
 struct ellipse {
     vec2 center;
@@ -10,13 +11,13 @@ struct ellipse {
     double angle = 0.0; // clockwise radians from positive x-axis
 
     // Assignment Operators
-    constexpr inline ellipse& operator=(const ellipse& e) = default;
-    constexpr inline ellipse& operator*=(double val) {
+    constexpr ellipse& operator=(const ellipse& e) = default;
+    constexpr ellipse& operator*=(double val) {
         semi_major *= val;
         semi_minor *= val;
         return *this;
     }
-    constexpr inline ellipse& operator/=(double val) {
+    constexpr ellipse& operator/=(double val) {
         semi_major /= val;
         semi_minor /= val;
         return *this;

@@ -1,5 +1,5 @@
 #include "console.h"
-#include "utils/spatial/bounding_box.h"
+#include "common/math/aabb.h"
 #include "utils/color.h"
 
 constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };

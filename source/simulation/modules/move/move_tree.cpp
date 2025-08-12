@@ -7,19 +7,19 @@ constexpr int NODE_LIMIT = 50;
 
 MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 
-void MoveTree::initialize(const BoundingBox& area) {
+void MoveTree::initialize(const AABB& area) {
     assert(_nodes.size() == 0);
     _nodes.insert(area, null, null, null, 0);
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<move_ID> MoveTree::query(const BoundingBox& bbox) const {
+std::vector<move_ID> MoveTree::query(const AABB& bbox) const {
     std::vector<move_ID> result;
     query(bbox, result);
     return result;
 }
 
-void MoveTree::query(const BoundingBox& bbox, std::vector<move_ID>& vec) const {
+void MoveTree::query(const AABB& bbox, std::vector<move_ID>& vec) const {
     collect_items(bbox, vec, 0);
 }
 
@@ -76,46 +76,43 @@ void MoveTree::remove_from_node(idx_t i) {
 
 // revisit (refactor to iteration maybe)
 MoveTree::idx_t MoveTree::rebalance(idx_t n) {
-    #define node _nodes[n]
     idx_t sum = 0;
-    if (!node.is_leaf()) {
-        for (int i = 0; i < 4; i++) { sum += rebalance(node.children + i); }
+    if (!_nodes[n].is_leaf()) {
+        for (int i = 0; i < 4; i++) { sum += rebalance(_nodes[n].children + i); }
         if (sum == 0) { destroy_children(n); }
-    } else if (node.num_items > NODE_LIMIT) {
+    } else if (_nodes[n].num_items > NODE_LIMIT) {
         partition(n);
-        for (int i = 0; i < 4; i++) { sum += rebalance(node.children + i); }
-    } else sum = node.num_items;
+        for (int i = 0; i < 4; i++) { sum += rebalance(_nodes[n].children + i); }
+    } else sum = _nodes[n].num_items;
 
     return sum;
-    #undef node
 }
 
 void MoveTree::partition(idx_t n) {
-    #define node _nodes[n]
     make_children(n);
-    while (node.items != null) { percolate(node.items); }
-    node.num_items = null;
-    #undef node
+    while (_nodes[n].items != null) { percolate(_nodes[n].items); }
+    _nodes[n].num_items = null;
 }
 
 void MoveTree::make_children(idx_t n) {
-    #define node _nodes[n]
-
     // Allocate space for children
-    node.children = _nodes.insert();
+    _nodes[n].children = _nodes.insert();
     _nodes.insert();
     _nodes.insert();
     _nodes.insert();
+    tree_node& node = _nodes[n];
 
-    // Split bounding boxes
-    const BoundingBox& bbox = node.bbox;
+    // Split bounding box
+    const AABB& bbox = node.bbox;
     const vec2 center = bbox.center();
-    for (int i = 0; i < 4; i++) {
-        BoundingBox::corner corner = static_cast<BoundingBox::corner>(i);
-        BoundingBox quadrant({ bbox.get_corner(corner), center });
-        _nodes[node.children + i] = { quadrant, n, null, null, 0 };
-    }
-    #undef node
+    AABB quadrant = AABB(bbox.get_corner(AABB::quadrant::TL), center);
+    _nodes[node.children] = { quadrant, n, null, null, 0 };
+    quadrant = AABB(bbox.get_corner(AABB::quadrant::TR), center);
+    _nodes[node.children + 1] = { quadrant, n, null, null, 0 };
+    quadrant = AABB(bbox.get_corner(AABB::quadrant::BR), center);
+    _nodes[node.children + 2] = { quadrant, n, null, null, 0 };
+    quadrant = AABB(bbox.get_corner(AABB::quadrant::BL), center);
+    _nodes[node.children + 3] = { quadrant, n, null, null, 0 };
 }
 
 void MoveTree::destroy_children(idx_t n) {
@@ -148,13 +145,13 @@ MoveTree::idx_t MoveTree::find_leaf(const vec2& pt, idx_t n) const {
     return n;
 }
 
-void MoveTree::collect_items(const BoundingBox& bbox, std::vector<ID>& vec, idx_t n) const {
+void MoveTree::collect_items(const AABB& bbox, std::vector<ID>& vec, idx_t n) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != null; i = _items[i].next) {
         const item_node& item = _items[i];
         if (bbox.contains(get_position(item.id))) { vec.emplace_back(item.id); }
     } else for (idx_t i = node.children; i < node.children + 4; i++) {
-        if (BoundingBox::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, vec, i); }
+        if (AABB::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, vec, i); }
     }
 }
 

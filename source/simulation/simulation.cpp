@@ -10,7 +10,7 @@ void Simulation::initialize() {
     // Initialize move module 
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
-    _move_module.initialize(BoundingBox({ corner, corner * -1 }));
+    _move_module.initialize(AABB(corner, corner * -1));
 }
 
 void Simulation::terminate() {

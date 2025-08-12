@@ -2,7 +2,7 @@
 #define __GAME_BACKGROUND_H
 
 #include "utils/color.h"
-#include "utils/spatial/vec2.h"
+#include "common/math/vec2.h"
 
 namespace game {
 

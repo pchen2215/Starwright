@@ -6,7 +6,7 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "utils/spatial/bounding_box.h"
+#include "common/math/aabb.h"
 
 // Forward declaration
 class MoveModule;
@@ -27,7 +27,7 @@ public:
     /// Initializes the move tree.
     /// </summary>
     /// <param name="area">The area to be managed by the move tree.</param>
-    void initialize(const BoundingBox& area);
+    void initialize(const AABB& area);
 
     /// <summary>
     /// Finds the move ID of all entities in the tree within a given bounding box.
@@ -35,7 +35,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the move ID of all entities within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<move_ID> query(const BoundingBox& bbox) const;
+    std::vector<move_ID> query(const AABB& bbox) const;
 
     /// <summary>
     /// Finds the move ID of all entities in the tree within a given bounding box.
@@ -43,7 +43,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to add the entities' move IDs to.
     /// There is no guarantee about the order of elements in the vector.</param>
-    void query(const BoundingBox& bbox, std::vector<move_ID>& vec) const;
+    void query(const AABB& bbox, std::vector<move_ID>& vec) const;
 
     /// <summary>
     /// Attaches an entity to the tree. Its position will be fetched for
@@ -77,7 +77,7 @@ private:
         idx_t next = null;
     };
     struct tree_node {
-        BoundingBox bbox;
+        AABB bbox;
         idx_t parent = null;
         idx_t children = null;
         idx_t items = null;
@@ -152,7 +152,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(const BoundingBox& bbox, std::vector<ID>& vec, idx_t n) const;
+    void collect_items(const AABB& bbox, std::vector<ID>& vec, idx_t n) const;
 };
 
 #endif

@@ -8,7 +8,7 @@
 // Other-directory headers
 #include "common/data_structures/index_map.h"
 #include "common/id.h"
-#include "utils/spatial/bounding_box.h"
+#include "common/math/aabb.h"
 #include "game/camera/camera.h"
 
 // External headers

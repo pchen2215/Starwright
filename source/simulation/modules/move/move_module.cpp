@@ -2,7 +2,7 @@
 #include "common/async/async.h"
 
 MoveModule::MoveModule(): _tree(*this) { }
-void MoveModule::initialize(const BoundingBox& area) { _tree.initialize(area); }
+void MoveModule::initialize(const AABB& area) { _tree.initialize(area); }
 
 void MoveModule::run() {
     constexpr int JOBS_PER_WORKER = 2;
@@ -97,7 +97,7 @@ void MoveModule::destroy_object(move_ID id) {
     _object_info_map.erase(id);
 }
 
-std::vector<move_ID> MoveModule::query(const BoundingBox& bbox) const { return _tree.query(bbox); }
+std::vector<move_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
 
 #include "utils/gravity.h"
 void MoveModule::test_generate_node(const vec2& pos) {

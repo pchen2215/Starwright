@@ -29,7 +29,7 @@ public:
     /// Initializes the system.
     /// </summary>
     /// <param name="area">The area to be managed by the move module.</param>
-    void initialize(const BoundingBox& area);
+    void initialize(const AABB& area);
 
     /// <summary>
     /// Runs the system.
@@ -122,7 +122,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all move objects within
     /// the bounding box.</returns>
-    std::vector<move_ID> query(const BoundingBox& bbox) const;
+    std::vector<move_ID> query(const AABB& bbox) const;
 
     // TEMP
     void test_generate_node(const vec2& pos);

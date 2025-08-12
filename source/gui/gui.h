@@ -3,7 +3,7 @@
 
 #include "include.h"
 #include "window/window.h"
-#include "utils/spatial/vec2.h"
+#include "common/math/vec2.h"
 #include "simulation/simulation.h"
 
 namespace gui {
