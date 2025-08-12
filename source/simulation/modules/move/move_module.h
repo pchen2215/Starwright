@@ -8,6 +8,7 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
+#include "simulation/modules/galaxy/include.h"
 #include "utils/units.h"
 
 /// <summary>
@@ -58,42 +59,52 @@ public:
     /// contains its data.</param>
     /// <param name="pos">The position of the system.</param>
     /// <returns>The ID of the new move object.</returns>
-    move_ID create_system(ID id, const vec2& pos);
+    move_ID create_system(system_ID id, const vec2& pos);
 
     /// <summary>
-    /// Creates a new move state for a star or other static orbital focus.
+    /// Creates a new move state for a star.
     /// </summary>
-    /// <param name="id">The ID associated with the star in the module that
-    /// contains its data, or id::null if the focus is not a star.</param>
-    /// <param name="system">The move ID of the star system to which the focus belongs.</param>
-    /// <param name="pos">The position of the focus.</param>
-    /// <param name="mass">The mass of the focus.</param>
+    /// <param name="id">The body ID of the star in the galaxy module.</param>
+    /// <param name="system">The move ID of the system to which the star belongs.</param>
+    /// <param name="pos">The static position of the star.</param>
+    /// <param name="mass">The mass of the star.</param>
     /// <returns>The ID of the new move object.</returns>
-    move_ID create_focus(ID id, move_ID system, const vec2& pos, float mass);
+    move_ID create_star(body_ID id, move_ID system, const vec2& pos, float mass);
 
     /// <summary>
-    /// Creates a new move state for a planet.
+    /// Creates a new move state for a planet. This function should be used to create
+    /// proper planets, i.e. celestial bodies orbiting around a star or group of stars.
+    /// The move module does not guarantee that the orbit will be stable if the provided
+    /// initial position and velocity vectors will result in an unstable orbit.
+    /// The move module has no resolution behavior for unstable orbits and such situations
+    /// will result in undefined behavior.
     /// </summary>
-    /// <param name="id">The ID associated with the planet in the module that
-    /// contains its data.</param>
-    /// <param name="system">The move ID of the focus which the planet orbits.</param>
+    /// <param name="id">The body ID of the planet in the galaxy module.</param>
+    /// <param name="system">The move ID of the system to which the planet belongs.</param>
     /// <param name="pos">The initial position of the planet.</param>
     /// <param name="vel">The initial velocity of the planet.</param>
     /// <param name="mass">The mass of the planet.</param>
     /// <returns>The ID of the new move object.</returns>
-    move_ID create_planet(ID id, move_ID focus, const vec2& pos, const vec2& vel, float mass);
+    move_ID create_planet(body_ID id, move_ID system, const vec2& pos,
+                          const vec2& vel, float mass);
 
     /// <summary>
-    /// Creates a new move state for a moon.
+    /// Creates a new move state for a moon. This function should be used to create
+    /// satellite planets (moons), i.e. celestial bodies orbiting around other celetial
+    /// bodies which are themselves orbiting a star or group of stars.
+    /// The move module does not guarantee that the orbit will be stable if the provided
+    /// initial position and velocity vectors will result in an unstable orbit.
+    /// The move module has no resolution behavior for unstable orbits and such situations
+    /// will result in undefined behavior.
     /// </summary>
-    /// <param name="id">The ID associated with the moon in the module that
-    /// contains its data.</param>
-    /// <param name="system">The move ID of the planet which the moon orbits.</param>
+    /// <param name="id">The body ID of the moon in the galaxy module.</param>
+    /// <param name="planet">The move ID of the planet which the new moon orbits.</param>
     /// <param name="pos">The initial position of the moon.</param>
     /// <param name="vel">The initial velocity of the moon.</param>
     /// <param name="mass">The mass of the moon.</param>
     /// <returns>The ID of the new move object.</returns>
-    move_ID create_moon(ID id, move_ID planet, const vec2& pos, const vec2& vel, float mass);
+    move_ID create_moon(body_ID id, move_ID planet, const vec2& pos,
+                        const vec2& vel, float mass);
 
     // TODO
     move_ID create_spacecraft();

@@ -45,44 +45,48 @@ move_ID MoveModule::create_system(ID id, const vec2& pos) {
     return id;
 }
 
-move_ID MoveModule::create_focus(ID id, move_ID system, const vec2& pos, float mass) {
-    const object_info& obj = _object_info_map[system];
+move_ID MoveModule::create_star(ID id, move_ID system, const vec2& pos, float mass) {
+    const object_info& system_info = _object_info_map[system];
 
     // Find orbit node
-    assert(obj.outer == NODE);
-    OrbitNode& node = _nodes[obj.inner];
+    assert(system_info.type == move_object_type::SYSTEM);
+    assert(system_info.outer == NODE);
+    OrbitNode& node = _nodes[system_info.inner];
 
     // Add to module and return
-    move_object_type type = id == id::null ? NONE : STAR;
-    id = _object_info_map.insert(type, id, obj.inner, node.add_focus(pos, mass));
+    OrbitNode::idx_t idx = node.add_star(pos, mass);
+    id = _object_info_map.insert(move_object_type::STAR, id, system_info.inner, idx);
     _tree.attach(id);
     return id;
 }
 
-move_ID MoveModule::create_planet(ID id, move_ID star, const vec2& pos,
+move_ID MoveModule::create_planet(ID id, move_ID system, const vec2& pos,
                                   const vec2& vel, float mass) {
-    const object_info& obj = _object_info_map[star];
+    const object_info& system_info = _object_info_map[system];
 
     // Find orbit node
-    OrbitNode& node = _nodes[obj.outer];
+    assert(system_info.type == move_object_type::SYSTEM);
+    assert(system_info.outer == NODE);
+    OrbitNode& node = _nodes[system_info.inner];
 
     // Add to module and return
-    OrbitNode::idx_t idx = node.add_planet(obj.inner, pos, vel, mass);
-    id = _object_info_map.insert(move_object_type::PLANET, id, obj.outer, idx);
+    OrbitNode::idx_t idx = node.add_planet(pos, vel, mass);
+    id = _object_info_map.insert(move_object_type::PLANET, id, system_info.inner, idx);
     _tree.attach(id);
     return id;
 }
 
 move_ID MoveModule::create_moon(ID id, move_ID planet, const vec2& pos,
                                 const vec2& vel, float mass) {
-    const object_info& obj = _object_info_map[planet];
+    const object_info& planet_info = _object_info_map[planet];
 
     // Find orbit node
-    OrbitNode& node = _nodes[obj.outer];
+    assert(planet_info.type == move_object_type::PLANET);
+    OrbitNode& node = _nodes[planet_info.outer];
 
     // Add to module and return
-    OrbitNode::idx_t idx = node.add_moon(obj.inner, pos, vel, mass);
-    id = _object_info_map.insert(move_object_type::PLANET, id, obj.outer, idx);
+    OrbitNode::idx_t idx = node.add_moon(planet_info.inner, pos, vel, mass);
+    id = _object_info_map.insert(move_object_type::PLANET, id, planet_info.outer, idx);
     _tree.attach(id);
     return id;
 }
@@ -152,9 +156,9 @@ void MoveModule::test_generate_node(const vec2& pos) {
     }
 
     move_ID system = create_system(id::null, pos);
-    move_ID star = create_focus(id::null, system, pos, STAR_MASS);
+    move_ID star = create_star(id::null, system, pos, STAR_MASS);
     std::array<move_ID, 8> planet_move_ids;
-    for (int i = 0; i < 8; i++) { planet_move_ids[i] = create_planet(id::null, star, planet_init_positions[i], planet_init_velocities[i], PLANET_MASSES[i]); }
+    for (int i = 0; i < 8; i++) { planet_move_ids[i] = create_planet(id::null, system, planet_init_positions[i], planet_init_velocities[i], PLANET_MASSES[i]); }
     for (int i = 0; i < 18; i++) {
         int planet = MOON_PLANETS[i];
         create_moon(id::null, planet_move_ids[planet], moon_init_positions[i], moon_init_velocities[i], 0);

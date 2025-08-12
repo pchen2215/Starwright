@@ -4,9 +4,15 @@
 // Same-directory headers
 #include "include.h"
 
+/// <summary>
+/// Class OrbitNode holds move state for all move objects in a single orbital
+/// system (all stars, planets, moons, and spacecraft in either a single-star
+/// system or a P-type multiple-star system). It is optimized to process and
+/// apply gravitational acceleration for all controlled objects.
+/// </summary>
 class OrbitNode {
 public:
-    using idx_t = uint8;
+    using idx_t = uint16;
     static constexpr idx_t null = -1;
 
     // Construction
@@ -25,18 +31,17 @@ public:
     const move_state& state() const;
 
     /// <summary>
-    /// Adds a focus to the node. All foci must be added before any
+    /// Adds a star to the node. All stars must be added before any
     /// planets or moons are added.
     /// </summary>
-    /// <param name="pos">The position of the focus.</param>
-    /// <param name="mass">The mass of the focus.</param>
-    /// <returns>The internal index of the focus's move state.</returns>
-    idx_t add_focus(const vec2& pos, float mass);
+    /// <param name="pos">The position of the star.</param>
+    /// <param name="mass">The mass of the star.</param>
+    /// <returns>The internal index of the star's move state.</returns>
+    idx_t add_star(const vec2& pos, float mass);
 
     /// <summary>
     /// Adds a planet to the node. All planets must be added before any
-    /// moons are added. Planets orbiting the same focus must be added consecutively
-    /// without interruption.
+    /// moons are added. All planets will orbit the central point of the node.
     /// </summary>
     /// <param name="focus">The internal index of the focus that the
     /// planet orbits.</param>
@@ -44,7 +49,7 @@ public:
     /// <param name="vel">The initial velocity of the planet.</param>
     /// <param name="mass">The mass of the planet.</param>
     /// <returns>The internal index of the planet's move state.</returns>
-    idx_t add_planet(idx_t focus, const vec2& pos, const vec2& vel, float mass);
+    idx_t add_planet(const vec2& pos, const vec2& vel, float mass);
 
     /// <summary>
     /// Adds a moon to the node. Moons must be added after all foci and planets
@@ -71,10 +76,13 @@ public:
     const move_state& operator[](idx_t idx) const;
 
 private:
+    // Node data
     move_state _state;
-    idx_t _foci_end;
+    idx_t _stars_end;
     idx_t _planets_end;
+    float _mass;
 
+    // Data storage
     struct body_data {
         move_state state;
         vec2 delta_v;
