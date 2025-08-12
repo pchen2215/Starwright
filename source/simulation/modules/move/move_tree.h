@@ -18,7 +18,7 @@ class MoveModule;
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
-    static const idx_t null = -1;
+    static constexpr idx_t null = -1;
 public:
     MoveTree() = delete;
     MoveTree(const MoveModule& move_module);

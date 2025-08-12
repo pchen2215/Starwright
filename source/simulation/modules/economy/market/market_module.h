@@ -13,7 +13,7 @@ using const_market_group = std::tuple<const OrderMarket*>;
 
 class MarketModule {
     using idx_t = uint16;
-    static const idx_t null = -1;
+    static constexpr idx_t null = -1;
 public:
     MarketModule() = default;
 

@@ -14,7 +14,7 @@ namespace ds {
     /// <typeparam name="T">The data type.</typeparam>
     template <typename T>
     class flat_list {
-        static const size_t null = -1;
+        static constexpr size_t null = -1;
     public:
         class iterator;
         class const_iterator;

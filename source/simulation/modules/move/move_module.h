@@ -18,9 +18,9 @@
 /// </summary>
 class MoveModule {
     using idx_t = uint32;
-    static const idx_t null = -1;
-    static const idx_t FREE = -2;
-    static const idx_t NODE = -3;
+    static constexpr idx_t null = -1;
+    static constexpr idx_t FREE = -2;
+    static constexpr idx_t NODE = -3;
 public:
     MoveModule();
 

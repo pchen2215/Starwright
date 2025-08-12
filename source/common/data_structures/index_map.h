@@ -14,7 +14,7 @@ namespace ds {
     template <typename I, typename T>
     class index_map {
         static_assert(std::is_integral<I>::value, "The index type must be an integer type.");
-        static const I null = (I)-1;
+        static constexpr I null = (I)-1;
     public:
         class iterator;
         class const_iterator;

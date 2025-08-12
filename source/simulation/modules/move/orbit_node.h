@@ -7,7 +7,7 @@
 class OrbitNode {
 public:
     using idx_t = uint8;
-    static const idx_t null = -1;
+    static constexpr idx_t null = -1;
 
     // Construction
     OrbitNode() = delete;

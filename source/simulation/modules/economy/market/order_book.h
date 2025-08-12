@@ -11,7 +11,7 @@
 class OrderBook {
 public:
     using idx_t = uint64;
-    static const idx_t null = -1;
+    static constexpr idx_t null = -1;
 
     // Construction
     OrderBook() = delete;
