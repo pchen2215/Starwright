@@ -99,7 +99,7 @@ void MoveModule::destroy_object(move_ID id) {
 
 std::vector<move_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
 
-#include "utils/gravity.h"
+#include "common/math/physics.h"
 void MoveModule::test_generate_node(const vec2& pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
@@ -121,7 +121,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
     for (int i = 0; i < 8; i++) {
         planet_init_positions[i] = pos;
         planet_init_positions[i].x += PLANET_DISTANCES[i];
-        planet_init_velocities[i].y = MOVEMENT_INTERVAL * gravity::init_velocity(STAR_MASS, PLANET_DISTANCES[i]);
+        planet_init_velocities[i].y = MOVEMENT_INTERVAL * physics::base_init_velocity(STAR_MASS, PLANET_DISTANCES[i]);
     }
 
     // Preset data for moons
@@ -151,7 +151,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
     for (int i = 0; i < 18; i++) {
         moon_init_positions[i] = planet_init_positions[MOON_PLANETS[i]];
         moon_init_positions[i].x += moon_distances[i];
-        moon_init_velocities[i].y = MOVEMENT_INTERVAL * gravity::init_velocity(PLANET_MASSES[MOON_PLANETS[i]], moon_distances[i]);
+        moon_init_velocities[i].y = MOVEMENT_INTERVAL * physics::base_init_velocity(PLANET_MASSES[MOON_PLANETS[i]], moon_distances[i]);
         moon_init_velocities[i] += planet_init_velocities[MOON_PLANETS[i]];
     }
 

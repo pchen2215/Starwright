@@ -1,5 +1,5 @@
 #include "orbit_node.h"
-#include "utils/gravity.h"
+#include "common/math/physics.h"
 
 OrbitNode::OrbitNode(const vec2& pos):
     _state(pos), _stars_end(0), _planets_end(0), _mass(0) { }
@@ -14,7 +14,7 @@ void OrbitNode::process() {
         double dist = offset.magnitude();
 
         // Calculate delta-v due to gravity
-        double grav = gravity::acceleration_space(_mass, dist);
+        double grav = physics::space_gravitation(_mass, dist);
         grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
         planet.delta_v = offset * grav;
         planet.state.velocity += planet.delta_v;
@@ -28,7 +28,7 @@ void OrbitNode::process() {
             dist = offset.magnitude();
 
             // Calculate delta-v due to gravity
-            grav = gravity::acceleration_space(planet.mass, dist);
+            grav = physics::space_gravitation(planet.mass, dist);
             grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
             moon.delta_v = planet.delta_v + offset * grav;
             moon.state.velocity += moon.delta_v;
