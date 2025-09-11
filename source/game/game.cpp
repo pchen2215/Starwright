@@ -71,6 +71,9 @@ int Game::run() {
     double system_w = 50;
     scaling = 2 * system_w / screen_w;
     _map_camera.set_scaling(scaling);
+    //_bitflags.set(bitflag::PAUSED, false);
+    _simulation.generate();
+    auto begin = std::chrono::steady_clock::now();
     // TEMP
 
     // Begin game loop
@@ -91,6 +94,10 @@ int Game::run() {
                 steps = std::ceil((double)steps / _settings.fps);
                 _simulation.run(steps);
             }
+        }
+        if ((std::chrono::steady_clock::now() - begin).count() >= 3e10) {
+            std::cout << _simulation.now().units();
+            break;
         }
         // TEMP
 

@@ -1,0 +1,47 @@
+#include "movement.h"
+#include "common/math/physics.h"
+
+void proc::orbit_procedure(std::vector<comp::orbit_state>& states,
+                           size_t begin, size_t end) {
+    // Run through the range
+    for (size_t i = begin; i < end;) {
+        comp::orbit_state& star_state = states[i];
+
+        // Process first-level children
+        i++;
+        for (size_t j = 0; j < star_state.num_satellites; j++) {
+            comp::orbit_state& planet_state = states[i];
+
+            // Find distance
+            vec2 offset = planet_state.move.position - star_state.move.position;
+            double dist = offset.magnitude();
+
+            // Calculate delta-v due to gravity
+            double grav = physics::space_gravitation(star_state.mass, dist);
+            grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
+            planet_state.delta_v = offset * grav;
+            planet_state.move.velocity += planet_state.delta_v;
+
+            // Process second-level children
+            i++;
+            for (size_t k = 0; k < planet_state.num_satellites; k++, i++) {
+                comp::orbit_state& moon_state = states[i];
+
+                // Find distance
+                offset = moon_state.move.position - planet_state.move.position;
+                dist = offset.magnitude();
+
+                // Calculate delta-v due to gravity
+                grav = physics::space_gravitation(planet_state.mass, dist);
+                grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
+                moon_state.delta_v = planet_state.delta_v + offset * grav;
+                moon_state.move.velocity += moon_state.delta_v;
+                moon_state.move.position += moon_state.move.velocity;
+            }
+
+            // Finalize planet position
+            planet_state.move.position += planet_state.move.velocity;
+        }
+
+    }
+}
