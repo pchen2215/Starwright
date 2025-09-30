@@ -8,7 +8,7 @@
 namespace proc {
 
     /// <summary>
-    /// A procedure to resolve delta-v caused by gravity for all move states
+    /// A procedure to resolve delta-v caused by gravity for all orbit states
     /// in the simulation.
     /// </summary>
     void orbit_procedure(std::vector<comp::orbit_state>& states,

@@ -61,14 +61,11 @@ public:
 
     // TEMP
     void generate() {
-        _move_module.test_generate_node({ -0.1 * units::LY_TO_AU, 0 });
-        _move_module.test_generate_node({ 0, 0 });
-        _move_module.test_generate_node({ 0.1 * units::LY_TO_AU, 0 });
-        return;
         auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
         auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
         systems.push_back({ 0, 0 });
         for (const vec2& system: systems) { _move_module.test_generate_node(system); }
+        _move_module.test_generate_node_finish();
     }
     // TEMP
 

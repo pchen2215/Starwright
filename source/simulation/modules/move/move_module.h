@@ -56,6 +56,11 @@ public:
 
     // TEMP
     void test_generate_node(const vec2& pos);
+    void test_generate_node_finish() {
+        for (int i = 0; i < _orbit_states.size(); i++) {
+            _tree.attach(i);
+        }
+    }
     // TEMP
 
 private:
@@ -70,8 +75,8 @@ private:
 
     // Data storage
     MoveTree _tree;
-    std::vector<comp::orbit_state> orbit_states;
-    std::vector<size_t> orbit_state_chunks;
+    std::vector<comp::orbit_state> _orbit_states;
+    std::vector<size_t> _chunks;
 };
 
 #endif
