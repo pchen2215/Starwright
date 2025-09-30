@@ -16,6 +16,12 @@ namespace comp {
         uint32 num_satellites = 0;
     };
 
+    struct orbit_state2 {
+        vec2 delta_v;
+        float mass = 0;
+        uint32 num_satellites = 0;
+    };
+
 }
 
 #endif

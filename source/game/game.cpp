@@ -71,7 +71,7 @@ int Game::run() {
     double system_w = 50;
     scaling = 2 * system_w / screen_w;
     _map_camera.set_scaling(scaling);
-    //_bitflags.set(bitflag::PAUSED, false);
+    _bitflags.set(bitflag::PAUSED, false);
     _simulation.generate();
     auto begin = std::chrono::steady_clock::now();
     // TEMP
