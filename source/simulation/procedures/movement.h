@@ -8,19 +8,13 @@
 namespace proc {
 
     /// <summary>
-    /// A procedure to resolve delta-v caused by gravity for all orbit states
-    /// in the simulation.
+    /// Runs the orbit procedure to apply delta-v due to gravity to
+    /// a list of orbit states.
     /// </summary>
-    void orbit_procedure(std::vector<comp::orbit_state>& states,
-                         size_t begin, size_t end);
-
-    /// <summary>
-    /// A procedure to resolve delta-v caused by gravity for all orbit states
-    /// in the simulation.
-    /// </summary>
-    void orbit_procedure(std::vector<comp::move_state>& move_states,
-                         std::vector<comp::orbit_state2>& orbit_states,
-                         size_t begin, size_t end);
+    /// <param name="states">The orbit states.</param>
+    /// <param name="chunks">A list of the indices of orbit state chunks.</param>
+    void run_orbit_procedure(std::vector<comp::orbit_state>& states,
+                             const std::vector<size_t>& chunks);
 
 }
 

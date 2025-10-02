@@ -8,28 +8,7 @@ void MoveModule::initialize(const AABB& area) {
     _chunks.emplace_back(0);
 }
 
-void MoveModule::run() {
-    // Determine job size
-    size_t num_workers = async::worker_count();
-    size_t job_size = _chunks.size() / num_workers;
-
-    // Assign jobs to worker threads
-    size_t begin = 0;
-    size_t end = 0;
-    for (size_t i = 0; i < num_workers - 1; i++) {
-        begin = end;
-        end = _chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &orbit_states = _orbit_states]() mutable {
-            proc::orbit_procedure(orbit_states, j, k);
-        };
-        async::queue_job(job);
-    }
-
-    // Process final job on main thread
-    assert(_chunks.back() == _orbit_states.size());
-    proc::orbit_procedure(_orbit_states, end, _chunks.back());
-    async::wait();
-}
+void MoveModule::run() { proc::run_orbit_procedure(_orbit_states, _chunks); }
 
 const comp::move_state& MoveModule::get_state(move_ID id) const {
     return _orbit_states[id].move;
