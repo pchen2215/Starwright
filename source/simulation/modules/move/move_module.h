@@ -7,38 +7,37 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
+#include "simulation/procedures/context/orbit_context.h"
 #include "simulation/procedures/movement.h"
 
 /// <summary>
-/// Class MoveModule handles movement behavior and collision detection for all
-/// entities in the simulation world (the galaxy). The module operates on internal move
-/// objects. The module operates solely on arguments passed into it through the public
-/// member functions and requires no references to external modules to operate.
+/// Class MoveModule is the system module for the move component. It handles
+/// movement behavior and collision detection for all entities in the simulation
+/// world (the galaxy).
 /// </summary>
 class MoveModule {
     using idx_t = uint32;
     static constexpr idx_t null = -1;
-    static constexpr idx_t FREE = -2;
+    static constexpr idx_t ORBIT_MAX = 2000000;
 public:
     MoveModule();
 
     /// <summary>
-    /// Initializes the system.
+    /// Initializes the module.
     /// </summary>
-    /// <param name="area">The area to be managed by the move module.</param>
+    /// <param name="area">The area to be managed by the module.</param>
     void initialize(const AABB& area);
 
     /// <summary>
-    /// Runs the system.
+    /// Runs all single-module procedures associated with the module.
     /// </summary>
     void run();
 
     /// <summary>
-    /// Retrieves an object's move state from the module. A move state contains the
-    /// current position and velocity of a move object.
+    /// Retrieves a move component from the module.
     /// </summary>
-    /// <param name="id">The ID of the object.</param>
-    /// <returns>The move state.</returns>
+    /// <param name="id">The ID of the component.</param>
+    /// <returns>The move component.</returns>
     const move_component& get_component(move_ID id) const;
 
     /// <summary>
@@ -52,26 +51,21 @@ public:
     // TEMP
     void test_generate_node(const vec2& pos);
     void test_generate_node_finish() {
-        for (int i = 0; i < _orbit_states.size(); i++) {
+        for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);
         }
     }
     // TEMP
 
 private:
-    // Object info
-    struct object_info {
-        move_object_type type = NONE;
-        ID id = id::null;
-        idx_t outer = null;
-        idx_t inner = null;
-    };
-    ds::index_map<move_ID, object_info> _object_info_map;
-
     // Data storage
     MoveTree _tree;
-    std::vector<orbit_component> _orbit_states;
-    std::vector<size_t> _chunks;
+    ds::index_map<move_ID, move_component> _components;
+
+    // Set-orbit data
+    std::vector<move_component> _orbit_components;
+    std::vector<ctx::orbit_context> _orbit_context;
+    std::vector<size_t> _orbit_chunks;
 };
 
 #endif

@@ -3,16 +3,22 @@
 
 MoveModule::MoveModule(): _tree(*this) { }
 void MoveModule::initialize(const AABB& area) {
+    // Initialize tree
     _tree.initialize(area);
-    _chunks.clear();
-    _chunks.emplace_back(0);
+
+    // Initialize set-orbit data storage
+    _orbit_components.reserve(ORBIT_MAX);
+    _orbit_context.reserve(ORBIT_MAX);
+    _orbit_chunks.emplace_back(0);
 }
 
-void MoveModule::run() { proc::run_orbit_procedure(_orbit_states, _chunks); }
+void MoveModule::run() {
+    // Run orbit procedure
+    proc::run_orbit_procedure(_orbit_components, _orbit_context, _orbit_chunks);
+}
 
 const move_component& MoveModule::get_component(move_ID id) const {
-    // TODO: should work with non-set-orbit components also
-    return _orbit_states[id].move;
+    return id < ORBIT_MAX ? _orbit_components[id] : _components[id - ORBIT_MAX];
 }
 
 std::vector<move_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
@@ -74,77 +80,96 @@ void MoveModule::test_generate_node(const vec2& pos) {
     }
 
     // Add star
-    _orbit_states.emplace_back();
-    orbit_component& sun = _orbit_states.back();
-    sun.mass = STAR_MASS;
-    sun.move = { pos };
-    sun.num_satellites = 8;
+    _orbit_components.emplace_back();
+    _orbit_context.emplace_back();
+    move_component& sun_move = _orbit_components.back();
+    ctx::orbit_context& sun_orbit = _orbit_context.back();
+    sun_orbit.mass = STAR_MASS;
+    sun_move = { pos };
+    sun_orbit.num_satellites = 8;
 
     // Add mercury
-    _orbit_states.emplace_back();
-    orbit_component& mercury = _orbit_states.back();
-    mercury.mass = PLANET_MASSES[MERCURY];
-    mercury.move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
+    _orbit_components.emplace_back();
+    _orbit_context.emplace_back();
+    move_component& mercury_move = _orbit_components.back();
+    ctx::orbit_context& mercury_orbit = _orbit_context.back();
+    mercury_orbit.mass = PLANET_MASSES[MERCURY];
+    mercury_move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
 
     // Add venus
-    _orbit_states.emplace_back();
-    orbit_component& venus = _orbit_states.back();
-    venus.mass = PLANET_MASSES[VENUS];
-    venus.move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
+    _orbit_components.emplace_back();
+    _orbit_context.emplace_back();
+    move_component& venus_move = _orbit_components.back();
+    ctx::orbit_context& venus_orbit = _orbit_context.back();
+    venus_orbit.mass = PLANET_MASSES[VENUS];
+    venus_move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
 
     // Add earth
-    _orbit_states.emplace_back();
-    orbit_component& earth = _orbit_states.back();
-    earth.mass = PLANET_MASSES[EARTH];
-    earth.move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
-    earth.num_satellites = 1;
+    _orbit_components.emplace_back();
+    _orbit_context.emplace_back();
+    move_component& earth_move = _orbit_components.back();
+    ctx::orbit_context& earth_orbit = _orbit_context.back();
+    earth_orbit.mass = PLANET_MASSES[EARTH];
+    earth_move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
+    earth_orbit.num_satellites = 1;
 
     // Add moons
     for (int i = 0; i < 18; i++) {
         if (i == 1) {
             // add mars
-            _orbit_states.emplace_back();
-            orbit_component& mars = _orbit_states.back();
-            mars.mass = PLANET_MASSES[MARS];
-            mars.move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
+            _orbit_components.emplace_back();
+            _orbit_context.emplace_back();
+            move_component& mars_move = _orbit_components.back();
+            ctx::orbit_context& mars_orbit = _orbit_context.back();
+            mars_orbit.mass = PLANET_MASSES[MARS];
+            mars_move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
 
             // add jupiter
-            _orbit_states.emplace_back();
-            orbit_component& jupiter = _orbit_states.back();
-            jupiter.mass = PLANET_MASSES[JUPITER];
-            jupiter.move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
-            jupiter.num_satellites = 4;
+            _orbit_components.emplace_back();
+            _orbit_context.emplace_back();
+            move_component& jupiter_move = _orbit_components.back();
+            ctx::orbit_context& jupiter_orbit = _orbit_context.back();
+            jupiter_orbit.mass = PLANET_MASSES[JUPITER];
+            jupiter_move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
+            jupiter_orbit.num_satellites = 4;
         }
         if (i == 5) {
             // add saturn
-            _orbit_states.emplace_back();
-            orbit_component& saturn = _orbit_states.back();
-            saturn.mass = PLANET_MASSES[SATURN];
-            saturn.move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
-            saturn.num_satellites = 7;
+            _orbit_components.emplace_back();
+            _orbit_context.emplace_back();
+            move_component& saturn_move = _orbit_components.back();
+            ctx::orbit_context& saturn_orbit = _orbit_context.back();
+            saturn_orbit.mass = PLANET_MASSES[SATURN];
+            saturn_move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
+            saturn_orbit.num_satellites = 7;
         }
         if (i == 12) {
             // add uranus
-            _orbit_states.emplace_back();
-            orbit_component& uranus = _orbit_states.back();
-            uranus.mass = PLANET_MASSES[URANUS];
-            uranus.move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
-            uranus.num_satellites = 5;
+            _orbit_components.emplace_back();
+            _orbit_context.emplace_back();
+            move_component& uranus_move = _orbit_components.back();
+            ctx::orbit_context& uranus_orbit = _orbit_context.back();
+            uranus_orbit.mass = PLANET_MASSES[URANUS];
+            uranus_move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
+            uranus_orbit.num_satellites = 5;
         }
         if (i == 17) {
             // add neptune
-            _orbit_states.emplace_back();
-            orbit_component& neptune = _orbit_states.back();
-            neptune.mass = PLANET_MASSES[NEPTUNE];
-            neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
-            neptune.num_satellites = 1;
+            _orbit_components.emplace_back();
+            _orbit_context.emplace_back();
+            move_component& neptune_move = _orbit_components.back();
+            ctx::orbit_context& neptune_orbit = _orbit_context.back();
+            neptune_orbit.mass = PLANET_MASSES[NEPTUNE];
+            neptune_move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
+            neptune_orbit.num_satellites = 1;
         }
 
-        _orbit_states.emplace_back();
-        orbit_component& moon = _orbit_states.back();
-        moon.move = { moon_init_positions[i], moon_init_velocities[i] };
+        _orbit_components.emplace_back();
+        _orbit_context.emplace_back();
+        move_component& moon = _orbit_components.back();
+        moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
 
     // Register chunk for star system
-    _chunks.emplace_back(_orbit_states.size());
+    _orbit_chunks.emplace_back(_orbit_context.size());
 }
