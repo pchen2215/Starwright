@@ -9,22 +9,22 @@
 /// <param name="context">The context.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void process_range(std::vector<move_component>& components,
-                          std::vector<ctx::orbit_context>& context,
+static void process_range(std::vector<move_cmp>& components,
+                          std::vector<orbit_ctx>& context,
                           size_t begin, size_t end) {
     assert(components.size() == context.size());
     assert(begin <= end && end <= components.size());
 
     // Run through the range
     for (size_t i = begin; i < end;) {
-        move_component& star_cmp = components[i];
-        ctx::orbit_context& star_ctx = context[i];
+        move_cmp& star_cmp = components[i];
+        orbit_ctx& star_ctx = context[i];
 
         // Process first-level children
         i++;
         for (size_t j = 0; j < star_ctx.num_satellites; j++) {
-            move_component& planet_cmp = components[i];
-            ctx::orbit_context& planet_ctx = context[i];
+            move_cmp& planet_cmp = components[i];
+            orbit_ctx& planet_ctx = context[i];
 
             // Find distance
             vec2 offset = planet_cmp.position - star_cmp.position;
@@ -39,8 +39,8 @@ static void process_range(std::vector<move_component>& components,
             // Process second-level children
             i++;
             for (size_t k = 0; k < planet_ctx.num_satellites; k++, i++) {
-                move_component& moon_cmp = components[i];
-                ctx::orbit_context& moon_ctx = context[i];
+                move_cmp& moon_cmp = components[i];
+                orbit_ctx& moon_ctx = context[i];
 
                 // Find distance
                 offset = moon_cmp.position - planet_cmp.position;
@@ -60,8 +60,8 @@ static void process_range(std::vector<move_component>& components,
     }
 }
 
-void proc::run_orbit_procedure(std::vector<move_component>& components,
-                               std::vector<ctx::orbit_context>& context,
+void proc::run_orbit_procedure(std::vector<move_cmp>& components,
+                               std::vector<orbit_ctx>& context,
                                const std::vector<size_t>& chunks) {
     assert(components.size() == context.size() && context.size() == chunks.back());
 

@@ -4,7 +4,7 @@
 // Other-directory headers
 #include "common/math/vec2.h"
 
-struct move_component {
+struct move_cmp {
     vec2 position;
     vec2 velocity;
 };

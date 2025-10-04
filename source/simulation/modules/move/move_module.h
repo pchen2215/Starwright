@@ -7,7 +7,7 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/procedures/context/orbit_context.h"
+#include "simulation/context/orbit.h"
 #include "simulation/procedures/movement.h"
 
 /// <summary>
@@ -38,7 +38,7 @@ public:
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    const move_component& get_component(move_ID id) const;
+    const move_cmp& get_component(move_ID id) const;
 
     /// <summary>
     /// Retrieves a list of all move objects within a given bounding box.
@@ -60,11 +60,11 @@ public:
 private:
     // Data storage
     MoveTree _tree;
-    ds::index_map<move_ID, move_component> _components;
+    ds::index_map<move_ID, move_cmp> _components;
 
     // Set-orbit data
-    std::vector<move_component> _orbit_components;
-    std::vector<ctx::orbit_context> _orbit_context;
+    std::vector<move_cmp> _orbit_components;
+    std::vector<orbit_ctx> _orbit_context;
     std::vector<size_t> _orbit_chunks;
 };
 
