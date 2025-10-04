@@ -1,5 +1,4 @@
 #include "camera.h"
-#include "utils/units.h"
 
 static constexpr double MIN_SCALING = 0.000005;
 static constexpr double MAX_SCALING = 10 * units::LY_TO_AU;

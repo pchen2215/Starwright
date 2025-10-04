@@ -8,11 +8,6 @@
 // Other-directory headers
 #include "common/data_structures/index_map.h"
 #include "simulation/procedures/movement.h"
-#include "utils/units.h"
-
-// TEMP
-#define system_ID ID
-#define body_ID ID
 
 /// <summary>
 /// Class MoveModule handles movement behavior and collision detection for all

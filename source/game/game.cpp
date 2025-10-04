@@ -9,7 +9,6 @@
 #include "common/math/aabb.h"
 #include "render/shapes.h"
 #include "generate/galaxy.h"
-#include "utils/units.h"
 #include "common/random.h"
 
 Game::Game() { }

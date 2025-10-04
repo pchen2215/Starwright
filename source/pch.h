@@ -28,6 +28,7 @@
 #include <cassert>
 
 // Defines
+#include "utils/units.h"
 constexpr int MOVEMENT_INTERVAL = 10;
 
 #endif
