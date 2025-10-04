@@ -44,7 +44,7 @@ public:
     /// </summary>
     /// <param name="id">The ID of the object.</param>
     /// <returns>The move state.</returns>
-    const comp::move_state& get_state(move_ID id) const;
+    const move_component& get_component(move_ID id) const;
 
     /// <summary>
     /// Retrieves a list of all move objects within a given bounding box.
@@ -75,7 +75,7 @@ private:
 
     // Data storage
     MoveTree _tree;
-    std::vector<comp::orbit_state> _orbit_states;
+    std::vector<orbit_component> _orbit_states;
     std::vector<size_t> _chunks;
 };
 

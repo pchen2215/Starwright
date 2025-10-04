@@ -2,8 +2,8 @@
 #define __MOVEMENT_PROCEDURES_H
 
 // Other-directory headers
-#include "simulation/components/state/move_state.h"
-#include "simulation/components/state/orbit_state.h"
+#include "simulation/components/move_component.h"
+#include "simulation/components/orbit_component.h"
 
 namespace proc {
 
@@ -13,7 +13,7 @@ namespace proc {
     /// </summary>
     /// <param name="states">The orbit states.</param>
     /// <param name="chunks">A list of the indices of orbit state chunks.</param>
-    void run_orbit_procedure(std::vector<comp::orbit_state>& states,
+    void run_orbit_procedure(std::vector<orbit_component>& states,
                              const std::vector<size_t>& chunks);
 
 }

@@ -3,21 +3,21 @@
 #include "common/math/physics.h"
 
 /// <summary>
-/// Processes a range of orbit states within a vector.
+/// Processes a range of orbit components within a vector.
 /// </summary>
 /// <param name="states">A reference to a vector containing orbit_state objects to be processed.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-void process_range(std::vector<comp::orbit_state>& states,
-                   size_t begin, size_t end) {
+static void process_range(std::vector<orbit_component>& components,
+                          size_t begin, size_t end) {
     // Run through the range
     for (size_t i = begin; i < end;) {
-        comp::orbit_state& star_state = states[i];
+        orbit_component& star_state = components[i];
 
         // Process first-level children
         i++;
         for (size_t j = 0; j < star_state.num_satellites; j++) {
-            comp::orbit_state& planet_state = states[i];
+            orbit_component& planet_state = components[i];
 
             // Find distance
             vec2 offset = planet_state.move.position - star_state.move.position;
@@ -32,7 +32,7 @@ void process_range(std::vector<comp::orbit_state>& states,
             // Process second-level children
             i++;
             for (size_t k = 0; k < planet_state.num_satellites; k++, i++) {
-                comp::orbit_state& moon_state = states[i];
+                orbit_component& moon_state = components[i];
 
                 // Find distance
                 offset = moon_state.move.position - planet_state.move.position;
@@ -53,9 +53,9 @@ void process_range(std::vector<comp::orbit_state>& states,
     }
 }
 
-void proc::run_orbit_procedure(std::vector<comp::orbit_state>& states,
+void proc::run_orbit_procedure(std::vector<orbit_component>& components,
                                const std::vector<size_t>& chunks) {
-    assert(states.size() == chunks.back());
+    assert(components.size() == chunks.back());
 
     // Determine job size
     size_t num_workers = async::worker_count();
@@ -67,13 +67,13 @@ void proc::run_orbit_procedure(std::vector<comp::orbit_state>& states,
     for (size_t i = 0; i < num_workers - 1; i++) {
         begin = end;
         end = chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &orbit_states = states]() mutable {
-            process_range(orbit_states, j, k);
+        auto job = [j = begin, k = end, &components = components]() mutable {
+            process_range(components, j, k);
         };
         async::queue_job(job);
     }
 
     // Process final job on main thread
-    process_range(states, end, chunks.back());
+    process_range(components, end, chunks.back());
     async::wait();
 }

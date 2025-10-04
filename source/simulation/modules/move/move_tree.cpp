@@ -3,7 +3,7 @@
 
 constexpr int NODE_LIMIT = 50;
 
-#define get_position(id) _move_module.get_state(id).position
+#define get_position(id) _move_module.get_component(id).position
 
 MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 

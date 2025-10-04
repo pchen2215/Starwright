@@ -10,7 +10,8 @@ void MoveModule::initialize(const AABB& area) {
 
 void MoveModule::run() { proc::run_orbit_procedure(_orbit_states, _chunks); }
 
-const comp::move_state& MoveModule::get_state(move_ID id) const {
+const move_component& MoveModule::get_component(move_ID id) const {
+    // TODO: should work with non-set-orbit components also
     return _orbit_states[id].move;
 }
 
@@ -74,26 +75,26 @@ void MoveModule::test_generate_node(const vec2& pos) {
 
     // Add star
     _orbit_states.emplace_back();
-    comp::orbit_state& sun = _orbit_states.back();
+    orbit_component& sun = _orbit_states.back();
     sun.mass = STAR_MASS;
     sun.move = { pos };
     sun.num_satellites = 8;
 
     // Add mercury
     _orbit_states.emplace_back();
-    comp::orbit_state& mercury = _orbit_states.back();
+    orbit_component& mercury = _orbit_states.back();
     mercury.mass = PLANET_MASSES[MERCURY];
     mercury.move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
 
     // Add venus
     _orbit_states.emplace_back();
-    comp::orbit_state& venus = _orbit_states.back();
+    orbit_component& venus = _orbit_states.back();
     venus.mass = PLANET_MASSES[VENUS];
     venus.move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
 
     // Add earth
     _orbit_states.emplace_back();
-    comp::orbit_state& earth = _orbit_states.back();
+    orbit_component& earth = _orbit_states.back();
     earth.mass = PLANET_MASSES[EARTH];
     earth.move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
     earth.num_satellites = 1;
@@ -103,13 +104,13 @@ void MoveModule::test_generate_node(const vec2& pos) {
         if (i == 1) {
             // add mars
             _orbit_states.emplace_back();
-            comp::orbit_state& mars = _orbit_states.back();
+            orbit_component& mars = _orbit_states.back();
             mars.mass = PLANET_MASSES[MARS];
             mars.move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
 
             // add jupiter
             _orbit_states.emplace_back();
-            comp::orbit_state& jupiter = _orbit_states.back();
+            orbit_component& jupiter = _orbit_states.back();
             jupiter.mass = PLANET_MASSES[JUPITER];
             jupiter.move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
             jupiter.num_satellites = 4;
@@ -117,7 +118,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
         if (i == 5) {
             // add saturn
             _orbit_states.emplace_back();
-            comp::orbit_state& saturn = _orbit_states.back();
+            orbit_component& saturn = _orbit_states.back();
             saturn.mass = PLANET_MASSES[SATURN];
             saturn.move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
             saturn.num_satellites = 7;
@@ -125,7 +126,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
         if (i == 12) {
             // add uranus
             _orbit_states.emplace_back();
-            comp::orbit_state& uranus = _orbit_states.back();
+            orbit_component& uranus = _orbit_states.back();
             uranus.mass = PLANET_MASSES[URANUS];
             uranus.move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
             uranus.num_satellites = 5;
@@ -133,14 +134,14 @@ void MoveModule::test_generate_node(const vec2& pos) {
         if (i == 17) {
             // add neptune
             _orbit_states.emplace_back();
-            comp::orbit_state& neptune = _orbit_states.back();
+            orbit_component& neptune = _orbit_states.back();
             neptune.mass = PLANET_MASSES[NEPTUNE];
             neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
             neptune.num_satellites = 1;
         }
 
         _orbit_states.emplace_back();
-        comp::orbit_state& moon = _orbit_states.back();
+        orbit_component& moon = _orbit_states.back();
         moon.move = { moon_init_positions[i], moon_init_velocities[i] };
     }
 
