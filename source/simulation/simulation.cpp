@@ -1,6 +1,10 @@
 #include "simulation.h"
-#include "context/build/ctxbuild.h"
 #include "render/shapes.h"
+
+// Simulation pipeline
+#include "components/all.h"
+#include "context/build/ctxbuild.h"
+#include "context/all.h"
 #include "procedures/all.h"
 
 Simulation::Simulation(): _effect_system(*this) { }
