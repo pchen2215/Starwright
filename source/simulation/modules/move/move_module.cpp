@@ -11,6 +11,10 @@ void MoveModule::initialize(const AABB& area) {
     _orbit_chunks.emplace_back(0);
 }
 
+move_cmp& MoveModule::get_component(move_ID id) {
+    return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
+}
+
 const move_cmp& MoveModule::get_component(move_ID id) const {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }

@@ -33,6 +33,13 @@ public:
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
+    move_cmp& get_component(move_ID id);
+
+    /// <summary>
+    /// Retrieves a move component from the module.
+    /// </summary>
+    /// <param name="id">The ID of the component.</param>
+    /// <returns>The move component.</returns>
     const move_cmp& get_component(move_ID id) const;
 
     /// <summary>
