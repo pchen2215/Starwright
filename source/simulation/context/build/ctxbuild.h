@@ -1,0 +1,25 @@
+#ifndef __CTXBUILD_H
+#define __CTXBUILD_H
+
+// Other-directory headers
+#include "simulation/context/all.h"
+#include "simulation/modules/all.h"
+
+/// <summary>
+/// Class ctxbuild is a class wrapper around context-building functions.
+/// It has sole responsibility for collecting and transforming data from
+/// modules into context form for procedures.
+/// </summary>
+class ctxbuild {
+public:
+    ctxbuild() = delete;
+
+    /// <summary>
+    /// Builds an orbit context from the provided move module.
+    /// </summary>
+    /// <param name="move_module">The move module.</param>
+    /// <returns>An orbit context built using the provided data.</returns>
+    static orbit_ctx orbit_context(MoveModule& move_module);
+};
+
+#endif

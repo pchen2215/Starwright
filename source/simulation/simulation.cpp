@@ -1,4 +1,5 @@
 #include "simulation.h"
+#include "context/build/ctxbuild.h"
 #include "render/shapes.h"
 #include "procedures/all.h"
 
@@ -27,7 +28,7 @@ void Simulation::run(uint64 steps) {
 
         // Check for update cycles
         if (_time_module.now().minute() % 10 == 0) {
-            proc::run_orbit_procedure(_move_module.get_context());
+            proc::run_orbit_procedure(ctxbuild::orbit_context(_move_module));
         }
     }
 }

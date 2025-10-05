@@ -10,10 +10,6 @@
 #include "simulation/components/move_component.h"
 #include "simulation/components/orbit_move_component.h"
 
-// TEMP
-#include "simulation/context/orbit_context.h"
-// TEMP
-
 /// <summary>
 /// Class MoveModule is the system module for the move component. It handles
 /// component organization for movement components in the simulation world.
@@ -22,6 +18,7 @@ class MoveModule {
     using idx_t = uint32;
     static constexpr idx_t null = -1;
     static constexpr idx_t ORBIT_MAX = 2000000;
+    friend class ctxbuild;
 public:
     MoveModule();
 
@@ -52,10 +49,6 @@ public:
         for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);
         }
-    }
-    orbit_ctx get_context() {
-        // creation of contexts should be centralized in a context builder class
-        return { _orbit_components, _orbit_chunks };
     }
     // TEMP
 
