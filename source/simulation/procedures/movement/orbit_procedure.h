@@ -1,5 +1,5 @@
-#ifndef __MOVEMENT_PROCEDURES_H
-#define __MOVEMENT_PROCEDURES_H
+#ifndef __ORBIT_PROCEDURE_H
+#define __ORBIT_PROCEDURE_H
 
 // Other-directory headers
 #include "simulation/context/orbit_context.h"
