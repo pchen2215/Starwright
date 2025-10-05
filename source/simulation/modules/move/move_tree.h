@@ -38,14 +38,6 @@ public:
     std::vector<move_ID> query(const AABB& bbox) const;
 
     /// <summary>
-    /// Finds the move ID of all components in the tree within a given bounding box.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector to add the components IDs to.
-    /// There is no guarantee about the order of elements in the vector.</param>
-    void query(const AABB& bbox, std::vector<move_ID>& vec) const;
-
-    /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
     /// internal operations automatically using the provided move ID.
     /// </summary>
