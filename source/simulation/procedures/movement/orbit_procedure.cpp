@@ -61,13 +61,13 @@ void proc::run_orbit_procedure(orbit_ctx context) {
     assert(components.size() == chunks.back());
 
     // Determine job size
-    size_t num_workers = async::worker_count();
-    size_t job_size = chunks.size() / num_workers;
+    size_t num_jobs = async::worker_count() * 8;
+    size_t job_size = chunks.size() / num_jobs;
 
     // Assign jobs to worker threads
     size_t begin = 0;
     size_t end = 0;
-    for (size_t i = 0; i < num_workers - 1; i++) {
+    for (size_t i = 0; i < num_jobs - 1; i++) {
         begin = end;
         end = chunks[(i + 1) * job_size];
         auto job = [j = begin, k = end, &components = components]() mutable {
