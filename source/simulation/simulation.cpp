@@ -1,5 +1,6 @@
 #include "simulation.h"
 #include "render/shapes.h"
+#include "procedures/all.h"
 
 Simulation::Simulation(): _effect_system(*this) { }
 
@@ -25,7 +26,9 @@ void Simulation::run(uint64 steps) {
         _time_module.now().step(1);
 
         // Check for update cycles
-        if (_time_module.now().minute() % 10 == 0) { _move_module.run(); }
+        if (_time_module.now().minute() % 10 == 0) {
+            proc::run_orbit_procedure(_move_module.get_context());
+        }
     }
 }
 

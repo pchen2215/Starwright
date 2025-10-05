@@ -7,13 +7,16 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/context/orbit.h"
-#include "simulation/procedures/movement.h"
+#include "simulation/components/move_component.h"
+#include "simulation/components/orbit_move_component.h"
+
+// TEMP
+#include "simulation/context/orbit_context.h"
+// TEMP
 
 /// <summary>
 /// Class MoveModule is the system module for the move component. It handles
-/// movement behavior and collision detection for all entities in the simulation
-/// world (the galaxy).
+/// component organization for movement components in the simulation world.
 /// </summary>
 class MoveModule {
     using idx_t = uint32;
@@ -27,11 +30,6 @@ public:
     /// </summary>
     /// <param name="area">The area to be managed by the module.</param>
     void initialize(const AABB& area);
-
-    /// <summary>
-    /// Runs all single-module procedures associated with the module.
-    /// </summary>
-    void run();
 
     /// <summary>
     /// Retrieves a move component from the module.
@@ -55,6 +53,10 @@ public:
             _tree.attach(i);
         }
     }
+    orbit_ctx get_context() {
+        // creation of contexts should be centralized in a context builder class
+        return { _orbit_components, _orbit_chunks };
+    }
     // TEMP
 
 private:
@@ -63,8 +65,7 @@ private:
     ds::index_map<move_ID, move_cmp> _components;
 
     // Set-orbit data
-    std::vector<move_cmp> _orbit_components;
-    std::vector<orbit_ctx> _orbit_context;
+    std::vector<orbit_move_cmp> _orbit_components;
     std::vector<size_t> _orbit_chunks;
 };
 
