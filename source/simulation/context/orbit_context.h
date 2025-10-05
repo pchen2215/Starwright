@@ -6,7 +6,7 @@
 
 struct orbit_ctx {
     std::vector<orbit_move_cmp>& components;
-    std::vector<size_t> chunks;
+    const std::vector<size_t>& chunks;
 };
 
 #endif
