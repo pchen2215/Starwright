@@ -2,99 +2,27 @@
 #include "common/async/async.h"
 
 MoveModule::MoveModule(): _tree(*this) { }
-void MoveModule::initialize(const AABB& area) { _tree.initialize(area); }
+void MoveModule::initialize(const AABB& area) {
+    // Initialize tree
+    _tree.initialize(area);
 
-void MoveModule::run() {
-    constexpr int JOBS_PER_WORKER = 2;
-    const size_t num_jobs = async::worker_count() * JOBS_PER_WORKER;
-    const size_t job_size = _nodes.size() / num_jobs;
-
-    // Queue async jobs
-    for (size_t i = 0; i < num_jobs; i++) {
-        size_t begin = job_size * i;
-        size_t end = begin + job_size;
-        auto job = [j = begin, k = end, &nodes = _nodes]() mutable {
-            for (; j < k; j++) { nodes[j].process(); }
-        };
-        async::queue_job(job);
-    }
-
-    // Compute remaining nodes and wait for async jobs to finish
-    for (size_t i = job_size * num_jobs; i < _nodes.size(); i++) { _nodes[i].process(); }
-    async::wait();
+    // Initialize set-orbit data storage
+    _orbit_components.reserve(ORBIT_MAX);
+    _orbit_chunks.emplace_back(0);
 }
 
-move_object MoveModule::get_object(move_ID id) const {
-    const object_info& obj = _object_info_map[id];
-    return { obj.type, obj.id };
+move_cmp& MoveModule::get_component(move_ID id) {
+    return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-const move_state& MoveModule::get_state(move_ID id) const {
-    const object_info& obj = _object_info_map[id];
-    switch (obj.outer) {
-        case FREE: return _free_data[obj.inner];
-        case NODE: return _nodes[obj.inner].state();
-        default: return _nodes[obj.outer][obj.inner];
-    }
+const move_cmp& MoveModule::get_component(move_ID id) const {
+    return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-move_ID MoveModule::create_system(ID id, const vec2& pos) {
-    _nodes.emplace_back(pos);
-    id = _object_info_map.insert(move_object_type::SYSTEM, id, NODE, (idx_t)_nodes.size() - 1);
-    _tree.attach(id);
-    return id;
-}
-
-move_ID MoveModule::create_star(ID id, move_ID system, const vec2& pos, float mass) {
-    const object_info& system_info = _object_info_map[system];
-
-    // Find orbit node
-    assert(system_info.type == move_object_type::SYSTEM);
-    assert(system_info.outer == NODE);
-    OrbitNode& node = _nodes[system_info.inner];
-
-    // Add to module and return
-    OrbitNode::idx_t idx = node.add_star(pos, mass);
-    id = _object_info_map.insert(move_object_type::STAR, id, system_info.inner, idx);
-    _tree.attach(id);
-    return id;
-}
-
-move_ID MoveModule::create_planet(ID id, move_ID system, const vec2& pos,
-                                  const vec2& vel, float mass) {
-    const object_info& system_info = _object_info_map[system];
-
-    // Find orbit node
-    assert(system_info.type == move_object_type::SYSTEM);
-    assert(system_info.outer == NODE);
-    OrbitNode& node = _nodes[system_info.inner];
-
-    // Add to module and return
-    OrbitNode::idx_t idx = node.add_planet(pos, vel, mass);
-    id = _object_info_map.insert(move_object_type::PLANET, id, system_info.inner, idx);
-    _tree.attach(id);
-    return id;
-}
-
-move_ID MoveModule::create_moon(ID id, move_ID planet, const vec2& pos,
-                                const vec2& vel, float mass) {
-    const object_info& planet_info = _object_info_map[planet];
-
-    // Find orbit node
-    assert(planet_info.type == move_object_type::PLANET);
-    OrbitNode& node = _nodes[planet_info.outer];
-
-    // Add to module and return
-    OrbitNode::idx_t idx = node.add_moon(planet_info.inner, pos, vel, mass);
-    id = _object_info_map.insert(move_object_type::PLANET, id, planet_info.outer, idx);
-    _tree.attach(id);
-    return id;
-}
-
-void MoveModule::destroy_object(move_ID id) {
+void MoveModule::destroy_component(move_ID id) {
+    assert(id >= ORBIT_MAX);
     _tree.detach(id);
-    _free_data.erase(id);
-    _object_info_map.erase(id);
+    _components.erase(id - ORBIT_MAX);
 }
 
 std::vector<move_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
@@ -155,12 +83,78 @@ void MoveModule::test_generate_node(const vec2& pos) {
         moon_init_velocities[i] += planet_init_velocities[MOON_PLANETS[i]];
     }
 
-    move_ID system = create_system(id::null, pos);
-    move_ID star = create_star(id::null, system, pos, STAR_MASS);
-    std::array<move_ID, 8> planet_move_ids;
-    for (int i = 0; i < 8; i++) { planet_move_ids[i] = create_planet(id::null, system, planet_init_positions[i], planet_init_velocities[i], PLANET_MASSES[i]); }
+    // Add star
+    _orbit_components.emplace_back();
+    orbit_move_cmp& sun = _orbit_components.back();
+    sun.mass = STAR_MASS;
+    sun.move = { pos };
+    sun.num_satellites = 8;
+
+    // Add mercury
+    _orbit_components.emplace_back();
+    orbit_move_cmp& mercury = _orbit_components.back();
+    mercury.mass = PLANET_MASSES[MERCURY];
+    mercury.move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
+
+    // Add venus
+    _orbit_components.emplace_back();
+    orbit_move_cmp& venus = _orbit_components.back();
+    venus.mass = PLANET_MASSES[VENUS];
+    venus.move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
+
+    // Add earth
+    _orbit_components.emplace_back();
+    orbit_move_cmp& earth = _orbit_components.back();
+    earth.mass = PLANET_MASSES[EARTH];
+    earth.move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
+    earth.num_satellites = 1;
+
+    // Add moons
     for (int i = 0; i < 18; i++) {
-        int planet = MOON_PLANETS[i];
-        create_moon(id::null, planet_move_ids[planet], moon_init_positions[i], moon_init_velocities[i], 0);
+        if (i == 1) {
+            // add mars
+            _orbit_components.emplace_back();
+            orbit_move_cmp& mars = _orbit_components.back();
+            mars.mass = PLANET_MASSES[MARS];
+            mars.move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
+
+            // add jupiter
+            _orbit_components.emplace_back();
+            orbit_move_cmp& jupiter = _orbit_components.back();
+            jupiter.mass = PLANET_MASSES[JUPITER];
+            jupiter.move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
+            jupiter.num_satellites = 4;
+        }
+        if (i == 5) {
+            // add saturn
+            _orbit_components.emplace_back();
+            orbit_move_cmp& saturn = _orbit_components.back();
+            saturn.mass = PLANET_MASSES[SATURN];
+            saturn.move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
+            saturn.num_satellites = 7;
+        }
+        if (i == 12) {
+            // add uranus
+            _orbit_components.emplace_back();
+            orbit_move_cmp& uranus = _orbit_components.back();
+            uranus.mass = PLANET_MASSES[URANUS];
+            uranus.move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
+            uranus.num_satellites = 5;
+        }
+        if (i == 17) {
+            // add neptune
+            _orbit_components.emplace_back();
+            orbit_move_cmp& neptune = _orbit_components.back();
+            neptune.mass = PLANET_MASSES[NEPTUNE];
+            neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
+            neptune.num_satellites = 1;
+        }
+
+        _orbit_components.emplace_back();
+        orbit_move_cmp& moon = _orbit_components.back();
+        moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
+
+    // Register chunk for star system
+    _orbit_chunks.emplace_back(_orbit_components.size());
 }

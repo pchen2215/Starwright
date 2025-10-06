@@ -12,9 +12,9 @@
 class MoveModule;
 
 /// <summary>
-/// Class MoveTree organizes move states by position for efficient proximity
+/// Class MoveTree organizes move components by position for efficient proximity
 /// lookup. It is attached to the MoveModule and provides logarithmic-time collection
-/// of states by position.
+/// of components by position.
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
@@ -30,30 +30,22 @@ public:
     void initialize(const AABB& area);
 
     /// <summary>
-    /// Finds the move ID of all entities in the tree within a given bounding box.
+    /// Finds the move ID of all components in the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the move ID of all entities within the bounding
+    /// <returns>A vector containing the move ID of all components within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
     std::vector<move_ID> query(const AABB& bbox) const;
 
     /// <summary>
-    /// Finds the move ID of all entities in the tree within a given bounding box.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector to add the entities' move IDs to.
-    /// There is no guarantee about the order of elements in the vector.</param>
-    void query(const AABB& bbox, std::vector<move_ID>& vec) const;
-
-    /// <summary>
-    /// Attaches an entity to the tree. Its position will be fetched for
+    /// Attaches a component to the tree. Its position will be fetched for
     /// internal operations automatically using the provided move ID.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
     void attach(move_ID id);
 
     /// <summary>
-    /// Detaches an entity from the tree.
+    /// Detaches a component from the tree.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
     void detach(move_ID id);

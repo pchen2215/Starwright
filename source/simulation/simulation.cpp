@@ -1,6 +1,12 @@
 #include "simulation.h"
 #include "render/shapes.h"
 
+// Simulation pipeline
+#include "components/all.h"
+#include "context/build/ctxbuild.h"
+#include "context/all.h"
+#include "procedures/all.h"
+
 Simulation::Simulation(): _effect_system(*this) { }
 
 void Simulation::initialize() {
@@ -25,7 +31,10 @@ void Simulation::run(uint64 steps) {
         _time_module.now().step(1);
 
         // Check for update cycles
-        if (_time_module.now().minute() % 10 == 0) { _move_module.run(); }
+        if (_time_module.now().minute() % 10 == 0) {
+            proc::run_orbit_procedure(ctxbuild::orbit_context(_move_module));
+            proc::run_move_procedure(ctxbuild::move_context(_move_module));
+        }
     }
 }
 
@@ -39,8 +48,8 @@ const Timestamp& Simulation::now() const { return _time_module.now(); }
 void Simulation::render_map(sf::RenderWindow& window, const Camera& camera) const {
     std::vector<move_ID> to_render = _move_module.query(camera.bounding_box());
     for (move_ID id: to_render) {
-        const move_state& state = _move_module.get_state(id);
-        vec2 screen_pos = camera.galaxy_to_screen(state.position);
+        const move_cmp& cmp = _move_module.get_component(id);
+        vec2 screen_pos = camera.galaxy_to_screen(cmp.position);
         if (to_render.size() > 25000) {
             render::draw_rect(window, screen_pos, 1.25, 1.25, color::WHITE);
         } else render::draw_circle(window, screen_pos, 1.125, color::WHITE);

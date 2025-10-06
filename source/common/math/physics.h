@@ -4,10 +4,6 @@
 // Same-directory headers
 #include "math.h"
 
-// TEMP
-#include "utils/units.h"
-// TEMP
-
 namespace physics {
 
     // Gravitational constant in (m^3)/(kg * s^2)

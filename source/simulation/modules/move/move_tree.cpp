@@ -3,7 +3,7 @@
 
 constexpr int NODE_LIMIT = 50;
 
-#define get_position(id) _move_module.get_state(id).position
+#define get_position(id) _move_module.get_component(id).position
 
 MoveTree::MoveTree(const MoveModule& move_module): _move_module(move_module) { }
 
@@ -15,12 +15,8 @@ void MoveTree::initialize(const AABB& area) {
 // revisit (refactor to iteration maybe)
 std::vector<move_ID> MoveTree::query(const AABB& bbox) const {
     std::vector<move_ID> result;
-    query(bbox, result);
+    collect_items(bbox, result, 0);
     return result;
-}
-
-void MoveTree::query(const AABB& bbox, std::vector<move_ID>& vec) const {
-    collect_items(bbox, vec, 0);
 }
 
 void MoveTree::attach(move_ID id) { percolate(_items.insert(id)); }
