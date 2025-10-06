@@ -66,6 +66,13 @@ namespace ds {
         constexpr I size() const { return _size; }
 
         /// <summary>
+        /// Retrieves the capacity of the map. The capacity includes invalidated incides that
+        /// have not yet been allocated to a new index-value pair.
+        /// </summary>
+        /// <returns>The number of elements.</returns>
+        constexpr I capacity() const { return _data.size(); }
+
+        /// <summary>
         /// Checks whether a given index contains a valid element.
         /// </summary>
         /// <param name="idx">The index to check.</param>
@@ -102,8 +109,8 @@ namespace ds {
         constexpr index_map& operator=(const index_map& other) = default;
 
         // Subscript operator
-        constexpr T& operator[](I idx) { return _data[idx]; }
-        constexpr const T& operator[](I idx) const { return _data[idx]; }
+        constexpr T& operator[](I idx) { assert(valid(idx)); return _data[idx]; }
+        constexpr const T& operator[](I idx) const { assert(valid(idx)); return _data[idx]; }
 
     private:
         I _size;
