@@ -33,6 +33,7 @@ void Simulation::run(uint64 steps) {
         // Check for update cycles
         if (_time_module.now().minute() % 10 == 0) {
             proc::run_orbit_procedure(ctxbuild::orbit_context(_move_module));
+            proc::run_move_procedure(ctxbuild::move_context(_move_module));
         }
     }
 }

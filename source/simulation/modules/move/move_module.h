@@ -56,6 +56,9 @@ public:
         for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);
         }
+        _components.insert();
+        _components[0].velocity = { 1.0 / 1440, 1.0 / 1440 };
+        _tree.attach(ORBIT_MAX);
     }
     // TEMP
 

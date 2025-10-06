@@ -15,6 +15,13 @@ public:
     ctxbuild() = delete;
 
     /// <summary>
+    /// Builds a move context from the provided move module.
+    /// </summary>
+    /// <param name="move_module">The move module.</param>
+    /// <returns>A move context built using the provided data.</returns>
+    static move_ctx move_context(MoveModule& move_module);
+
+    /// <summary>
     /// Builds an orbit context from the provided move module.
     /// </summary>
     /// <param name="move_module">The move module.</param>
