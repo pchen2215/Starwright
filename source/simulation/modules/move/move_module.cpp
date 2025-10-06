@@ -19,6 +19,12 @@ const move_cmp& MoveModule::get_component(move_ID id) const {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
+void MoveModule::destroy_component(move_ID id) {
+    assert(id >= ORBIT_MAX);
+    _tree.detach(id);
+    _components.erase(id - ORBIT_MAX);
+}
+
 std::vector<move_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
 
 #include "common/math/physics.h"

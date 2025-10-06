@@ -29,6 +29,16 @@ public:
     void initialize(const AABB& area);
 
     /// <summary>
+    /// Creates a new move component. Set-orbit move components should be
+    /// created using the specialized orbit creation procedure instead.
+    /// </summary>
+    /// <typeparam name="...Args">The constructor argument types.</typeparam>
+    /// <param name="args">The constructor arguments.</param>
+    /// <returns>The ID of the new move component.</returns>
+    template <typename... Args>
+    move_ID create_component(Args&&... args);
+
+    /// <summary>
     /// Retrieves a move component from the module.
     /// </summary>
     /// <param name="id">The ID of the component.</param>
@@ -41,6 +51,14 @@ public:
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
     const move_cmp& get_component(move_ID id) const;
+
+    /// <summary>
+    /// Destroys a move component. Set-orbit move components cannot be
+    /// deleted individually and must be deleted by terminating the entire
+    /// move module.
+    /// </summary>
+    /// <param name="id">The ID of the component to destroy.</param>
+    void destroy_component(move_ID id);
 
     /// <summary>
     /// Retrieves a list of all move objects within a given bounding box.
@@ -56,9 +74,7 @@ public:
         for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);
         }
-        _components.insert();
-        _components[0].velocity = { 1.0 / 1440, 1.0 / 1440 };
-        _tree.attach(ORBIT_MAX);
+        create_component(vec2(), vec2(1.0 / 1440, 1.0 / 1440));
     }
     // TEMP
 
@@ -71,5 +87,12 @@ private:
     std::vector<orbit_move_cmp> _orbit_components;
     std::vector<size_t> _orbit_chunks;
 };
+
+template <typename... Args>
+move_ID MoveModule::create_component(Args&&... args) {
+    move_ID id = ORBIT_MAX + _components.insert(std::forward<Args>(args)...);
+    _tree.attach(id);
+    return id;
+}
 
 #endif
