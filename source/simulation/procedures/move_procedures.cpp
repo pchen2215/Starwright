@@ -1,4 +1,4 @@
-#include "orbit_procedure.h"
+#include "move_procedures.h"
 #include "common/async/async.h"
 #include "common/math/physics.h"
 
@@ -8,8 +8,42 @@
 /// <param name="components">The components.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void process_range(std::vector<orbit_move_cmp>& components,
-                          size_t begin, size_t end) {
+static void process_orbit_range(std::vector<orbit_move_cmp>& components,
+                                size_t begin, size_t end);
+
+void proc::run_move_procedure(move_ctx context) {
+    for (move_cmp& cmp: context.components) { cmp.position += cmp.velocity; }
+}
+
+void proc::run_orbit_procedure(orbit_ctx context) {
+    // Load data
+    std::vector<orbit_move_cmp>& components = context.components;
+    const std::vector<size_t>& chunks = context.chunks;
+    assert(components.size() == chunks.back());
+
+    // Determine job size
+    size_t num_jobs = async::worker_count() * 8;
+    size_t job_size = chunks.size() / num_jobs;
+
+    // Assign jobs to worker threads
+    size_t begin = 0;
+    size_t end = 0;
+    for (size_t i = 0; i < num_jobs - 1; i++) {
+        begin = end;
+        end = chunks[(i + 1) * job_size];
+        auto job = [j = begin, k = end, &components = components]() mutable {
+            process_orbit_range(components, j, k);
+        };
+        async::queue_job(job);
+    }
+
+    // Process final job on main thread
+    process_orbit_range(components, end, chunks.back());
+    async::wait();
+}
+
+void process_orbit_range(std::vector<orbit_move_cmp>& components,
+                         size_t begin, size_t end) {
     assert(begin <= end && end <= components.size());
 
     // Run through the range
@@ -52,31 +86,4 @@ static void process_range(std::vector<orbit_move_cmp>& components,
             planet_cmp.move.position += planet_cmp.move.velocity;
         }
     }
-}
-
-void proc::run_orbit_procedure(orbit_ctx context) {
-    // Load data
-    std::vector<orbit_move_cmp>& components = context.components;
-    const std::vector<size_t>& chunks = context.chunks;
-    assert(components.size() == chunks.back());
-
-    // Determine job size
-    size_t num_jobs = async::worker_count() * 8;
-    size_t job_size = chunks.size() / num_jobs;
-
-    // Assign jobs to worker threads
-    size_t begin = 0;
-    size_t end = 0;
-    for (size_t i = 0; i < num_jobs - 1; i++) {
-        begin = end;
-        end = chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &components = components]() mutable {
-            process_range(components, j, k);
-        };
-        async::queue_job(job);
-    }
-
-    // Process final job on main thread
-    process_range(components, end, chunks.back());
-    async::wait();
 }
