@@ -8,11 +8,34 @@
 /// <param name="components">The components.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void process_orbit_range(std::vector<orbit_move_cmp>& components,
-                                size_t begin, size_t end);
+static void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
+                                     size_t begin, size_t end);
 
 void proc::run_move_procedure(move_ctx context) {
-    for (move_cmp& cmp: context.components) { cmp.position += cmp.velocity; }
+    // Load data
+    ds::index_map<ID, move_cmp>& components = context.components;
+
+    // Determine job size
+    size_t num_jobs = async::worker_count() * 8;
+    size_t job_size = components.capacity() / num_jobs;
+
+    // Assign jobs to worker threads
+    size_t begin = 0;
+    size_t end = 0;
+    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
+        begin = end;
+        end = (i + 1) * job_size;
+        auto job = [j = begin, k = end, &components]() mutable {
+            for (; j < k; j++) if (components.valid(j)) { components[j].apply(); }
+        };
+        async::queue_job(job);
+    }
+
+    // Process final job on main thread
+    for (; end < components.capacity(); end++) if (components.valid(end)) {
+        components[end].apply();
+    }
+    async::wait();
 }
 
 void proc::run_orbit_procedure(orbit_ctx context) {
@@ -28,22 +51,22 @@ void proc::run_orbit_procedure(orbit_ctx context) {
     // Assign jobs to worker threads
     size_t begin = 0;
     size_t end = 0;
-    for (size_t i = 0; i < num_jobs - 1; i++) {
+    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
         begin = end;
         end = chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &components = components]() mutable {
-            process_orbit_range(components, j, k);
+        auto job = [j = begin, k = end, &components]() mutable {
+            orbit_procedure_in_range(components, j, k);
         };
         async::queue_job(job);
     }
 
     // Process final job on main thread
-    process_orbit_range(components, end, chunks.back());
+    orbit_procedure_in_range(components, end, chunks.back());
     async::wait();
 }
 
-void process_orbit_range(std::vector<orbit_move_cmp>& components,
-                         size_t begin, size_t end) {
+void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
+                              size_t begin, size_t end) {
     assert(begin <= end && end <= components.size());
 
     // Run through the range
@@ -79,11 +102,11 @@ void process_orbit_range(std::vector<orbit_move_cmp>& components,
                 grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
                 moon_cmp.delta_v = planet_cmp.delta_v + offset * grav;
                 moon_cmp.move.velocity += moon_cmp.delta_v;
-                moon_cmp.move.position += moon_cmp.move.velocity;
+                moon_cmp.move.apply();
             }
 
             // Finalize planet position
-            planet_cmp.move.position += planet_cmp.move.velocity;
+            planet_cmp.move.apply();
         }
     }
 }
