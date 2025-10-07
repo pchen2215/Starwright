@@ -33,26 +33,34 @@ namespace ds {
         constexpr I insert(Args&&... args) {
             _size++;
             I idx = next();
-            if (idx == _data.size()) {
+            if (idx == capacity()) {
                 _data.emplace_back(std::forward<Args>(args)...);
                 _valid.emplace_back(true);
             } else {
                 _reuse.pop_back();
-                assert(!_valid[idx]);
-                T* pt = _data.data() + idx;
-                pt->~T();
-                new (pt) T(std::forward<Args>(args)...);
+                assert(!valid(idx));
                 _valid[idx] = true;
+
+                // Call constructor for new value
+                new (_data.data() + idx) T(std::forward<Args>(args)...);
             }
             assert(_data.size() == _valid.size());
             return idx;
         }
 
         /// <summary>
-        /// Erases an index-value pair.
+        /// Erases an index-value pair. The destructor will be called on the value.
         /// </summary>
         /// <param name="idx">The index of the index-value pair.</param>
-        constexpr void erase(I idx) { _size--; _valid[idx] = false; _reuse.emplace_back(idx); }
+        constexpr void erase(I idx) {
+            assert(valid(idx));
+            _size--;
+            _valid[idx] = false;
+            _reuse.emplace_back(idx);
+
+            // Call destructor on erased value
+            (_data.data() + idx)->~T();
+        }
 
         /// <summary>
         /// Clears all index-value pairs.
@@ -66,6 +74,12 @@ namespace ds {
         constexpr I size() const { return _size; }
 
         /// <summary>
+        /// Increases the capacity of the map to fit the requested number of items.
+        /// </summary>
+        /// <param name="capacity">The new capacity.</param>
+        constexpr void reserve(I capacity) { _data.reserve(capacity); }
+
+        /// <summary>
         /// Retrieves the capacity of the map. The capacity includes invalidated incides that
         /// have not yet been allocated to a new index-value pair.
         /// </summary>
@@ -77,15 +91,16 @@ namespace ds {
         /// </summary>
         /// <param name="idx">The index to check.</param>
         /// <returns>true if the index contains a valid element, else false.</returns>
-        constexpr bool valid(I idx) { return _valid[idx]; }
+        constexpr bool valid(I idx) { return idx < capacity() ? _valid[idx] : false; }
 
         /// <summary>
         /// Checks what the index of the next index-value pair would be if insert() were
-        /// called instead. The return value is guaranteed to be exactly equal to the return value
-        /// of the next call to insert(), unless elements were removed in the meantime.
+        /// called. The return value is guaranteed to be exactly equal to the return value
+        /// of the next call to insert(), unless elements were removed or inserted in
+        /// the meantime.
         /// </summary>
         /// <returns>The index that would be used if insert() were called instead.</returns>
-        constexpr I next() const { return _reuse.empty() ? _data.size() : _reuse.back(); }
+        constexpr I next() const { return _reuse.empty() ? capacity() : _reuse.back(); }
 
         // Iterators
         constexpr iterator begin() {
