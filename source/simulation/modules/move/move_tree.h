@@ -63,7 +63,7 @@ private:
 
     // Internal structs
     struct item_node {
-        move_ID id = id::null;
+        move_ID id = ID_NULL;
         idx_t node = null;
         idx_t prev = null;
         idx_t next = null;

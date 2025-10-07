@@ -77,7 +77,7 @@ private:
     std::map<price_t, ds::flat_list<idx_t>, std::greater<price_t>> _bids;
 
     // Order data
-    struct order_data { order_ID id = id::null; order data; };
+    struct order_data { order_ID id = ID_NULL; order data; };
     ds::index_map<idx_t, order_data> _orders;
 };
 

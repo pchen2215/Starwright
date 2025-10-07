@@ -3,11 +3,11 @@
 
 // Same-directory headers
 #include "effect_system.h"
+#include "id.h"
 #include "modules/all.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "common/id.h"
 #include "common/math/aabb.h"
 #include "game/camera/camera.h"
 

@@ -3,11 +3,11 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "common/id.h"
 #include "simulation/components/move_component.h"
+#include "simulation/id.h"
 
 struct move_ctx {
-    ds::index_map<ID, move_cmp>& components;
+    ds::index_map<move_ID, move_cmp>& components;
 };
 
 #endif
