@@ -1,8 +1,10 @@
 #ifndef __CTXBUILD_H
 #define __CTXBUILD_H
 
+// Same-directory headers
+#include "all.h"
+
 // Other-directory headers
-#include "simulation/context/all.h"
 #include "simulation/modules/all.h"
 
 /// <summary>
