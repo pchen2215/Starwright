@@ -12,7 +12,6 @@ static void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
                                      size_t begin, size_t end);
 
 void proc::run_move_procedure(move_ctx context) {
-    // Load data
     ds::index_map<ID, move_cmp>& components = context.components;
 
     // Determine job size
