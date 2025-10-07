@@ -2,7 +2,7 @@
 #define __PCH_H
 
 // Primitives
-#include "common/types/int.h"
+#include "utils/types/int.h"
 #include <cfloat>
 
 // Data Structures
