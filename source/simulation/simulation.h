@@ -35,16 +35,9 @@ public:
     void terminate();
 
     /// <summary>
-    /// Runs the simulation for the given number of steps.
+    /// Increments the simulation by one tick.
     /// </summary>
-    /// <param name="steps">The number of steps to run.</param>
-    void run(uint64 steps);
-
-    /// <summary>
-    /// Runs the simulation for the given duration of time.
-    /// </summary>
-    /// <param name="duration">The number of nanoseconds to run for.</param>
-    void run_for(std::chrono::nanoseconds duration);
+    void tick();
 
     /// <summary>
     /// Retrieves the current timestamp in the simulation.

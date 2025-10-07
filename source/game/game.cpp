@@ -1,9 +1,8 @@
 #include "game.h"
+#include "common/tempo.h"
 #include "input/input.h"
 #include "render/render.h"
-#include <chrono>
 #include <optional>
-#include <thread>
 
 // TEMP INCLUDES
 #include "common/math/aabb.h"
@@ -11,7 +10,7 @@
 #include "generate/galaxy.h"
 #include "common/random.h"
 
-Game::Game() { }
+Game::Game(): _tps(1) { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -52,18 +51,7 @@ int Game::run() {
         _gui.set_dpi_scaling(_settings.dpi_scaling);
     }
 
-    // TEMP
-    _map_camera.set_scaling(units::LY_TO_AU / 10);
-    sf::Font font("resources/fonts/OutfitMedium.ttf");
-    sf::Text text(font);
-    text.setCharacterSize(12);
-    text.setFillColor(sf::Color::White);
-    text.setPosition({ 10, 10 });
-
-    constexpr int SPEED_MAX = 1;
-    constexpr std::array<uint64, 1> STEPS_PER_SECOND = { 60 * 24 };
-    constexpr int SPEED = SPEED_MAX;
-
+    // TEMP set camera zoom level
     double scaling = -1;
     double screen_w = _settings.window_x;
     double system_w = 50;
@@ -71,26 +59,36 @@ int Game::run() {
     _map_camera.set_scaling(scaling);
     // TEMP
 
+    // TEMP set tps to max
+    _tps = -1;
+    // TEMP
+
     // Begin game loop
+    auto last_tick = std::chrono::steady_clock::now();
     while (_bitflags[bitflag::RUNNING]) {
+        // Initialize variables for FPS/TPS management
+        auto frame_begin = std::chrono::steady_clock::now();
+        std::chrono::nanoseconds frame_time(1000000000 / _settings.fps);
+        std::chrono::nanoseconds tick_time(1000000000 / _tps);
+
         // Handle events
         while (std::optional e = _main_window.pollEvent()) { handle_event(*e); }
         if (!_bitflags[bitflag::RUNNING]) { break; }
         if (_main_window.hasFocus()) { process_state(); }
 
-        // TEMP
         // Run simulation
         if (!_bitflags[bitflag::PAUSED]) {
-            if (SPEED == SPEED_MAX) {
-                std::chrono::nanoseconds duration(1000000000 / _settings.fps);
-                _simulation.run_for(duration);
-            } else {
-                uint64 steps = STEPS_PER_SECOND[SPEED];
-                steps = std::ceil((double)steps / _settings.fps);
-                _simulation.run(steps);
+            // Max speed case
+            if (_tps == -1) {
+                while (tempo::time_since(frame_begin) < frame_time) { _simulation.tick(); }
+                last_tick = std::chrono::steady_clock::now();
+            // General case
+            } else if (tempo::time_since(last_tick) > tick_time) {
+                uint32 ticks = std::ceil((double)_tps / _settings.fps);
+                for (uint32 tick = 0; tick < ticks; tick++) { _simulation.tick(); }
+                last_tick = std::chrono::steady_clock::now();
             }
         }
-        // TEMP
 
         // Rendering
         render_background();
@@ -103,6 +101,8 @@ int Game::run() {
     _main_window.close();
     return 0;
 }
+
+constexpr void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const sf::Event& event) {
     // Check game close event

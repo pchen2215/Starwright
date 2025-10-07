@@ -25,22 +25,15 @@ void Simulation::terminate() {
     // you should be able to initialize it again and everything should work fine.
 }
 
-void Simulation::run(uint64 steps) {
-    for (uint64 i = 0; i < steps; i++) {
-        // Advance the current moment
-        _time_module.now().step(1);
+void Simulation::tick() {
+    // Increment the current timestamp
+    _time_module.now().step(1);
 
-        // Check for update cycles
-        if (_time_module.now().minute() % 10 == 0) {
-            proc::run_orbit_procedure(ctxbuild::orbit_context(_move_module));
-            proc::run_move_procedure(ctxbuild::move_context(_move_module));
-        }
+    // Check for update cycles
+    if (_time_module.now().minute() % 10 == 0) {
+        proc::run_orbit_procedure(ctxbuild::orbit_context(_move_module));
+        proc::run_move_procedure(ctxbuild::move_context(_move_module));
     }
-}
-
-void Simulation::run_for(std::chrono::nanoseconds duration) {
-    auto start = std::chrono::steady_clock::now();
-    while (std::chrono::steady_clock::now() - start < duration) { run(1); }
 }
 
 const Timestamp& Simulation::now() const { return _time_module.now(); }

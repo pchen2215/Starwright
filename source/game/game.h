@@ -30,6 +30,12 @@ public:
     /// <returns>0 if the game exited properly, 1 otherwise.</returns>
     int run();
 
+    /// <summary>
+    /// Setter for simulation speed in ticks per second.
+    /// </summary>
+    /// <param name="tps">The number of simulation ticks to run per second.</param>
+    constexpr void set_tps(uint32 tps);
+
 private:
     GameSettings _settings;
     enum bitflag: uint8 {
@@ -50,6 +56,7 @@ private:
     // Simulation
     Simulation _simulation;
     Camera _map_camera;
+    uint32 _tps;
 
     // Event/Input handling
     void handle_event(const sf::Event& event);
