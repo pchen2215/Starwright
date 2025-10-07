@@ -66,6 +66,14 @@ public:
         systems.push_back({ 0, 0 });
         for (const vec2& system: systems) { _move_module.test_generate_node(system); }
         _move_module.test_generate_node_finish();
+
+        constexpr int NUM_SHIPS = 4000;
+        double speed = 1.0 / 1440;
+        double delta = 2 * std::numbers::pi / NUM_SHIPS;
+        for (int i = 0; i < NUM_SHIPS; i++) {
+            vec2 velocity = { std::cos(delta * i), std::sin(delta * i) };
+            _move_module.create_component(vec2(), velocity * speed);
+        }
     }
     // TEMP
 

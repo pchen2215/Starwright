@@ -74,7 +74,6 @@ public:
         for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);
         }
-        create_component(vec2(), vec2(1.0 / 1440, 1.0 / 1440));
     }
     // TEMP
 
