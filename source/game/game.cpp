@@ -175,8 +175,8 @@ void Game::render_map() {
     cull_level level = cull_level::NONE;
     double map_width = _map_camera.bounding_box().width();
 
-    // Cull all moons and planets if the camera spans more than 1 LY horizontally
-    if (map_width > units::LY_TO_AU) {
+    // Cull all moons and planets if the camera spans more than 0.25 LY horizontally
+    if (map_width > units::LY_TO_AU / 4) {
         level = cull_level::PLANETS;
     // Cull all moons if the camera spans more than 10 AU horizontally
     } else if (map_width > 10) {
