@@ -42,7 +42,8 @@ namespace ds {
                 _valid[idx] = true;
 
                 // Call constructor for new value
-                new (_data.data() + idx) T(std::forward<Args>(args)...);
+                T* pt = _data.data() + idx;
+                new (pt) T(std::forward<Args>(args)...);
             }
             assert(_data.size() == _valid.size());
             return idx;
@@ -59,7 +60,8 @@ namespace ds {
             _reuse.emplace_back(idx);
 
             // Call destructor on erased value
-            (_data.data() + idx)->~T();
+            T* pt = _data.data() + idx;
+            pt->~T();
         }
 
         /// <summary>
