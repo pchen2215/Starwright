@@ -10,9 +10,6 @@
 using price_t = uint64;
 // TEMP
 
-using market_ID = ID;
-using order_ID = ID;
-
 enum order_type { BUY, SELL };
 
 struct order {

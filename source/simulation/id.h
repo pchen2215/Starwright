@@ -8,6 +8,8 @@ static constexpr ID ID_NULL = -1;
 using agent_ID = ID;
 using asset_ID = ID;
 using inventory_ID = ID;
+using market_ID = ID;
 using move_ID = ID;
+using order_ID = ID;
 
 #endif
