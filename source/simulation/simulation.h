@@ -7,13 +7,7 @@
 #include "modules/all.h"
 
 // Other-directory headers
-#include "common/data_structures/index_map.h"
 #include "common/math/aabb.h"
-#include "game/camera/camera.h"
-
-// External headers
-#include <chrono>
-#include <SFML/Graphics.hpp>
 
 // TEMP
 #include "generate/galaxy.h"
@@ -46,11 +40,12 @@ public:
     const Timestamp& now() const;
 
     /// <summary>
-    /// Renders the galaxy map to the window.
+    /// Queries the simulation for a list of map objects within the given
+    /// bounding box.
     /// </summary>
-    /// <param name="window">The window to render to.</param>
-    /// <param name="camera">The game camera.</param>
-    void render_map(sf::RenderWindow& window, const Camera& camera) const;
+    /// <param name="bbox">The bounding box.</param>
+    /// <returns>The move IDs of all move components within the bounding box.</returns>
+    std::vector<move_ID> query_map(const AABB& bbox) const;
 
     // TEMP
     void generate() {
@@ -68,6 +63,10 @@ public:
             _move_module.create_component(vec2(), velocity * speed);
         }
     }
+    // TEMP
+
+    // TEMP
+    const move_cmp& get_move_component(move_ID id) const { return _move_module.get_component(id); }
     // TEMP
 
 private:

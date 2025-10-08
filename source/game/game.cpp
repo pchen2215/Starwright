@@ -92,7 +92,7 @@ int Game::run() {
 
         // Rendering
         render_background();
-        _simulation.render_map(_main_window, _map_camera);
+        render_map();
         _gui.display();
         _main_window.display();
     }
@@ -158,6 +158,68 @@ void Game::render_background() {
             color::rgba c = { intensity, intensity, intensity, 255 };
             render::draw_rect(_main_window, _bg.stars[i][j], 1.25, 1.25, c);
         }
+    }
+}
+
+void Game::render_map() {
+    // THIS ENTIRE FUNCTION WILL NEED TO BE UPDATED IN THE FUTURE
+    // Maybe...
+    // The map should display the names of stuff marked on the map.
+    // So moons, planets, stars, etc need to be labeled
+    // And ships too
+    // So eventually there must be a way to query the name of an object from inside this function.
+    // Also, objects should not be a constant size. They should change size based on the
+    // zoom level...
+
+    // Determine culling level
+    cull_level level = cull_level::NONE;
+    double map_width = _map_camera.bounding_box().width();
+
+    // Cull all moons and planets if the camera spans more than 1 LY horizontally
+    if (map_width > units::LY_TO_AU) {
+        level = cull_level::PLANETS;
+    // Cull all moons if the camera spans more than 10 AU horizontally
+    } else if (map_width > 10) {
+        level = cull_level::MOONS;
+    }
+
+    std::vector<move_ID> to_render = _simulation.query_map(_map_camera.bounding_box());
+    zoom_cull(to_render, level);
+
+    for (move_ID id: to_render) {
+        const move_cmp& cmp = _simulation.get_move_component(id);
+        vec2 screen_pos = _map_camera.galaxy_to_screen(cmp.position);
+        render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
+    }
+}
+
+void Game::zoom_cull(std::vector<move_ID>& list, cull_level level) const {
+    // EVENTUALLY THIS WHOLE FUNCTION NEEDS TO BE REIMPLEMENTED
+    // right now it is just hardcoded because in the demo program every
+    // system is the solar system and therefore the planet/moon status
+    // of a given move ID can be determined based on its index.
+    // In the future we will need to use the simulation's query system
+    // to check what kind of a object a given move ID represents.
+
+    for (size_t i = 0; i < list.size();) {
+        int idx = list[i] % 27;
+        bool is_planet = idx == 1 || // mercury
+                         idx == 2 || // venus
+                         idx == 3 || // earth
+                         idx == 5 || // mars
+                         idx == 6 || // jupiter
+                         idx == 11 || // saturn
+                         idx == 19 || // uranus
+                         idx == 25; // neptune
+        bool is_moon = (!is_planet && idx != 0);
+
+        bool cull = (level == cull_level::PLANETS && (is_planet || is_moon))
+                    || (level == cull_level::MOONS && is_moon);
+        if (cull) {
+            list[i] = list.back();
+            list.pop_back();
+            continue;
+        } else i++;
     }
 }
 

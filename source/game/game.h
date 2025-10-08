@@ -62,8 +62,11 @@ private:
     void handle_event(const sf::Event& event);
     void process_state();
 
-    // Rendering functions
+    // Rendering
+    enum class cull_level { NONE = 0, MOONS, PLANETS };
     void render_background();
+    void render_map();
+    void zoom_cull(std::vector<move_ID>& list, cull_level level) const;
 
     // GUI callback functions
     void on_window_close();
