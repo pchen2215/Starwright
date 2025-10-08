@@ -5,7 +5,6 @@
 #include "include.h"
 
 // Other-directory headers
-#include "simulation/modules/economy/agent/agent_module.h"
 #include "simulation/modules/economy/asset/asset_module.h"
 
 class Inventory {

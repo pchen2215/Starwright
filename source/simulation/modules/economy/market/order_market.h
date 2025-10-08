@@ -7,8 +7,6 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/modules/economy/agent/agent_module.h"
-#include "simulation/modules/economy/asset/asset_module.h"
 
 class OrderMarket {
 public:
