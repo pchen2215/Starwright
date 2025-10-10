@@ -37,7 +37,7 @@ public:
     /// <param name="order">The order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    order_ID add_order(asset_ID asset, order_type type, const order& order);
+    order_ID add_order(asset_ID asset, order::type type, const order& order);
     
     /// <summary>
     /// Adds an order to the market.
@@ -49,7 +49,7 @@ public:
     /// <param name="quantity">The quantity of the order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    order_ID add_order(asset_ID asset, order_type type,
+    order_ID add_order(asset_ID asset, order::type type,
                        agent_ID agent, price_t price, uint64 quantity);
 
     /// <summary>

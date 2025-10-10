@@ -2,17 +2,18 @@
 #define __MARKET_MODULE_INCLUDE_H
 
 // Other-directory headers
-#include "simulation/id.h"
-#include "simulation/modules/economy/agent/agent_module.h"
 #include "simulation/modules/economy/asset/asset_module.h"
 
 // TEMP
+#include "common/id.h" // using ID instead of agent_ID temporarily
 using price_t = uint64;
+using order_ID = ID;
+using market_ID = ID;
+using agent_ID = ID;
 // TEMP
 
-enum order_type { BUY, SELL };
-
 struct order {
+    enum type { BUY, SELL };
     agent_ID agent = ID_NULL;
     price_t price = 0;
     uint64 quantity = 0;

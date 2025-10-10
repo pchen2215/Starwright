@@ -3,7 +3,6 @@
 
 // Same-directory headers
 #include "effect_system.h"
-#include "id.h"
 #include "modules/all.h"
 
 // Other-directory headers
@@ -45,7 +44,7 @@ public:
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <returns>The move IDs of all move components within the bounding box.</returns>
-    std::vector<move_ID> query_map(const AABB& bbox) const;
+    std::vector<move_cmp_ID> query_map(const AABB& bbox) const;
 
     // TEMP
     void generate() {
@@ -66,7 +65,7 @@ public:
     // TEMP
 
     // TEMP
-    const move_cmp& get_move_component(move_ID id) const { return _move_module.get_component(id); }
+    const move_cmp& get_move_component(move_cmp_ID id) const { return _move_module.get_component(id); }
     // TEMP
 
 private:
@@ -74,7 +73,6 @@ private:
     EffectSystem _effect_system;
 
     // Modules
-    AgentModule _agent_module;
     AssetModule _asset_module;
     InventoryModule _inventory_module;
     MarketModule _market_module;

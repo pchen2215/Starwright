@@ -2,13 +2,11 @@
 #define __MOVE_MODULE_H
 
 // Same-directory headers
-#include "include.h"
 #include "move_tree.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
 #include "simulation/components/move_component.h"
-#include "simulation/components/orbit_move_component.h"
 
 /// <summary>
 /// Class MoveModule is the system module for the move component. It handles
@@ -36,21 +34,26 @@ public:
     /// <param name="args">The constructor arguments.</param>
     /// <returns>The ID of the new move component.</returns>
     template <typename... Args>
-    move_ID create_component(Args&&... args);
+    move_cmp_ID create_component(Args&&... args) {
+        move_cmp_ID id = ORBIT_MAX;
+        id += _components.insert(std::forward<Args>(args)...);
+        _tree.attach(id);
+        return id;
+    }
 
     /// <summary>
     /// Retrieves a move component from the module.
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    move_cmp& get_component(move_ID id);
+    move_cmp& get_component(move_cmp_ID id);
 
     /// <summary>
     /// Retrieves a move component from the module.
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    const move_cmp& get_component(move_ID id) const;
+    const move_cmp& get_component(move_cmp_ID id) const;
 
     /// <summary>
     /// Destroys a move component. Set-orbit move components cannot be
@@ -58,7 +61,7 @@ public:
     /// move module.
     /// </summary>
     /// <param name="id">The ID of the component to destroy.</param>
-    void destroy_component(move_ID id);
+    void destroy_component(move_cmp_ID id);
 
     /// <summary>
     /// Retrieves a list of all move objects within a given bounding box.
@@ -66,7 +69,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all move objects within
     /// the bounding box.</returns>
-    std::vector<move_ID> query(const AABB& bbox) const;
+    std::vector<move_cmp_ID> query(const AABB& bbox) const;
 
     // TEMP
     void test_generate_node(const vec2& pos);
@@ -80,18 +83,11 @@ public:
 private:
     // Data storage
     MoveTree _tree;
-    ds::index_map<move_ID, move_cmp> _components;
+    ds::index_map<move_cmp_ID, move_cmp> _components;
 
     // Set-orbit data
     std::vector<orbit_move_cmp> _orbit_components;
     std::vector<size_t> _orbit_chunks;
 };
-
-template <typename... Args>
-move_ID MoveModule::create_component(Args&&... args) {
-    move_ID id = ORBIT_MAX + _components.insert(std::forward<Args>(args)...);
-    _tree.attach(id);
-    return id;
-}
 
 #endif

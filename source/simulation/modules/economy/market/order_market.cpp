@@ -3,7 +3,7 @@
 std::vector<order_match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
 std::vector<filled_order> OrderMarket::get_filled() { return std::exchange(_filled, { }); }
 
-order_ID OrderMarket::add_order(asset_ID asset, order_type type, const order& order) {
+order_ID OrderMarket::add_order(asset_ID asset, order::type type, const order& order) {
     assert(_order_books.contains(asset));
     order_ID id = _order_info_map.next();
     OrderBook& book = _order_books.at(asset);
@@ -11,7 +11,7 @@ order_ID OrderMarket::add_order(asset_ID asset, order_type type, const order& or
 
     // Add order to book
     size_t i = _filled.size();
-    if (type == order_type::BUY) {
+    if (type == order::type::BUY) {
         idx = book.bid(id, order, _matches, _filled);
     } else idx = book.ask(id, order, _matches, _filled);
 
@@ -23,8 +23,8 @@ order_ID OrderMarket::add_order(asset_ID asset, order_type type, const order& or
     return _order_info_map.insert(asset, idx);
 }
 
-order_ID OrderMarket::add_order(asset_ID asset, order_type type,
-                               agent_ID agent, price_t price, uint64 quantity) {
+order_ID OrderMarket::add_order(asset_ID asset, order::type type,
+                                agent_ID agent, price_t price, uint64 quantity) {
     return add_order(asset, type, { agent, price, quantity });
 }
 

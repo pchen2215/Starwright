@@ -1,11 +1,13 @@
 #ifndef __INVENTORY_H
 #define __INVENTORY_H
 
-// Same-directory headers
-#include "include.h"
-
 // Other-directory headers
 #include "simulation/modules/economy/asset/asset_module.h"
+
+// TEMP
+#include "common/id.h" // since inventory_ID is declared here but it probably shouldnt be
+using inventory_ID = ID;
+// TEMP
 
 class Inventory {
 public:

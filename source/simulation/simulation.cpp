@@ -37,6 +37,6 @@ void Simulation::tick() {
 
 const Timestamp& Simulation::now() const { return _time_module.now(); }
 
-std::vector<move_ID> Simulation::query_map(const AABB& bbox) const {
+std::vector<move_cmp_ID> Simulation::query_map(const AABB& bbox) const {
     return _move_module.query(bbox);
 }

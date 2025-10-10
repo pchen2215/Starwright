@@ -13,15 +13,15 @@ void MoveTree::initialize(const AABB& area) {
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<move_ID> MoveTree::query(const AABB& bbox) const {
-    std::vector<move_ID> result;
+std::vector<move_cmp_ID> MoveTree::query(const AABB& bbox) const {
+    std::vector<move_cmp_ID> result;
     collect_items(bbox, result, 0);
     return result;
 }
 
-void MoveTree::attach(move_ID id) { percolate(_items.insert(id)); }
+void MoveTree::attach(move_cmp_ID id) { percolate(_items.insert(id)); }
 
-void MoveTree::detach(move_ID id) {
+void MoveTree::detach(move_cmp_ID id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
     while (i != null) {

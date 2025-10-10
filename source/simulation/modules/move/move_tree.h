@@ -1,12 +1,11 @@
 #ifndef __MOVE_TREE_H
 #define __MOVE_TREE_H
 
-// Same-directory headers
-#include "include.h"
-
 // Other-directory headers
 #include "common/data_structures/index_map.h"
 #include "common/math/aabb.h"
+#include "common/math/vec2.h"
+#include "simulation/components/move_component.h"
 
 // Forward declaration
 class MoveModule;
@@ -35,20 +34,20 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the move ID of all components within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<move_ID> query(const AABB& bbox) const;
+    std::vector<move_cmp_ID> query(const AABB& bbox) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
     /// internal operations automatically using the provided move ID.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
-    void attach(move_ID id);
+    void attach(move_cmp_ID id);
 
     /// <summary>
     /// Detaches a component from the tree.
     /// </summary>
     /// <param name="id">The entity's move ID.</param>
-    void detach(move_ID id);
+    void detach(move_cmp_ID id);
 
     /// <summary>
     /// Updates the tree. This function should be called after items have
@@ -63,7 +62,7 @@ private:
 
     // Internal structs
     struct item_node {
-        move_ID id = ID_NULL;
+        move_cmp_ID id = ID_NULL;
         idx_t node = null;
         idx_t prev = null;
         idx_t next = null;

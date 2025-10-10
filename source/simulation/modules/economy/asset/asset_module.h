@@ -3,7 +3,6 @@
 
 // Same-directory headers
 #include "asset.h"
-#include "include.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"

@@ -2,7 +2,6 @@
 #define __INVENTORY_MODULE_H
 
 // Same-directory headers
-#include "include.h"
 #include "inventory.h"
 
 // Other-directory headers
