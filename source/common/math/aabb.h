@@ -63,7 +63,7 @@ public:
             case quadrant::TR: return { _br.x, _tl.y };
             case quadrant::BR: return _br;
             case quadrant::BL: return { _tl.x, _br.y };
-            default: abort();
+            default: CRASH;
         }
     }
 
@@ -78,7 +78,7 @@ public:
             case quadrant::TR: set_x_max(pt.x); set_y_max(pt.y); break;
             case quadrant::BR: _br = pt; CHECK_REP; break;
             case quadrant::BL: set_x_min(pt.x); set_y_min(pt.y); break;
-            default: abort();
+            default: CRASH;
         }
     }
 

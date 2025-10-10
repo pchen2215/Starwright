@@ -51,7 +51,7 @@ bool input::is_button_held(button b) {
         case button::NONE: return !left && !right;
         case button::LEFT: return left;
         case button::RIGHT: return right;
-        default: abort();
+        default: CRASH;
     }
 }
 
@@ -145,7 +145,7 @@ bool input::is_key_press(const sf::Event& event, key k) {
         case key::LEFT: return sc == Scancode::Left;
         case key::DOWN: return sc == Scancode::Down;
         case key::RIGHT: return sc == Scancode::Right;
-        default: abort();
+        default: CRASH;
     }
 }
 
@@ -233,7 +233,7 @@ bool input::is_key_held(key k) {
         case key::LEFT: return isKeyPressed(Scancode::Left);
         case key::DOWN: return isKeyPressed(Scancode::Down);
         case key::RIGHT: return isKeyPressed(Scancode::Right);
-        default: abort();
+        default: CRASH;
     }
 }
 

@@ -29,6 +29,7 @@
 
 // Defines
 #include "utils/units.h"
+#define CRASH abort()
 constexpr int MOVEMENT_INTERVAL = 10;
 
 #endif
