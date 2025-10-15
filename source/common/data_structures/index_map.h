@@ -126,8 +126,8 @@ namespace ds {
         constexpr index_map& operator=(const index_map& other) = default;
 
         // Subscript operator
-        constexpr T& operator[](I idx) { assert(valid(idx)); return _data[idx]; }
-        constexpr const T& operator[](I idx) const { assert(valid(idx)); return _data[idx]; }
+        constexpr T& operator[](I idx) { assert(_valid[idx]); return _data[idx]; }
+        constexpr const T& operator[](I idx) const { assert(_valid[idx]); return _data[idx]; }
 
     private:
         I _size;
