@@ -52,6 +52,7 @@ namespace rng {
 
     /// <summary>
     /// Generates true or false based on a percentage chance.
+    /// Uses the shared randf() generator.
     /// </summary>
     /// <param name="c">The percentage chance to return true.</param>
     /// <returns>true or false based on the provided probability.</returns>
