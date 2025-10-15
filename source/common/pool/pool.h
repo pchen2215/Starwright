@@ -1,10 +1,10 @@
-#ifndef __ASYNC_H
-#define __ASYNC_H
+#ifndef __POOL_H
+#define __POOL_H
 
 // External headers
 #include <functional>
 
-namespace async {
+namespace pool {
 
     /// <summary>
     /// Initializes the async system.

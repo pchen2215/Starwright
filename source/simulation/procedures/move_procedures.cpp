@@ -1,6 +1,6 @@
 #include "move_procedures.h"
-#include "common/async/async.h"
 #include "common/math/physics.h"
+#include "common/pool/pool.h"
 
 /// <summary>
 /// Runs the orbit procedure on a range of a component list.
@@ -15,7 +15,7 @@ void proc::run_move_procedure(move_ctx context) {
     ds::index_map<ID, move_cmp>& components = context.components;
 
     // Determine job size
-    size_t num_jobs = async::worker_count() * 8;
+    size_t num_jobs = pool::worker_count() * 8;
     size_t job_size = components.capacity() / num_jobs;
 
     // Assign jobs to worker threads
@@ -27,14 +27,14 @@ void proc::run_move_procedure(move_ctx context) {
         auto job = [j = begin, k = end, &components]() mutable {
             for (; j < k; j++) if (components.valid(j)) { components[j].apply(); }
         };
-        async::queue_job(job);
+        pool::queue_job(job);
     }
 
     // Process final job on main thread
     for (; end < components.capacity(); end++) if (components.valid(end)) {
         components[end].apply();
     }
-    async::wait();
+    pool::wait();
 }
 
 void proc::run_orbit_procedure(orbit_ctx context) {
@@ -44,7 +44,7 @@ void proc::run_orbit_procedure(orbit_ctx context) {
     assert(components.size() == chunks.back());
 
     // Determine job size
-    size_t num_jobs = async::worker_count() * 8;
+    size_t num_jobs = pool::worker_count() * 8;
     size_t job_size = chunks.size() / num_jobs;
 
     // Assign jobs to worker threads
@@ -56,12 +56,12 @@ void proc::run_orbit_procedure(orbit_ctx context) {
         auto job = [j = begin, k = end, &components]() mutable {
             orbit_procedure_in_range(components, j, k);
         };
-        async::queue_job(job);
+        pool::queue_job(job);
     }
 
     // Process final job on main thread
     orbit_procedure_in_range(components, end, chunks.back());
-    async::wait();
+    pool::wait();
 }
 
 void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,

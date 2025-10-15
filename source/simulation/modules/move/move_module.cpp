@@ -1,5 +1,4 @@
 #include "move_module.h"
-#include "common/async/async.h"
 
 MoveModule::MoveModule(): _tree(*this) { }
 void MoveModule::initialize(const AABB& area) {

@@ -1,9 +1,9 @@
+#include "common/pool/pool.h"
 #include "game/game.h"
-#include "common/async/async.h"
 
 int main() {
     // Initialization
-    async::initialize();
+    pool::initialize();
 
     // Run game
     int exit_code = 0;
@@ -13,6 +13,6 @@ int main() {
     } else exit_code = 1;
 
     // Exit main process
-    async::terminate();
+    pool::terminate();
     return exit_code;
 }
