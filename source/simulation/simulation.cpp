@@ -6,7 +6,7 @@
 #include "context/ctxbuild.h"
 #include "procedures/all.h"
 
-Simulation::Simulation(): _effect_system(*this) { }
+Simulation::Simulation() { }
 
 void Simulation::initialize() {
     // Initialize economy modules
