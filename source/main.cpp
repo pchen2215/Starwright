@@ -1,9 +1,11 @@
 #include "common/pool/pool.h"
+#include "common/random/random.h"
 #include "game/game.h"
 
 int main() {
     // Initialization
     pool::initialize();
+    rng::initialize();
 
     // Run game
     int exit_code = 0;
