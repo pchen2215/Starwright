@@ -10,7 +10,7 @@ Simulation::Simulation(): _effect_system(*this) { }
 
 void Simulation::initialize() {
     // Initialize economy modules
-    _inventory_module.initialize(_asset_module);
+    _inventory_module.initialize(_db.assets);
 
     // Initialize move module 
     vec2 corner = { 5500, 5500 };

@@ -6,7 +6,7 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/modules/economy/asset/asset_module.h"
+#include "simulation/database/database.h"
 
 class InventoryModule {
 public:
@@ -15,8 +15,8 @@ public:
     /// <summary>
     /// Initializes the inventory module.
     /// </summary>
-    /// <param name="asset_module"The asset module to use.</param>
-    void initialize(const AssetModule& asset_module);
+    /// <param name="asset_db"The asset database to use.</param>
+    void initialize(const db::AssetDatabase& asset_db);
 
     /// <summary>
     /// Creates an inventory.
@@ -47,7 +47,7 @@ public:
 
 private:
     // Reference to asset module
-    const AssetModule* _asset_module;
+    const db::AssetDatabase* _asset_db;
 
     // Inventories
     ds::index_map<inventory_ID, Inventory> _inventories;

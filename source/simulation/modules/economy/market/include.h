@@ -2,7 +2,7 @@
 #define __MARKET_MODULE_INCLUDE_H
 
 // Other-directory headers
-#include "simulation/modules/economy/asset/asset_module.h"
+#include "simulation/database/database.h"
 
 // TEMP
 #include "common/id.h" // using ID instead of agent_ID temporarily
@@ -20,7 +20,7 @@ struct order {
 };
 
 struct order_match {
-    asset_ID asset = ID_NULL;
+    db::asset_ID asset = ID_NULL;
     agent_ID buyer = ID_NULL;
     agent_ID seller = ID_NULL;
     price_t cost = 0;

@@ -1,7 +1,7 @@
 #include "order_book.h"
 #include "order_market.h"
 
-OrderBook::OrderBook(asset_ID asset): _asset(asset) { }
+OrderBook::OrderBook(db::asset_ID asset): _asset(asset) { }
 
 OrderBook::idx_t OrderBook::ask(order_ID id, order ask, std::vector<order_match>& matches,
                                 std::vector<filled_order>& filled) {

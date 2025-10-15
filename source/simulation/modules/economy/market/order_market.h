@@ -7,6 +7,7 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
+#include "simulation/database/database.h"
 
 class OrderMarket {
 public:
@@ -37,7 +38,7 @@ public:
     /// <param name="order">The order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    order_ID add_order(asset_ID asset, order::type type, const order& order);
+    order_ID add_order(db::asset_ID asset, order::type type, const order& order);
     
     /// <summary>
     /// Adds an order to the market.
@@ -49,7 +50,7 @@ public:
     /// <param name="quantity">The quantity of the order.</param>
     /// <returns>The ID of the order, or id::null if it was filled
     /// immediately.</returns>
-    order_ID add_order(asset_ID asset, order::type type,
+    order_ID add_order(db::asset_ID asset, order::type type,
                        agent_ID agent, price_t price, uint64 quantity);
 
     /// <summary>
@@ -70,15 +71,15 @@ public:
     /// operate with orders of that asset.
     /// </summary>
     /// <param name="id">The asset ID.</param>
-    void add_asset(asset_ID id);
+    void add_asset(db::asset_ID id);
 
 private:
     // Orders
-    struct order_info { asset_ID asset; OrderBook::idx_t idx; };
+    struct order_info { db::asset_ID asset; OrderBook::idx_t idx; };
 	ds::index_map<order_ID, order_info> _order_info_map;
 
     // Matchmaking
-    std::unordered_map<asset_ID, OrderBook> _order_books;
+    std::unordered_map<db::asset_ID, OrderBook> _order_books;
     std::vector<order_match> _matches;
     std::vector<filled_order> _filled;
 };

@@ -3,7 +3,7 @@
 std::vector<order_match> OrderMarket::get_matches() { return std::exchange(_matches, { }); }
 std::vector<filled_order> OrderMarket::get_filled() { return std::exchange(_filled, { }); }
 
-order_ID OrderMarket::add_order(asset_ID asset, order::type type, const order& order) {
+order_ID OrderMarket::add_order(db::asset_ID asset, order::type type, const order& order) {
     assert(_order_books.contains(asset));
     order_ID id = _order_info_map.next();
     OrderBook& book = _order_books.at(asset);
@@ -23,7 +23,7 @@ order_ID OrderMarket::add_order(asset_ID asset, order::type type, const order& o
     return _order_info_map.insert(asset, idx);
 }
 
-order_ID OrderMarket::add_order(asset_ID asset, order::type type,
+order_ID OrderMarket::add_order(db::asset_ID asset, order::type type,
                                 agent_ID agent, price_t price, uint64 quantity) {
     return add_order(asset, type, { agent, price, quantity });
 }
@@ -39,4 +39,4 @@ void OrderMarket::remove_order(order_ID id) {
     _order_info_map.erase(id);
 }
 
-void OrderMarket::add_asset(asset_ID id) { _order_books.emplace(id, id); }
+void OrderMarket::add_asset(db::asset_ID id) { _order_books.emplace(id, id); }

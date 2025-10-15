@@ -2,7 +2,7 @@
 #define __SIMULATION_H
 
 // Same-directory headers
-#include "effect_system.h"
+#include "database/database.h"
 #include "modules/all.h"
 
 // Other-directory headers
@@ -69,11 +69,10 @@ public:
     // TEMP
 
 private:
-    // Effects
-    EffectSystem _effect_system;
+    // Database
+    database _db;
 
     // Modules
-    AssetModule _asset_module;
     InventoryModule _inventory_module;
     MarketModule _market_module;
     MoveModule _move_module;

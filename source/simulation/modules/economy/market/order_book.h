@@ -7,6 +7,7 @@
 // Other-directory headers
 #include "common/data_structures/flat_list.h"
 #include "common/data_structures/index_map.h"
+#include "simulation/database/database.h"
 
 class OrderBook {
 public:
@@ -15,7 +16,7 @@ public:
 
     // Construction
     OrderBook() = delete;
-    OrderBook(asset_ID asset);
+    OrderBook(db::asset_ID asset);
 
     /// <summary>
     /// Posts a sell offer to the order book.
@@ -70,7 +71,7 @@ public:
     const order& operator[](idx_t idx) const;
 
 private:
-    asset_ID _asset;
+    db::asset_ID _asset;
 
     // Order sorting
     std::map<price_t, ds::flat_list<idx_t>, std::less<price_t>> _asks;
