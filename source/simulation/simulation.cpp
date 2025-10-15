@@ -12,7 +12,7 @@ void Simulation::initialize() {
     // Initialize economy modules
     _inventory_module.initialize(_db.assets);
 
-    // Initialize move module 
+    // Initialize move module
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
     _move_module.initialize(AABB(corner, corner * -1));
