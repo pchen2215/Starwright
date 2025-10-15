@@ -1,5 +1,5 @@
 #include "galaxy.h"
-#include "common/random.h"
+#include "common/random/random.h"
 
 std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
                                         const std::vector<vec2>& predefined) {
@@ -15,7 +15,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
         // Generate points for each wave
         for (int i = 0; i < wave.semi_minor / 2; i++) {
             // Choose random point along wave
-            double angle = randf() * 2 * std::numbers::pi;
+            double angle = rng::randf() * 2 * std::numbers::pi;
             double x = wave.semi_major * cos(angle);
             double y = wave.semi_minor * sin(angle);
             candidates.emplace_back(x * cos(wave.angle) - y * sin(wave.angle),
@@ -35,26 +35,26 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
 
     // Apply random offset
     for (vec2& pt: candidates) {
-        pt.x += (randf() - 0.5) * MAX_OFFSET * radius;
-        pt.y += (randf() - 0.5) * MAX_OFFSET * radius;
+        pt.x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+        pt.y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
     }
     
     // Add extra stars
     size_t size = candidates.size();
     for (size_t i = 0; i < size; i++) {
         // Add close neighbor
-        if (chance(EXTRA_STARS_FACTOR)) { continue; }
-        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
-        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * randf());
+        if (rng::chance(EXTRA_STARS_FACTOR)) { continue; }
+        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng::randf());
+        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng::randf());
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
 
         // Add distant neighbor
-        if (chance(EXTRA_STARS_FACTOR * 2)) { continue; }
-        x_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * randf());
-        y_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * randf());
+        if (rng::chance(EXTRA_STARS_FACTOR * 2)) { continue; }
+        x_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng::randf());
+        y_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng::randf());
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
-        candidates.back().x += (randf() - 0.5) * MAX_OFFSET * radius;
-        candidates.back().y += (randf() - 0.5) * MAX_OFFSET * radius;
+        candidates.back().x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+        candidates.back().y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
     }
 
     // Prune candidates closer than the minimum separation distance to predefined systems
