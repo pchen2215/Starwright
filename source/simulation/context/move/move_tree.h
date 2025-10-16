@@ -121,7 +121,7 @@ private:
 
     /// <summary>
     /// Turns a node into a leaf by deleting its entire subtree.
-    /// This function can result in MoveTree-level memory leaks if
+    /// This function can result in logical memory leaks if
     /// any node in the subtree had a non-empty item list.
     /// </summary>
     /// <param name="n"></param>

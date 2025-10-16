@@ -4,7 +4,7 @@
 namespace ds {
 
     /// <summary>
-    /// Class index_map is a contiguous random-access data structure that stores
+    /// index_map is a contiguous random-access data structure that stores
     /// index-value pairs and provides constant-time erasure and insertion into
     /// the container. The indices of erased items are reused to store items upon
     /// future insertions. Erased indices will be reused in FIFO order.
