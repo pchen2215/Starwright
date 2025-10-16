@@ -9,6 +9,7 @@ struct database {
     // Current time
     db::Timestamp time;
 
+    // Data
     db::AssetDatabase assets;
 };
 

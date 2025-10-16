@@ -11,9 +11,9 @@
 class MoveContext;
 
 /// <summary>
-/// Class MoveTree organizes move components by position for efficient proximity
-/// lookup. It is attached to the MoveModule and provides logarithmic-time collection
-/// of components by position.
+/// MoveTree sorts move components by position for efficient proximity lookup.
+/// It must be attached to a move context and provides logarithmic-time collection
+/// of its components by position.
 /// </summary>
 class MoveTree {
     using idx_t = uint32;

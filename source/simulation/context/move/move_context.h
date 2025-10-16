@@ -9,9 +9,9 @@
 #include "simulation/components/move_component.h"
 
 /// <summary>
-/// Class MoveContext is the context module for map movement in the
-/// simulation. It handles component organization for movement components
-/// in the simulation world.
+/// MoveContext is the context module for move components.
+/// It handles component organization for movement components in the
+/// simulation world.
 /// </summary>
 class MoveContext {
     using idx_t = uint32;
