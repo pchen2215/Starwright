@@ -1,16 +1,16 @@
-#ifndef __INVENTORY_MODULE_H
-#define __INVENTORY_MODULE_H
+#ifndef __INVENTORY_DATABASE_H
+#define __INVENTORY_DATABASE_H
 
 // Same-directory headers
 #include "inventory.h"
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/database/database.h"
+#include "simulation/database/asset/asset_database.h"
 
-class InventoryModule {
+class InventoryDatabase {
 public:
-    InventoryModule();
+    InventoryDatabase();
 
     /// <summary>
     /// Initializes the inventory module.

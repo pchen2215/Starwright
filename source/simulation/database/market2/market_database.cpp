@@ -1,11 +1,11 @@
-#include "market_module.h"
+#include "market_database.h"
 
-market_ID MarketModule::create_group() {
+market_ID MarketDatabase::create_group() {
     _order_markets.emplace_back();
     return _group_info_map.insert((idx_t)_order_markets.size() - 1);
 }
 
-void MarketModule::destroy_group(market_ID id) {
+void MarketDatabase::destroy_group(market_ID id) {
     const group_info& group = _group_info_map[id];
     idx_t idx = null;
 
@@ -22,12 +22,12 @@ void MarketModule::destroy_group(market_ID id) {
     _group_info_map.erase(id);
 }
 
-market_group MarketModule::get_group(market_ID id) {
+market_group MarketDatabase::get_group(market_ID id) {
     const group_info& group = _group_info_map[id];
     return { &_order_markets[group.order_market] };
 }
 
-const_market_group MarketModule::get_group(market_ID id) const {
+const_market_group MarketDatabase::get_group(market_ID id) const {
     const group_info& group = _group_info_map[id];
     return { &_order_markets[group.order_market] };
 }

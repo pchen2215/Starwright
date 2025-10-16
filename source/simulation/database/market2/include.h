@@ -1,8 +1,7 @@
 #ifndef __MARKET_MODULE_INCLUDE_H
 #define __MARKET_MODULE_INCLUDE_H
 
-// Other-directory headers
-#include "simulation/database/database.h"
+#include "simulation/database/asset/asset_database.h"
 
 // TEMP
 #include "common/id.h" // using ID instead of agent_ID temporarily

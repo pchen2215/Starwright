@@ -7,7 +7,7 @@
 // Other-directory headers
 #include "common/data_structures/flat_list.h"
 #include "common/data_structures/index_map.h"
-#include "simulation/database/database.h"
+#include "simulation/database/asset/asset_database.h"
 
 class OrderBook {
 public:

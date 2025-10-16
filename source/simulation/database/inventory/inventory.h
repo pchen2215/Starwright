@@ -2,7 +2,7 @@
 #define __INVENTORY_H
 
 // Other-directory headers
-#include "simulation/database/database.h"
+#include "simulation/database/asset/asset_database.h"
 
 // TEMP
 #include "common/id.h" // since inventory_ID is declared here but it probably shouldnt be
