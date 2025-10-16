@@ -6,12 +6,13 @@
 #include "simulation/database/database.h"
 
 /// <summary>
-/// Class proc is a class wrapper around procedure functions. Procedures
-/// operate on data organized into contexes to produce the simulation.
+/// ctxproc is a class wrapper around context procedure functions.
+/// Context procedures are parallelizable operations designed to run
+/// on specially-organized data to optimize the simulation.
 /// </summary>
-class proc {
+class ctxproc {
 public:
-    proc() = delete;
+    ctxproc() = delete;
 
     /// <summary>
     /// Runs the move procedure. The move procedure applies
@@ -20,7 +21,7 @@ public:
     /// context.
     /// </summary>
     /// <param name="context">The context to operate on.</param>
-    static void run_move_procedure(MoveContext& context);
+    static void move_procedure(MoveContext& context);
 
     /// <summary>
     /// Runs the orbit procedure. The orbit procedure applies delta-v
@@ -28,7 +29,7 @@ public:
     /// provided context.
     /// </summary>
     /// <param name="context">The context to operate on.</param>
-    static void run_orbit_procedure(MoveContext& context);
+    static void orbit_procedure(MoveContext& context);
 
 };
 

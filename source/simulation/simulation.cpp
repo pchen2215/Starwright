@@ -15,7 +15,7 @@ void simulation::tick() {
 
     // Check for update cycles
     if (dbase.time.minute() % 10 == 0) {
-        proc::run_orbit_procedure(move_ctx);
-        proc::run_move_procedure(move_ctx);
+        ctxproc::orbit_procedure(move_ctx);
+        ctxproc::move_procedure(move_ctx);
     }
 }

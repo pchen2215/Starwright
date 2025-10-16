@@ -11,7 +11,7 @@
 static void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
                                      size_t begin, size_t end);
 
-void proc::run_move_procedure(MoveContext& context) {
+void ctxproc::move_procedure(MoveContext& context) {
     ds::index_map<ID, move_cmp>& components = context._components;
 
     // Determine job size
@@ -37,7 +37,7 @@ void proc::run_move_procedure(MoveContext& context) {
     pool::wait();
 }
 
-void proc::run_orbit_procedure(MoveContext& context) {
+void ctxproc::orbit_procedure(MoveContext& context) {
     // Load data
     std::vector<orbit_move_cmp>& components = context._orbit_components;
     const std::vector<size_t>& chunks = context._orbit_chunks;

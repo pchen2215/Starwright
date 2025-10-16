@@ -13,11 +13,10 @@
 /// It handles component organization for movement components in the
 /// simulation world.
 /// </summary>
-class MoveContext {
+class MoveContext { CONTEXT_MODULE;
     using idx_t = uint32;
     static constexpr idx_t null = -1;
     static constexpr idx_t ORBIT_MAX = 2000000;
-    friend class proc;
 public:
     MoveContext() = default;
 
