@@ -1,5 +1,5 @@
-#ifndef __MOVE_MODULE_H
-#define __MOVE_MODULE_H
+#ifndef __MOVE_CONTEXT_H
+#define __MOVE_CONTEXT_H
 
 // Same-directory headers
 #include "move_tree.h"
@@ -9,16 +9,17 @@
 #include "simulation/components/move_component.h"
 
 /// <summary>
-/// Class MoveModule is the system module for the move component. It handles
-/// component organization for movement components in the simulation world.
+/// Class MoveContext is the context module for map movement in the
+/// simulation. It handles component organization for movement components
+/// in the simulation world.
 /// </summary>
-class MoveModule {
+class MoveContext {
     using idx_t = uint32;
     static constexpr idx_t null = -1;
     static constexpr idx_t ORBIT_MAX = 2000000;
-    friend class ctxbuild;
+    friend class proc;
 public:
-    MoveModule();
+    MoveContext() = default;
 
     /// <summary>
     /// Initializes the module.
@@ -58,16 +59,16 @@ public:
     /// <summary>
     /// Destroys a move component. Set-orbit move components cannot be
     /// deleted individually and must be deleted by terminating the entire
-    /// move module.
+    /// move context.
     /// </summary>
     /// <param name="id">The ID of the component to destroy.</param>
     void destroy_component(move_cmp_ID id);
 
     /// <summary>
-    /// Retrieves a list of all move objects within a given bounding box.
+    /// Retrieves a list of all move components within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the IDs of all move objects within
+    /// <returns>A vector containing the IDs of all move components within
     /// the bounding box.</returns>
     std::vector<move_cmp_ID> query(const AABB& bbox) const;
 

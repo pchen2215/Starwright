@@ -1,33 +1,32 @@
-#include "move_module.h"
+#include "move_context.h"
 
-MoveModule::MoveModule(): _tree(*this) { }
-void MoveModule::initialize(const AABB& area) {
+void MoveContext::initialize(const AABB& area) {
     // Initialize tree
-    _tree.initialize(area);
+    _tree.initialize(*this, area);
 
     // Initialize set-orbit data storage
     _orbit_components.reserve(ORBIT_MAX);
     _orbit_chunks.emplace_back(0);
 }
 
-move_cmp& MoveModule::get_component(move_cmp_ID id) {
+move_cmp& MoveContext::get_component(move_cmp_ID id) {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-const move_cmp& MoveModule::get_component(move_cmp_ID id) const {
+const move_cmp& MoveContext::get_component(move_cmp_ID id) const {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-void MoveModule::destroy_component(move_cmp_ID id) {
+void MoveContext::destroy_component(move_cmp_ID id) {
     assert(id >= ORBIT_MAX);
     _tree.detach(id);
     _components.erase(id - ORBIT_MAX);
 }
 
-std::vector<move_cmp_ID> MoveModule::query(const AABB& bbox) const { return _tree.query(bbox); }
+std::vector<move_cmp_ID> MoveContext::query(const AABB& bbox) const { return _tree.query(bbox); }
 
 #include "common/math/physics.h"
-void MoveModule::test_generate_node(const vec2& pos) {
+void MoveContext::test_generate_node(const vec2& pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
     constexpr uint8 EARTH = 2;
@@ -53,7 +52,7 @@ void MoveModule::test_generate_node(const vec2& pos) {
 
     // Preset data for moons
     constexpr std::array<uint8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
-    std::array<double, 18> moon_distances;
+    std::array<double, 18> moon_distances = { };
     moon_distances[0] = 384000 * units::KM_TO_AU;
     moon_distances[1] = 421800 * units::KM_TO_AU;
     moon_distances[2] = 671100 * units::KM_TO_AU;

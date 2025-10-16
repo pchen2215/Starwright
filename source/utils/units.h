@@ -54,6 +54,13 @@ namespace units {
     constexpr double KG_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_KG;
     constexpr double KG_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_KG;
 
+    // Time
+    constexpr int MINUTES_PER_HOUR = 60;
+    constexpr int MINUTES_PER_YEAR = 525600;
+    constexpr int MINUTES_PER_LEAP_YEAR = 527040;
+    constexpr int HOURS_PER_DAY = 24;
+    constexpr int MONTHS_PER_YEAR = 12;
+
 }
 
 #endif

@@ -2,20 +2,18 @@
 #define __SIMULATION_H
 
 // Same-directory headers
+#include "context/all.h"
 #include "database/database.h"
-#include "modules/all.h"
 
 // Other-directory headers
 #include "common/math/aabb.h"
 
-// TEMP
-#include "generate/galaxy.h"
-// TEMP
+struct simulation {
+    // Database
+    database dbase;
 
-class Simulation {
-    friend class EffectSystem;
-public:
-    Simulation();
+    // Contexts
+    MoveContext move_ctx;
 
     /// <summary>
     /// Initializes the simulation.
@@ -23,60 +21,34 @@ public:
     void initialize();
 
     /// <summary>
-    /// Terminates the simulation.
-    /// </summary>
-    void terminate();
-
-    /// <summary>
-    /// Increments the simulation by one tick.
+    /// Runs the simulation for one tick.
     /// </summary>
     void tick();
-
-    /// <summary>
-    /// Retrieves the current timestamp in the simulation.
-    /// </summary>
-    /// <returns>The timestamp.</returns>
-    const Timestamp& now() const;
-
-    /// <summary>
-    /// Queries the simulation for a list of map objects within the given
-    /// bounding box.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <returns>The move IDs of all move components within the bounding box.</returns>
-    std::vector<move_cmp_ID> query_map(const AABB& bbox) const;
-
-    // TEMP
-    void generate() {
-        auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-        auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
-        systems.push_back({ 0, 0 });
-        for (const vec2& system: systems) { _move_module.test_generate_node(system); }
-        _move_module.test_generate_node_finish();
-
-        constexpr int NUM_SHIPS = 4000;
-        double speed = 1.0 / 1440;
-        double delta = 2 * std::numbers::pi / NUM_SHIPS;
-        for (int i = 0; i < NUM_SHIPS; i++) {
-            vec2 velocity = { std::cos(delta * i), std::sin(delta * i) };
-            _move_module.create_component(vec2(), velocity * speed);
-        }
-    }
-    // TEMP
-
-    // TEMP
-    const move_cmp& get_move_component(move_cmp_ID id) const { return _move_module.get_component(id); }
-    // TEMP
-
-private:
-    // Database
-    database _db;
-
-    // Modules
-    InventoryModule _inventory_module;
-    MarketModule _market_module;
-    MoveModule _move_module;
-    TimeModule _time_module;
 };
+
+// TEMP
+#include "generate/galaxy.h"
+inline void generate_galaxy(simulation& sim) {
+    auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+    auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
+    systems.push_back({ 0, 0 });
+    for (const vec2& system: systems) { sim.move_ctx.test_generate_node(system); }
+    sim.move_ctx.test_generate_node_finish();
+
+    constexpr int NUM_SHIPS = 4000;
+    double speed = 1.0 / 1440;
+    double delta = 2 * std::numbers::pi / NUM_SHIPS;
+    for (int i = 0; i < NUM_SHIPS; i++) {
+        vec2 velocity = { std::cos(delta * i), std::sin(delta * i) };
+        sim.move_ctx.create_component(vec2(), velocity * speed);
+    }
+}
+// TEMP
+
+// TEMP
+std::vector<move_cmp_ID> query_map(const simulation& sim, const AABB& bbox) {
+    return sim.move_ctx.query(bbox);
+}
+// TEMP
 
 #endif

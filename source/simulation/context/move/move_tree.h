@@ -8,7 +8,7 @@
 #include "simulation/components/move_component.h"
 
 // Forward declaration
-class MoveModule;
+class MoveContext;
 
 /// <summary>
 /// Class MoveTree organizes move components by position for efficient proximity
@@ -17,16 +17,16 @@ class MoveModule;
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
-    static constexpr idx_t null = -1;
+    static constexpr idx_t IDX_NULL = -1;
 public:
-    MoveTree() = delete;
-    MoveTree(const MoveModule& move_module);
+    MoveTree();
 
     /// <summary>
     /// Initializes the move tree.
     /// </summary>
-    /// <param name="area">The area to be managed by the move tree.</param>
-    void initialize(const AABB& area);
+    /// <param name="context">The owning move context.</param>
+    /// <param name="area">The area to be managed by the tree.</param>
+    void initialize(const MoveContext& context, const AABB& area);
 
     /// <summary>
     /// Finds the move ID of all components in the tree within a given bounding box.
@@ -58,21 +58,21 @@ public:
 
 private:
     // Reference to owner module
-    const MoveModule& _move_module;
+    const MoveContext* _context;
 
     // Internal structs
     struct item_node {
         move_cmp_ID id = ID_NULL;
-        idx_t node = null;
-        idx_t prev = null;
-        idx_t next = null;
+        idx_t node = IDX_NULL;
+        idx_t prev = IDX_NULL;
+        idx_t next = IDX_NULL;
     };
     struct tree_node {
         AABB bbox;
-        idx_t parent = null;
-        idx_t children = null;
-        idx_t items = null;
-        idx_t num_items = null;
+        idx_t parent = IDX_NULL;
+        idx_t children = IDX_NULL;
+        idx_t items = IDX_NULL;
+        idx_t num_items = IDX_NULL;
 
         /// <summary>
         /// Checks if the tree node is a leaf.
@@ -143,7 +143,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(const AABB& bbox, std::vector<ID>& vec, idx_t n) const;
+    void collect_items(const AABB& bbox, std::vector<move_cmp_ID>& vec, idx_t n) const;
 };
 
 #endif

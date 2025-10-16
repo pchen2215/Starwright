@@ -3,8 +3,12 @@
 
 // Same-directory headers
 #include "asset/asset_database.h"
+#include "time/timestamp.h"
 
 struct database {
+    // Current time
+    db::Timestamp time;
+
     db::AssetDatabase assets;
 };
 

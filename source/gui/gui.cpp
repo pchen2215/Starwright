@@ -4,7 +4,7 @@
 
 gui::GUI::GUI(): _simulation(nullptr) { }
 
-bool gui::GUI::initialize(sf::RenderWindow& window, Simulation& simulation) {
+bool gui::GUI::initialize(sf::RenderWindow& window, simulation& simulation) {
     _gui.setWindow(window);
     _simulation = &simulation;
 
@@ -156,10 +156,10 @@ void gui::GUI::handle_event(const sf::Event& event) {
 
 void gui::GUI::display() {
     // Update clock
-    const Timestamp& time = _simulation->now(); {
+    const db::Timestamp& time = _simulation->dbase.time; {
         // Update date
         std::string st = std::to_string(time.day()) + " ";
-        st += MONTH_TO_STRING[time.month()];
+        st += db::MONTH_TO_STRING[time.month()];
         st += " " + std::to_string(time.year());
         _clock_date->setText(st);
 

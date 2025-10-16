@@ -7,7 +7,6 @@
 // TEMP INCLUDES
 #include "common/math/aabb.h"
 #include "render/shapes.h"
-#include "generate/galaxy.h"
 
 Game::Game(): _tps(1) { }
 
@@ -110,7 +109,7 @@ void Game::handle_event(const sf::Event& event) {
     // TEMP
     static bool generated = false;
     if (!generated && input::is_key_press(event, input::key::G)) {
-        _simulation.generate();
+        generate_galaxy(_simulation);
         generated = true;
     }
     // TEMP
@@ -182,11 +181,11 @@ void Game::render_map() {
         level = cull_level::MOONS;
     }
 
-    std::vector<move_cmp_ID> to_render = _simulation.query_map(_map_camera.bounding_box());
+    std::vector<move_cmp_ID> to_render = query_map(_simulation, _map_camera.bounding_box());
     zoom_cull(to_render, level);
 
     for (move_cmp_ID id: to_render) {
-        const move_cmp& cmp = _simulation.get_move_component(id);
+        const move_cmp& cmp = _simulation.move_ctx.get_component(id);
         vec2 screen_pos = _map_camera.galaxy_to_screen(cmp.position);
         render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
     }

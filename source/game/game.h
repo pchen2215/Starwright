@@ -54,7 +54,7 @@ private:
     game::background _bg;
 
     // Simulation
-    Simulation _simulation;
+    simulation _simulation;
     Camera _map_camera;
     uint32 _tps;
 

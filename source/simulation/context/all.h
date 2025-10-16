@@ -1,7 +1,6 @@
 #ifndef __ALL_CONTEXTS_H
 #define __ALL_CONTEXTS_H
 
-#include "move_context.h"
-#include "orbit_context.h"
+#include "move/move_context.h"
 
 #endif

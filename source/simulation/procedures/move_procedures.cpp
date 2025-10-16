@@ -1,4 +1,4 @@
-#include "move_procedures.h"
+#include "all.h"
 #include "common/math/physics.h"
 #include "common/pool/pool.h"
 
@@ -11,8 +11,8 @@
 static void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
                                      size_t begin, size_t end);
 
-void proc::run_move_procedure(move_ctx context) {
-    ds::index_map<ID, move_cmp>& components = context.components;
+void proc::run_move_procedure(MoveContext& context) {
+    ds::index_map<ID, move_cmp>& components = context._components;
 
     // Determine job size
     size_t num_jobs = pool::worker_count() * 8;
@@ -37,10 +37,10 @@ void proc::run_move_procedure(move_ctx context) {
     pool::wait();
 }
 
-void proc::run_orbit_procedure(orbit_ctx context) {
+void proc::run_orbit_procedure(MoveContext& context) {
     // Load data
-    std::vector<orbit_move_cmp>& components = context.components;
-    const std::vector<size_t>& chunks = context.chunks;
+    std::vector<orbit_move_cmp>& components = context._orbit_components;
+    const std::vector<size_t>& chunks = context._orbit_chunks;
     assert(components.size() == chunks.back());
 
     // Determine job size
