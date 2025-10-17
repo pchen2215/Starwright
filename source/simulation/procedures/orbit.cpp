@@ -54,7 +54,6 @@ static void process_range(std::vector<orbit_move_cmp>& components,
     }
 }
 
-
 void ctxproc::orbit_procedure(MoveContext& context) {
     // Load data
     std::vector<orbit_move_cmp>& components = context._orbit_components;
