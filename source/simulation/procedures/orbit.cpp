@@ -8,64 +8,8 @@
 /// <param name="components">The components.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
-                                     size_t begin, size_t end);
-
-void ctxproc::move_procedure(MoveContext& context) {
-    ds::index_map<ID, move_cmp>& components = context._components;
-
-    // Determine job size
-    size_t num_jobs = pool::worker_count() * 8;
-    size_t job_size = components.capacity() / num_jobs;
-
-    // Assign jobs to worker threads
-    size_t begin = 0;
-    size_t end = 0;
-    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
-        begin = end;
-        end = (i + 1) * job_size;
-        auto job = [j = begin, k = end, &components]() mutable {
-            for (; j < k; j++) if (components.valid(j)) { components[j].apply(); }
-        };
-        pool::queue_job(job);
-    }
-
-    // Process final job on main thread
-    for (; end < components.capacity(); end++) if (components.valid(end)) {
-        components[end].apply();
-    }
-    pool::wait();
-}
-
-void ctxproc::orbit_procedure(MoveContext& context) {
-    // Load data
-    std::vector<orbit_move_cmp>& components = context._orbit_components;
-    const std::vector<size_t>& chunks = context._orbit_chunks;
-    assert(components.size() == chunks.back());
-
-    // Determine job size
-    size_t num_jobs = pool::worker_count() * 8;
-    size_t job_size = chunks.size() / num_jobs;
-
-    // Assign jobs to worker threads
-    size_t begin = 0;
-    size_t end = 0;
-    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
-        begin = end;
-        end = chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &components]() mutable {
-            orbit_procedure_in_range(components, j, k);
-        };
-        pool::queue_job(job);
-    }
-
-    // Process final job on main thread
-    orbit_procedure_in_range(components, end, chunks.back());
-    pool::wait();
-}
-
-void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
-                              size_t begin, size_t end) {
+static void process_range(std::vector<orbit_move_cmp>& components,
+                          size_t begin, size_t end) {
     assert(begin <= end && end <= components.size());
 
     // Run through the range
@@ -108,4 +52,32 @@ void orbit_procedure_in_range(std::vector<orbit_move_cmp>& components,
             planet_cmp.move.apply();
         }
     }
+}
+
+
+void ctxproc::orbit_procedure(MoveContext& context) {
+    // Load data
+    std::vector<orbit_move_cmp>& components = context._orbit_components;
+    const std::vector<size_t>& chunks = context._orbit_chunks;
+    assert(components.size() == chunks.back());
+
+    // Determine job size
+    size_t num_jobs = pool::worker_count() * 8;
+    size_t job_size = chunks.size() / num_jobs;
+
+    // Assign jobs to worker threads
+    size_t begin = 0;
+    size_t end = 0;
+    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
+        begin = end;
+        end = chunks[(i + 1) * job_size];
+        auto job = [j = begin, k = end, &components]() mutable {
+            process_range(components, j, k);
+        };
+        pool::queue_job(job);
+    }
+
+    // Process final job on main thread
+    process_range(components, end, chunks.back());
+    pool::wait();
 }
