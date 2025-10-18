@@ -2,13 +2,13 @@
 #define __ALL_PROCEDURES_H
 
 // Other-directory headers
-#include "simulation/context/all.h"
+#include "simulation/context/all_contexts.h"
 #include "simulation/database/database.h"
 
 /// <summary>
-/// ctxproc is a class wrapper around context procedure functions.
-/// Context procedures are parallelizable operations designed to run
-/// on specially-organized data to optimize the simulation.
+/// ctxproc is a class wrapper around procedure functions.
+/// Context procedures are operations that can be used to mutate
+/// the state of the simulation.
 /// </summary>
 class ctxproc {
 public:

@@ -2,7 +2,7 @@
 #define __SIMULATION_H
 
 // Same-directory headers
-#include "context/all.h"
+#include "context/all_contexts.h"
 #include "database/database.h"
 
 // Other-directory headers

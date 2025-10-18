@@ -1,6 +1,6 @@
 #include "simulation.h"
-#include "components/all.h"
-#include "procedures/all.h"
+#include "components/all_components.h"
+#include "procedures/all_procedures.h"
 
 void simulation::initialize() {
     // Initialize move context
