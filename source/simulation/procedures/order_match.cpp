@@ -48,7 +48,10 @@ void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherM
     }
 
     // Remove order if the quantity demanded/offered was reduced to zero
-    if (order.quantity == 0) { orders.erase(order_id); }
+    if (order.quantity == 0) {
+        orders.erase(order_id);
+    // Add order to book if there is still quantity demanded/offered
+    } else same_map[order.price].emplace(order_id);
 }
 
 std::vector<rq::move_item> ctxproc::order_match_procedure(OrderContext& context) {
