@@ -9,21 +9,21 @@ void MoveContext::initialize(const AABB& area) {
     _orbit_chunks.emplace_back(0);
 }
 
-move_cmp& MoveContext::get_component(move_cmp_ID id) {
+move_cmp& MoveContext::get_component(id_t id) {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-const move_cmp& MoveContext::get_component(move_cmp_ID id) const {
+const move_cmp& MoveContext::get_component(id_t id) const {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-void MoveContext::destroy_component(move_cmp_ID id) {
+void MoveContext::destroy_component(id_t id) {
     assert(id >= ORBIT_MAX);
     _tree.detach(id);
     _components.erase(id - ORBIT_MAX);
 }
 
-std::vector<move_cmp_ID> MoveContext::query(const AABB& bbox) const { return _tree.query(bbox); }
+std::vector<id_t> MoveContext::query(const AABB& bbox) const { return _tree.query(bbox); }
 
 #include "common/math/physics.h"
 void MoveContext::test_generate_node(const vec2& pos) {

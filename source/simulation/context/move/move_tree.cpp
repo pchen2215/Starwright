@@ -14,15 +14,15 @@ void MoveTree::initialize(const MoveContext& context, const AABB& area) {
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<move_cmp_ID> MoveTree::query(const AABB& bbox) const {
-    std::vector<move_cmp_ID> result;
+std::vector<id_t> MoveTree::query(const AABB& bbox) const {
+    std::vector<id_t> result;
     collect_items(bbox, result, 0);
     return result;
 }
 
-void MoveTree::attach(move_cmp_ID id) { percolate(_items.insert(id)); }
+void MoveTree::attach(id_t id) { percolate(_items.insert(id)); }
 
-void MoveTree::detach(move_cmp_ID id) {
+void MoveTree::detach(id_t id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
     while (i != IDX_NULL) {
@@ -142,7 +142,7 @@ MoveTree::idx_t MoveTree::find_leaf(const vec2& pt, idx_t n) const {
     return n;
 }
 
-void MoveTree::collect_items(const AABB& bbox, std::vector<ID>& vec, idx_t n) const {
+void MoveTree::collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != IDX_NULL; i = _items[i].next) {
         const item_node& item = _items[i];

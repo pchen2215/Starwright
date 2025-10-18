@@ -2,7 +2,7 @@
 #include "common/pool/pool.h"
 
 void ctxproc::move_procedure(MoveContext& context) {
-    ds::index_map<ID, move_cmp>& components = context._components;
+    ds::index_map<id_t, move_cmp>& components = context._components;
 
     // Determine job size
     size_t num_jobs = pool::worker_count() * 8;

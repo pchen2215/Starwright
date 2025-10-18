@@ -181,17 +181,17 @@ void Game::render_map() {
         level = cull_level::MOONS;
     }
 
-    std::vector<move_cmp_ID> to_render = query_map(_simulation, _map_camera.bounding_box());
+    std::vector<id_t> to_render = query_map(_simulation, _map_camera.bounding_box());
     zoom_cull(to_render, level);
 
-    for (move_cmp_ID id: to_render) {
+    for (id_t id: to_render) {
         const move_cmp& cmp = _simulation.move_ctx.get_component(id);
         vec2 screen_pos = _map_camera.galaxy_to_screen(cmp.position);
         render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
     }
 }
 
-void Game::zoom_cull(std::vector<move_cmp_ID>& list, cull_level level) const {
+void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {
     // EVENTUALLY THIS WHOLE FUNCTION NEEDS TO BE REIMPLEMENTED
     // right now it is just hardcoded because in the demo program every
     // system is the solar system and therefore the planet/moon status

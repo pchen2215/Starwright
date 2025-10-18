@@ -34,8 +34,8 @@ public:
     /// <param name="args">The constructor arguments.</param>
     /// <returns>The ID of the new move component.</returns>
     template <typename... Args>
-    move_cmp_ID create_component(Args&&... args) {
-        move_cmp_ID id = ORBIT_MAX;
+    id_t create_component(Args&&... args) {
+        id_t id = ORBIT_MAX;
         id += _components.insert(std::forward<Args>(args)...);
         _tree.attach(id);
         return id;
@@ -46,14 +46,14 @@ public:
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    move_cmp& get_component(move_cmp_ID id);
+    move_cmp& get_component(id_t id);
 
     /// <summary>
     /// Retrieves a move component from the module.
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    const move_cmp& get_component(move_cmp_ID id) const;
+    const move_cmp& get_component(id_t id) const;
 
     /// <summary>
     /// Destroys a move component. Set-orbit move components cannot be
@@ -61,7 +61,7 @@ public:
     /// move context.
     /// </summary>
     /// <param name="id">The ID of the component to destroy.</param>
-    void destroy_component(move_cmp_ID id);
+    void destroy_component(id_t id);
 
     /// <summary>
     /// Retrieves a list of all move components within a given bounding box.
@@ -69,7 +69,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all move components within
     /// the bounding box.</returns>
-    std::vector<move_cmp_ID> query(const AABB& bbox) const;
+    std::vector<id_t> query(const AABB& bbox) const;
 
     // TEMP
     void test_generate_node(const vec2& pos);
@@ -83,7 +83,7 @@ public:
 private:
     // Data storage
     MoveTree _tree;
-    ds::index_map<move_cmp_ID, move_cmp> _components;
+    ds::index_map<id_t, move_cmp> _components;
 
     // Set-orbit data
     std::vector<orbit_move_cmp> _orbit_components;

@@ -4,15 +4,7 @@
 // Other-directory headers
 #include "simulation/database/asset/asset_database.h"
 
-// TEMP
-#include "common/id.h" // since inventory_ID is declared here but it probably shouldnt be
-// TEMP
-
 namespace db {
-
-    // TEMP
-    using inventory_ID = ID;
-    // TEMP
 
     class Inventory {
     public:
@@ -24,27 +16,27 @@ namespace db {
         /// </summary>
         /// <param name="asset">The asset type of the item.</param>
         /// <param name="quantity">The amount to add.</param>
-        void add_item(asset_ID asset, uint64 quantity);
+        void add_item(id_t asset, uint64 quantity);
 
         /// <summary>
         /// Removes all items of an asset type from the inventory.
         /// </summary>
         /// <param name="asset">The asset type.</param>
-        void remove_item(asset_ID asset);
+        void remove_item(id_t asset);
 
         /// <summary>
         /// Removes items from the inventory.
         /// </summary>
         /// <param name="asset">The asset type of the item.</param>
         /// <param name="quantity">The amount to remove.</param>
-        void remove_item(asset_ID asset, uint64 quantity);
+        void remove_item(id_t asset, uint64 quantity);
 
         /// <summary>
         /// Checks how much of an asset type is contained in the inventory.
         /// </summary>
         /// <param name="asset">The asset type.</param>
         /// <returns>The amount of the asset contained in the inventory.</returns>
-        uint64 item_quantity(asset_ID asset) const;
+        uint64 item_quantity(id_t asset) const;
 
         /// <summary>
         /// Checks if an asset is contained in the inventory.
@@ -52,7 +44,7 @@ namespace db {
         /// <param name="asset">The asset type.</param>
         /// <returns>true if the inventory contains any amount of the asset,
         /// else false.</returns>
-        bool contains_item(asset_ID asset) const;
+        bool contains_item(id_t asset) const;
 
         /// <summary>
         /// Checks if at least a certain quantity of an asset is contained in
@@ -62,7 +54,7 @@ namespace db {
         /// <param name="quantity">The amount to check.</param>
         /// <returns>true if the inventory contains at least the given amount of
         /// the asset, else false.</returns>
-        bool contains_item(asset_ID asset, uint64 quantity) const;
+        bool contains_item(id_t asset, uint64 quantity) const;
 
         /// <summary>
         /// Retrieves the maximum capacity of the inventory.
@@ -99,7 +91,7 @@ namespace db {
         const AssetDatabase& _asset_db;
 
         // Items
-        std::unordered_map<asset_ID, uint64> _items;
+        std::unordered_map<id_t, uint64> _items;
 
         // Capacity
         uint64 _capacity;

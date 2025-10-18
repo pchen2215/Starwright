@@ -66,7 +66,7 @@ private:
     enum class cull_level { NONE = 0, MOONS, PLANETS };
     void render_background();
     void render_map();
-    void zoom_cull(std::vector<move_cmp_ID>& list, cull_level level) const;
+    void zoom_cull(std::vector<id_t>& list, cull_level level) const;
 
     // GUI callback functions
     void on_window_close();

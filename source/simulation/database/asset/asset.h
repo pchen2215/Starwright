@@ -1,12 +1,8 @@
 #ifndef __ASSET_H
 #define __ASSET_H
 
-// Other-directory headers
-#include "common/id.h"
-
 namespace db {
 
-    using asset_ID = ID;
     struct asset {
         std::string name;
         std::string description;

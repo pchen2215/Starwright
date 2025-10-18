@@ -3,6 +3,7 @@
 
 // Primitives
 #include "utils/types/int.h"
+#include "utils/types/id.h"
 #include <cfloat>
 
 // Data Structures

@@ -32,22 +32,22 @@ public:
     /// Finds the move ID of all components in the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the move ID of all components within the bounding
+    /// <returns>A vector containing the IDs of all components within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<move_cmp_ID> query(const AABB& bbox) const;
+    std::vector<id_t> query(const AABB& bbox) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
-    /// internal operations automatically using the provided move ID.
+    /// internal operations automatically using the provided ID.
     /// </summary>
-    /// <param name="id">The entity's move ID.</param>
-    void attach(move_cmp_ID id);
+    /// <param name="id">The component's ID.</param>
+    void attach(id_t id);
 
     /// <summary>
     /// Detaches a component from the tree.
     /// </summary>
-    /// <param name="id">The entity's move ID.</param>
-    void detach(move_cmp_ID id);
+    /// <param name="id">The component's ID.</param>
+    void detach(id_t id);
 
     /// <summary>
     /// Updates the tree. This function should be called after items have
@@ -62,7 +62,7 @@ private:
 
     // Internal structs
     struct item_node {
-        move_cmp_ID id = ID_NULL;
+        id_t id = ID_NULL;
         idx_t node = IDX_NULL;
         idx_t prev = IDX_NULL;
         idx_t next = IDX_NULL;
@@ -143,7 +143,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(const AABB& bbox, std::vector<move_cmp_ID>& vec, idx_t n) const;
+    void collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) const;
 };
 
 #endif

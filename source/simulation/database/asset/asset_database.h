@@ -11,8 +11,8 @@ namespace db {
         AssetDatabase() = default;
 
         // Subscript operator
-        asset& operator[](asset_ID id);
-        const asset& operator[](asset_ID id) const;
+        asset& operator[](id_t id);
+        const asset& operator[](id_t id) const;
 
     private:
         std::vector<asset> _assets;

@@ -3,10 +3,6 @@
 
 // Other-directory headers
 #include "common/math/vec2.h"
-#include "common/id.h"
-
-// Component ID for move components
-using move_cmp_ID = ID;
 
 /// <summary>
 /// move_cmp holds basic kinematic data for world objects.
