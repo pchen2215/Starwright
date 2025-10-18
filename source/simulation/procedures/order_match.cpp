@@ -26,7 +26,7 @@ void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherM
             match.quantity -= amount;
             price_t payment = match.price * amount;
 
-            // Create requests to transfer items and payment
+            // Create request to transfer items and payment
             if constexpr (std::is_same<SameMap, order_book::ask_map>::value) {
                 move_reqs.emplace_back(order.inventory, match.inventory, asset_id, amount);
                 move_reqs.emplace_back(match.inventory, order.inventory, curr_id, payment);
