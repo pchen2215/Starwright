@@ -4,6 +4,7 @@
 // Other-directory headers
 #include "simulation/context/all_contexts.h"
 #include "simulation/database/database.h"
+#include "simulation/requests/all_requests.h"
 
 /// <summary>
 /// ctxproc is a class wrapper around procedure functions.
@@ -30,6 +31,8 @@ public:
     /// </summary>
     /// <param name="context">The context to operate on.</param>
     static void orbit_procedure(MoveContext& context);
+
+    static std::vector<rq::move_item> order_match_procedure(OrderContext& context);
 
 };
 
