@@ -2,8 +2,7 @@
 #include "common/random/random.h"
 
 template <typename SameMap, typename OtherMap>
-void match(id_t curr_id, id_t asset_id, id_t order_id,
-           SameMap& same_map, OtherMap& other_map,
+void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherMap& other_map,
            ds::index_map<id_t, order_cmp>& orders, std::vector<rq::move_item>& move_reqs) {
     order_cmp& order = orders[order_id];
 
