@@ -3,6 +3,7 @@
 
 // Same-directory headers
 #include "asset/asset_database.h"
+#include "inventory/inventory_database.h"
 #include "time/timestamp.h"
 
 struct database {
