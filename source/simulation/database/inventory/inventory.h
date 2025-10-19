@@ -80,7 +80,7 @@ namespace db {
         // TEMP
         void print() const {
             for (const auto& item: _items) {
-                const std::string& name = _asset_db[item.first].name;
+                const std::string& name = "TEMP"; // _asset_db[item.first].name;
                 std::cout << "Contains " << name << " x" << item.second << "\n";
             }
         }

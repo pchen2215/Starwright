@@ -3,11 +3,15 @@
 
 namespace db {
 
+    // The maximum number of tags that can be associated with an asset.
+    constexpr int MAX_ASSET_TAGS = 32;
+
+    /// <summary>
+    /// db::asset contains information about an asset class.
+    /// </summary>
     struct asset {
-        std::string name;
-        std::string description;
         uint64 size; // volume in m^3
-        std::set<std::string> tags; // REVISIT: if there is a speed problem maybe switch to some other data structure
+        std::array<id_t, MAX_ASSET_TAGS> tags;
     };
 
 }
