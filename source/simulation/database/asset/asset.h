@@ -12,7 +12,7 @@ namespace db {
     struct asset {
         std::string name;
         std::string description;
-        uint64 size; // volume in m^3
+        uint64 size = 0; // volume in m^3
         std::array<id_t, MAX_ASSET_TAGS> tags;
     };
 
