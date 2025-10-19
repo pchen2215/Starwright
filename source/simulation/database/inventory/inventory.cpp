@@ -4,19 +4,19 @@ db::Inventory::Inventory(const AssetDatabase& asset_db, uint64 capacity):
     _asset_db(asset_db), _capacity(capacity), _occupied(0) { }
 
 void db::Inventory::add_item(id_t asset, uint64 quantity) {
-    _occupied += _asset_db[asset].size * quantity;
+    _occupied += _asset_db.get_asset(asset).size * quantity;
     assert(_occupied <= _capacity);
     _items[asset] += quantity;
 }
 
 void db::Inventory::remove_item(id_t asset) {
-    _occupied -= _asset_db[asset].size * item_quantity(asset);
+    _occupied -= _asset_db.get_asset(asset).size * item_quantity(asset);
     _items.erase(asset);
 }
 
 void db::Inventory::remove_item(id_t asset, uint64 quantity) {
     assert(quantity <= _items[asset]);
-    _occupied -= _asset_db[asset].size * quantity;
+    _occupied -= _asset_db.get_asset(asset).size * quantity;
     _items[asset] -= quantity;
 }
 
