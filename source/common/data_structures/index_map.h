@@ -27,7 +27,7 @@ namespace ds {
         /// Creates a new index-value pair.
         /// </summary>
         /// <typeparam name="...Args">The constructor argument types.</typeparam>
-        /// <param name="args">The constructor arguments.</param>
+        /// <param name="...args">The constructor arguments.</param>
         /// <returns>The index of the index-value pair.</returns>
         template <typename... Args>
         constexpr I insert(Args&&... args) {
