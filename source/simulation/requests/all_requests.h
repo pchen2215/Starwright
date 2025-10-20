@@ -1,6 +1,9 @@
 #ifndef __ALL_REQUESTS_H
 #define __ALL_REQUESTS_H
 
+// Forward declarations
+struct database;
+
 namespace rq {
 
     struct add_item {
@@ -9,11 +12,25 @@ namespace rq {
         uint64 quantity = 0; // The quantity to add
     };
 
+    /// <summary>
+    /// Dispatches an add_item request.
+    /// </summary>
+    /// <param name="dbase">The database to modify.</param>
+    /// <param name="req">The request.</param>
+    void dispatch(database& dbase, const add_item& req);
+
     struct remove_item {
         id_t where = ID_NULL; // The ID of the inventory to remove from
         id_t what = ID_NULL; // The ID of the asset to remove
         uint64 quantity = 0; // The quantity to remove
     };
+
+    /// <summary>
+    /// Dispatches a remove_item request.
+    /// </summary>
+    /// <param name="dbase">The database to modify.</param>
+    /// <param name="req">The request.</param>
+    void dispatch(database& dbase, const remove_item& req);
 
     struct move_item {
         id_t from = ID_NULL; // The ID of the inventory to remove from
@@ -21,6 +38,13 @@ namespace rq {
         id_t what = ID_NULL; // The ID of the asset to move
         uint64 quantity = 0; // The quantity to move
     };
+
+    /// <summary>
+    /// Dispatches a move_item request.
+    /// </summary>
+    /// <param name="dbase">The database to modify.</param>
+    /// <param name="req">The request.</param>
+    void dispatch(database& dbase, const move_item& req);
 
 }
 
