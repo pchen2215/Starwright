@@ -11,6 +11,18 @@ namespace db {
         AssetDatabase() = default;
 
         /// <summary>
+        /// Retrieves the number of assets in the database.
+        /// </summary>
+        /// <returns>The number of assets in the database.</returns>
+        size_t asset_count() const;
+
+        /// <summary>
+        /// Retrieves the number of asset tags in the database.
+        /// </summary>
+        /// <returns>The number of asset tags in the database.</returns>
+        size_t asset_tag_count() const;
+
+        /// <summary>
         /// Creates a new asset.
         /// </summary>
         /// <param name="name">The name of the asset.</param>
@@ -34,6 +46,13 @@ namespace db {
         /// <param name="id">The ID of the asset.</param>
         /// <returns>The asset.</returns>
         const asset& get_asset(id_t id) const;
+
+        /// <summary>
+        /// Retrieves the name of an asset tag.
+        /// </summary>
+        /// <param name="id">The ID of the asset tag.</param>
+        /// <returns>The name of the asset tag.</returns>
+        const std::string& get_tag(id_t id) const;
 
     private:
         std::vector<asset> _assets;

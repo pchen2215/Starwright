@@ -1,5 +1,8 @@
 #include "asset_database.h"
 
+size_t db::AssetDatabase::asset_count() const { return _assets.size(); }
+size_t db::AssetDatabase::asset_tag_count() const { return _tags.size(); }
+
 id_t db::AssetDatabase::make_asset(const std::string& name, const std::string& description,
                                    uint64 size, const std::vector<std::string>& tags) {
     asset& asset = _assets.emplace_back(name, description, size);
@@ -23,3 +26,4 @@ id_t db::AssetDatabase::make_asset_tag(const std::string& name) {
 }
 
 const db::asset& db::AssetDatabase::get_asset(id_t id) const { return _assets[id]; }
+const std::string& db::AssetDatabase::get_tag(id_t id) const { return _tags[id]; }

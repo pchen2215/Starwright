@@ -1,0 +1,13 @@
+{
+Grain
+EMPTY DESC
+1
+food
+}
+
+{
+Standard Galactic Credit
+EMPTY DESC
+0
+currency
+}
