@@ -6,6 +6,10 @@ struct database;
 
 namespace rq {
 
+    /// <summary>
+    /// rq::add_item contains data required by the dispatcher
+    /// to add an item to an inventory.
+    /// </summary>
     struct add_item {
         id_t where = ID_NULL; // The ID of the inventory to add to
         id_t what = ID_NULL; // The ID of the asset to add
@@ -19,6 +23,10 @@ namespace rq {
     /// <param name="req">The request.</param>
     void dispatch(database& dbase, const add_item& req);
 
+    /// <summary>
+    /// rq::remove_item contains data required by the dispatcher
+    /// to remove an item from an inventory.
+    /// </summary>
     struct remove_item {
         id_t where = ID_NULL; // The ID of the inventory to remove from
         id_t what = ID_NULL; // The ID of the asset to remove
@@ -32,6 +40,10 @@ namespace rq {
     /// <param name="req">The request.</param>
     void dispatch(database& dbase, const remove_item& req);
 
+    /// <summary>
+    /// rq::move_item contains data required by the dispatcher
+    /// to transfer an item from one inventory to another.
+    /// </summary>
     struct move_item {
         id_t from = ID_NULL; // The ID of the inventory to remove from
         id_t to = ID_NULL; // The ID of the inventory to add to
