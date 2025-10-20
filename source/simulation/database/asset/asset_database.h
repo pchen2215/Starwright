@@ -28,6 +28,16 @@ namespace db {
         /// <param name="name">The name of the asset.</param>
         /// <param name="description">The description of the asset.</param>
         /// <param name="size">The unit size of the asset, in m^3.</param>
+        /// <returns>The ID of the new asset.</returns>
+        id_t make_asset(const std::string& name, const std::string& description,
+                        uint64 size);
+
+        /// <summary>
+        /// Creates a new asset.
+        /// </summary>
+        /// <param name="name">The name of the asset.</param>
+        /// <param name="description">The description of the asset.</param>
+        /// <param name="size">The unit size of the asset, in m^3.</param>
         /// <param name="tags">Any tags to associate with the asset.</param>
         /// <returns>The ID of the new asset.</returns>
         id_t make_asset(const std::string& name, const std::string& description,
