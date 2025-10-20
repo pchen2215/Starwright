@@ -124,6 +124,7 @@ void save_assets(const database& dbase, const std::string& file) {
     // Write file
     for (size_t i = 0; i < dbase.assets.asset_count(); i++) {
         const db::asset& asset = dbase.assets.get_asset(i);
+        if (i != 0) { ostr << "\n"; }
         ostr << "{\n";
         ostr << asset.name << "\n";
         ostr << asset.description << "\n";
@@ -134,7 +135,7 @@ void save_assets(const database& dbase, const std::string& file) {
             if (j != 0) { ostr << ","; }
             ostr << dbase.assets.get_tag(asset.tags[j]);
         }
-        ostr << "\n}\n\n";
+        ostr << "\n}\n";
     }
     ostr.close();
 
