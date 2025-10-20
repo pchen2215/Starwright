@@ -32,6 +32,7 @@ bool Game::initialize() {
     _simulation.initialize();
 
     // Wrap up
+    _bitflags.set(bitflag::INITIALIZED, true);
     return true;
 }
 
