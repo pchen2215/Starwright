@@ -15,6 +15,7 @@ struct database {
 
     // Data
     db::AssetDatabase assets;
+    db::InventoryDatabase inventories;
 };
 
 namespace db {

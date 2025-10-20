@@ -6,53 +6,42 @@
 
 // Other-directory headers
 #include "common/data_structures/index_map.h"
-#include "simulation/database/asset/asset_database.h"
 
 namespace db {
 
     class InventoryDatabase {
     public:
-        InventoryDatabase();
+        InventoryDatabase() = default;
 
         /// <summary>
-        /// Initializes the inventory module.
+        /// Creates a new inventory.
         /// </summary>
-        /// <param name="asset_db"The asset database to use.</param>
-        void initialize(const AssetDatabase& asset_db);
-
-        /// <summary>
-        /// Creates an inventory.
-        /// </summary>
+        /// <param name="capacity">The capacity of the inventory.</param>
         /// <returns>The ID of the new inventory.</returns>
-        id_t create_inventory();
+        id_t make_inventory(uint64 capacity);
 
         /// <summary>
-        /// Destroys an inventory. All items in the inventory will
-        /// also be lost.
+        /// Destroys an inventory and all its contained items.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
         void destroy_inventory(id_t id);
 
         /// <summary>
-        /// Retrieves an inventory from the module.
+        /// Retrieves an inventory from the database.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
         /// <returns>The inventory.</returns>
-        Inventory& get_inventory(id_t id);
+        inventory& get_inventory(id_t id);
 
         /// <summary>
-        /// Retrieves an inventory from the module.
+        /// Retrieves an inventory from the database.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
         /// <returns>The inventory.</returns>
-        const Inventory& get_inventory(id_t id) const;
+        const inventory& get_inventory(id_t id) const;
 
     private:
-        // Reference to asset module
-        const AssetDatabase* _asset_db;
-
-        // Inventories
-        ds::index_map<id_t, Inventory> _inventories;
+        ds::index_map<id_t, inventory> _inventories;
     };
 
 }
