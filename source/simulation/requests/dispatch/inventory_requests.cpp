@@ -1,4 +1,4 @@
-#include "all_requests.h"
+#include "simulation/requests/all_requests.h"
 #include "simulation/database/database.h"
 
 /// <summary>
@@ -20,6 +20,8 @@ static void inventory_add(db::inventory& inv, id_t asset, uint64 quantity, uint6
 static void inventory_remove(db::inventory& inv, id_t asset, uint64 quantity, uint64 cap);
 
 void rq::dispatch(database& dbase, const add_item& req) {
+    assert(req.where != ID_NULL && req.what != ID_NULL);
+
     // Load data
     db::inventory& inv = dbase.inventories.get_inventory(req.where);
     const db::asset& asset = dbase.assets.get_asset(req.what);
@@ -29,6 +31,8 @@ void rq::dispatch(database& dbase, const add_item& req) {
 }
 
 void rq::dispatch(database& dbase, const remove_item& req) {
+    assert(req.where != ID_NULL && req.what != ID_NULL);
+
     // Load data
     db::inventory& inv = dbase.inventories.get_inventory(req.where);
     const db::asset& asset = dbase.assets.get_asset(req.what);
@@ -38,6 +42,8 @@ void rq::dispatch(database& dbase, const remove_item& req) {
 }
 
 void rq::dispatch(database& dbase, const move_item& req) {
+    assert(req.from != ID_NULL && req.to != ID_NULL && req.what != ID_NULL);
+
     // Load data
     db::inventory& inv_from = dbase.inventories.get_inventory(req.from);
     db::inventory& inv_to = dbase.inventories.get_inventory(req.to);
@@ -60,11 +66,11 @@ void inventory_add(db::inventory& inv, id_t asset, uint64 quantity, uint64 cap) 
 
 void inventory_remove(db::inventory& inv, id_t asset, uint64 quantity, uint64 cap) {
     // Update capacity
+    assert(cap <= inv.occupied);
     inv.occupied -= cap;
 
     // Update item
-    assert(inv.items.contains(asset));
-    assert(quantity <= inv.items[asset]);
+    assert(quantity <= inv.items.at(asset));
     inv.items[asset] -= quantity;
     if (inv.items[asset] == 0) { inv.items.erase(asset); }
 }
