@@ -11,6 +11,18 @@ namespace db {
         AssetDatabase() = default;
 
         /// <summary>
+        /// Loads the asset database from a file.
+        /// </summary>
+        /// <param name="file">The file.</param>
+        void load(const std::string& file);
+
+        /// <summary>
+        /// Saves the asset database to a file.
+        /// </summary>
+        /// <param name="file">The file.</param>
+        void save(const std::string& file) const;
+
+        /// <summary>
         /// Retrieves the number of assets in the database.
         /// </summary>
         /// <returns>The number of assets in the database.</returns>

@@ -1,4 +1,9 @@
 {
+currency
+food
+}
+
+{
 Grain
 EMPTY DESC
 1
