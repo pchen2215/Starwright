@@ -2,11 +2,13 @@
 #include "common/pool/pool.h"
 
 void ctxproc::move_procedure(MoveContext& context) {
-    ds::index_map<id_t, move_cmp>& components = context._components;
+    ds::slot_map<move_cmp>& components = context._components;
 
     // Determine job size
     size_t num_jobs = pool::worker_count() * 8;
     size_t job_size = components.capacity() / num_jobs;
+
+    /*
 
     // Assign jobs to worker threads
     size_t begin = 0;
@@ -25,4 +27,6 @@ void ctxproc::move_procedure(MoveContext& context) {
         components[end].apply();
     }
     pool::wait();
+
+    */
 }

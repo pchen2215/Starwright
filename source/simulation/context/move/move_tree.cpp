@@ -10,7 +10,7 @@ MoveTree::MoveTree(): _context(nullptr) { }
 void MoveTree::initialize(const MoveContext& context, const AABB& area) {
     assert(_nodes.size() == 0);
     _context = &context;
-    _nodes.insert(area, IDX_NULL, IDX_NULL, IDX_NULL, 0);
+    _nodes.emplace(area, IDX_NULL, IDX_NULL, IDX_NULL, 0);
 }
 
 // revisit (refactor to iteration maybe)
@@ -20,7 +20,7 @@ std::vector<id_t> MoveTree::query(const AABB& bbox) const {
     return result;
 }
 
-void MoveTree::attach(id_t id) { percolate(_items.insert(id)); }
+void MoveTree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
 
 void MoveTree::detach(id_t id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
@@ -93,10 +93,10 @@ void MoveTree::partition(idx_t n) {
 
 void MoveTree::make_children(idx_t n) {
     // Allocate space for children
-    _nodes[n].children = _nodes.insert();
-    _nodes.insert();
-    _nodes.insert();
-    _nodes.insert();
+    _nodes[n].children = _nodes.emplace().idx();
+    _nodes.emplace();
+    _nodes.emplace();
+    _nodes.emplace();
     tree_node& node = _nodes[n];
 
     // Split bounding box

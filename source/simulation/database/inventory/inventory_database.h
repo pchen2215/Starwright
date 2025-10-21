@@ -5,7 +5,7 @@
 #include "inventory.h"
 
 // Other-directory headers
-#include "common/data_structures/index_map.h"
+#include "common/data_structures/slot_map.h"
 
 namespace db {
 
@@ -41,7 +41,7 @@ namespace db {
         const inventory& get_inventory(id_t id) const;
 
     private:
-        ds::index_map<id_t, inventory> _inventories;
+        ds::slot_map<inventory> _inventories;
     };
 
 }

@@ -9,6 +9,13 @@ void MoveContext::initialize(const AABB& area) {
     _orbit_chunks.emplace_back(0);
 }
 
+id_t MoveContext::create_component(const vec2& pos, const vec2& vel) {
+    id_t id = ORBIT_MAX;
+    id += _components.emplace(pos, vel).idx();
+    _tree.attach(id);
+    return id;
+}
+
 move_cmp& MoveContext::get_component(id_t id) {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }

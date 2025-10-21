@@ -5,7 +5,7 @@
 #include "order_book.h"
 
 // Other-directory headers
-#include "common/data_structures/index_map.h"
+#include "common/data_structures/slot_map.h"
 #include "simulation/components/order_component.h"
 
 class OrderContext { CONTEXT_MODULE;
@@ -13,8 +13,8 @@ public:
     OrderContext() = default;
 
 private:
-    ds::index_map<id_t, order_cmp> _orders;
-    ds::index_map<id_t, order_book> _order_books;
+    ds::slot_map<order_cmp> _orders;
+    ds::slot_map<order_book> _order_books;
 };
 
 #endif

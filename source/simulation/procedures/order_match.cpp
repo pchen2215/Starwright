@@ -22,7 +22,7 @@
 /// <param name="reqs">The request queue to enqueue to.</param>
 template <typename SameMap, typename OtherMap>
 void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherMap& other_map,
-           ds::index_map<id_t, order_cmp>& orders, rq::queue<rq::move_item>& reqs) {
+           ds::slot_map<order_cmp>& orders, rq::queue<rq::move_item>& reqs) {
     order_cmp& order = orders[order_id];
 
     // Check best price level on opposite map until there is no same or better price
@@ -74,7 +74,7 @@ void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherM
 }
 
 rq::queue<rq::move_item> ctxproc::order_match_procedure(OrderContext& context) {
-    ds::index_map<id_t, order_cmp>& orders = context._orders;
+    ds::slot_map<order_cmp>& orders = context._orders;
     rq::queue<rq::move_item> reqs;
 
     // Matchmake on all queued orders in order books

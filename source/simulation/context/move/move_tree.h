@@ -2,7 +2,7 @@
 #define __MOVE_TREE_H
 
 // Other-directory headers
-#include "common/data_structures/index_map.h"
+#include "common/data_structures/slot_map.h"
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
@@ -82,8 +82,8 @@ private:
     };
 
     // Data storage
-    ds::index_map<idx_t, tree_node> _nodes;
-    ds::index_map<idx_t, item_node> _items;
+    ds::slot_map<tree_node> _nodes;
+    ds::slot_map<item_node> _items;
 
     /// <summary>
     /// Moves an item to the leaf node whose bounding box contains it.

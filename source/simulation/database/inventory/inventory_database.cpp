@@ -1,7 +1,7 @@
 #include "inventory_database.h"
 
 id_t db::InventoryDatabase::make_inventory(uint64 capacity) {
-    return _inventories.insert(capacity);
+    return _inventories.emplace(capacity).idx();
 }
 
 void db::InventoryDatabase::destroy_inventory(id_t id) {

@@ -5,7 +5,7 @@
 #include "move_tree.h"
 
 // Other-directory headers
-#include "common/data_structures/index_map.h"
+#include "common/data_structures/slot_map.h"
 #include "simulation/components/move_component.h"
 
 /// <summary>
@@ -30,16 +30,10 @@ public:
     /// Creates a new move component. Set-orbit move components should be
     /// created using the specialized orbit creation procedure instead.
     /// </summary>
-    /// <typeparam name="...Args">The constructor argument types.</typeparam>
-    /// <param name="args">The constructor arguments.</param>
+    /// <param name="pos">The position of the new component.</param>
+    /// <param name="vel">The velocity of the new component.</param>
     /// <returns>The ID of the new move component.</returns>
-    template <typename... Args>
-    id_t create_component(Args&&... args) {
-        id_t id = ORBIT_MAX;
-        id += _components.insert(std::forward<Args>(args)...);
-        _tree.attach(id);
-        return id;
-    }
+    id_t create_component(const vec2& pos, const vec2& vel);
 
     /// <summary>
     /// Retrieves a move component from the module.
@@ -83,7 +77,7 @@ public:
 private:
     // Data storage
     MoveTree _tree;
-    ds::index_map<id_t, move_cmp> _components;
+    ds::slot_map<move_cmp> _components;
 
     // Set-orbit data
     std::vector<orbit_move_cmp> _orbit_components;
