@@ -338,7 +338,7 @@ namespace ds {
         
         // Increment operator
         constexpr const_iterator& operator++() {
-            while (++_idx != _map._data.size()) if (_map._data[_idx]) { return *this; }
+            while (++_idx != _map->_data.size()) if (_map->_data[_idx]) { return *this; }
             _idx = IDX_NULL;
             return *this;
         }
@@ -350,8 +350,8 @@ namespace ds {
 
         // Decrement operator
         constexpr const_iterator& operator--() {
-            if (_idx == IDX_NULL) { _idx = _map._data.size(); }
-            while (--_idx != IDX_NULL) if (_map._data[_idx]) { break; }
+            if (_idx == IDX_NULL) { _idx = _map->_data.size(); }
+            while (--_idx != IDX_NULL) if (_map->_data[_idx]) { break; }
             return *this;
         }
         constexpr const_iterator operator--(int) {
