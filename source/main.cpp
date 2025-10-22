@@ -5,8 +5,9 @@
 
 int main() {
     // Initialization
-    thread_pool::initialize();
     rng::initialize();
+    thread_pool::initialize();
+
 
     // Run game
     int exit_code = 0;
