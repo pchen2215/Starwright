@@ -129,7 +129,10 @@ namespace ds {
         iterator insert_at(idx_t idx, const T& val) {
             if (idx < _data.size()) {
                 check_reuse_stack(idx);
-            } else _data.resize(idx + 1);
+            } else {
+                for (idx_t i = _data.size(); i != idx; i++) { _reuse.emplace_back(i); }
+                _data.resize(idx + 1);
+            }
             if (!_data[idx]) { _size++; }
             _data[idx] = val;
             return iterator(this, idx);
@@ -180,7 +183,10 @@ namespace ds {
         iterator emplace_at(idx_t idx, Args&&... args) {
             if (idx < _data.size()) {
                 check_reuse_stack(idx);
-            } else _data.resize(idx + 1);
+            } else {
+                for (idx_t i = _data.size(); i != idx; i++) { _reuse.emplace_back(i); }
+                _data.resize(idx + 1);
+            }
             if (!_data[idx]) { _size++; }
             _data[idx].emplace(std::forward<Args>(args)...);
             return iterator(this, idx);
