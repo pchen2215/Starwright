@@ -70,7 +70,7 @@ void db::AssetDatabase::save(const std::string& file) const {
         ostr << "\n}\n";
     }
 
-    // Move file to final location;
+    // Move file to final location
     ostr.close();
     std::filesystem::rename(file + "~", file);
 }
