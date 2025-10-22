@@ -1,10 +1,11 @@
 #include "common/pool/pool.h"
 #include "common/random/random.h"
+#include "common/thread_pool/thread_pool.h"
 #include "game/game.h"
 
 int main() {
     // Initialization
-    pool::initialize();
+    thread_pool::initialize();
     rng::initialize();
 
     // Run game
@@ -15,6 +16,6 @@ int main() {
     } else exit_code = 1;
 
     // Exit main process
-    pool::terminate();
+    thread_pool::terminate();
     return exit_code;
 }

@@ -1,11 +1,11 @@
 #include "all_procedures.h"
-#include "common/pool/pool.h"
+#include "common/thread_pool/thread_pool.h"
 
 void ctxproc::move_procedure(MoveContext& context) {
     ds::slot_map<move_cmp>& components = context._components;
 
     // Determine job size
-    size_t num_jobs = pool::worker_count() * 8;
+    size_t num_jobs = thread_pool::worker_count() * 8;
     size_t job_size = components.capacity() / num_jobs;
 
     /*

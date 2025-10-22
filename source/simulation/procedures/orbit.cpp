@@ -1,6 +1,6 @@
 #include "all_procedures.h"
 #include "common/math/physics.h"
-#include "common/pool/pool.h"
+#include "common/thread_pool/thread_pool.h"
 
 /// <summary>
 /// Runs the orbit procedure on a range of a component list.
@@ -61,7 +61,7 @@ void ctxproc::orbit_procedure(MoveContext& context) {
     assert(components.size() == chunks.back());
 
     // Determine job size
-    size_t num_jobs = pool::worker_count() * 8;
+    size_t num_jobs = thread_pool::worker_count() * 8;
     size_t job_size = chunks.size() / num_jobs;
 
     // Assign jobs to worker threads
@@ -70,13 +70,10 @@ void ctxproc::orbit_procedure(MoveContext& context) {
     if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
         begin = end;
         end = chunks[(i + 1) * job_size];
-        auto job = [j = begin, k = end, &components]() mutable {
-            process_range(components, j, k);
-        };
-        pool::queue_job(job);
+        thread_pool::queue_job(process_range, std::ref(components), begin, end);
     }
 
     // Process final job on main thread
     process_range(components, end, chunks.back());
-    pool::wait();
+    thread_pool::wait();
 }
