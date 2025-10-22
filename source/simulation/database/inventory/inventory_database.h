@@ -14,6 +14,18 @@ namespace db {
         InventoryDatabase() = default;
 
         /// <summary>
+        /// Loads the inventory database from a file.
+        /// </summary>
+        /// <param name="file">The file.</param>
+        void load(const std::string& file);
+
+        /// <summary>
+        /// Saves the inventory database to a file.
+        /// </summary>
+        /// <param name="file">The file.</param>
+        void save(const std::string& file) const;
+
+        /// <summary>
         /// Creates a new inventory.
         /// </summary>
         /// <param name="capacity">The capacity of the inventory.</param>
