@@ -73,9 +73,7 @@ namespace ds {
         /// Increases the capacity of the slot map to fit the specified number of elements.
         /// </summary>
         /// <param name="new_cap">The desired capacity.</param>
-        void reserve(size_t new_cap) {
-            if (new_cap > _data.size()) { _data.reserve(new_cap); }
-        }
+        void reserve(size_t cap) { if (cap > _data.size()) { _data.reserve(cap); } }
 
         /// <summary>
         /// Retrieves the capacity of the slot map.
@@ -127,12 +125,8 @@ namespace ds {
         /// <param name="val">The value.</param>
         /// <returns>An iterator to the new element.</returns>
         iterator insert_at(idx_t idx, const T& val) {
-            if (idx < _data.size()) {
-                check_reuse_stack(idx);
-            } else {
-                for (idx_t i = _data.size(); i != idx; i++) { _reuse.emplace_back(i); }
-                _data.resize(idx + 1);
-            }
+            if (idx >= _data.size()) { expand((size_t)idx + 1); }
+            update_index(idx);
             if (!_data[idx]) { _size++; }
             _data[idx] = val;
             return iterator(this, idx);
@@ -146,9 +140,8 @@ namespace ds {
         /// <param name="val">The value.</param>
         /// <returns>An iterator to the new element.</returns>
         iterator insert_at(idx_t idx, T&& val) {
-            if (idx < _data.size()) {
-                check_reuse_stack(idx);
-            } else _data.resize(idx + 1);
+            if (idx >= _data.size()) { expand((size_t)idx + 1); }
+            update_index(idx);
             if (!_data[idx]) { _size++; }
             _data[idx] = std::move(val);
             return iterator(this, idx);
@@ -181,12 +174,8 @@ namespace ds {
         /// <returns>An iterator to the new element.</returns>
         template <typename... Args>
         iterator emplace_at(idx_t idx, Args&&... args) {
-            if (idx < _data.size()) {
-                check_reuse_stack(idx);
-            } else {
-                for (idx_t i = _data.size(); i != idx; i++) { _reuse.emplace_back(i); }
-                _data.resize(idx + 1);
-            }
+            if (idx >= _data.size()) { expand((size_t)idx + 1); }
+            update_index(idx);
             if (!_data[idx]) { _size++; }
             _data[idx].emplace(std::forward<Args>(args)...);
             return iterator(this, idx);
@@ -240,15 +229,28 @@ namespace ds {
         idx_t next() const { return _reuse.empty() ? _data.size() : _reuse.back(); }
 
         /// <summary>
-        /// Removes an index from the reuse stack if it is contained in the stack.
+        /// Checks if an index is contained in the reuse stack and removes it if it is.
         /// </summary>
-        /// <param name="idx">The index to remove.</param>
-        void check_reuse_stack(idx_t idx) {
-            for (size_t i = 0; i < _reuse.size(); i++) if (_reuse[i] == idx) {
-                _reuse[i] = _reuse.back();
+        /// <param name="idx">The index whose reuse status to update.</param>
+        void update_index(idx_t idx) {
+            for (size_t i = _reuse.size(); i != 0; i--) if (_reuse[i - 1] == idx) {
+                _reuse[i - 1] = _reuse.back();
                 _reuse.pop_back();
                 return;
             }
+        }
+
+        /// <summary>
+        /// Expands the underlying vector to fit the requested number of elements by
+        /// emplacing null optionals until the size of the vector is equal to the
+        /// requested size. If the requested size is less than the current side, the
+        /// function will do nothing.
+        /// </summary>
+        /// <param name="size">The requested size.</param>
+        void expand(size_t size) {
+            if (size <= _data.size()) { return; }
+            for (size_t i = _data.size(); i < size; i++) { _reuse.emplace_back(i); }
+            _data.resize(size);
         }
     };
 
@@ -299,16 +301,25 @@ namespace ds {
         // Dereference operator
         constexpr T& operator*() { return (*_map)[_idx]; }
         constexpr const T& operator*() const { return (*_map)[_idx]; }
+        constexpr T* operator->() { return &(**this); }
+        constexpr const T* operator->() const { return &(**this); }
 
         // Comparison operators
-        template <typename Iterator>
-        constexpr bool operator==(const Iterator& other) const {
+        constexpr bool operator==(const iterator& other) const {
             return _map == other._map && _idx == other._idx;
         }
-        template <typename Iterator>
-        constexpr bool operator!=(const Iterator& other) const {
+        constexpr bool operator==(const const_iterator& other) const {
+            return _map == other._map && _idx == other._idx;
+        }
+        constexpr bool operator!=(const iterator& other) const {
             return !(*this == other);
         }
+        constexpr bool operator!=(const const_iterator& other) const {
+            return !(*this == other);
+        }
+
+        // Type cast operator
+        operator const_iterator() const { return const_iterator(_map, _idx); }
 
     private:
         constexpr iterator(slot_map* map, idx_t idx): _map(map), _idx(idx) { }
@@ -335,8 +346,12 @@ namespace ds {
         constexpr idx_t idx() const { return _idx; }
 
         // Assignment operator
-        template <typename Iterator>
-        constexpr iterator& operator=(const Iterator& other) {
+        constexpr const_iterator& operator=(const iterator& other) {
+            _map = other._map;
+            _idx = other._idx;
+            return *this;
+        }
+        constexpr const_iterator& operator=(const const_iterator& other) {
             _map = other._map;
             _idx = other._idx;
             return *this;
@@ -368,14 +383,19 @@ namespace ds {
 
         // Dereference operator
         constexpr const T& operator*() const { return (*_map)[_idx]; }
+        constexpr const T* operator->() const { return &(**this); }
 
         // Comparison operators
-        template <typename Iterator>
-        constexpr bool operator==(const Iterator& other) const {
+        constexpr bool operator==(const iterator& other) const {
             return _map == other._map && _idx == other._idx;
         }
-        template <typename Iterator>
-        constexpr bool operator!=(const Iterator& other) const {
+        constexpr bool operator==(const const_iterator& other) const {
+            return _map == other._map && _idx == other._idx;
+        }
+        constexpr bool operator!=(const iterator& other) const {
+            return !(*this == other);
+        }
+        constexpr bool operator!=(const const_iterator& other) const {
             return !(*this == other);
         }
 
