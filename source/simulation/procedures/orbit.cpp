@@ -25,7 +25,7 @@ static void process_range(std::vector<orbit_move_cmp>& components,
             vec2 offset = planet_cmp.move.position - star_cmp.move.position;
             double dist = offset.magnitude();
 
-            // Calculate delta-v due to gravity
+            // Calculate delta-v from gravity
             double grav = physics::space_gravitation(star_cmp.mass, dist);
             grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
             planet_cmp.delta_v = offset * grav;
@@ -40,7 +40,7 @@ static void process_range(std::vector<orbit_move_cmp>& components,
                 offset = moon_cmp.move.position - planet_cmp.move.position;
                 dist = offset.magnitude();
 
-                // Calculate delta-v due to gravity
+                // Calculate delta-v from gravity
                 grav = physics::space_gravitation(planet_cmp.mass, dist);
                 grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
                 moon_cmp.delta_v = planet_cmp.delta_v + offset * grav;
