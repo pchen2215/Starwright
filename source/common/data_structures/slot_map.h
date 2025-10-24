@@ -6,6 +6,13 @@
 
 namespace ds {
 
+    /// <summary>
+    /// ds::slot_map is a random-access data structure that stores elements
+    /// sequentially in index-based slots. Upon insertion, elements are
+    /// associated with an index key that can be used to uniquely retrieve or
+    /// erase the element in constant time. The key is guaranteed to uniquely
+    /// refer to the associated element for its lifetime in the container.
+    /// </summary>
     template <typename T>
     class slot_map {
         using idx_t = uint32;
@@ -256,6 +263,11 @@ namespace ds {
 
 
 
+    /// <summary>
+    /// slotmap::iterator provides a traversal interface over slot_map containers.
+    /// The iterator will not be invalidated by any operation in the slot_map except for
+    /// the erasure of the element at the iterator's current position.
+    /// </summary>
     template <typename T>
     class slot_map<T>::iterator {
         friend class slot_map<T>;
@@ -329,6 +341,11 @@ namespace ds {
 
 
 
+    /// <summary>
+    /// slotmap::const_iterator provides a traversal interface over slot_map containers.
+    /// The iterator will not be invalidated by any operation in the slot_map except for
+    /// the erasure of the element at the iterator's current position.
+    /// </summary>
     template <typename T>
     class slot_map<T>::const_iterator {
         friend class slot_map<T>;
