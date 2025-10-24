@@ -36,7 +36,7 @@ void MoveTree::detach(id_t id) {
 
 void MoveTree::update() {
     auto it = _items.begin();
-    while (it != _items.end()) { percolate(it.idx()); }
+    while (it != _items.end()) { percolate(it.get_key().idx()); }
     rebalance(0);
 }
 
