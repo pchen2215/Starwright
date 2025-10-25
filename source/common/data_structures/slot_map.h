@@ -40,8 +40,8 @@ namespace ds {
         /// </summary>
         /// <returns>An iterator to the first element.</returns>
         constexpr iterator begin() {
-            for (idx_t i = 0; i < _slots.size(); i++) if (_slots[i].is_occupied()) {
-                return iterator(this, i, _slots[i].ver);
+            for (idx_t i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
+                return iterator(this, i, _slots[i].version());
             }
             return end();
         }
@@ -57,8 +57,8 @@ namespace ds {
         /// </summary>
         /// <returns>An iterator to the first element.</returns>
         constexpr const_iterator cbegin() const {
-            for (idx_t i = 0; i < _slots.size(); i++) if (_slots[i].is_occupied()) {
-                return const_iterator(this, i, _slots[i].ver);
+            for (idx_t i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
+                return const_iterator(this, i, _slots[i].version());
             }
             return end();
         }
@@ -87,10 +87,16 @@ namespace ds {
         /// <param name="k">The key.</param>
         /// <returns>true if the key is valid, else false.</returns>
         constexpr bool check_key(key k) const {
-            if (k._ver >= _slots.size()) { return false; }
-            const slot& slot = _slots[k._idx];
-            if (k._ver != slot.ver) { return false; }
-            return slot.is_occupied();
+            return check_slot(k._idx) && k._ver == _slots[k._idx].version();
+        }
+
+        /// <summary>
+        /// Checks if the slot at a given index contains a valid element.
+        /// </summary>
+        /// <param name="idx">The index of the slot.</param>
+        /// <returns>true if the slot contains an element, else false.</returns>
+        constexpr bool check_slot(idx_t idx) const {
+            return idx < _slots.size() && _slots[idx].has_value();
         }
 
         /// <summary>
@@ -100,23 +106,29 @@ namespace ds {
         constexpr bool empty() const { return _size == 0; }
 
         /// <summary>
-        /// Checks the size of the slot map.
+        /// Retrieves the number of elements of the slot map.
         /// </summary>
         /// <returns>The number of elements in the slot map.</returns>
-        constexpr size_t size() const { return _size; }
+        constexpr idx_t size() const { return _size; }
 
         /// <summary>
-        /// Increases the capacity of the slot map to fit the specified number of elements.
+        /// Increases the capacity of the slot map to specified number of slots. If the
+        /// requested capacity is not greater than the current number of allocated slots,
+        /// the function will do nothing.
         /// </summary>
-        /// <param name="new_cap">The desired capacity.</param>
-        constexpr void reserve(size_t cap) { if (cap > _slots.size()) { _slots.reserve(cap); } }
+        /// <param name="cap">The desired capacity.</param>
+        constexpr void reserve(idx_t cap) {
+            if (cap <= _slots.size()) { return; }
+            for (idx_t i = capacity(); i < cap; i++) { _reuse.emplace_back(i); }
+            _slots.resize(cap);
+        }
 
         /// <summary>
         /// Retrieves the capacity of the slot map.
         /// </summary>
-        /// <returns>The maximum number of items the slot map can store in its currently
-        /// allocated storage.</returns>
-        constexpr size_t capacity() const { return _slots.capacity(); }
+        /// <returns>The number of empty and non-empty slots currently
+        /// allocated by the slot map..</returns>
+        constexpr idx_t capacity() const { return (idx_t)_slots.size(); }
 
         /// <summary>
         /// Clears all elements from the slot map.
@@ -135,13 +147,13 @@ namespace ds {
             // If the slot already exists just copy the new element into it
             if (idx < _slots.size()) {
                 _reuse.pop_back();
-                _slots[idx].val = val;
+                _slots[idx].copy_into_empty(val);
             // Otherwise copy the new element into a new slot
             } else _slots.push_back(val);
 
             // Update size and return
             _size++;
-            return key(idx, _slots[idx].ver);
+            return key(idx, _slots[idx].version());
         }
 
         /// <summary>
@@ -156,13 +168,13 @@ namespace ds {
             // If the slot already exists just move the new element into it
             if (idx < _slots.size()) {
                 _reuse.pop_back();
-                _slots[idx].val = std::move(val);
+                _slots[idx].move_into_empty(std::move(val));
             // Otherwise move the new element into a new slot
             } else _slots.push_back(std::move(val));
 
             // Update size and return
             _size++;
-            return key(idx, _slots[idx].ver);
+            return key(idx, _slots[idx].version());
         }
 
         /// <summary>
@@ -174,18 +186,13 @@ namespace ds {
         /// <returns>The key of the new element.</returns>
         constexpr key insert_at(idx_t idx, const T& val) {
             // Validate provided index
-            if (idx >= _slots.size()) { expand((size_t)idx + 1); }
-            update_index(idx);
+            reserve(idx + 1);
+            if (clean_reuse_stack(idx)) { _size++; }
 
-            // Check if slot is being overwritten
+            // Move new element into the slot
             slot& slot = _slots[idx];
-            if (slot.is_occupied()) {
-                slot.ver++;
-            } else _size++;
-
-            // Copy new element into the slot
-            slot.val = val;
-            return key(idx, slot.ver);
+            slot.copy_into(val);
+            return key(idx, slot.version());
         }
 
         /// <summary>
@@ -197,18 +204,13 @@ namespace ds {
         /// <returns>The key of the new element.</returns>
         constexpr key insert_at(idx_t idx, T&& val) {
             // Validate provided index
-            if (idx >= _slots.size()) { expand((size_t)idx + 1); }
-            update_index(idx);
-
-            // Check if slot is being overwritten
-            slot& slot = _slots[idx];
-            if (slot.is_occupied()) {
-                slot.ver++;
-            } else _size++;
+            reserve(idx + 1);
+            if (clean_reuse_stack(idx)) { _size++; }
 
             // Move new element into the slot
-            slot.val = std::move(val);
-            return key(idx, slot.ver);
+            slot& slot = _slots[idx];
+            slot.move_into(std::move(val));
+            return key(idx, slot.version());
         }
 
         /// <summary>
@@ -224,13 +226,13 @@ namespace ds {
             // If the slot already exists just emplace the new element into it
             if (idx < _slots.size()) {
                 _reuse.pop_back();
-                _slots[idx].val.emplace(std::forward<Args>(args)...);
+                _slots[idx].emplace_into_empty(std::forward<Args>(args)...);
             // Otherwise emplace the new element into a new slot
             } else _slots.emplace_back(std::in_place, std::forward<Args>(args)...);
 
             // Update size and return
             _size++;
-            return key(idx, _slots[idx].ver);
+            return key(idx, _slots[idx].version());
         }
 
         /// <summary>
@@ -244,18 +246,13 @@ namespace ds {
         template <typename... Args>
         constexpr key emplace_at(idx_t idx, Args&&... args) {
             // Validate provided index
-            if (idx >= _slots.size()) { expand((size_t)idx + 1); }
-            update_index(idx);
+            reserve(idx + 1);
+            if (clean_reuse_stack(idx)) { _size++; }
 
-            // Check if slot is being overwritten
+            // Move new element into the slot
             slot& slot = _slots[idx];
-            if (slot.is_occupied()) {
-                slot.ver++;
-            } else _size++;
-
-            // Emplace new element
-            _slots[idx].val.emplace(std::forward<Args>(args)...);
-            return key(idx, _slots[idx].ver);
+            _slots[idx].emplace_into(std::forward<Args>(args)...);
+            return key(idx, slot.version());
         }
 
         /// <summary>
@@ -263,7 +260,7 @@ namespace ds {
         /// to the element will be invalidated.
         /// </summary>
         /// <param name="it">An iterator to the element to be erased.</param>
-        constexpr void erase(iterator it) { assert(it._map == this); erase(it.get_key()); }
+        constexpr void erase(iterator it) { assert(it._map == this); erase(it._key); }
 
         /// <summary>
         /// Erases an element from the slot map. All keys and iterators that refer
@@ -282,8 +279,7 @@ namespace ds {
         /// <param name="idx"></param>
         constexpr void erase(idx_t idx) {
             slot& slot = _slots[idx];
-            slot.ver++;
-            slot.val.reset();
+            slot.reset();
             _reuse.emplace_back(idx);
             _size--;
         }
@@ -301,18 +297,18 @@ namespace ds {
         // Subscript operator
         constexpr T& operator[](key k) {
             assert(check_key(k) && "Invalid or stale key used for slot_map operation");
-            return _slots[k._idx].val.value();
+            return (*this)[k._idx];
         }
         constexpr const T& operator[](key k) const {
             assert(check_key(k) && "Invalid or stale key used for slot_map operation");
-            return _slots[k._idx].val.value();
+            return (*this)[k._idx];
         }
-        constexpr T& operator[](idx_t idx) { return _slots[idx].val.value(); }
-        constexpr const T& operator[](idx_t idx) const { return _slots[idx].val.value(); }
+        constexpr T& operator[](idx_t idx) { return _slots[idx].value(); }
+        constexpr const T& operator[](idx_t idx) const { return _slots[idx].value(); }
 
     private:
         // Data
-        size_t _size;
+        idx_t _size;
         std::vector<slot> _slots;
         std::vector<idx_t> _reuse;
 
@@ -325,28 +321,18 @@ namespace ds {
         constexpr idx_t next() const { return _reuse.empty() ? _slots.size() : _reuse.back(); }
 
         /// <summary>
-        /// Checks if a slot is contained in the reuse stack and removes it if it is.
+        /// Checks if a slot is contained in the reuse stack and removes it if so.
         /// </summary>
         /// <param name="idx">The index of the slot whose reuse status to update.</param>
-        constexpr void update_index(idx_t idx) {
-            for (size_t i = _reuse.size(); i != 0; i--) if (_reuse[i - 1] == idx) {
-                _reuse[i - 1] = _reuse.back();
+        /// <returns>true if the slot was cleaned from the stack, else false.</returns>
+        constexpr bool clean_reuse_stack(idx_t idx) {
+            auto it = std::find(_reuse.rbegin(), _reuse.rend(), idx);
+            if (it != _reuse.rend()) {
+                *it = _reuse.back();
                 _reuse.pop_back();
-                return;
+                return true;
             }
-        }
-
-        /// <summary>
-        /// Expands the underlying vector to fit the requested number of slots by
-        /// emplacing empty slots until the size of the vector is equal to the
-        /// requested size. If the requested size is less than the current size, the
-        /// function will do nothing.
-        /// </summary>
-        /// <param name="size">The requested size.</param>
-        constexpr void expand(size_t size) {
-            if (size <= _slots.size()) { return; }
-            for (size_t i = _slots.size(); i < size; i++) { _reuse.emplace_back(i); }
-            _slots.resize(size);
+            return false;
         }
     };
 
@@ -357,33 +343,120 @@ namespace ds {
     /// </summary>
     template <typename T>
     struct slot_map<T>::slot {
-        ver_t ver;
-        std::optional<T> val;
-
+    public:
         // Construction and destruction
-        constexpr slot(): ver(0), val(std::nullopt) { }
+        constexpr slot(): _ver(0), _val(std::nullopt) { }
         constexpr slot(const slot& other) = default;
         constexpr slot(slot&& other) = default;
         constexpr ~slot() = default;
 
-        // Value constuctors
-        constexpr slot(const T& val): ver(0), val(val) { }
-        constexpr slot(T&& val): ver(0), val(std::move(val)) { }
+        // Value constuctor
+        constexpr slot(const T& val): _ver(0), _val(val) { }
+        constexpr slot(T&& val): _ver(0), _val(std::move(val)) { }
 
         // Variadic in-place constructor
         template <typename... Args>
         constexpr slot(std::in_place_t, Args&&... args):
-            ver(0), val(std::in_place, std::forward<Args>(args)...) { }
+            _ver(0), _val(std::in_place, std::forward<Args>(args)...) { }
+        
+        /// <summary>
+        /// Retrieves the current data version of the slot.
+        /// </summary>
+        /// <returns>The version.</returns>
+        constexpr ver_t version() const { return _ver; }
 
         /// <summary>
         /// Checks if the slot contains an element.
         /// </summary>
         /// <returns>true if the slot contains an element, else false.</returns>
-        constexpr bool is_occupied() const { return val.has_value(); }
+        constexpr bool has_value() const { return _val.has_value(); }
+
+        /// <summary>
+        /// Retrieves the element contained in the slot.
+        /// </summary>
+        /// <returns>The contained element.</returns>
+        constexpr T& value() { assert(has_value()); return _val.value(); }
+
+        /// <summary>
+        /// Retrieves the element contained in the slot.
+        /// </summary>
+        /// <returns>The contained element.</returns>
+        constexpr const T& value() const { assert(has_value()); return _val.value(); }
+
+        /// <summary>
+        /// Empties the contained element from the slot, if there is any.
+        /// </summary>
+        constexpr void reset() { _ver++; _val.reset(); }
+
+        /// <summary>
+        /// Copies an lvalue of type T into the slot.
+        /// </summary>
+        /// <param name="val">The value.</param>
+        constexpr void copy_into(const T& val) {
+            if (has_value()) { _ver++; }
+            _val = val;
+        }
+
+        /// <summary>
+        /// Copies an lvalue of type T into the slot. This function is a use-case
+        /// optimization of copy_into that should be called only when it is certain
+        /// that the slot is empty.
+        /// </summary>
+        /// <param name="val">The value.</param>
+        constexpr void copy_into_empty(const T& val) {
+            assert(!has_value());
+            _val = val;
+        }
+
+        /// <summary>
+        /// Moves an rvalue of type T into the slot.
+        /// </summary>
+        /// <param name="val">The value.</param>
+        constexpr void move_into(T&& val) {
+            if (has_value()) { _ver++; }
+            _val = std::move(val);
+        }
+
+        /// <summary>
+        /// Moves an lvalue of type T into the slot. This function is a use-case
+        /// optimization of move_into that should be called only when it is certain
+        /// that the slot is empty.
+        /// </summary>
+        /// <param name="val">The value.</param>
+        constexpr void move_into_empty(T&& val) {
+            assert(!has_value());
+            _val = std::move(val);
+        }
+
+        /// <summary>
+        /// Constructs an element in-place into the slot.
+        /// </summary>
+        /// <param name="...args">The constructor arguments.</param>
+        template <typename... Args>
+        constexpr void emplace_into(Args&&... args) {
+            if (has_value()) { _ver++; }
+            _val.emplace(std::forward<Args>(args)...);
+        }
+
+        /// <summary>
+        /// Constructs an element in-place into the slot. This function is a use-case
+        /// optimization of emplace_into that should be called only when it is certain
+        /// that the slot is empty.
+        /// </summary>
+        /// <param name="...args">The constructor arguments.</param>
+        template <typename... Args>
+        constexpr void emplace_into_empty(Args&&... args) {
+            assert(!has_value());
+            _val.emplace(std::forward<Args>(args)...);
+        }
 
         // Assignment operator
         constexpr slot& operator=(const slot& other) = default;
         constexpr slot& operator=(slot&& other) = default;
+
+    private:
+        std::optional<T> _val;
+        ver_t _ver;
     };
 
     /// <summary>
@@ -452,8 +525,8 @@ namespace ds {
             // Move the index of the key forward until non-empty slot found
             while (++_key._idx != _map->_slots.size()) {
                 const slot& slot = _map->_slots[_key._idx];
-                if (slot.is_occupied()) {
-                    _key._ver = slot.ver;
+                if (slot.has_value()) {
+                    _key._ver = slot.version();
                     return *this;
                 }
             }
@@ -480,8 +553,8 @@ namespace ds {
             // Move the index of the key back until non-empty slot found
             while (--_key._idx != IDX_NULL) {
                 const slot& slot = _map->_slots[_key._idx];
-                if (slot.is_occupied()) {
-                    _key._ver = slot.ver;
+                if (slot.has_value()) {
+                    _key._ver = slot.version();
                     break;
                 }
             }
@@ -555,8 +628,8 @@ namespace ds {
             // Move the index of the key forward until non-empty slot found
             while (++_key._idx != _map->_slots.size()) {
                 const slot& slot = _map->_slots[_key._idx];
-                if (slot.is_occupied()) {
-                    _key._ver = slot.ver;
+                if (slot.has_value()) {
+                    _key._ver = slot.version();
                     return *this;
                 }
             }
@@ -584,7 +657,7 @@ namespace ds {
             while (--_key._idx != IDX_NULL) {
                 const slot& slot = _map->_slots[_key._idx];
                 if (slot.has_value()) {
-                    _key._ver = slot.ver;
+                    _key._ver = slot.version();
                     break;
                 }
             }
