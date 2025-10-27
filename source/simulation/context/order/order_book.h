@@ -13,7 +13,7 @@ struct order_book {
     id_t asset;
     ask_map asks;
     bid_map bids;
-    std::vector<std::pair<id_t, order_type>> queue;
+    std::vector<std::pair<id_t, cmp::order::type>> queue;
 };
 
 #endif

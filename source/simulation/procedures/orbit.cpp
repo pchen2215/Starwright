@@ -8,18 +8,18 @@
 /// <param name="components">The components.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void process_range(std::vector<orbit_move_cmp>& components,
+static void process_range(std::vector<cmp::orbit_move>& components,
                           size_t begin, size_t end) {
     assert(begin <= end && end <= components.size());
 
     // Run through the range
     for (size_t i = begin; i < end;) {
-        orbit_move_cmp& star_cmp = components[i];
+        cmp::orbit_move& star_cmp = components[i];
 
         // Process first-level children
         i++;
         for (size_t j = 0; j < star_cmp.num_satellites; j++) {
-            orbit_move_cmp& planet_cmp = components[i];
+            cmp::orbit_move& planet_cmp = components[i];
 
             // Find distance
             vec2 offset = planet_cmp.move.position - star_cmp.move.position;
@@ -34,7 +34,7 @@ static void process_range(std::vector<orbit_move_cmp>& components,
             // Process second-level children
             i++;
             for (size_t k = 0; k < planet_cmp.num_satellites; k++, i++) {
-                orbit_move_cmp& moon_cmp = components[i];
+                cmp::orbit_move& moon_cmp = components[i];
 
                 // Find distance
                 offset = moon_cmp.move.position - planet_cmp.move.position;
@@ -56,7 +56,7 @@ static void process_range(std::vector<orbit_move_cmp>& components,
 
 void ctxproc::orbit_procedure(MoveContext& context) {
     // Load data
-    std::vector<orbit_move_cmp>& components = context._orbit_components;
+    std::vector<cmp::orbit_move>& components = context._orbit_components;
     const std::vector<size_t>& chunks = context._orbit_chunks;
     assert(components.size() == chunks.back());
 

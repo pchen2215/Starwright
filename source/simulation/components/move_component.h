@@ -4,29 +4,33 @@
 // Other-directory headers
 #include "common/math/vec2.h"
 
-/// <summary>
-/// move_cmp holds basic kinematic data for world objects.
-/// </summary>
-struct move_cmp {
-    vec2 position;
-    vec2 velocity;
+namespace cmp {
 
     /// <summary>
-    /// Applies the velocity of the move component to its position.
+    /// cmp::move holds basic kinematic data for world objects.
     /// </summary>
-    constexpr void apply() { position += velocity; }
-};
+    struct move {
+        vec2 position;
+        vec2 velocity;
 
-/// <summary>
-/// orbit_move_cmp is an extension of the move component that
-/// holds both a move_cmp and and auxiliary data related to
-/// movement processing for set-orbit objects.
-/// </summary>
-struct orbit_move_cmp {
-    move_cmp move;
-    vec2 delta_v;
-    float mass = 0;
-    uint32 num_satellites = 0;
-};
+        /// <summary>
+        /// Applies the velocity of the move component to its position.
+        /// </summary>
+        constexpr void apply() { position += velocity; }
+    };
+
+    /// <summary>
+    /// cmp::orbit_move is an extension of the move component that
+    /// holds both a move component and and auxiliary data related to
+    /// movement processing for set-orbit objects.
+    /// </summary>
+    struct orbit_move {
+        move move;
+        vec2 delta_v;
+        float mass = 0;
+        uint32 num_satellites = 0;
+    };
+
+}
 
 #endif

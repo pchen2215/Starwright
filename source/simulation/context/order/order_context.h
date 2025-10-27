@@ -13,7 +13,7 @@ public:
     OrderContext() = default;
 
 private:
-    ds::slot_map<order_cmp> _orders;
+    ds::slot_map<cmp::order> _orders;
     ds::slot_map<order_book> _order_books;
 };
 

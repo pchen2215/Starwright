@@ -22,8 +22,8 @@
 /// <param name="reqs">The request queue to enqueue to.</param>
 template <typename SameMap, typename OtherMap>
 void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherMap& other_map,
-           ds::slot_map<order_cmp>& orders, rq::queue<rq::move_item>& reqs) {
-    order_cmp& order = orders[order_id];
+           ds::slot_map<cmp::order>& orders, rq::queue<rq::move_item>& reqs) {
+    cmp::order& order = orders[order_id];
 
     // Check best price level on opposite map until there is no same or better price
     auto it = other_map.begin();
@@ -37,7 +37,7 @@ void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherM
 
         // Match to opposite orders on price level until level or order is exhausted
         while (!level.empty() && order.quantity != 0) {
-            order_cmp& match = orders[level.front()];
+            cmp::order& match = orders[level.front()];
 
             // Reduce quantity demanded/offered on both orders
             uint64 amount = std::min(order.quantity, match.quantity);
@@ -74,7 +74,7 @@ void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherM
 }
 
 rq::queue<rq::move_item> ctxproc::order_match_procedure(OrderContext& context) {
-    ds::slot_map<order_cmp>& orders = context._orders;
+    ds::slot_map<cmp::order>& orders = context._orders;
     rq::queue<rq::move_item> reqs;
 
     // Matchmake on all queued orders in order books
@@ -91,7 +91,7 @@ rq::queue<rq::move_item> ctxproc::order_match_procedure(OrderContext& context) {
             auto& [order_id, type] = book.queue.back();
 
             // Match buy order to existing sell orders
-            if (type == order_type::BUY) {
+            if (type == cmp::order::type::BUY) {
                 match(curr_id, asset_id, order_id, bids, asks, orders, reqs);
             // Match sell order to existing buy orders
             } else match(curr_id, asset_id, order_id, asks, bids, orders, reqs);

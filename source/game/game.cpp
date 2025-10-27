@@ -186,7 +186,7 @@ void Game::render_map() {
     zoom_cull(to_render, level);
 
     for (id_t id: to_render) {
-        const move_cmp& cmp = _simulation.move_ctx.get_component(id);
+        const cmp::move& cmp = _simulation.move_ctx.get_component(id);
         vec2 screen_pos = _map_camera.galaxy_to_screen(cmp.position);
         render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
     }

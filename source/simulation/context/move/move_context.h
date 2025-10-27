@@ -40,14 +40,14 @@ public:
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    move_cmp& get_component(id_t id);
+    cmp::move& get_component(id_t id);
 
     /// <summary>
     /// Retrieves a move component from the module.
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    const move_cmp& get_component(id_t id) const;
+    const cmp::move& get_component(id_t id) const;
 
     /// <summary>
     /// Destroys a move component. Set-orbit move components cannot be
@@ -77,10 +77,10 @@ public:
 private:
     // Data storage
     MoveTree _tree;
-    ds::slot_map<move_cmp> _components;
+    ds::slot_map<cmp::move> _components;
 
     // Set-orbit data
-    std::vector<orbit_move_cmp> _orbit_components;
+    std::vector<cmp::orbit_move> _orbit_components;
     std::vector<size_t> _orbit_chunks;
 };
 
