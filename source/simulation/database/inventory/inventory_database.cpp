@@ -50,7 +50,7 @@ void db::InventoryDatabase::save(const std::string& file) const {
         const inventory& inv = *it;
         if (it != _inventories.begin()) { ostr << "\n"; }
         ostr << "{\n";
-        ostr << it.get_key().idx() << "\n";
+        ostr << it.key().idx() << "\n";
         ostr << inv.capacity << "\n";
         ostr << inv.occupied << "\n";
 
