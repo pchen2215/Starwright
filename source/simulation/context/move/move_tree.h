@@ -17,7 +17,7 @@ class MoveContext;
 /// </summary>
 class MoveTree {
     using idx_t = uint32;
-    static constexpr idx_t IDX_NULL = -1;
+    static constexpr idx_t NULL_IDX = UINT32_MAX;
 public:
     MoveTree();
 
@@ -63,16 +63,16 @@ private:
     // Internal structs
     struct item_node {
         id_t id = ID_NULL;
-        idx_t node = IDX_NULL;
-        idx_t prev = IDX_NULL;
-        idx_t next = IDX_NULL;
+        idx_t node = NULL_IDX;
+        idx_t prev = NULL_IDX;
+        idx_t next = NULL_IDX;
     };
     struct tree_node {
         AABB bbox;
-        idx_t parent = IDX_NULL;
-        idx_t children = IDX_NULL;
-        idx_t items = IDX_NULL;
-        idx_t num_items = IDX_NULL;
+        idx_t parent = NULL_IDX;
+        idx_t children = NULL_IDX;
+        idx_t items = NULL_IDX;
+        idx_t num_items = NULL_IDX;
 
         /// <summary>
         /// Checks if the tree node is a leaf.

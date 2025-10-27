@@ -10,7 +10,7 @@ MoveTree::MoveTree(): _context(nullptr) { }
 void MoveTree::initialize(const MoveContext& context, const AABB& area) {
     assert(_nodes.size() == 0);
     _context = &context;
-    _nodes.emplace(area, IDX_NULL, IDX_NULL, IDX_NULL, 0);
+    _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
 // revisit (refactor to iteration maybe)
@@ -25,7 +25,7 @@ void MoveTree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
 void MoveTree::detach(id_t id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
-    while (i != IDX_NULL) {
+    while (i != NULL_IDX) {
         if (_items[i].id == id) {
             break;
         } else i = _items[i].next;
@@ -45,7 +45,7 @@ void MoveTree::percolate(idx_t i) {
     const vec2& pos = get_position(item.id);
 
     // Find appropriate leaf for the item
-    if (item.node != IDX_NULL) {
+    if (item.node != NULL_IDX) {
         const tree_node& node = _nodes[item.node];
         if (node.bbox.contains(pos) && node.is_leaf()) { return; }
         remove_from_node(i);
@@ -54,20 +54,20 @@ void MoveTree::percolate(idx_t i) {
     tree_node& node = _nodes[item.node];
 
     // Add the item to the front of the new node's list
-    item.prev = IDX_NULL;
+    item.prev = NULL_IDX;
     item.next = node.items;
     node.items = i;
     node.num_items++;
-    if (item.next != IDX_NULL) { _items[item.next].prev = i; }
+    if (item.next != NULL_IDX) { _items[item.next].prev = i; }
 }
 
 void MoveTree::remove_from_node(idx_t i) {
     item_node& item = _items[i];
     tree_node& node = _nodes[item.node];
-    if (item.prev != IDX_NULL) {
+    if (item.prev != NULL_IDX) {
         _items[item.prev].next = item.next;
     } else node.items = item.next;
-    if (item.next != IDX_NULL) { _items[item.next].prev = item.prev; }
+    if (item.next != NULL_IDX) { _items[item.next].prev = item.prev; }
     node.num_items--;
 }
 
@@ -87,8 +87,8 @@ MoveTree::idx_t MoveTree::rebalance(idx_t n) {
 
 void MoveTree::partition(idx_t n) {
     make_children(n);
-    while (_nodes[n].items != IDX_NULL) { percolate(_nodes[n].items); }
-    _nodes[n].num_items = IDX_NULL;
+    while (_nodes[n].items != NULL_IDX) { percolate(_nodes[n].items); }
+    _nodes[n].num_items = NULL_IDX;
 }
 
 void MoveTree::make_children(idx_t n) {
@@ -103,13 +103,13 @@ void MoveTree::make_children(idx_t n) {
     const AABB& bbox = node.bbox;
     const vec2 center = bbox.center();
     AABB quadrant = AABB(bbox.get_corner(AABB::quadrant::TL), center);
-    _nodes[node.children] = { quadrant, n, IDX_NULL, IDX_NULL, 0 };
+    _nodes[node.children] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
     quadrant = AABB(bbox.get_corner(AABB::quadrant::TR), center);
-    _nodes[node.children + 1] = { quadrant, n, IDX_NULL, IDX_NULL, 0 };
+    _nodes[node.children + 1] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
     quadrant = AABB(bbox.get_corner(AABB::quadrant::BR), center);
-    _nodes[node.children + 2] = { quadrant, n, IDX_NULL, IDX_NULL, 0 };
+    _nodes[node.children + 2] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
     quadrant = AABB(bbox.get_corner(AABB::quadrant::BL), center);
-    _nodes[node.children + 3] = { quadrant, n, IDX_NULL, IDX_NULL, 0 };
+    _nodes[node.children + 3] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
 }
 
 void MoveTree::destroy_children(idx_t n) {
@@ -125,7 +125,7 @@ void MoveTree::destroy_children(idx_t n) {
 
         // Deallocate space in node array
         for (int i = 0; i < 4; i++) { _nodes.erase(node.children + i); }
-        node.children = IDX_NULL;
+        node.children = NULL_IDX;
         node.num_items = 0;
     }
 }
@@ -144,7 +144,7 @@ MoveTree::idx_t MoveTree::find_leaf(const vec2& pt, idx_t n) const {
 
 void MoveTree::collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) const {
     const tree_node& node = _nodes[n];
-    if (node.is_leaf()) for (idx_t i = node.items; i != IDX_NULL; i = _items[i].next) {
+    if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
         if (bbox.contains(get_position(item.id))) { vec.emplace_back(item.id); }
     } else for (idx_t i = node.children; i < node.children + 4; i++) {
@@ -152,4 +152,4 @@ void MoveTree::collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) 
     }
 }
 
-bool MoveTree::tree_node::is_leaf() const { return children == IDX_NULL; }
+bool MoveTree::tree_node::is_leaf() const { return children == NULL_IDX; }

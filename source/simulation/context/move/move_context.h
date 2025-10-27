@@ -15,7 +15,7 @@
 /// </summary>
 class MoveContext { CONTEXT_MODULE;
     using idx_t = uint32;
-    static constexpr idx_t null = -1;
+    static constexpr idx_t NULL_IDX = UINT32_MAX;
     static constexpr idx_t ORBIT_MAX = 2000000;
 public:
     MoveContext() = default;
