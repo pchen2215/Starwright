@@ -1,6 +1,6 @@
 #include "game_window.h"
 
-GameWindow::GameWindow(): _dpi(1.0) { }
+GameWindow::GameWindow(): _dpi(1.0), _fps(60) { }
 
 void GameWindow::initialize(const std::string& title, uint32 width, uint32 height,
                             float dpi, uint32 fps) {
