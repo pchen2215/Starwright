@@ -1,4 +1,5 @@
 #include "game.h"
+#include "commands/commands.h"
 #include "common/tempo.h"
 #include "gfx/gfx.h"
 #include "input/input.h"
@@ -30,7 +31,7 @@ bool Game::initialize() {
     // Initialize GUI-dependent systems
     gfx::initialize(_window);
     input::initialize(_window, _camera);
-    _gui.initialize(_window, _simulation);
+    _gui.initialize(_window, _simulation, _cmd_queue);
 
     // Initialize simulation
     _simulation.initialize();
@@ -66,6 +67,12 @@ int Game::run() {
         while (std::optional e = _window.base().pollEvent()) { handle_event(*e); }
         if (!_bitflags[bitflag::RUNNING]) { break; }
         if (_window.base().hasFocus()) { process_state(); }
+
+        // Execute console commands
+        while (!_cmd_queue.empty()) {
+            cmd::execute(*this, _cmd_queue.front());
+            _cmd_queue.pop();
+        }
 
         // Run simulation
         if (!_bitflags[bitflag::PAUSED]) {

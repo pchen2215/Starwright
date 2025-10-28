@@ -3,6 +3,7 @@
 
 // Same-directory headers
 #include "camera/camera.h"
+#include "commands/commands.h"
 #include "game_window.h"
 
 // Other-directory headers
@@ -60,6 +61,7 @@ private:
     simulation _simulation;
     Camera _camera;
     uint32 _tps;
+    cmd::queue _cmd_queue;
 
     // Event/Input handling
     void handle_event(const sf::Event& event);

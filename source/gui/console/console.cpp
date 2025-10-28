@@ -5,7 +5,8 @@
 constexpr tgui::Vector2f CONSOLE_DEFAULT_WINDOW_SIZE = { 500, 350 };
 constexpr int CONSOLE_HISTORY_LIMIT = 100;
 
-gui::Console::Console(): Window("Console"),
+gui::Console::Console(cmd::queue& cmd_queue): Window("Console"),
+    _cmd_queue(cmd_queue),
     _history_limit(CONSOLE_HISTORY_LIMIT),
     _history_it(_history.cbegin()) {
     _window->setSize(CONSOLE_DEFAULT_WINDOW_SIZE);
@@ -50,15 +51,6 @@ gui::Console::Console(): Window("Console"),
 
 void gui::Console::log(const std::string& message) { _text_field->addLine(message); }
 
-std::string gui::Console::get_command() {
-    if (!_queue.empty()) {
-        std::string command = _queue.front();
-        _queue.pop();
-        // assert(is_valid_command(command));
-        return command;
-    } else return "";
-}
-
 void gui::Console::handle_event(const sf::Event& event) {
     if (!_window->isVisible()) { return; }
     _input_field->setFocused(_window->isFocused());
@@ -89,28 +81,9 @@ void gui::Console::on_input() {
     if (text != "") {
         if (_history.back() != text) { _history.emplace_back(text); }
         if (_history.size() > _history_limit) { _history.pop_front(); }
-        // if (is_valid_command(_history.back())) { _queue.push(_history.back()); }
+        if (cmd::command* cmd = cmd::parse(_history.back())) { _cmd_queue.push(cmd); }
         _input_field->setText("");
         _text_field->addLine(_history.back());
     }
     _history_it = _history.cend();
-
-    // TEMP
-    std::string st = _history.back();
-    std::stringstream sstream(st);
-    std::string word;
-    while (sstream >> word) {
-        if (word == "set") {
-            sstream >> word;
-            if (word == "dpi") {
-                sstream >> word;
-                float dpi = std::stof(word);
-                _window->getParentGui()->setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
-                tgui::getBackend()->setFontScale(dpi);
-                break;
-            } else break;
-        } else break;
-    }
-    // TEMP
-
 }

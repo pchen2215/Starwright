@@ -2,12 +2,13 @@
 #include "console/console.h"
 #include "game/input/input.h"
 
-gui::GUI::GUI(): _game_window(nullptr), _simulation(nullptr) { }
+gui::GUI::GUI(): _game_window(nullptr), _simulation(nullptr), _cmd_queue(nullptr) { }
 
-bool gui::GUI::initialize(GameWindow& window, simulation& simulation) {
+bool gui::GUI::initialize(GameWindow& window, simulation& simulation, cmd::queue& cmd_queue) {
     // Record references
     _game_window = &window;
     _simulation = &simulation;
+    _cmd_queue = &cmd_queue;
 
     // Attach GUI to game window
     _gui.setWindow(window.base());
@@ -153,7 +154,7 @@ void gui::GUI::handle_event(const sf::Event& event) {
     // Check for window opening signals
     _gui.stopTextInput();
     Window* new_window = nullptr;
-    if (is_key_press(event, key::GRAVE)) { new_window = new Console; }
+    if (is_key_press(event, key::GRAVE)) { new_window = new Console(*_cmd_queue); }
 
     // Focus new window
     if (new_window != nullptr) {

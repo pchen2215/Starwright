@@ -6,6 +6,7 @@
 #include "common/math/vec2.h"
 #include "simulation/simulation.h"
 #include "game/game_window.h"
+#include "game/commands/commands.h"
 
 namespace gui {
 
@@ -31,7 +32,7 @@ namespace gui {
         /// <param name="simulation">The simulation.</param>
         /// <returns>true if the GUI was initialized successfully,
         /// else false.</returns>
-        bool initialize(GameWindow& window, simulation& simulation);
+        bool initialize(GameWindow& window, simulation& simulation, cmd::queue& cmd_queue);
 
         /// <summary>
         /// Updates the GUI's DPI scaling to match the game window's
@@ -68,6 +69,7 @@ namespace gui {
         // References
         GameWindow* _game_window;
         simulation* _simulation;
+        cmd::queue* _cmd_queue;
 
         // Main widgets
         tgui::Gui _gui;
