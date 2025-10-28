@@ -5,6 +5,7 @@
 #include "window/window.h"
 #include "common/math/vec2.h"
 #include "simulation/simulation.h"
+#include "game/game_window.h"
 
 namespace gui {
 
@@ -30,13 +31,13 @@ namespace gui {
         /// <param name="simulation">The simulation.</param>
         /// <returns>true if the GUI was initialized successfully,
         /// else false.</returns>
-        bool initialize(sf::RenderWindow& window, simulation& simulation);
+        bool initialize(GameWindow& window, simulation& simulation);
 
         /// <summary>
-        /// Sets the GUI's DPI scaling.
+        /// Updates the GUI's DPI scaling to match the game window's
+        /// DPI scaling.
         /// </summary>
-        /// <param name="dpi_scaling">The DPI scaling factor.</param>
-        void set_dpi_scaling(float dpi_scaling);
+        void update_dpi();
 
         /// <summary>
         /// Handles an event.
@@ -65,6 +66,7 @@ namespace gui {
 
     private:
         // References
+        GameWindow* _game_window;
         simulation* _simulation;
 
         // Main widgets

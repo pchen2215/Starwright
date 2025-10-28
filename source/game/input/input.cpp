@@ -4,7 +4,7 @@ namespace input {
 
     struct priv {
         // References
-        const sf::RenderWindow* window = nullptr;
+        const GameWindow* window = nullptr;
         const Camera* camera = nullptr;
 
         // Cursor
@@ -23,7 +23,7 @@ namespace input {
 
 }
 
-void input::initialize(const sf::RenderWindow& window, const Camera& camera) {
+void input::initialize(const GameWindow& window, const Camera& camera) {
     __priv.window = &window;
     __priv.camera = &camera;
 }
@@ -34,8 +34,8 @@ void input::handle_event(const sf::Event& event) {
 }
 
 vec2 input::get_mouse_position() {
-    auto cursor = sf::Mouse::getPosition(*__priv.window);
-    return vec2(cursor.x, cursor.y);
+    auto cursor = sf::Mouse::getPosition(__priv.window->base());
+    return __priv.window->to_logical(vec2(cursor.x, cursor.y));
 }
 
 const vec2& input::get_mouse_down() { return __priv.mouse_down; }

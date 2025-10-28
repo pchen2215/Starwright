@@ -2,9 +2,8 @@
 #define __GAME_H
 
 // Same-directory headers
-#include "background/background.h"
 #include "camera/camera.h"
-#include "settings.h"
+#include "game_window.h"
 
 // Other-directory headers
 #include "gui/gui.h"
@@ -31,13 +30,18 @@ public:
     int run();
 
     /// <summary>
+    /// Sets the DPI scaling factor used by the game.
+    /// </summary>
+    /// <param name="dpi">The DPI scaling factor.</param>
+    void set_dpi(double dpi);
+
+    /// <summary>
     /// Setter for simulation speed in ticks per second.
     /// </summary>
     /// <param name="tps">The number of simulation ticks to run per second.</param>
-    constexpr void set_tps(uint32 tps);
+    void set_tps(uint32 tps);
 
 private:
-    GameSettings _settings;
     enum bitflag: uint8 {
         INITIALIZED,
         RUNNING,
@@ -49,13 +53,12 @@ private:
     std::bitset<64> _bitflags;
 
     // Game window
-    sf::RenderWindow _main_window;
+    GameWindow _window;
     gui::GUI _gui;
-    game::background _bg;
 
     // Simulation
     simulation _simulation;
-    Camera _map_camera;
+    Camera _camera;
     uint32 _tps;
 
     // Event/Input handling
@@ -64,7 +67,6 @@ private:
 
     // Rendering
     enum class cull_level { NONE = 0, MOONS, PLANETS };
-    void render_background();
     void render_map();
     void zoom_cull(std::vector<id_t>& list, cull_level level) const;
 

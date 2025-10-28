@@ -1,61 +1,53 @@
 #include "game.h"
 #include "common/tempo.h"
+#include "gfx/gfx.h"
 #include "input/input.h"
-#include "render/render.h"
 #include <optional>
 
-// TEMP INCLUDES
+// TEMP
 #include "common/math/aabb.h"
-#include "render/shapes.h"
+int FPS = 60;
+// TEMP
 
-Game::Game(): _tps(1) { }
+Game::Game(): _camera(_window), _tps(1) { }
 
 bool Game::initialize() {
     // Set default metaflags
+    _bitflags.set(bitflag::INITIALIZED, false);
     _bitflags.set(bitflag::RUNNING, true);
     _bitflags.set(bitflag::FULLSCREEN, false);
     _bitflags.set(bitflag::PAUSED, true);
 
     // Load settings
-    if (_settings.set_file("settings.txt")) {
-        _settings.load();
-    } else _settings.save();
+    // if (_settings.set_file("settings.txt")) {
+    //     _settings.load();
+    // } else _settings.save();
 
     // Set window size and camera default state
-    _map_camera.set_screen_dimensions(_settings.window_x, _settings.window_y);
-    _map_camera.set_scaling(DBL_MAX);
+    _window.initialize("Guidestar: The New Odyssey", 1920 * 2, 1080 * 2, 2.0, 60);
+    _camera.set_zoom(DBL_MAX);
 
-    // Generate background
-    game::generate_background(_bg, _settings.window_x, _settings.window_y);
+    // Initialize GUI-dependent systems
+    gfx::initialize(_window);
+    input::initialize(_window, _camera);
+    _gui.initialize(_window, _simulation);
 
     // Initialize simulation
     _simulation.initialize();
 
-    // Wrap up
+    // Mark game as initialized
     _bitflags.set(bitflag::INITIALIZED, true);
     return true;
 }
 
 int Game::run() {
     assert(_bitflags[bitflag::INITIALIZED]);
-    // Create game window and GUI
-    {   sf::ContextSettings settings;
-        settings.antiAliasingLevel = 4;
-        _main_window.create(sf::VideoMode({ _settings.window_x, _settings.window_y }),
-                            "Guidestar: The New Odyssey",
-                            sf::Style::None, sf::State::Windowed, settings);
-        _main_window.setFramerateLimit(_settings.fps);
-        input::initialize(_main_window, _map_camera);
-        _gui.initialize(_main_window, _simulation);
-        _gui.set_dpi_scaling(_settings.dpi_scaling);
-    }
 
     // TEMP set camera zoom level
-    double scaling = -1;
-    double screen_w = _settings.window_x;
+    double screen_w = _window.width_logical();
     double system_w = 50;
-    scaling = 2 * system_w / screen_w;
-    _map_camera.set_scaling(scaling);
+    double zoom = 2 * system_w / screen_w;
+    _camera.set_zoom(zoom);
     // TEMP
 
     // TEMP set tps to max
@@ -67,13 +59,13 @@ int Game::run() {
     while (_bitflags[bitflag::RUNNING]) {
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
-        std::chrono::nanoseconds frame_time(1000000000 / _settings.fps);
+        std::chrono::nanoseconds frame_time(1000000000 / FPS);
         std::chrono::nanoseconds tick_time(1000000000 / _tps);
 
         // Handle events
-        while (std::optional e = _main_window.pollEvent()) { handle_event(*e); }
+        while (std::optional e = _window.base().pollEvent()) { handle_event(*e); }
         if (!_bitflags[bitflag::RUNNING]) { break; }
-        if (_main_window.hasFocus()) { process_state(); }
+        if (_window.base().hasFocus()) { process_state(); }
 
         // Run simulation
         if (!_bitflags[bitflag::PAUSED]) {
@@ -83,25 +75,26 @@ int Game::run() {
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                uint32 ticks = std::ceil((double)_tps / _settings.fps);
+                uint32 ticks = std::ceil((double)_tps / FPS);
                 for (uint32 tick = 0; tick < ticks; tick++) { _simulation.tick(); }
                 last_tick = std::chrono::steady_clock::now();
             }
         }
 
         // Rendering
-        render_background();
+        gfx::fill_screen({ 10, 10, 10, 255 });
         render_map();
         _gui.display();
-        _main_window.display();
+        _window.display();
     }
 
     // Exit game
-    _main_window.close();
+    _window.close();
     return 0;
 }
 
-constexpr void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
+void Game::set_dpi(double dpi) { _window.set_dpi(dpi); _gui.update_dpi(); }
+void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const sf::Event& event) {
     // Check game close event
@@ -134,30 +127,19 @@ void Game::process_state() {
         if (scroll != 0.0) {
             scroll /= scroll > 0.0 ? scroll : -scroll;
             scroll *= input::is_key_held(input::key::SHIFT) ? 3.0 : 1.0;
-            _map_camera.zoom_preserve_point(0.1 * -scroll, mouse_position);
+            _camera.zoom_preserve_point(0.1 * -scroll, mouse_position);
         }
 
         // Camera pan
         if (input::is_button_held(input::button::LEFT)) {
-            vec2 cursor_pos = _map_camera.screen_to_galaxy(mouse_position);
+            vec2 cursor_pos = _camera.screen_to_galaxy(mouse_position);
             vec2 delta = input::get_mouse_down_map() - cursor_pos;
-            _map_camera.shift(delta);
+            _camera.shift(delta);
         }
     }
 
     // Clear input state for next frame
     input::reset_delta_scroll();
-}
-
-void Game::render_background() {
-    render::clear(_main_window, _bg.color);
-    uint8 intensity = 30;
-    for (int i = 0; i < game::BG_LAYERS; i++, intensity += 25) {
-        for (int j = 0; j < _bg.stars[i].size(); j++) {
-            color::rgba c = { intensity, intensity, intensity, 255 };
-            render::draw_rect(_main_window, _bg.stars[i][j], 1.25, 1.25, c);
-        }
-    }
 }
 
 void Game::render_map() {
@@ -172,7 +154,7 @@ void Game::render_map() {
 
     // Determine culling level
     cull_level level = cull_level::NONE;
-    double map_width = _map_camera.bounding_box().width();
+    double map_width = _camera.bounding_box().width();
 
     // Cull all moons and planets if the camera spans more than 0.25 LY horizontally
     if (map_width > units::LY_TO_AU / 4) {
@@ -182,13 +164,13 @@ void Game::render_map() {
         level = cull_level::MOONS;
     }
 
-    std::vector<id_t> to_render = query_map(_simulation, _map_camera.bounding_box());
+    std::vector<id_t> to_render = query_map(_simulation, _camera.bounding_box());
     zoom_cull(to_render, level);
 
     for (id_t id: to_render) {
         const cmp::move& cmp = _simulation.move_ctx.get_component(id);
-        vec2 screen_pos = _map_camera.galaxy_to_screen(cmp.position);
-        render::draw_circle(_main_window, screen_pos, 1.25, color::WHITE);
+        vec2 screen_pos = _camera.galaxy_to_screen(cmp.position);
+        gfx::draw_circle(screen_pos, 1.25, color::WHITE);
     }
 }
 

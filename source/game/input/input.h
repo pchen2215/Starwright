@@ -2,6 +2,7 @@
 #define __INPUT_H
 
 #include "game/camera/camera.h"
+#include "game/game_window.h"
 #include "SFML/Graphics.hpp"
 
 namespace input {
@@ -21,7 +22,7 @@ namespace input {
     /// </summary>
     /// <param name="window">The game window.</param>
     /// <param name="camera">The game's map camera.</param>
-    void initialize(const sf::RenderWindow& window, const Camera& camera);
+    void initialize(const GameWindow& window, const Camera& camera);
 
     /// <summary>
     /// Reads an event and handles any necessary input state updates.
@@ -31,12 +32,14 @@ namespace input {
 
     /// <summary>
     /// Retrieves the current mouse position relative to the window.
+    /// The returned position will be in logical pixels.
     /// </summary>
     /// <returns>The current mouse position.</returns>
     vec2 get_mouse_position();
 
     /// <summary>
     /// Retrieves the mouse position when it was last pressed.
+    /// The returned position will be in logical pixels.
     /// </summary>
     /// <returns>The mouse position when it was last pressed.</returns>
     const vec2& get_mouse_down();
@@ -49,6 +52,7 @@ namespace input {
 
     /// <summary>
     /// Retrieves the mouse position when it was last released.
+    /// The returned position will be in logical pixels.
     /// </summary>
     /// <returns>The mouse position when it was last released.</returns>
     const vec2& get_mouse_up();

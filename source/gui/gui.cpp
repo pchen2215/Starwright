@@ -2,17 +2,24 @@
 #include "console/console.h"
 #include "game/input/input.h"
 
-gui::GUI::GUI(): _simulation(nullptr) { }
+gui::GUI::GUI(): _game_window(nullptr), _simulation(nullptr) { }
 
-bool gui::GUI::initialize(sf::RenderWindow& window, simulation& simulation) {
-    _gui.setWindow(window);
+bool gui::GUI::initialize(GameWindow& window, simulation& simulation) {
+    // Record references
+    _game_window = &window;
     _simulation = &simulation;
 
+    // Attach GUI to game window
+    _gui.setWindow(window.base());
+    
     // Set theme
     tgui::Theme theme("resources/themes/dark.txt");
     theme.setDefault("resources/themes/dark.txt");
     _gui.setFont(tgui::Font("resources/fonts/OutfitMedium.ttf"));
     _gui.setTextSize(TEXT_SIZE);
+
+    // Set DPI
+    update_dpi();
 
     // Create main panel
     _main_panel = tgui::Panel::create(); {
@@ -124,9 +131,10 @@ bool gui::GUI::initialize(sf::RenderWindow& window, simulation& simulation) {
     return true;
 }
 
-void gui::GUI::set_dpi_scaling(float dpi_scaling) {
-    _gui.setRelativeView({ 0, 0, 1 / dpi_scaling, 1 / dpi_scaling });
-    tgui::getBackend()->setFontScale(dpi_scaling);
+void gui::GUI::update_dpi() {
+    float dpi = _game_window->dpi();
+    _gui.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
+    tgui::getBackend()->setFontScale(dpi);
 }
 
 void gui::GUI::handle_event(const sf::Event& event) {
@@ -183,7 +191,7 @@ bool gui::GUI::cursor_on_map() const {
     }
 
     // Check if there is widget beneath cursor
-    vec2 cursor = input::get_mouse_position();
+    vec2 cursor = _game_window->to_actual(input::get_mouse_position());
     auto widget = _gui.getWidgetBelowMouseCursor(tgui::Vector2i(cursor.x, cursor.y));
     return widget == _main_panel || widget == _window_port;
 }
