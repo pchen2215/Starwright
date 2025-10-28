@@ -93,7 +93,12 @@ int Game::run() {
     return 0;
 }
 
-void Game::set_dpi(double dpi) { _window.set_dpi(dpi); _gui.update_dpi(); }
+void Game::set_dpi(double dpi) {
+    _window.set_dpi(dpi);
+    _camera.rebuild();
+    _gui.update_dpi();
+}
+
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const sf::Event& event) {

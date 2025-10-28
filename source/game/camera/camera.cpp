@@ -10,6 +10,12 @@ static constexpr float MAX_ZOOM = 10 * units::LY_TO_AU;
 
 Camera::Camera(const GameWindow& window): _window(window), _zoom(0) { }
 
+void Camera::rebuild() {
+    vec2 offset = { (double)WINDOW_W / 2, (double)WINDOW_H / 2 };
+    offset *= _zoom;
+    _bbox = AABB(_bbox.center() + offset, _bbox.center() - offset);
+}
+
 vec2 Camera::screen_to_galaxy(const vec2& pt) const {
     vec2 offset = pt * _zoom;
     offset.y *= -1;
@@ -34,7 +40,7 @@ void Camera::set_bounding_box(const AABB& bbox) {
 
     // Move bounding box center and rebuild
     set_center(bbox.center());
-    rebuild_bbox();
+    rebuild();
 }
 
 vec2 Camera::center() const { return _bbox.center(); }
@@ -45,7 +51,7 @@ float Camera::zoom() const { return _zoom; }
 
 void Camera::set_zoom(float zoom) {
     _zoom = std::clamp(zoom, MIN_ZOOM, MAX_ZOOM);
-    rebuild_bbox();
+    rebuild();
 }
 
 void Camera::zoom(float z) { set_zoom(_zoom + _zoom * z); }
@@ -55,10 +61,4 @@ void Camera::zoom_preserve_point(float z, const vec2& pt) {
     zoom(z);
     offset -= screen_to_galaxy(pt);
     _bbox.shift(offset);
-}
-
-void Camera::rebuild_bbox() {
-    vec2 offset = { (double)WINDOW_W / 2, (double)WINDOW_H / 2 };
-    offset *= _zoom;
-    _bbox = AABB(_bbox.center() + offset, _bbox.center() - offset);
 }

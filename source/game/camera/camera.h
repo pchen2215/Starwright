@@ -10,6 +10,12 @@ public:
     Camera(const GameWindow& window);
 
     /// <summary>
+    /// Rebuilds the bounding box with current screen dimensions and zoom level.
+    /// The center of the bounding box will remain the same.
+    /// </summary>
+    void rebuild();
+
+    /// <summary>
     /// Translates a logical point on screen to the corresponding
     /// point in the galaxy.
     /// </summary>
@@ -101,12 +107,6 @@ private:
     const GameWindow& _window;
     AABB _bbox;
     float _zoom;
-
-    /// <summary>
-    /// Rebuilds the bounding box with current screen dimensions and zoom level.
-    /// The center of the bounding box will remain the same.
-    /// </summary>
-    void rebuild_bbox();
 };
 
 #endif
