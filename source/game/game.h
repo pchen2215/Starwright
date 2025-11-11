@@ -2,11 +2,10 @@
 #define __GAME_H
 
 // Same-directory headers
-#include "camera/camera.h"
-#include "commands/commands.h"
-#include "game_window.h"
+#include "map_camera.h"
 
 // Other-directory headers
+#include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "simulation/simulation.h"
 
@@ -27,14 +26,13 @@ public:
     /// <summary>
     /// Starts and runs the game.
     /// </summary>
-    /// <returns>0 if the game exited properly, 1 otherwise.</returns>
-    int run();
+    void run();
 
     /// <summary>
     /// Sets the DPI scaling factor used by the game.
     /// </summary>
     /// <param name="dpi">The DPI scaling factor.</param>
-    void set_dpi(double dpi);
+    void set_dpi(float dpi);
 
     /// <summary>
     /// Setter for simulation speed in ticks per second.
@@ -53,27 +51,27 @@ private:
     };
     std::bitset<64> _bitflags;
 
-    // Game window
-    GameWindow _window;
-    gui::GUI _gui;
+    // Graphics
+    gfx::rwindow _window;
+    gfx::renderer _renderer;
+
+    // GUI
+    MapCamera _camera;
+    gui::layout _gui;
 
     // Simulation
     simulation _simulation;
-    Camera _camera;
     uint32 _tps;
-    cmd::queue _cmd_queue;
+    // cmd::queue _cmd_queue;
 
-    // Event/Input handling
-    void handle_event(const sf::Event& event);
-    void process_state();
+    // Event handling
+    void handle_event(SDL_Event& e);
+    // void process_state();
 
     // Rendering
     enum class cull_level { NONE = 0, MOONS, PLANETS };
     void render_map();
     void zoom_cull(std::vector<id_t>& list, cull_level level) const;
-
-    // GUI callback functions
-    void on_window_close();
 };
 
 #endif

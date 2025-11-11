@@ -26,23 +26,31 @@ set(SOURCE_DIR source)
 file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # =============================================================================
-# Add SFML
-FetchContent_Declare(SFML GIT_REPOSITORY https://github.com/SFML/SFML.git
-                          GIT_TAG 3.0.1
-						  GIT_SHALLOW ON
-						  EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(SFML)
+# Add SDL
+FetchContent_Declare(SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL
+                          GIT_TAG release-3.2.26
+                          GIT_SHALLOW ON
+                          EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(SDL3)
+
+# Add SDL_ttf
+FetchContent_Declare(SDL_ttf GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf
+                             GIT_TAG release-3.2.2
+                             GIT_SHALLOW ON
+                             EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(SDL_ttf)
 
 # Add TGUI
-set(TGUI_BACKEND SFML_GRAPHICS)
+set(TGUI_BACKEND SDL_RENDERER)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
-                          GIT_TAG v1.9.0
+                          GIT_TAG v1.11.0
 						  GIT_SHALLOW ON
 						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
 
 # =============================================================================
-set(LIBRARIES SFML::Graphics
+set(LIBRARIES SDL3::SDL3
+              SDL3_ttf::SDL3_ttf
               TGUI::TGUI)
 
 # =============================================================================

@@ -1,0 +1,73 @@
+#ifndef __GFX_RWINDOW_H
+#define __GFX_RWINDOW_H
+
+// Same-directory headers
+#include "renderer.h"
+
+// External headers
+#include <SDL3/SDL.h>
+
+namespace gfx {
+
+    /// <summary>
+    /// Struct gfx::rwindow wraps an SDL_Window pointer and is used by the graphics
+    /// interface as a pass-by-value reference to the underlying window.
+    /// </summary>
+    struct rwindow {
+        SDL_Window* base = nullptr;
+
+        /// <summary>
+        /// Retrieves the width of the window in actual pixels.
+        /// </summary>
+        /// <returns>The width of the window in actual pixels.</returns>
+        uint16 width() const {
+            int w = 0;
+            SDL_GetWindowSizeInPixels(base, &w, nullptr);
+            return (uint16)w;
+        }
+
+        /// <summary>
+        /// Retrieves the height of the window in actual pixels.
+        /// </summary>
+        /// <returns>The height of the window in actual pixels.</returns>
+        uint16 height() const {
+            int h = 0;
+            SDL_GetWindowSizeInPixels(base, nullptr, &h);
+            return (uint16)h;
+        }
+
+        /// <summary>
+        /// Creates a renderer for the render window. The DPI will be set
+        /// to a default value of x1.0 scaling.
+        /// </summary>
+        /// <returns>A struct wrapper for the renderer.</returns>
+        renderer create_renderer() {
+            return { SDL_CreateRenderer(base, nullptr) };
+        }
+        
+    };
+
+    /// <summary>
+    /// Creates a render window.
+    /// </summary>
+    /// <param name="title">The title of the window.</param>
+    /// <param name="w">The initial width of the window in actual pixels.</param>
+    /// <param name="h">The initial height of the window in actual pixels.</param>
+    /// <returns>A struct wrapper for the new main window.</returns>
+    inline rwindow create_rwindow(const std::string& title, uint16 w, uint16 h) {
+        rwindow window;
+        window.base = SDL_CreateWindow(title.c_str(), w, h, SDL_WINDOW_BORDERLESS);
+        return window;
+    }
+
+    /// <summary>
+    /// Destroys a render window and frees the managed resources.
+    /// Should not be called if any renderers associated with the window
+    /// have not already been destroyed first.
+    /// </summary>
+    /// <param name="w">The window to destroy.</param>
+    inline void destroy_rwindow(rwindow w) { SDL_DestroyWindow(w.base); }
+
+}
+
+#endif

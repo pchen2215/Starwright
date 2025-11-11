@@ -1,0 +1,62 @@
+#ifndef __GFX_RENDERER_H
+#define __GFX_RENDERER_H
+
+// Other-directory headers
+#include "utils/color.h"
+
+// External headers
+#include <SDL3/SDL.h>
+
+namespace gfx {
+
+    /// <summary>
+    /// Struct gfx::renderer wraps an SDL_Renderer pointer along with custom
+    /// renderer properties. It is used by the graphics interface as a
+    /// pass-by-value reference for rendering uses. Only one renderer should
+    /// be active for a given rwindow at any time to minimize renderer creation
+    /// costs.
+    /// </summary>
+    struct renderer {
+        SDL_Renderer* base = nullptr;
+        float dpi = 1;
+
+        /// <summary>
+        /// Sets the color for the renderer.
+        /// </summary>
+        /// <param name="c">The color.</param>
+        void set_color(color::rgba c) { set_color(c.r, c.g, c.b, c.a); }
+
+        /// <summary>
+        /// Sets the color for the renderer.
+        /// </summary>
+        /// <param name="r">The red-value.</param>
+        /// <param name="g">The green-value.</param>
+        /// <param name="b">The blue-value.</param>
+        /// <param name="a">The alpha-value.</param>
+        void set_color(uint8 r, uint8 g, uint8 b, uint8 a) {
+            SDL_SetRenderDrawColor(base, r, g, b, a);
+        }
+
+        /// <summary>
+        /// Clears the renderer with the current render color.
+        /// </summary>
+        void clear() { SDL_RenderClear(base); }
+
+        /// <summary>
+        /// Displays the content renderer to the renderer.
+        /// </summary>
+        void display() { SDL_RenderPresent(base); }
+
+    };
+
+    /// <summary>
+    /// Destroys a renderer and frees the managed resources.
+    /// All renderers associated with a given window should be destroyed
+    /// before attempting to destroy the window.
+    /// </summary>
+    /// <param name="r">The renderer to destroy.</param>
+    inline void destroy_renderer(renderer r) { SDL_DestroyRenderer(r.base); }
+
+}
+
+#endif
