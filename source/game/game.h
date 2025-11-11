@@ -54,10 +54,8 @@ private:
     // Graphics
     gfx::rwindow _window;
     gfx::renderer _renderer;
-
-    // GUI
-    MapCamera _camera;
     gui::layout _gui;
+    MapCamera _camera;
 
     // Simulation
     simulation _simulation;
