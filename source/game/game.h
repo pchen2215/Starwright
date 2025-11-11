@@ -12,6 +12,12 @@
 // External headers
 #include <bitset>
 
+/// <summary>
+/// Class Game holds all data relevant to creating and running an instance of the
+/// underlying simulation with GUI and user input. It is the highest-level class in
+/// the program architecture and encapsulates all non-utility functionality of the
+/// program.
+/// </summary>
 class Game {
 public:
     Game();
