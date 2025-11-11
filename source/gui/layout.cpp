@@ -9,7 +9,7 @@ static tgui::Panel::Ptr setup_menu_bar() {
     menu_bar->setHeight(50);
 
     // TEMP
-    menu_bar->getRenderer()->setBackgroundColor(tgui::Color::Red);
+    menu_bar->getRenderer()->setBackgroundColor({ 15, 30, 15, 255 });
     // TEMP
 
     return menu_bar;
@@ -24,7 +24,7 @@ static tgui::Panel::Ptr setup_top_bar() {
     top_bar->setHeight(50);
 
     // TEMP
-    top_bar->getRenderer()->setBackgroundColor(tgui::Color::Green);
+    top_bar->getRenderer()->setBackgroundColor({ 30, 15, 15, 255 });
     // TEMP
 
     return top_bar;
@@ -41,7 +41,7 @@ static tgui::Panel::Ptr setup_dockpanel() {
     dockpanel->setWidth("25%");
 
     // TEMP
-    dockpanel->getRenderer()->setBackgroundColor(tgui::Color::Yellow);
+    dockpanel->getRenderer()->setBackgroundColor({ 15, 15, 30, 255 });
     // TEMP
 
     return dockpanel;
