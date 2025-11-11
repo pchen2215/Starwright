@@ -112,27 +112,15 @@ void Game::set_dpi(float dpi) {
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const SDL_Event& e) {
+    bool consumed = false;
+
     // Pass event to GUI
-    _gui.base.handleEvent(e);
+    consumed = gui::handle_event(_gui, e);
 
     // Handle unconsumed event
-    switch (e.type) {
+    if (!consumed) switch (e.type) {
         case SDL_EVENT_QUIT:
             _bitflags.set(bitflag::RUNNING, false);
-            return;
-        case SDL_EVENT_KEY_DOWN:
-            switch (e.key.scancode) {
-                case SDL_SCANCODE_L:
-                    _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Left);
-                    return;
-                case SDL_SCANCODE_R:
-                    _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Right);
-                    return;
-                case SDL_SCANCODE_H:
-                    _gui.dockpanel->setVisible(!_gui.dockpanel->isVisible());
-                    return;
-                default: return;
-            }
             return;
         default: return;
     }

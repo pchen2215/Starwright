@@ -22,6 +22,14 @@ namespace gui {
         theme.setDefault(file);
     }
 
+    /// <summary>
+    /// Passes an SDL event to the provided GUI and processes it, if possible.
+    /// </summary>
+    /// <param name="layout">The GUI layout to pass the event to.</param>
+    /// <param name="e">The SDL event.</param>
+    /// <returns>true if the event was consumed, else false.</returns>
+    bool handle_event(layout& layout, const SDL_Event& e);
+
 }
 
 #endif
