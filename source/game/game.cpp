@@ -44,7 +44,7 @@ void Game::run() {
     double screen_w = gfx::px_logical(_renderer, _window.width());
     double system_w = 50;
     double zoom = 2 * system_w / screen_w;
-    _camera.set_zoom(zoom);
+    _viewport.set_zoom(zoom);
     // TEMP
 
     // TEMP set tps to max
@@ -100,13 +100,9 @@ void Game::run() {
 void Game::set_dpi(float dpi) {
     _renderer.dpi = dpi;
 
-    // Update logical window size for camera
-    uint16 screen_w = gfx::px_logical(_renderer, _window.width());
-    uint16 screen_h = gfx::px_logical(_renderer, _window.height());
-    _camera.set_screen_properties(screen_w, screen_h);
-
-    // Update DPI for GUI
+    // Update GUI elements
     _gui.set_dpi(dpi);
+    gui::update_viewport(_gui, _viewport);
 }
 
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
@@ -122,6 +118,27 @@ void Game::handle_event(const SDL_Event& e) {
         case SDL_EVENT_QUIT:
             _bitflags.set(bitflag::RUNNING, false);
             return;
+        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
+            case SDL_SCANCODE_MINUS:
+                _viewport.zoom_in(0.1);
+                return;
+            case SDL_SCANCODE_EQUALS:
+                _viewport.zoom_in(-0.1);
+                return;
+            case SDL_SCANCODE_H:
+                _gui.toggle_dockpanel();
+                gui::update_viewport(_gui, _viewport);
+                return;
+            case SDL_SCANCODE_L:
+                _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Left);
+                gui::update_viewport(_gui, _viewport);
+                return;
+            case SDL_SCANCODE_R:
+                _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Right);
+                gui::update_viewport(_gui, _viewport);
+                return;
+            default: return;
+        }
         default: return;
     }
 }
@@ -189,7 +206,7 @@ void Game::render_map() {
 
     // Determine culling level
     cull_level level = cull_level::NONE;
-    double map_width = _camera.bounds().width();
+    double map_width = _viewport.bounds().width();
 
     // Cull all moons and planets if the camera spans more than 0.25 LY horizontally
     if (map_width > units::LY_TO_AU / 4) {
@@ -199,13 +216,13 @@ void Game::render_map() {
         level = cull_level::MOONS;
     }
 
-    std::vector<id_t> to_render = query_map(_simulation, _camera.bounds());
+    std::vector<id_t> to_render = query_map(_simulation, _viewport.bounds());
     zoom_cull(to_render, level);
 
     for (id_t id: to_render) {
         _renderer.set_color(255, 255, 255, 255);
         const cmp::move& cmp = _simulation.move_ctx.get_component(id);
-        vec2 screen_pos = _camera.to_screen(cmp.position);
+        vec2 screen_pos = _viewport.to_screen(cmp.position);
         gfx::render_circle(_renderer, screen_pos, 1.25);
     }
 }

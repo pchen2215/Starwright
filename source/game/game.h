@@ -1,9 +1,6 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-// Same-directory headers
-#include "map_camera.h"
-
 // Other-directory headers
 #include "gfx/gfx.h"
 #include "gui/gui.h"
@@ -61,7 +58,7 @@ private:
     gfx::rwindow _window;
     gfx::renderer _renderer;
     gui::layout _gui;
-    MapCamera _camera;
+    gui::Viewport _viewport;
 
     // Simulation
     simulation _simulation;

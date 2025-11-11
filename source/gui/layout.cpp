@@ -53,28 +53,30 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
     layout.base.setWindow(window.base, renderer.base);
 
     // Create main wrapper panel
-    tgui::Panel::Ptr wrapper = tgui::Panel::create();
+    auto wrapper = tgui::Panel::create();
     wrapper->getRenderer()->setBorders(1);
-    layout.base.add(wrapper);
+    wrapper->getRenderer()->setBackgroundColor(tgui::Color::Transparent);
+    layout.base.add(wrapper, layout::WRAPPER);
 
     // Set up menu bar and top bar
     layout.menu_bar = setup_menu_bar();
     layout.top_bar = setup_top_bar();
 
     // Set up wrapper for menu bar and top bar
-    tgui::GrowVerticalLayout::Ptr upper_wrapper = tgui::GrowVerticalLayout::create();
+    auto upper_wrapper = tgui::GrowVerticalLayout::create();
     upper_wrapper->setAutoLayout(tgui::AutoLayout::Top);
-    upper_wrapper->add(layout.menu_bar);
-    upper_wrapper->add(layout.top_bar);
+    upper_wrapper->add(layout.menu_bar, layout::MENUBAR);
+    upper_wrapper->add(layout.top_bar, layout::TOPBAR);
 
     // Set up dockpanel and viewport
     layout.dockpanel = setup_dockpanel();
     layout.dockpanel->setAutoLayout(tgui::AutoLayout::Left);
     layout.viewport = tgui::Panel::create();
     layout.viewport->setAutoLayout(tgui::AutoLayout::Fill);
+    layout.viewport->getRenderer()->setBackgroundColor(tgui::Color::Transparent);
 
     // Attach widgets to main wrapper
     wrapper->add(upper_wrapper);
-    wrapper->add(layout.dockpanel);
-    wrapper->add(layout.viewport);
+    wrapper->add(layout.dockpanel, layout::DOCKPANEL);
+    wrapper->add(layout.viewport, layout::VIEWPORT);
 }

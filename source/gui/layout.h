@@ -13,6 +13,12 @@
 namespace gui {
 
     struct layout {
+        static constexpr std::string WRAPPER = "0";
+        static constexpr std::string MENUBAR = "1";
+        static constexpr std::string TOPBAR = "2";
+        static constexpr std::string DOCKPANEL = "3";
+        static constexpr std::string VIEWPORT = "4";
+
         tgui::Gui base;
         tgui::Panel::Ptr menu_bar;
         tgui::Panel::Ptr top_bar;
@@ -23,6 +29,16 @@ namespace gui {
         /// Displays the GUI.
         /// </summary>
         void display() { base.draw(); }
+
+        /// <summary>
+        /// Toggles the dockpanel on or off.
+        /// </summary>
+        void toggle_dockpanel() {
+            auto wrapper = base.get<tgui::Panel>(WRAPPER);
+            if (wrapper->get(DOCKPANEL)) {
+                wrapper->remove(dockpanel);
+            } else wrapper->add(dockpanel, DOCKPANEL);
+        }
 
         /// <summary>
         /// Sets the DPI factor for the GUI.
