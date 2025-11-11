@@ -29,7 +29,7 @@ bool Game::initialize() {
     _simulation.initialize();
 
     // TEMP generate galaxy
-    // generate_galaxy(_simulation);
+    generate_galaxy(_simulation);
     // TEMP
 
     // Mark game as initialized
@@ -136,6 +136,9 @@ void Game::handle_event(const SDL_Event& e) {
             case SDL_SCANCODE_R:
                 _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Right);
                 gui::update_viewport(_gui, _viewport);
+                return;
+            case SDL_SCANCODE_SPACE:
+                _bitflags.flip(bitflag::PAUSED);
                 return;
             default: return;
         }
