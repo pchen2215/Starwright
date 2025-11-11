@@ -62,11 +62,12 @@ private:
     // Simulation
     simulation _simulation;
     uint32 _tps;
-    // cmd::queue _cmd_queue;
 
-    // Event handling
-    void handle_event(SDL_Event& e);
-    // void process_state();
+    /// <summary>
+    /// Handles an event.
+    /// </summary>
+    /// <param name="e">The event to handle.</param>
+    void handle_event(const SDL_Event& e);
 
     // Rendering
     enum class cull_level { NONE = 0, MOONS, PLANETS };

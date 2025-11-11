@@ -111,7 +111,7 @@ void Game::set_dpi(float dpi) {
 
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
-void Game::handle_event(SDL_Event& e) {
+void Game::handle_event(const SDL_Event& e) {
     switch (e.type) {
         case SDL_EVENT_QUIT:
             _bitflags.set(bitflag::RUNNING, false);
