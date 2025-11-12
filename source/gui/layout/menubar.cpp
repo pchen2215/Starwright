@@ -21,20 +21,24 @@ gui::lyt::menubar gui::lyt::create_menubar() {
 
         // Create game menu
         mb.menus->addMenu("Game"); {
+            mb.menus->addMenuItem("-");
             mb.menus->addMenuItem("New Game");
             mb.menus->addMenuItem("-");
-            mb.menus->addMenuItem("Load");
+            mb.menus->addMenuItem("Load...");
             mb.menus->addMenuItem("Save");
             mb.menus->addMenuItem("Save As...");
             mb.menus->addMenuItem("-");
             mb.menus->addMenuItem("Settings");
+            mb.menus->addMenuItem("Quit");
             mb.menus->addMenuItem("Exit");
+            mb.menus->addMenuItem("-");
         }
 
         // Create character menu
         mb.menus->addMenu("Character");
         auto renderer = mb.menus->getRenderer();
         renderer->setBackgroundColor(MENUBAR_BG_COLOR);
+        renderer->setSelectedBackgroundColor({ 60, 60, 60, 255 });
     }
 
     // Create minimize button
