@@ -16,13 +16,20 @@ namespace gfx {
     /// <summary>
     /// Renders a point.
     /// </summary>
-    /// <param name="r">The renderer to use.</param>
+    /// <param name="renderer">The renderer to use.</param>
     /// <param name="pt">The point to draw in logical pixels.</param>
-    void render_point(renderer r, const vec2& pt);
+    void render_point(renderer renderer, vec2 pt);
 
-    void render_line();
+    void render_line(renderer renderer);
 
-    void render_rect();
+    /// <summary>
+    /// Renders a rectangle.
+    /// </summary>
+    /// <param name="renderer">The renderer to use.</param>
+    /// <param name="pt">The top-left point of the rectangle in logical pixels.</param>
+    /// <param name="w">The width of the rectangle in logical pixels.</param>
+    /// <param name="h">The height of the rectangle in logical pixels.</param>
+    void render_rect(renderer renderer, vec2 pt, float w, float h);
 
     /// <summary>
     /// Renders a circle.
