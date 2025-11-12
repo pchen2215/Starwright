@@ -12,7 +12,6 @@ bool Game::initialize() {
     // Set default metaflags
     _bitflags.set(bitflag::INITIALIZED, false);
     _bitflags.set(bitflag::RUNNING, true);
-    _bitflags.set(bitflag::FULLSCREEN, false);
     _bitflags.set(bitflag::PAUSED, true);
 
     // Create window
@@ -156,17 +155,13 @@ void Game::handle_event(const SDL_Event& e) {
 }
 
 void Game::bind_gui() {
-    // Create menubar button callbacks
-    auto on_minimize = [&]{ SDL_MinimizeWindow(_window.base); };
-    auto on_maximize = [&]{
-        if (_window.is_maximized()) {
-            _window.restore();
-        } else _window.maximize();
-    };
-    auto on_close = [&]{ _bitflags.set(bitflag::RUNNING, false); };
+    // Create menubar callbacks
+    auto on_maximize = [&w = _window]{ w.is_maximized() ? w.restore() : w.maximize(); };
+    auto on_close = [&bf = _bitflags]{ bf.set(bitflag::RUNNING, false); };
 
-    // Bind menubar button callbacks
-    _gui.menubar.minimize_button->onPress(on_minimize);
+    // Bind menubar callbacks
+    _gui.menubar.menus->connectMenuItem("Game", "Exit", on_close);
+    _gui.menubar.minimize_button->onPress(&gfx::rwindow::minimize, std::ref(_window));
     _gui.menubar.maximize_button->onPress(on_maximize);
     _gui.menubar.close_button->onPress(on_close);
 }
@@ -293,9 +288,3 @@ void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {
         } else i++;
     }
 }
-
-/*
-
-void Game::on_window_close() { _bitflags.set(bitflag::RUNNING, false); }
-
-*/

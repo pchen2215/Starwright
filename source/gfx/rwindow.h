@@ -40,17 +40,25 @@ namespace gfx {
         /// Checks if the window is maximized.
         /// </summary>
         /// <returns>true if the window is maximized, else false.</returns>
-        bool is_maximized() const { return _max; }
+        bool is_maximized() const {
+            auto flags = SDL_GetWindowFlags(base);
+            return flags & SDL_WINDOW_MAXIMIZED;
+        }
 
         /// <summary>
         /// Maximizes the window.
         /// </summary>
-        void maximize() { _max = true; SDL_MaximizeWindow(base); }
+        void maximize() { SDL_MaximizeWindow(base); }
 
         /// <summary>
-        /// Restores the window from maximized status.
+        /// Restores the window.
         /// </summary>
-        void restore() { _max = false; SDL_RestoreWindow(base); }
+        void restore() { SDL_RestoreWindow(base); }
+
+        /// <summary>
+        /// Minimizes the window.
+        /// </summary>
+        void minimize() { SDL_MinimizeWindow(base); }
 
         /// <summary>
         /// Creates a renderer for the render window. The DPI will be set
@@ -60,9 +68,6 @@ namespace gfx {
         renderer create_renderer() {
             return { SDL_CreateRenderer(base, nullptr) };
         }
-
-    private:
-        bool _max = false;
     };
 
     /// <summary>

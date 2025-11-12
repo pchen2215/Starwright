@@ -47,8 +47,6 @@ private:
     enum bitflag: uint8 {
         INITIALIZED,
         RUNNING,
-        // GUI flags
-        FULLSCREEN,
         // Simulation flags
         PAUSED,
     };
