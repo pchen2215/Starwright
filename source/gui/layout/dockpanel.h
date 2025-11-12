@@ -13,6 +13,7 @@ namespace gui {
         struct dockpanel {
             tgui::Group::Ptr wrapper;
             tgui::Panel::Ptr base;
+            tgui::TabContainer::Ptr docked;
 
             /// <summary>
             /// Sets which side of the GUI to nest the dockpanel.

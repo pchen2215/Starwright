@@ -21,11 +21,11 @@ gui::lyt::dockpanel gui::lyt::create_dockpanel(tgui::AutoLayout side) {
         dp.wrapper->add(dp.base);
         auto renderer = dp.base->getRenderer();
         renderer->setBorders(1);
-
-        // TEMP
-        // renderer->setBackgroundColor({ 15, 30, 15, 255 });
-        // TEMP
     }
+
+    // Create container for docked windows
+    dp.docked = tgui::TabContainer::create();
+    dp.base->add(dp.docked);
 
     // Return
     dp.set_side(side);
