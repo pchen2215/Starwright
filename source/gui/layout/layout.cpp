@@ -1,16 +1,6 @@
 #include "layout.h"
 
 /// <summary>
-/// Creates and sets up the menu bar.
-/// </summary>
-/// <returns>A pointer to the created menu bar.</returns>
-static tgui::Panel::Ptr setup_menu_bar() {
-    auto menu_bar = tgui::Panel::create();
-    menu_bar->setHeight(30);
-    return menu_bar;
-}
-
-/// <summary>
 /// Creates and sets up the top bar.
 /// </summary>
 /// <returns>A pointer to the created top bar.</returns>
@@ -26,14 +16,14 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
     layout.base.setWindow(window.base, renderer.base);
 
     // Set up menu bar and top bar
-    layout.menu_bar = setup_menu_bar();
+    layout.menubar = lyt::create_menubar();
     layout.top_bar = setup_top_bar();
 
     // Set up wrapper for menu bar and top bar
-    auto upper_wrapper = tgui::GrowVerticalLayout::create(); {
-        upper_wrapper->setAutoLayout(tgui::AutoLayout::Top);
-        upper_wrapper->add(layout.menu_bar, layout::MENUBAR);
-        upper_wrapper->add(layout.top_bar, layout::TOPBAR);
+    layout.upper_wrapper = tgui::GrowVerticalLayout::create(); {
+        layout.upper_wrapper->setAutoLayout(tgui::AutoLayout::Top);
+        layout.upper_wrapper->add(layout.menubar.wrapper);
+        layout.upper_wrapper->add(layout.top_bar);
     }
 
     // Set up dockpanel
@@ -48,15 +38,15 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
     }
 
     // Set up wrapper for dockpanel and viewport
-    auto lower_wrapper = tgui::Group::create(); {
-        lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
-        lower_wrapper->add(layout.dockpanel.wrapper, layout::DOCKPANEL);
-        lower_wrapper->add(layout.viewport, layout::VIEWPORT);
-        auto renderer = lower_wrapper->getRenderer();
+    layout.lower_wrapper = tgui::Group::create(); {
+        layout.lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
+        layout.lower_wrapper->add(layout.dockpanel.wrapper);
+        layout.lower_wrapper->add(layout.viewport);
+        auto renderer = layout.lower_wrapper->getRenderer();
         renderer->setPadding(5);
     }
 
     // Attach widgets to GUI
-    layout.base.add(upper_wrapper, layout::UPPER_WRAPPER);
-    layout.base.add(lower_wrapper, layout::LOWER_WRAPPER);
+    layout.base.add(layout.upper_wrapper);
+    layout.base.add(layout.lower_wrapper);
 }

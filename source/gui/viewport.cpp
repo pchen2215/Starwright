@@ -9,7 +9,6 @@ constexpr float MAX_ZOOM = 10 * units::LY_TO_AU;
 gui::Viewport::Viewport(): _zoom(1.0), _w(0), _h(0) { }
 
 vec2 gui::Viewport::to_map(vec2 pt) const {
-    // pt -= { _w_begin, _h_begin };
     vec2 offset = pt * _zoom;
     offset.y *= -1;
     return _bbox.get_corner(AABB::quadrant::TL) + offset;
@@ -19,7 +18,6 @@ vec2 gui::Viewport::to_screen(vec2 pt) const {
     pt -= _bbox.get_corner(AABB::quadrant::TL);
     pt /= _zoom;
     pt.y *= -1;
-    // pt += { _w_begin, _h_begin };
     return pt;
 }
 

@@ -16,14 +16,15 @@ bool Game::initialize() {
     _bitflags.set(bitflag::PAUSED, true);
 
     // Create window
-    _window = gfx::create_rwindow("Guidestar: The New Odyssey", 1920 * 2, 1080 * 2);
+    _window = gfx::create_rwindow("Guidestar: The New Odyssey", 1280, 720);
     _renderer = _window.create_renderer();
 
     // Create GUI and set DPI
     gui::set_theme("resources/themes/dark.txt");
     gui::setup(_window, _renderer, _gui);
     _gui.set_font("resources/fonts/OutfitMedium.ttf");
-    set_dpi(2);
+    bind_gui();
+    set_dpi(1);
 
     // Initialize simulation
     _simulation.initialize();
@@ -97,12 +98,12 @@ void Game::set_dpi(float dpi) {
 
     // Update GUI elements
     _gui.set_dpi(dpi);
-    _viewport.update_screen_properties(_gui);
 }
 
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const SDL_Event& e) {
+    _viewport.update_screen_properties(_gui);
     bool consumed = false;
 
     // TEMP
@@ -127,17 +128,14 @@ void Game::handle_event(const SDL_Event& e) {
             // H key press to hide/show dockpanel
             case SDL_SCANCODE_H:
                 _gui.toggle_dockpanel();
-                _viewport.update_screen_properties(_gui);
                 return;
             // L key press to move dockpanel left of viewport
             case SDL_SCANCODE_L:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Left);
-                _viewport.update_screen_properties(_gui);
                 return;
             // R key press to move dockpanel right of viewport
             case SDL_SCANCODE_R:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Right);
-                _viewport.update_screen_properties(_gui);
                 return;
             // Space key press to pause/unpause the simulation
             case SDL_SCANCODE_SPACE:
@@ -155,6 +153,22 @@ void Game::handle_event(const SDL_Event& e) {
         }
         default: return;
     }
+}
+
+void Game::bind_gui() {
+    // Create menubar button callbacks
+    auto on_minimize = [&]{ SDL_MinimizeWindow(_window.base); };
+    auto on_maximize = [&]{
+        if (_window.is_maximized()) {
+            _window.restore();
+        } else _window.maximize();
+    };
+    auto on_close = [&]{ _bitflags.set(bitflag::RUNNING, false); };
+
+    // Bind menubar button callbacks
+    _gui.menubar.minimize_button->onPress(on_minimize);
+    _gui.menubar.maximize_button->onPress(on_maximize);
+    _gui.menubar.close_button->onPress(on_close);
 }
 
 /*

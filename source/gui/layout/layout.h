@@ -3,6 +3,7 @@
 
 // Same-directory headers
 #include "dockpanel.h"
+#include "menubar.h"
 
 // Other-directory headers
 #include "gfx/gfx.h"
@@ -16,16 +17,15 @@
 namespace gui {
 
     struct layout {
-        static constexpr std::string UPPER_WRAPPER = "0";
-        static constexpr std::string LOWER_WRAPPER = "1";
-
-        static constexpr std::string MENUBAR = "10";
-        static constexpr std::string TOPBAR = "11";
-        static constexpr std::string DOCKPANEL = "12";
-        static constexpr std::string VIEWPORT = "13";
-
+        // Base GUI
         tgui::Gui base;
-        tgui::Panel::Ptr menu_bar;
+
+        // First-level wrappers
+        tgui::Group::Ptr upper_wrapper;
+        tgui::Group::Ptr lower_wrapper;
+
+        // Major widget areas
+        lyt::menubar menubar;
         tgui::Panel::Ptr top_bar;
         lyt::dockpanel dockpanel;
         tgui::Panel::Ptr viewport;
@@ -39,10 +39,9 @@ namespace gui {
         /// Toggles the dockpanel on or off.
         /// </summary>
         void toggle_dockpanel() {
-            auto wrapper = base.get<tgui::Group>(LOWER_WRAPPER);
-            if (wrapper->get(DOCKPANEL)) {
-                wrapper->remove(dockpanel.wrapper);
-            } else wrapper->add(dockpanel.wrapper, DOCKPANEL);
+            if (dockpanel.wrapper->getParentGui() == &base) {
+                lower_wrapper->remove(dockpanel.wrapper);
+            } else lower_wrapper->add(dockpanel.wrapper);
         }
 
         /// <summary>

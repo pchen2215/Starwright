@@ -70,6 +70,11 @@ private:
     /// <param name="e">The event to handle.</param>
     void handle_event(const SDL_Event& e);
 
+    /// <summary>
+    /// Binds callbacks to the game GUI.
+    /// </summary>
+    void bind_gui();
+
     // Rendering
     enum class cull_level { NONE = 0, MOONS, PLANETS };
     void render_map();
