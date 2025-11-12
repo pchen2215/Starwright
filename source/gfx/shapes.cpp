@@ -1,29 +1,31 @@
 #include "shapes.h"
 #include "gfx.h"
 
-void gfx::render_rect(renderer renderer, vec2 pt, float w, float h) {
+void gfx::render_rect(renderer renderer, float x, float y, float w, float h) {
     assert(renderer.base != nullptr && renderer.dpi != 0);
 
     // Adjust for DPI
-    pt = px_actual(renderer, pt);
+    x = px_actual(renderer, x);
+    y = px_actual(renderer, y);
     w = px_actual(renderer, w);
     h = px_actual(renderer, h);
 
     // Draw rectangle
-    SDL_FRect rect = { pt.x, pt.y, w, h };
+    SDL_FRect rect = { x, y, w, h };
     SDL_RenderFillRect(renderer.base, &rect);
 }
 
-void gfx::render_circle(renderer renderer, vec2 c, float r) {
+void gfx::render_circle(renderer renderer, float cx, float cy, float r) {
     assert(renderer.base != nullptr && renderer.dpi != 0);
 
     // Adjust for DPI
-    c = px_actual(renderer, c);
+    cx = px_actual(renderer, cx);
+    cy = px_actual(renderer, cy);
     r = px_actual(renderer, r);
 
     // Draw circle
     for (int y = -r; y <= (int)r; ++y) {
         int x = static_cast<int>(std::round(std::sqrt(r * r - y * y)));
-        SDL_RenderLine(renderer.base, c.x - x, c.y + y, c.x + x, c.y + y);
+        SDL_RenderLine(renderer.base, cx - x, cy + y, cx + x, cy + y);
     }
 }
