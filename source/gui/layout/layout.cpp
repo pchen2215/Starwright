@@ -7,11 +7,6 @@
 static tgui::Panel::Ptr setup_menu_bar() {
     auto menu_bar = tgui::Panel::create();
     menu_bar->setHeight(30);
-
-    // TEMP
-    // menu_bar->getRenderer()->setBackgroundColor({ 15, 30, 15, 255 });
-    // TEMP
-
     return menu_bar;
 }
 
@@ -22,11 +17,6 @@ static tgui::Panel::Ptr setup_menu_bar() {
 static tgui::Panel::Ptr setup_top_bar() {
     auto top_bar = tgui::Panel::create();
     top_bar->setHeight(60);
-
-    // TEMP
-    // top_bar->getRenderer()->setBackgroundColor({ 30, 15, 15, 255 });
-    // TEMP
-
     return top_bar;
 }
 

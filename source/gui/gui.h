@@ -31,13 +31,6 @@ namespace gui {
     /// <returns>true if the event was consumed, else false.</returns>
     bool handle_event(layout& layout, const SDL_Event& e);
 
-    /// <summary>
-    /// Updates the screen properties of a viewport in the GUI layout.
-    /// </summary>
-    /// <param name="layout">The GUI layout containing the viewport.</param>
-    /// <param name="viewport">The viewport.</param>
-    void update_viewport(const layout& layout, Viewport& viewport);
-
 }
 
 #endif

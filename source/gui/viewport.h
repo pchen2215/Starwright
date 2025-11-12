@@ -1,6 +1,9 @@
 #ifndef __GUI_VIEWPORT_H
 #define __GUI_VIEWPORT_H
 
+// Same-directory headers
+#include "layout/layout.h"
+
 // Other-directory headers
 #include "common/math/aabb.h"
 
@@ -89,23 +92,18 @@ namespace gui {
         void zoom_into(float z, const vec2& pt);
 
         /// <summary>
-        /// Sets the screen properties used by the viewport for coordinate translation.
+        /// Updates the screen properties used by the
+        /// viewport for coordinate translation.
         /// </summary>
-        /// <param name="w_begin">The logical pixel value where the viewport
-        /// begins horizontally.</param>
-        /// <param name="w">The logical pixel width of the viewport.</param>
-        /// <param name="h_begin">The loigcal pixel value where the viewport
-        /// begins vertically.</param>
-        /// <param name="h">The logical pixel height of the viewport.</param>
-        void set_screen_properties(uint16 w_begin, uint16 w, uint16 h_begin, uint16 h);
+        /// <param name="layout">The layout containing
+        /// the viewport.</param>
+        void update_screen_properties(const layout& layout);
 
     private:
         AABB _bbox;
         float _zoom;
 
         // Screen properties
-        uint16 _w_begin;
-        uint16 _h_begin;
         uint16 _w;
         uint16 _h;
 

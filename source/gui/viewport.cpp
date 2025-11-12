@@ -6,7 +6,7 @@ constexpr float MIN_ZOOM = 0.000005;
 constexpr float MAX_ZOOM = 10 * units::LY_TO_AU;
 // TEMP
 
-gui::Viewport::Viewport(): _zoom(1.0), _w_begin(0), _w(0), _h_begin(0), _h(0) { }
+gui::Viewport::Viewport(): _zoom(1.0), _w(0), _h(0) { }
 
 vec2 gui::Viewport::to_map(vec2 pt) const {
     // pt -= { _w_begin, _h_begin };
@@ -56,10 +56,8 @@ void gui::Viewport::zoom_into(float z, const vec2& pt) {
     _bbox.shift(offset);
 }
 
-void gui::Viewport::set_screen_properties(uint16 w_begin, uint16 w,
-                                          uint16 h_begin, uint16 h) {
-    _w_begin = w_begin;
-    _h_begin = h_begin;
+void gui::Viewport::update_screen_properties(const layout& layout) {
+    auto [w, h] = layout.viewport->getSize();
     _w = w;
     _h = h;
     rebuild_bounds();

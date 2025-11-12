@@ -97,7 +97,7 @@ void Game::set_dpi(float dpi) {
 
     // Update GUI elements
     _gui.set_dpi(dpi);
-    gui::update_viewport(_gui, _viewport);
+    _viewport.update_screen_properties(_gui);
 }
 
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
@@ -127,17 +127,17 @@ void Game::handle_event(const SDL_Event& e) {
             // H key press to hide/show dockpanel
             case SDL_SCANCODE_H:
                 _gui.toggle_dockpanel();
-                gui::update_viewport(_gui, _viewport);
+                _viewport.update_screen_properties(_gui);
                 return;
             // L key press to move dockpanel left of viewport
             case SDL_SCANCODE_L:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Left);
-                gui::update_viewport(_gui, _viewport);
+                _viewport.update_screen_properties(_gui);
                 return;
             // R key press to move dockpanel right of viewport
             case SDL_SCANCODE_R:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Right);
-                gui::update_viewport(_gui, _viewport);
+                _viewport.update_screen_properties(_gui);
                 return;
             // Space key press to pause/unpause the simulation
             case SDL_SCANCODE_SPACE:
