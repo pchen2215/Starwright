@@ -58,9 +58,7 @@ namespace gui {
         /// Sets the font for the GUI.
         /// </summary>
         /// <param name="file">The file containing the font.</param>
-        void set_font(const std::string& file) {
-            base.setFont(tgui::Font(file));
-        }
+        void set_font(const std::string& file) { base.setFont(tgui::Font(file)); }
     };
 
     /// <summary>
