@@ -118,31 +118,36 @@ void Game::handle_event(const SDL_Event& e) {
             _bitflags.set(bitflag::RUNNING, false);
             return;
         case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
-            // TEMP
+            // G key press to generate galaxy
             case SDL_SCANCODE_G:
                 if (g) { return; }
                 g = true;
                 generate_galaxy(_simulation);
                 return;
-            // TEMP
+            // H key press to hide/show dockpanel
             case SDL_SCANCODE_H:
                 _gui.toggle_dockpanel();
                 gui::update_viewport(_gui, _viewport);
                 return;
+            // L key press to move dockpanel left of viewport
             case SDL_SCANCODE_L:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Left);
                 gui::update_viewport(_gui, _viewport);
                 return;
+            // R key press to move dockpanel right of viewport
             case SDL_SCANCODE_R:
                 _gui.dockpanel.set_side(tgui::AutoLayout::Right);
                 gui::update_viewport(_gui, _viewport);
                 return;
+            // Space key press to pause/unpause the simulation
             case SDL_SCANCODE_SPACE:
                 _bitflags.flip(bitflag::PAUSED);
                 return;
+            // - key press to zoom out
             case SDL_SCANCODE_MINUS:
                 _viewport.zoom_in(0.1);
                 return;
+            // + key press to zoom in
             case SDL_SCANCODE_EQUALS:
                 _viewport.zoom_in(-0.1);
                 return;

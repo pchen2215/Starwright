@@ -54,7 +54,7 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
         layout.viewport->setAutoLayout(tgui::AutoLayout::Fill);
         auto renderer = layout.viewport->getRenderer();
         renderer->setBorders(1);
-        renderer->setBackgroundColor({ 10, 10, 10, 255 });
+        renderer->setBackgroundColor({ 15, 15, 15, 255 });
     }
 
     // Set up wrapper for dockpanel and viewport
