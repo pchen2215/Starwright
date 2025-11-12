@@ -1,6 +1,9 @@
 #ifndef __GUI_LAYOUT_H
 #define __GUI_LAYOUT_H
 
+// Same-directory headers
+#include "dockpanel.h"
+
 // Other-directory headers
 #include "gfx/gfx.h"
 
@@ -13,16 +16,18 @@
 namespace gui {
 
     struct layout {
-        static constexpr std::string WRAPPER = "0";
-        static constexpr std::string MENUBAR = "1";
-        static constexpr std::string TOPBAR = "2";
-        static constexpr std::string DOCKPANEL = "3";
-        static constexpr std::string VIEWPORT = "4";
+        static constexpr std::string UPPER_WRAPPER = "0";
+        static constexpr std::string LOWER_WRAPPER = "1";
+
+        static constexpr std::string MENUBAR = "10";
+        static constexpr std::string TOPBAR = "11";
+        static constexpr std::string DOCKPANEL = "12";
+        static constexpr std::string VIEWPORT = "13";
 
         tgui::Gui base;
         tgui::Panel::Ptr menu_bar;
         tgui::Panel::Ptr top_bar;
-        tgui::Panel::Ptr dockpanel;
+        lyt::dockpanel dockpanel;
         tgui::Panel::Ptr viewport;
 
         /// <summary>
@@ -34,10 +39,10 @@ namespace gui {
         /// Toggles the dockpanel on or off.
         /// </summary>
         void toggle_dockpanel() {
-            auto wrapper = base.get<tgui::Panel>(WRAPPER);
+            auto wrapper = base.get<tgui::Group>(LOWER_WRAPPER);
             if (wrapper->get(DOCKPANEL)) {
-                wrapper->remove(dockpanel);
-            } else wrapper->add(dockpanel, DOCKPANEL);
+                wrapper->remove(dockpanel.wrapper);
+            } else wrapper->add(dockpanel.wrapper, DOCKPANEL);
         }
 
         /// <summary>

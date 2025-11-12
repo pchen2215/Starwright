@@ -2,7 +2,7 @@
 #define __GUI_H
 
 // Same-directory headers
-#include "layout.h"
+#include "layout/layout.h"
 #include "viewport.h"
 
 // External headers

@@ -23,14 +23,10 @@ bool Game::initialize() {
     gui::set_theme("resources/themes/dark.txt");
     gui::setup(_window, _renderer, _gui);
     _gui.set_font("resources/fonts/OutfitMedium.ttf");
-    set_dpi(2.5);
+    set_dpi(2);
 
     // Initialize simulation
     _simulation.initialize();
-
-    // TEMP generate galaxy
-    generate_galaxy(_simulation);
-    // TEMP
 
     // Mark game as initialized
     _bitflags.set(bitflag::INITIALIZED, true);
@@ -79,10 +75,9 @@ void Game::run() {
         }
 
         // Rendering
-        _renderer.set_color(10, 10, 10, 255);
-        _renderer.clear();
-        render_map();
+        _renderer.clear(10, 10, 10, 255);
         _gui.display();
+        render_map();
         _renderer.display();
 
         // Stabilize FPS
@@ -110,6 +105,10 @@ void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 void Game::handle_event(const SDL_Event& e) {
     bool consumed = false;
 
+    // TEMP
+    static bool g = false;
+    // TEMP
+
     // Pass event to GUI
     consumed = gui::handle_event(_gui, e);
 
@@ -119,26 +118,33 @@ void Game::handle_event(const SDL_Event& e) {
             _bitflags.set(bitflag::RUNNING, false);
             return;
         case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
-            case SDL_SCANCODE_MINUS:
-                _viewport.zoom_in(0.1);
+            // TEMP
+            case SDL_SCANCODE_G:
+                if (g) { return; }
+                g = true;
+                generate_galaxy(_simulation);
                 return;
-            case SDL_SCANCODE_EQUALS:
-                _viewport.zoom_in(-0.1);
-                return;
+            // TEMP
             case SDL_SCANCODE_H:
                 _gui.toggle_dockpanel();
                 gui::update_viewport(_gui, _viewport);
                 return;
             case SDL_SCANCODE_L:
-                _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Left);
+                _gui.dockpanel.set_side(tgui::AutoLayout::Left);
                 gui::update_viewport(_gui, _viewport);
                 return;
             case SDL_SCANCODE_R:
-                _gui.dockpanel->setAutoLayout(tgui::AutoLayout::Right);
+                _gui.dockpanel.set_side(tgui::AutoLayout::Right);
                 gui::update_viewport(_gui, _viewport);
                 return;
             case SDL_SCANCODE_SPACE:
                 _bitflags.flip(bitflag::PAUSED);
+                return;
+            case SDL_SCANCODE_MINUS:
+                _viewport.zoom_in(0.1);
+                return;
+            case SDL_SCANCODE_EQUALS:
+                _viewport.zoom_in(-0.1);
                 return;
             default: return;
         }
@@ -198,6 +204,7 @@ void Game::process_state() {
 */
 
 void Game::render_map() {
+
     // THIS ENTIRE FUNCTION WILL NEED TO BE UPDATED IN THE FUTURE
     // Maybe...
     // The map should display the names of stuff marked on the map.
@@ -206,6 +213,16 @@ void Game::render_map() {
     // So eventually there must be a way to query the name of an object from inside this function.
     // Also, objects should not be a constant size. They should change size based on the
     // zoom level...
+
+    // Constrain SDL renderer to GUI viewport
+    auto [x, y] = _gui.viewport->getAbsolutePosition();
+    auto [w, h] = _gui.viewport->getSize();
+    x = gfx::px_actual(_renderer, x + 1);
+    y = gfx::px_actual(_renderer, y + 1);
+    w = gfx::px_actual(_renderer, w - 2);
+    h = gfx::px_actual(_renderer, h - 2);
+    SDL_Rect viewport = { x, y, w, h };
+    SDL_SetRenderViewport(_renderer.base, &viewport);
 
     // Determine culling level
     cull_level level = cull_level::NONE;
@@ -228,6 +245,9 @@ void Game::render_map() {
         vec2 screen_pos = _viewport.to_screen(cmp.position);
         gfx::render_circle(_renderer, screen_pos, 1.25);
     }
+
+    // Restore SDL renderer viewport to entire screen
+    SDL_SetRenderViewport(_renderer.base, nullptr);
 }
 
 void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {

@@ -23,12 +23,6 @@ namespace gfx {
         /// <summary>
         /// Sets the color for the renderer.
         /// </summary>
-        /// <param name="c">The color.</param>
-        void set_color(color::rgba c) { set_color(c.r, c.g, c.b, c.a); }
-
-        /// <summary>
-        /// Sets the color for the renderer.
-        /// </summary>
         /// <param name="r">The red-value.</param>
         /// <param name="g">The green-value.</param>
         /// <param name="b">The blue-value.</param>
@@ -41,6 +35,18 @@ namespace gfx {
         /// Clears the renderer with the current render color.
         /// </summary>
         void clear() { SDL_RenderClear(base); }
+
+        /// <summary>
+        /// Clears the renderer with the specified color.
+        /// </summary>
+        /// <param name="r">The red-value.</param>
+        /// <param name="g">The green-value.</param>
+        /// <param name="b">The blue-value.</param>
+        /// <param name="a">The alpha-value.</param>
+        void clear(uint8 r, uint8 g, uint8 b, uint8 a) {
+            set_color(r, g, b, a);
+            clear();
+        }
 
         /// <summary>
         /// Displays the content renderer to the renderer.
