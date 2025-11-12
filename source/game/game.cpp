@@ -221,7 +221,7 @@ void Game::render_map() {
 
     // Constrain renderer to GUI viewport
     vec2 viewport = _renderer.constrain(_gui.viewport);
-    _renderer.set_color(155, 15, 15, 255);
+    _renderer.set_color(15, 15, 15, 255);
     gfx::render_rect(_renderer, 0, 0, viewport.x, viewport.y);
 
     // Determine culling level
