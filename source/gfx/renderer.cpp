@@ -1,5 +1,5 @@
 #include "renderer.h"
-#include "gfx.h"
+#include "gfx.h" // for gfx::px_actual()
 
 vec2 gfx::renderer::constrain(tgui::Panel::Ptr panel) {
     // Get panel positional data
