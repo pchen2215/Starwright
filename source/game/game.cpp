@@ -221,7 +221,7 @@ void Game::render_map() {
     y = gfx::px_actual(_renderer, y + 1);
     w = gfx::px_actual(_renderer, w - 2);
     h = gfx::px_actual(_renderer, h - 2);
-    SDL_Rect viewport = { x, y, w, h };
+    SDL_Rect viewport = { (int)x, (int)y, (int)w, (int)h };
     SDL_SetRenderViewport(_renderer.base, &viewport);
 
     // Determine culling level
