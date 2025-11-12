@@ -18,7 +18,7 @@ namespace gui {
         /// map coordinates through the viewport.
         /// </summary>
         /// <param name="pt">The screen point in logical pixels.</param>
-        /// <returns>The map coordinates in AU</returns>
+        /// <returns>The map coordinates in AU.</returns>
         vec2 to_map(vec2 pt) const;
 
         /// <summary>
