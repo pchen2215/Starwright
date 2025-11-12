@@ -2,10 +2,14 @@
 #define __GFX_RENDERER_H
 
 // Other-directory headers
+#include "common/math/vec2.h"
 #include "utils/color.h"
 
 // External headers
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include <TGUI/TGUI.hpp>
+#include <TGUI/Backend/SDL-Renderer.hpp>
 
 namespace gfx {
 
@@ -47,6 +51,19 @@ namespace gfx {
             set_color(r, g, b, a);
             clear();
         }
+
+        /// <summary>
+        /// Constrains the renderer to the content area of a GUI panel.
+        /// </summary>
+        /// <param name="panel">A pointer to the panel.</param>
+        /// <returns>A vec2 whose x and y element represent the width and
+        /// height of the constrained area in logical pixels.</returns>
+        vec2 constrain(tgui::Panel::Ptr panel);
+
+        /// <summary>
+        /// Unconstrains the renderer from its constraint.
+        /// </summary>
+        void unconstrain() { SDL_SetRenderViewport(base, nullptr); }
 
         /// <summary>
         /// Displays the content renderer to the renderer.

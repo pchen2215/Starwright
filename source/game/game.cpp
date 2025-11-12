@@ -75,9 +75,9 @@ void Game::run() {
         }
 
         // Rendering
-        _renderer.clear(10, 10, 10, 255);
-        _gui.display();
+        _renderer.clear(20, 20, 20, 255);
         render_map();
+        _gui.display();
         _renderer.display();
 
         // Stabilize FPS
@@ -219,15 +219,10 @@ void Game::render_map() {
     // Also, objects should not be a constant size. They should change size based on the
     // zoom level...
 
-    // Constrain SDL renderer to GUI viewport
-    auto [x, y] = _gui.viewport->getAbsolutePosition();
-    auto [w, h] = _gui.viewport->getSize();
-    x = gfx::px_actual(_renderer, x + 1);
-    y = gfx::px_actual(_renderer, y + 1);
-    w = gfx::px_actual(_renderer, w - 2);
-    h = gfx::px_actual(_renderer, h - 2);
-    SDL_Rect viewport = { (int)x, (int)y, (int)w, (int)h };
-    SDL_SetRenderViewport(_renderer.base, &viewport);
+    // Constrain renderer to GUI viewport
+    vec2 viewport = _renderer.constrain(_gui.viewport);
+    _renderer.set_color(155, 15, 15, 255);
+    gfx::render_rect(_renderer, { 0, 0 }, viewport.x, viewport.y);
 
     // Determine culling level
     cull_level level = cull_level::NONE;
@@ -251,8 +246,8 @@ void Game::render_map() {
         gfx::render_circle(_renderer, screen_pos, 1.25);
     }
 
-    // Restore SDL renderer viewport to entire screen
-    SDL_SetRenderViewport(_renderer.base, nullptr);
+    // Restore renderer viewport to entire screen
+    _renderer.unconstrain();
 }
 
 void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {

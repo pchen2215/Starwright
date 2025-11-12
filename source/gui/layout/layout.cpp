@@ -44,11 +44,11 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
         layout.viewport->setAutoLayout(tgui::AutoLayout::Fill);
         auto renderer = layout.viewport->getRenderer();
         renderer->setBorders(1);
-        renderer->setBackgroundColor({ 15, 15, 15, 255 });
+        renderer->setBackgroundColor(tgui::Color::Transparent);
     }
 
     // Set up wrapper for dockpanel and viewport
-    auto lower_wrapper = tgui::Panel::create(); {
+    auto lower_wrapper = tgui::Group::create(); {
         lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
         lower_wrapper->add(layout.dockpanel.wrapper, layout::DOCKPANEL);
         lower_wrapper->add(layout.viewport, layout::VIEWPORT);
