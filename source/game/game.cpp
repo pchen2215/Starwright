@@ -106,6 +106,10 @@ void Game::handle_event(const SDL_Event& e) {
 
     // TEMP
     static bool g = false;
+    static bool dragging = false;
+    static vec2 drag_down;
+    static vec2 drag_down_map;
+    static vec2 drag_curr;
     // TEMP
 
     // Pass event to GUI
@@ -149,6 +153,28 @@ void Game::handle_event(const SDL_Event& e) {
                 return;
             default: return;
         }
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (e.button.button == SDL_BUTTON_LEFT && _gui.over_viewport({ e.button.x, e.button.y })) {
+                dragging = true;
+                /* TODO: change default cursor to move cursor */
+                drag_down = { e.button.x, e.button.y };
+                drag_down = gfx::px_logical(_renderer, drag_down);
+                drag_down_map = _viewport.to_map(drag_down);
+            }
+            return;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (e.button.button == SDL_BUTTON_LEFT) {
+                dragging = false;
+                /* TODO: change move cursor back to default cursor */
+            }
+            return;
+        case SDL_EVENT_MOUSE_MOTION:
+            if (dragging && _gui.over_viewport({ e.motion.x, e.motion.y })) {
+                drag_curr = { e.motion.x, e.motion.y };
+                drag_curr = gfx::px_logical(_renderer, drag_curr);
+                _viewport.shift(drag_down_map - _viewport.to_map(drag_curr));
+            }
+            return;
         default: return;
     }
 }
@@ -228,6 +254,7 @@ void Game::render_map() {
     // zoom level...
 
     // Constrain renderer to GUI viewport
+    _viewport.update_screen_properties(_gui);
     vec2 viewport = _renderer.constrain(_gui.viewport);
     _renderer.set_color(15, 15, 15, 255);
     gfx::render_rect(_renderer, 0, 0, viewport.x, viewport.y);
