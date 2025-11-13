@@ -255,6 +255,7 @@ void Game::render_map() {
     // zoom level...
 
     // Constrain renderer to GUI viewport
+    _viewport.update_screen_properties(_gui);
     vec2 viewport = _renderer.constrain(_gui.viewport);
     _renderer.set_color(15, 15, 15, 255);
     gfx::render_rect(_renderer, 0, 0, viewport.x, viewport.y);
