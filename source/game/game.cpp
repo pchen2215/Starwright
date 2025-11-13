@@ -23,7 +23,7 @@ bool Game::initialize() {
     gui::setup(_window, _renderer, _gui);
     _gui.set_font("resources/fonts/OutfitMedium.ttf");
     bind_gui();
-    set_dpi(1);
+    set_dpi(2);
 
     // Initialize simulation
     _simulation.initialize();
@@ -107,6 +107,10 @@ void Game::handle_event(const SDL_Event& e) {
 
     // TEMP
     static bool g = false;
+    static bool dragging = false;
+    static vec2 drag_down;
+    static vec2 drag_down_map;
+    static vec2 drag_curr;
     // TEMP
 
     // Pass event to GUI
@@ -150,6 +154,28 @@ void Game::handle_event(const SDL_Event& e) {
                 return;
             default: return;
         }
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (e.button.button == SDL_BUTTON_LEFT && _gui.over_viewport({ e.button.x, e.button.y })) {
+                dragging = true;
+                /* TODO: change default cursor to move cursor */
+                drag_down = { e.button.x, e.button.y };
+                drag_down = gfx::px_logical(_renderer, drag_down);
+                drag_down_map = _viewport.to_map(drag_down);
+            }
+            return;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (e.button.button == SDL_BUTTON_LEFT) {
+                dragging = false;
+                /* TODO: change move cursor back to default cursor */
+            }
+            return;
+        case SDL_EVENT_MOUSE_MOTION:
+            if (dragging && _gui.over_viewport({ e.motion.x, e.motion.y })) {
+                drag_curr = { e.motion.x, e.motion.y };
+                drag_curr = gfx::px_logical(_renderer, drag_curr);
+                _viewport.shift(drag_down_map - _viewport.to_map(drag_curr));
+            }
+            return;
         default: return;
     }
 }

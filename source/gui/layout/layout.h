@@ -6,6 +6,7 @@
 #include "menubar.h"
 
 // Other-directory headers
+#include "common/math/vec2.h"
 #include "gfx/gfx.h"
 
 // External headers
@@ -42,6 +43,18 @@ namespace gui {
             if (dockpanel.wrapper->getParentGui() == &base) {
                 lower_wrapper->remove(dockpanel.wrapper);
             } else lower_wrapper->add(dockpanel.wrapper);
+        }
+
+        /// <summary>
+        /// Checks if the viewport is directly under the mouse cursor.
+        /// </summary>
+        /// <param name="cursor">The position of the cursor in
+        /// actual pixels.</param>
+        /// <returns>true if the viewport is directly under the
+        /// cursor, else false.</returns>
+        bool over_viewport(vec2 cursor) const {
+            tgui::Vector2i c = { (int)cursor.x, (int)cursor.y };
+            return base.getWidgetBelowMouseCursor(c, true) == viewport;
         }
 
         /// <summary>
