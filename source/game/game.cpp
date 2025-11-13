@@ -2,7 +2,6 @@
 #include "common/tempo.h"
 
 // TEMP
-#include "common/math/aabb.h"
 int FPS = 60;
 // TEMP
 
@@ -23,7 +22,7 @@ bool Game::initialize() {
     gui::setup(_window, _renderer, _gui);
     _gui.set_font("resources/fonts/OutfitMedium.ttf");
     bind_gui();
-    set_dpi(1);
+    set_dpi(2);
 
     // Initialize simulation
     _simulation.initialize();

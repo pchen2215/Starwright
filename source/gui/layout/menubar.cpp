@@ -7,6 +7,7 @@ gui::lyt::menubar gui::lyt::create_menubar() {
 
     // Create wrapper
     mb.wrapper = tgui::Panel::create(); {
+        mb.wrapper->setAutoLayout(tgui::AutoLayout::Top);
         mb.wrapper->setHeight(20);
         auto renderer = mb.wrapper->getRenderer();
         renderer->setBackgroundColor(MENUBAR_BG_COLOR);

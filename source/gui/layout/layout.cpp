@@ -6,6 +6,7 @@
 /// <returns>A pointer to the created top bar.</returns>
 static tgui::Panel::Ptr setup_top_bar() {
     auto top_bar = tgui::Panel::create();
+    top_bar->setAutoLayout(tgui::AutoLayout::Top);
     top_bar->setHeight(60);
     return top_bar;
 }
@@ -19,13 +20,6 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
     layout.menubar = lyt::create_menubar();
     layout.top_bar = setup_top_bar();
 
-    // Set up wrapper for menu bar and top bar
-    layout.upper_wrapper = tgui::GrowVerticalLayout::create(); {
-        layout.upper_wrapper->setAutoLayout(tgui::AutoLayout::Top);
-        layout.upper_wrapper->add(layout.menubar.wrapper);
-        layout.upper_wrapper->add(layout.top_bar);
-    }
-
     // Set up dockpanel
     layout.dockpanel = lyt::create_dockpanel(tgui::AutoLayout::Left);
 
@@ -37,9 +31,10 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
         renderer->setBackgroundColor(tgui::Color::Transparent);
     }
 
-    // Set up wrapper for dockpanel and viewport
+    // Set up wrapper for window elements
     layout.lower_wrapper = tgui::Group::create(); {
         layout.lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
+        layout.lower_wrapper->add(layout.top_bar);
         layout.lower_wrapper->add(layout.dockpanel.wrapper);
         layout.lower_wrapper->add(layout.viewport);
         auto renderer = layout.lower_wrapper->getRenderer();
@@ -47,6 +42,6 @@ void gui::setup(gfx::rwindow window, gfx::renderer renderer, layout& layout) {
     }
 
     // Attach widgets to GUI
-    layout.base.add(layout.upper_wrapper);
+    layout.base.add(layout.menubar.wrapper);
     layout.base.add(layout.lower_wrapper);
 }

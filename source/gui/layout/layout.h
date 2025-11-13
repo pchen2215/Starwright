@@ -21,7 +21,6 @@ namespace gui {
         tgui::Gui base;
 
         // First-level wrappers
-        tgui::Group::Ptr upper_wrapper;
         tgui::Group::Ptr lower_wrapper;
 
         // Major widget areas
