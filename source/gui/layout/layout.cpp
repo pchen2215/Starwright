@@ -7,7 +7,7 @@
 static tgui::Panel::Ptr setup_top_bar() {
     auto top_bar = tgui::Panel::create();
     top_bar->setAutoLayout(tgui::AutoLayout::Top);
-    top_bar->setHeight(60);
+    top_bar->setHeight("15%");
     return top_bar;
 }
 
