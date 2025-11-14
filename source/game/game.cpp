@@ -20,7 +20,7 @@ bool Game::initialize() {
     // Create GUI and set DPI
     gui::set_theme("resources/themes/dark.txt");
     gui::setup(_window, _renderer, _gui);
-    _gui.set_font("resources/fonts/OutfitMedium.ttf");
+    _gui.set_font("resources/fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     bind_gui();
     set_dpi(2);
 
