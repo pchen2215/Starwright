@@ -1,11 +1,14 @@
 #include "viewport.h"
 #include <format>
 
-// TEMP i think this is not DPI aware
+// TEMP maybe there should be a better way to define constants
 constexpr const double MIN_ZOOM = 0.000005;
 constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
-#define SCALE_COLOR 255, 255, 255, 255
 // TEMP
+
+// Color defines
+#define BG_COLOR 15, 15, 15, 55
+#define SCALE_COLOR 205, 205, 205, 255
 
 gui::lyt::Viewport::Viewport(): _zoom(1) { }
 
@@ -23,25 +26,22 @@ void gui::lyt::Viewport::create() {
     scale_label_top = tgui::Label::create(); {
         base->add(scale_label_top);
         scale_label_top->setTextSize(12);
-        scale_label_top->setPosition(4, 3);
+        scale_label_top->setPosition(5, "parent.h - 36");
         auto renderer = scale_label_top->getRenderer();
         renderer->setTextColor({ SCALE_COLOR });
     }
 
     // Create bottom scale label
-    scale_label_bot = tgui::Label::create(); {
+    scale_label_bot = tgui::Label::copy(scale_label_top); {
         base->add(scale_label_bot);
-        scale_label_bot->setTextSize(12);
-        scale_label_bot->setPosition(4, 18);
-        auto renderer = scale_label_bot->getRenderer();
-        renderer->setTextColor({ SCALE_COLOR });
+        scale_label_bot->setPosition(5, "parent.h - 21");
     }
 }
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
-    r.set_color(15, 15, 15, 255); // TODO: try not to have magic numbers here
+    r.set_color(BG_COLOR);
     gfx::render_rect(r, 0, 0, area.x, area.y);
 
     // TODO: somehow retrieve things to draw from the simulation
@@ -59,7 +59,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Draw map scale
     r.set_color(SCALE_COLOR);
-    gfx::render_rect(r, 5, 18, scale_px, 1); // TODO: try not to have magic numbers here
+    gfx::render_rect(r, 6, base->getSize().y - 21, scale_px, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area
     r.unconstrain();

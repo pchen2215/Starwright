@@ -1,4 +1,4 @@
-TextColor = rgba(215, 215, 215, 255);
+TextColor = rgba(205, 205, 205, 255);
 
 BackgroundColor = rgba(20, 20, 20, 255);
 BackgroundColorDown = rgba(60, 60, 60, 255);
