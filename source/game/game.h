@@ -16,6 +16,7 @@
 /// program.
 /// </summary>
 class Game {
+    friend class gui::binder;
 public:
     Game();
 
@@ -55,8 +56,7 @@ private:
     // Graphics
     gfx::rwindow _window;
     gfx::renderer _renderer;
-    gui::layout _gui;
-    gui::Viewport _viewport;
+    gui::Layout _gui;
 
     // Simulation
     simulation _simulation;
@@ -67,16 +67,6 @@ private:
     /// </summary>
     /// <param name="e">The event to handle.</param>
     void handle_event(const SDL_Event& e);
-
-    /// <summary>
-    /// Binds callbacks to the game GUI.
-    /// </summary>
-    void bind_gui();
-
-    // Rendering
-    enum class cull_level { NONE = 0, MOONS, PLANETS };
-    void render_map();
-    void zoom_cull(std::vector<id_t>& list, cull_level level) const;
 };
 
 #endif

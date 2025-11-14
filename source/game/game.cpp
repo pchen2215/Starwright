@@ -19,10 +19,10 @@ bool Game::initialize() {
 
     // Create GUI and set DPI
     gui::set_theme("resources/themes/dark.txt");
-    gui::setup(_window, _renderer, _gui);
+    _gui.create(_window, _renderer);
     _gui.set_font("resources/fonts/AtkinsonHyperlegibleMono-Regular.ttf");
-    bind_gui();
-    set_dpi(2);
+    gui::binder::bind(*this, _gui);
+    set_dpi(2.5);
 
     // Initialize simulation
     _simulation.initialize();
@@ -34,13 +34,6 @@ bool Game::initialize() {
 
 void Game::run() {
     assert(_bitflags[bitflag::INITIALIZED]);
-
-    // TEMP set camera zoom level
-    double screen_w = gfx::px_logical(_renderer, _window.width());
-    double system_w = 50;
-    double zoom = 2 * system_w / screen_w;
-    _viewport.set_zoom(zoom);
-    // TEMP
 
     // TEMP set tps to max
     _tps = -1;
@@ -75,8 +68,7 @@ void Game::run() {
 
         // Rendering
         _renderer.clear(20, 20, 20, 255);
-        render_map();
-        _gui.display();
+        _gui.display(_renderer);
         _renderer.display();
 
         // Stabilize FPS
@@ -101,19 +93,14 @@ void Game::set_dpi(float dpi) {
 void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 
 void Game::handle_event(const SDL_Event& e) {
-    _viewport.update_screen_properties(_gui);
     bool consumed = false;
 
     // TEMP
     static bool g = false;
-    static bool dragging = false;
-    static vec2 drag_down;
-    static vec2 drag_down_map;
-    static vec2 drag_curr;
     // TEMP
 
     // Pass event to GUI
-    consumed = gui::handle_event(_gui, e);
+    consumed = _gui.handle_event(e);
 
     // Handle unconsumed event
     if (!consumed) switch (e.type) {
@@ -127,68 +114,9 @@ void Game::handle_event(const SDL_Event& e) {
                 g = true;
                 generate_galaxy(_simulation);
                 return;
-            // H key press to hide/show dockpanel
-            case SDL_SCANCODE_H:
-                _gui.toggle_dockpanel();
-                return;
-            // L key press to move dockpanel left of viewport
-            case SDL_SCANCODE_L:
-                _gui.dockpanel.set_side(tgui::AutoLayout::Left);
-                return;
-            // R key press to move dockpanel right of viewport
-            case SDL_SCANCODE_R:
-                _gui.dockpanel.set_side(tgui::AutoLayout::Right);
-                return;
-            // Space key press to pause/unpause the simulation
-            case SDL_SCANCODE_SPACE:
-                _bitflags.flip(bitflag::PAUSED);
-                return;
-            // - key press to zoom out
-            case SDL_SCANCODE_MINUS:
-                _viewport.zoom_in(0.1);
-                return;
-            // + key press to zoom in
-            case SDL_SCANCODE_EQUALS:
-                _viewport.zoom_in(-0.1);
-                return;
             default: return;
         }
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            if (e.button.button == SDL_BUTTON_LEFT && _gui.over_viewport({ e.button.x, e.button.y })) {
-                dragging = true;
-                /* TODO: change default cursor to move cursor */
-                drag_down = { e.button.x, e.button.y };
-                drag_down = gfx::px_logical(_renderer, drag_down);
-                drag_down_map = _viewport.to_map(drag_down);
-            }
-            return;
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-            if (e.button.button == SDL_BUTTON_LEFT) {
-                dragging = false;
-                /* TODO: change move cursor back to default cursor */
-            }
-            return;
-        case SDL_EVENT_MOUSE_MOTION:
-            if (dragging && _gui.over_viewport({ e.motion.x, e.motion.y })) {
-                drag_curr = { e.motion.x, e.motion.y };
-                drag_curr = gfx::px_logical(_renderer, drag_curr);
-                _viewport.shift(drag_down_map - _viewport.to_map(drag_curr));
-            }
-            return;
-        default: return;
     }
-}
-
-void Game::bind_gui() {
-    // Create menubar callbacks
-    auto on_maximize = [&w = _window]{ w.is_maximized() ? w.restore() : w.maximize(); };
-    auto on_close = [&bf = _bitflags]{ bf.set(bitflag::RUNNING, false); };
-
-    // Bind menubar callbacks
-    _gui.menubar.menus->connectMenuItem("Game", "Exit", on_close);
-    _gui.menubar.minimize_button->onPress(&gfx::rwindow::minimize, std::ref(_window));
-    _gui.menubar.maximize_button->onPress(on_maximize);
-    _gui.menubar.close_button->onPress(on_close);
 }
 
 /*
@@ -240,8 +168,6 @@ void Game::process_state() {
     input::reset_delta_scroll();
 }
 
-*/
-
 void Game::render_map() {
 
     // THIS ENTIRE FUNCTION WILL NEED TO BE UPDATED IN THE FUTURE
@@ -255,7 +181,7 @@ void Game::render_map() {
 
     // Constrain renderer to GUI viewport
     _viewport.update_screen_properties(_gui);
-    vec2 viewport = _renderer.constrain(_gui.viewport);
+    vec2 viewport = _renderer.constrain(_gui._viewport);
     _renderer.set_color(15, 15, 15, 255);
     gfx::render_rect(_renderer, 0, 0, viewport.x, viewport.y);
 
@@ -314,3 +240,5 @@ void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {
         } else i++;
     }
 }
+
+*/

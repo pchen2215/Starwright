@@ -2,8 +2,8 @@
 #define __GUI_H
 
 // Same-directory headers
+#include "binder.h"
 #include "layout/layout.h"
-#include "viewport.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -15,21 +15,13 @@ namespace gui {
 
     /// <summary>
     /// Sets the theme for the GUI. The theme should be set before
-    /// attempting to construct the GUI layout.
+    /// attempting to create() a GUI layout.
     /// </summary>
     /// <param name="file">The file containing the theme.</param>
     inline void set_theme(const std::string& file) {
         tgui::Theme theme(file);
         theme.setDefault(file);
     }
-
-    /// <summary>
-    /// Passes an SDL event to the provided GUI and processes it, if possible.
-    /// </summary>
-    /// <param name="layout">The GUI layout to pass the event to.</param>
-    /// <param name="e">The SDL event.</param>
-    /// <returns>true if the event was consumed, else false.</returns>
-    bool handle_event(layout& layout, const SDL_Event& e);
 
 }
 

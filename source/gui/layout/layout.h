@@ -4,6 +4,7 @@
 // Same-directory headers
 #include "dockpanel.h"
 #include "menubar.h"
+#include "viewport.h"
 
 // Other-directory headers
 #include "common/math/vec2.h"
@@ -17,31 +18,64 @@
 
 namespace gui {
 
-    struct layout {
-        // Base GUI
-        tgui::Gui base;
+    class binder; // Forward declaration
 
-        // First-level wrappers
-        tgui::Group::Ptr lower_wrapper;
-
-        // Major widget areas
-        lyt::menubar menubar;
-        tgui::Panel::Ptr top_bar;
-        lyt::dockpanel dockpanel;
-        tgui::Panel::Ptr viewport;
+    class Layout {
+        friend class gui::binder;
+    public:
+        Layout() = default;
 
         /// <summary>
-        /// Displays the GUI.
+        /// Creates the GUI layout.
         /// </summary>
-        void display() { base.draw(); }
+        /// <param name="window">The window to attach the GUI to.</param>
+        /// <param name="renderer">The renderer to use for the GUI.</param>
+        void create(gfx::rwindow window, gfx::renderer renderer);
+
+        /// <summary>
+        /// Passes an SDL event to the GUI layout.
+        /// </summary>
+        /// <param name="e">The SDL event.</param>
+        /// <returns>true if the event was completely consumed by the
+        /// GUI, else false.</returns>
+        bool handle_event(const SDL_Event& e);
+
+        /// <summary>
+        /// Displays all GUI elements in the layout.
+        /// </summary>
+        /// <param name="r">The renderer to use.</param>
+        void display(gfx::renderer r);
+
+        /// <summary>
+        /// Sets the DPI factor for the GUI.
+        /// </summary>
+        /// <param name="dpi">The DPI factor.</param>
+        void set_dpi(float dpi);
+
+        /// <summary>
+        /// Sets the font for the GUI.
+        /// </summary>
+        /// <param name="file">The file containing the font.</param>
+        void set_font(const std::string& file);
+
+    private:
+        // GUI
+        tgui::Gui _base;
+        tgui::Group::Ptr _lower_wrapper;
+
+        // Widgets
+        lyt::menubar _menubar;
+        tgui::Panel::Ptr _top_bar;
+        lyt::dockpanel _dockpanel;
+        lyt::Viewport _viewport;
 
         /// <summary>
         /// Toggles the dockpanel on or off.
         /// </summary>
         void toggle_dockpanel() {
-            if (dockpanel.wrapper->getParentGui() == &base) {
-                lower_wrapper->remove(dockpanel.wrapper);
-            } else lower_wrapper->add(dockpanel.wrapper);
+            if (_dockpanel.wrapper->getParentGui() == &_base) {
+                _lower_wrapper->remove(_dockpanel.wrapper);
+            } else _lower_wrapper->add(_dockpanel.wrapper);
         }
 
         /// <summary>
@@ -53,32 +87,9 @@ namespace gui {
         /// cursor, else false.</returns>
         bool over_viewport(vec2 cursor) const {
             tgui::Vector2i c = { (int)cursor.x, (int)cursor.y };
-            return base.getWidgetBelowMouseCursor(c, true) == viewport;
+            return _base.getWidgetBelowMouseCursor(c, true) == _viewport.base;
         }
-
-        /// <summary>
-        /// Sets the DPI factor for the GUI.
-        /// </summary>
-        /// <param name="dpi">The DPI factor.</param>
-        void set_dpi(float dpi) {
-            base.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
-            tgui::getBackend()->setFontScale(dpi);
-        }
-
-        /// <summary>
-        /// Sets the font for the GUI.
-        /// </summary>
-        /// <param name="file">The file containing the font.</param>
-        void set_font(const std::string& file) { base.setFont(tgui::Font(file)); }
     };
-
-    /// <summary>
-    /// Initializes and sets up the main GUI layout.
-    /// </summary>
-    /// <param name="window">The window to create the GUI on.</param>
-    /// <param name="renderer">The renderer to use for the GUI.</param>
-    /// <param name="layout">The GUI layout to construct.</param>
-    void setup(gfx::rwindow window, gfx::renderer renderer, layout& layout);
 
 }
 
