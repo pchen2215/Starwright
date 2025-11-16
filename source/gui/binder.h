@@ -1,11 +1,11 @@
 #ifndef __GUI_BINDER_H
 #define __GUI_BINDER_H
 
-class Game; // Forward declaration
+class Game; // Forward decl.
 
 namespace gui {
 
-    class Layout; // Forward declaration
+    class Layout; // Forward decl.
 
     class binder {
     public:

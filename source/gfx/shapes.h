@@ -7,9 +7,6 @@
 // Other-directory headers
 #include "common/math/vec2.h"
 
-// External headers
-#include <SDL3/SDL.h>
-
 namespace gfx {
 
     /// <summary>

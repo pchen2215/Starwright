@@ -1,6 +1,6 @@
 #include "binder.h"
-#include "layout/layout.h"
 #include "game/game.h"
+#include "layout/layout.h"
 
 void gui::binder::bind(Game& g, Layout& l) {
     // Create menubar callbacks

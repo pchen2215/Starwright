@@ -1,5 +1,5 @@
 #include "shapes.h"
-#include "gfx.h"
+#include "gfx.h" // For gfx::px_actual()
 
 void gfx::render_line(renderer renderer, float x1, float y1, float x2, float y2, float t) {
     assert(t > 0);

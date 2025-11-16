@@ -3,7 +3,6 @@
 
 // Other-directory headers
 #include "common/math/vec2.h"
-#include "utils/color.h"
 
 // External headers
 #include <SDL3/SDL.h>
