@@ -45,14 +45,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     }
 
     // Attach widgets to GUI
-    if (window.is_maximized()) {
-        _base.add(_menubar.wrapper);
-        _base.add(_lower_wrapper);
-    } else {
-        _base.add(_window_wrapper);
-        _window_wrapper->add(_menubar.wrapper);
-        _window_wrapper->add(_lower_wrapper);
-    }
+    toggle_window_border(!window.is_maximized());
 }
 
 bool gui::Layout::handle_event(const SDL_Event& e) {
@@ -81,4 +74,20 @@ void gui::Layout::set_dpi(float dpi) {
 
 void gui::Layout::set_font(const std::string& file) {
     _base.setFont(tgui::Font(file));
+}
+
+void gui::Layout::toggle_window_border(bool on) {
+    _base.removeAllWidgets();
+    _window_wrapper->removeAllWidgets();
+
+    // Display border
+    if (on) {
+        _base.add(_window_wrapper);
+        _window_wrapper->add(_menubar.wrapper);
+        _window_wrapper->add(_lower_wrapper);
+    // Hide border
+    } else {
+        _base.add(_menubar.wrapper);
+        _base.add(_lower_wrapper);
+    }
 }

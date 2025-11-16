@@ -71,6 +71,13 @@ namespace gui {
         lyt::Viewport _viewport;
 
         /// <summary>
+        /// Displays or hides the border of the entire GUI layout.
+        /// </summary>
+        /// <param name="display">Whether or not the border should
+        /// be displayed.</param>
+        void toggle_window_border(bool display);
+
+        /// <summary>
         /// Toggles the dockpanel on or off.
         /// </summary>
         void toggle_dockpanel() {

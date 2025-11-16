@@ -5,19 +5,9 @@
 void gui::binder::bind(Game& g, Layout& l) {
     // Create menubar callbacks
     auto maximixe = [&w = g._window, &l = l] {
-        if (w.is_maximized()) {
-            w.restore();
-            l._base.removeAllWidgets();
-            l._base.add(l._window_wrapper);
-            l._window_wrapper->add(l._menubar.wrapper);
-            l._window_wrapper->add(l._lower_wrapper);
-        } else {
-            w.maximize();
-            l._window_wrapper->removeAllWidgets();
-            l._base.removeAllWidgets();
-            l._base.add(l._menubar.wrapper);
-            l._base.add(l._lower_wrapper);
-        }
+        bool maximized = w.is_maximized();
+        l.toggle_window_border(maximized);
+        maximized ? w.restore() : w.maximize();
     };
     auto exit = [&b = g._bitflags] { b.set(Game::bitflag::RUNNING, false); };
 
