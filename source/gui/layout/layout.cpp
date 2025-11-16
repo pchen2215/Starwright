@@ -1,16 +1,5 @@
 #include "layout.h"
 
-/// <summary>
-/// Creates and sets up the top bar.
-/// </summary>
-/// <returns>A pointer to the created top bar.</returns>
-static tgui::Panel::Ptr setup_top_bar() {
-    auto top_bar = tgui::Panel::create();
-    top_bar->setAutoLayout(tgui::AutoLayout::Top);
-    top_bar->setHeight("15%");
-    return top_bar;
-}
-
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     // Link window and renderer to GUI
     assert(window.base != nullptr && renderer.base != nullptr);
@@ -18,7 +7,10 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
 
     // Set up menu bar and top bar
     _menubar = lyt::create_menubar();
-    _top_bar = setup_top_bar();
+    _top_bar = tgui::Panel::create(); {
+        _top_bar->setAutoLayout(tgui::AutoLayout::Top);
+        _top_bar->setHeight("15%");
+    }
 
     // Set up dockpanel
     _dockpanel = lyt::create_dockpanel(tgui::AutoLayout::Left);
