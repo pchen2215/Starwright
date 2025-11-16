@@ -4,13 +4,15 @@
 // Same-directory headers
 #include "vec2.h"
 
+// Defines
+#define CHECK_REP assert(_tl.x <= _br.x && _tl.y >= _br.y)
+
 /// <summary>
 /// Class AABB (axis-aligned bounding box) represents a rectangle in a 2d coordinate
 /// plane with rightwards-increasing x and upwards-increasing y. This class is meant
 /// to be used internally by the database, not for rendering or final graphical display.
 /// </summary>
 class AABB {
-    #define CHECK_REP assert(_tl.x <= _br.x && _tl.y >= _br.y)
 public:
     enum class quadrant: uint8 { TL, TR, BR, BL };
 
@@ -197,5 +199,8 @@ private:
     vec2 _tl; // top-left corner
     vec2 _br; // bottom-right corner
 };
+
+// Clear defines
+#undef CHECK_REP
 
 #endif
