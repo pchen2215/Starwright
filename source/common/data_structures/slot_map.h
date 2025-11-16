@@ -4,6 +4,9 @@
 // External headers
 #include <optional>
 
+// Defines
+#define NULLVAL UINT32_MAX
+
 namespace ds {
 
     /// <summary>
@@ -17,7 +20,7 @@ namespace ds {
         friend class slot_map;
     public:
         // Construction
-        constexpr slot_key(): _idx(UINT32_MAX), _ver(UINT32_MAX) { }
+        constexpr slot_key(): _idx(NULLVAL), _ver(NULLVAL) { }
         constexpr slot_key(const slot_key& other) = default;
 
         /// <summary>
@@ -30,12 +33,12 @@ namespace ds {
         /// Checks if the key is the null key.
         /// </summary>
         /// <returns>true if the key is the null key, else false.</returns>
-        constexpr bool is_null() const { return _idx == UINT32_MAX && _ver == UINT32_MAX; }
+        constexpr bool is_null() const { return _idx == NULLVAL && _ver == NULLVAL; }
 
         /// <summary>
         /// Transforms the key into the null key.
         /// </summary>
-        constexpr void nullify() { _idx = _ver = UINT32_MAX; }
+        constexpr void nullify() { _idx = _ver = NULLVAL; }
 
         // Assignment operator
         constexpr slot_key& operator=(const slot_key& other) = default;
@@ -549,10 +552,10 @@ namespace ds {
             assert(*this != _map->begin() && "Decrement operator called on begin()");
 
             // If current iterator is end() move it to the last slot
-            if (_key._idx == UINT32_MAX) { _key._idx = _map->_slots.size(); }
+            if (_key._idx == NULLVAL) { _key._idx = _map->_slots.size(); }
 
             // Move the index of the key back until non-empty slot found
-            while (--_key._idx != UINT32_MAX) {
+            while (--_key._idx != NULLVAL) {
                 const slot& slot = _map->_slots[_key._idx];
                 if (slot.has_value()) {
                     _key._ver = slot.version();
@@ -652,10 +655,10 @@ namespace ds {
             assert(*this != _map->begin() && "Decrement operator called on begin()");
 
             // If current iterator is end() move it to the last slot
-            if (_key._idx == UINT32_MAX) { _key._idx = _map->_slots.size(); }
+            if (_key._idx == NULLVAL) { _key._idx = _map->_slots.size(); }
 
             // Move the index of the key back until non-empty slot found
-            while (--_key._idx != UINT32_MAX) {
+            while (--_key._idx != NULLVAL) {
                 const slot& slot = _map->_slots[_key._idx];
                 if (slot.has_value()) {
                     _key._ver = slot.version();
@@ -695,5 +698,8 @@ namespace ds {
     };
 
 }
+
+// Clear defines
+#undef NULLVAL
 
 #endif
