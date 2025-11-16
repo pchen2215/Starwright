@@ -14,7 +14,7 @@ bool Game::initialize() {
     _bitflags.set(bitflag::PAUSED, true);
 
     // Create window
-    _window = gfx::create_rwindow("Guidestar: The New Odyssey", 1280, 720);
+    _window = gfx::create_rwindow("Guidestar: The New Odyssey", 1600, 900);
     _renderer = _window.create_renderer();
 
     // Create GUI and set DPI

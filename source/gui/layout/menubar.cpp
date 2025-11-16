@@ -1,7 +1,5 @@
 #include "menubar.h"
 
-static constexpr const tgui::Color MENUBAR_BG_COLOR = { 15, 15, 15, 255 };
-
 gui::lyt::menubar gui::lyt::create_menubar() {
     menubar mb;
 
@@ -9,9 +7,6 @@ gui::lyt::menubar gui::lyt::create_menubar() {
     mb.wrapper = tgui::Panel::create(); {
         mb.wrapper->setAutoLayout(tgui::AutoLayout::Top);
         mb.wrapper->setHeight(20);
-        auto renderer = mb.wrapper->getRenderer();
-        renderer->setBackgroundColor(MENUBAR_BG_COLOR);
-        renderer->setBorders({ 0, 0, 0, 1 });
     }
 
     // Create menus
@@ -38,31 +33,21 @@ gui::lyt::menubar gui::lyt::create_menubar() {
         // Create character menu
         mb.menus->addMenu("Character");
         auto renderer = mb.menus->getRenderer();
-        renderer->setBackgroundColor(MENUBAR_BG_COLOR);
         renderer->setSelectedBackgroundColor({ 60, 60, 60, 255 });
     }
 
     // Create minimize button
-    mb.minimize_button = tgui::Button::create(); {
-        mb.minimize_button->setWidth(50);
-        auto renderer = mb.minimize_button->getRenderer();
-        renderer->setBackgroundColor(MENUBAR_BG_COLOR);
-    }
+    mb.minimize_button = tgui::Button::create();
+    mb.minimize_button->setWidth(50);
 
     // Create maximize button
-    mb.maximize_button = tgui::Button::create(); {
-        mb.maximize_button->setWidth(50);
-        auto renderer = mb.maximize_button->getRenderer();
-        renderer->setBackgroundColor(MENUBAR_BG_COLOR);
-    }
+    mb.maximize_button = tgui::Button::copy(mb.minimize_button);
 
     // Create close button
-    mb.close_button = tgui::Button::create(); {
-        mb.close_button->setWidth(50);
+    mb.close_button = tgui::Button::copy(mb.minimize_button); {
         auto renderer = mb.close_button->getRenderer();
-        renderer->setBackgroundColor(MENUBAR_BG_COLOR);
-        renderer->setBackgroundColorHover({ 170, 50, 40, 255 });
-        renderer->setBackgroundColorDownHover({ 140, 20, 10, 255 });
+        renderer->setBackgroundColorHover({ 170, 60, 50, 255 });
+        renderer->setBackgroundColorDownHover({ 130, 20, 10, 255 });
     }
 
     // Create buttons wrapper

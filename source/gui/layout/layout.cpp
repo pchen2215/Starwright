@@ -36,9 +36,23 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         renderer->setPadding(5);
     }
 
+    // Set up window wrapper for border
+    _window_wrapper = tgui::Panel::create(); {
+        auto renderer = _window_wrapper->getRenderer();
+        renderer->setBorders(2);
+        renderer->setBorderColor({ 35, 35, 35, 255 });
+        renderer->setBackgroundColor(tgui::Color::Transparent);
+    }
+
     // Attach widgets to GUI
-    _base.add(_menubar.wrapper);
-    _base.add(_lower_wrapper);
+    if (window.is_maximized()) {
+        _base.add(_menubar.wrapper);
+        _base.add(_lower_wrapper);
+    } else {
+        _base.add(_window_wrapper);
+        _window_wrapper->add(_menubar.wrapper);
+        _window_wrapper->add(_lower_wrapper);
+    }
 }
 
 bool gui::Layout::handle_event(const SDL_Event& e) {
