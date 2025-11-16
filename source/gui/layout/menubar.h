@@ -13,9 +13,9 @@ namespace gui {
         struct menubar {
             tgui::Panel::Ptr wrapper;
             tgui::MenuBar::Ptr menus;
-            tgui::Button::Ptr close_button;
-            tgui::Button::Ptr maximize_button;
             tgui::Button::Ptr minimize_button;
+            tgui::Button::Ptr maximize_button;
+            tgui::Button::Ptr exit_button;
         };
 
         /// <summary>

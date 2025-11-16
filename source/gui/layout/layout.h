@@ -18,10 +18,10 @@
 
 namespace gui {
 
-    class binder; // Forward declaration
+    class binder; // Forward decl.
 
     class Layout {
-        friend class gui::binder;
+        friend class binder;
     public:
         Layout() = default;
 

@@ -43,9 +43,9 @@ gui::lyt::menubar gui::lyt::create_menubar() {
     // Create maximize button
     mb.maximize_button = tgui::Button::copy(mb.minimize_button);
 
-    // Create close button
-    mb.close_button = tgui::Button::copy(mb.minimize_button); {
-        auto renderer = mb.close_button->getRenderer();
+    // Create exit button
+    mb.exit_button = tgui::Button::copy(mb.minimize_button); {
+        auto renderer = mb.exit_button->getRenderer();
         renderer->setBackgroundColorHover({ 170, 60, 50, 255 });
         renderer->setBackgroundColorDownHover({ 130, 20, 10, 255 });
     }
@@ -55,7 +55,7 @@ gui::lyt::menubar gui::lyt::create_menubar() {
         buttons->setAutoLayout(tgui::AutoLayout::Right);
         buttons->add(mb.minimize_button);
         buttons->add(mb.maximize_button);
-        buttons->add(mb.close_button);
+        buttons->add(mb.exit_button);
         mb.wrapper->add(buttons);
     }
 

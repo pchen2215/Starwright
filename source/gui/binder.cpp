@@ -15,5 +15,5 @@ void gui::binder::bind(Game& g, Layout& l) {
     l._menubar.menus->connectMenuItem("Game", "Exit", exit);
     l._menubar.minimize_button->onPress(&gfx::rwindow::minimize, std::ref(g._window));
     l._menubar.maximize_button->onPress(maximixe);
-    l._menubar.close_button->onPress(exit);
+    l._menubar.exit_button->onPress(exit);
 }
