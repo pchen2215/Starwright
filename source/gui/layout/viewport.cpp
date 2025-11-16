@@ -42,7 +42,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
     r.set_color(BG_COLOR);
-    gfx::render_rect(r, 0, 0, area.x, area.y);
+    gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
     // TODO: somehow retrieve things to draw from the simulation
     // TODO: draw the things to draw
@@ -59,7 +59,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Draw map scale
     r.set_color(SCALE_COLOR);
-    gfx::render_rect(r, 6, base->getSize().y - 21, scale_px, 1); // TODO: try not to have magic numbers here
+    gfx::render_fill_rect(r, 6, base->getSize().y - 21, scale_px, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area
     r.unconstrain();
