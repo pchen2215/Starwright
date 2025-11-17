@@ -67,7 +67,9 @@ void Game::run() {
         }
 
         // Rendering
-        _renderer.clear(20, 20, 20, 255);
+        // TEMP find a way to access GUI theme properties instead of hardcoding
+        _renderer.clear(20, 20, 20, 255); // property: base 1
+        // TEMP
         _gui.display(_renderer);
         _renderer.display();
 
@@ -118,127 +120,3 @@ void Game::handle_event(const SDL_Event& e) {
         }
     }
 }
-
-/*
-
-void Game::handle_event(const sf::Event& event) {
-    // Check game close event
-    if (event.is<sf::Event::Closed>()) { on_window_close(); return; }
-
-    // TEMP
-    static bool generated = false;
-    if (!generated && input::is_key_press(event, input::key::G)) {
-        generate_galaxy(_simulation);
-        generated = true;
-    }
-    // TEMP
-
-    // Forward event to internal systems
-    input::handle_event(event);
-    _tgui.handleEvent(event);
-    // _gui.handle_event(event);
-
-    // Check keybinds
-    // if (!_gui.textbox_focused() && input::is_key_press(event, input::key::SPACE)) {
-    //     _bitflags.flip(bitflag::PAUSED);
-    //     return;
-    // }
-}
-
-void Game::process_state() {
-    vec2 mouse_position = input::get_mouse_position();
-    // if (_gui.cursor_on_map()) {
-    //     // Camera zoom
-    //     double scroll = input::get_delta_scroll();
-    //    if (scroll != 0.0) {
-    //        scroll /= scroll > 0.0 ? scroll : -scroll;
-    //        scroll *= input::is_key_held(input::key::SHIFT) ? 3.0 : 1.0;
-    //        _camera.zoom_preserve_point(0.1 * -scroll, mouse_position);
-    //    }
-    //
-    //    // Camera pan
-    //    if (input::is_button_held(input::button::LEFT)) {
-    //        vec2 cursor_pos = _camera.screen_to_galaxy(mouse_position);
-    //        vec2 delta = input::get_mouse_down_map() - cursor_pos;
-    //        _camera.shift(delta);
-    //    }
-    //}
-
-    // Clear input state for next frame
-    input::reset_delta_scroll();
-}
-
-void Game::render_map() {
-
-    // THIS ENTIRE FUNCTION WILL NEED TO BE UPDATED IN THE FUTURE
-    // Maybe...
-    // The map should display the names of stuff marked on the map.
-    // So moons, planets, stars, etc need to be labeled
-    // And ships too
-    // So eventually there must be a way to query the name of an object from inside this function.
-    // Also, objects should not be a constant size. They should change size based on the
-    // zoom level...
-
-    // Constrain renderer to GUI viewport
-    _viewport.update_screen_properties(_gui);
-    vec2 viewport = _renderer.constrain(_gui._viewport);
-    _renderer.set_color(15, 15, 15, 255);
-    gfx::render_rect(_renderer, 0, 0, viewport.x, viewport.y);
-
-    // Determine culling level
-    cull_level level = cull_level::NONE;
-    double map_width = _viewport.bounds().width();
-
-    // Cull all moons and planets if the camera spans more than 0.25 LY horizontally
-    if (map_width > units::LY_TO_AU / 4) {
-        level = cull_level::PLANETS;
-    // Cull all moons if the camera spans more than 10 AU horizontally
-    } else if (map_width > 10) {
-        level = cull_level::MOONS;
-    }
-
-    std::vector<id_t> to_render = query_map(_simulation, _viewport.bounds());
-    zoom_cull(to_render, level);
-
-    for (id_t id: to_render) {
-        _renderer.set_color(255, 255, 255, 255);
-        const cmp::move& cmp = _simulation.move_ctx.get_component(id);
-        vec2 screen_pos = _viewport.to_screen(cmp.position);
-        gfx::render_circle(_renderer, screen_pos, 1.25);
-    }
-
-    // Restore renderer viewport to entire screen
-    _renderer.unconstrain();
-}
-
-void Game::zoom_cull(std::vector<id_t>& list, cull_level level) const {
-    // EVENTUALLY THIS WHOLE FUNCTION NEEDS TO BE REIMPLEMENTED
-    // right now it is just hardcoded because in the demo program every
-    // system is the solar system and therefore the planet/moon status
-    // of a given move ID can be determined based on its index.
-    // In the future we will need to use the simulation's query system
-    // to check what kind of a object a given move ID represents.
-
-    for (size_t i = 0; i < list.size();) {
-        int idx = list[i] % 27;
-        bool is_planet = idx == 1 || // mercury
-                         idx == 2 || // venus
-                         idx == 3 || // earth
-                         idx == 5 || // mars
-                         idx == 6 || // jupiter
-                         idx == 11 || // saturn
-                         idx == 19 || // uranus
-                         idx == 25; // neptune
-        bool is_moon = (!is_planet && idx != 0);
-
-        bool cull = (level == cull_level::PLANETS && (is_planet || is_moon))
-                    || (level == cull_level::MOONS && is_moon);
-        if (cull) {
-            list[i] = list.back();
-            list.pop_back();
-            continue;
-        } else i++;
-    }
-}
-
-*/
