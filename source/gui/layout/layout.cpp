@@ -5,6 +5,15 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     assert(window.base != nullptr && renderer.base != nullptr);
     _base.setWindow(window.base, renderer.base);
 
+    // Set up main wrapper
+    _wrapper = tgui::Panel::create(); {
+        _base.add(_wrapper);
+        auto renderer = _wrapper->getRenderer();
+        renderer->setBorderColor({ 40, 40, 40, 255 });
+        renderer->setBackgroundColor(tgui::Color::Transparent);
+        toggle_window_border(!window.is_maximized());
+    }
+
     // Set up menu bar and top bar
     _menubar = lyt::create_menubar();
     _top_bar = tgui::Panel::create(); {
@@ -28,16 +37,9 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         renderer->setPadding(5);
     }
 
-    // Set up window wrapper for border
-    _window_wrapper = tgui::Panel::create(); {
-        auto renderer = _window_wrapper->getRenderer();
-        renderer->setBorders(2);
-        renderer->setBorderColor({ 40, 40, 40, 255 });
-        renderer->setBackgroundColor(tgui::Color::Transparent);
-    }
-
     // Attach widgets to GUI
-    toggle_window_border(!window.is_maximized());
+    _wrapper->add(_menubar.wrapper);
+    _wrapper->add(_lower_wrapper);
 }
 
 bool gui::Layout::handle_event(const SDL_Event& e) {
@@ -69,17 +71,8 @@ void gui::Layout::set_font(const std::string& file) {
 }
 
 void gui::Layout::toggle_window_border(bool on) {
-    _base.removeAllWidgets();
-    _window_wrapper->removeAllWidgets();
-
-    // Display border
+    auto renderer = _wrapper->getRenderer();
     if (on) {
-        _base.add(_window_wrapper);
-        _window_wrapper->add(_menubar.wrapper);
-        _window_wrapper->add(_lower_wrapper);
-    // Hide border
-    } else {
-        _base.add(_menubar.wrapper);
-        _base.add(_lower_wrapper);
-    }
+        renderer->setBorders(2);
+    } else renderer->setBorders(0);
 }

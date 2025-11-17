@@ -61,7 +61,7 @@ namespace gui {
     private:
         // GUI
         tgui::Gui _base;
-        tgui::Panel::Ptr _window_wrapper;
+        tgui::Panel::Ptr _wrapper;
         tgui::Group::Ptr _lower_wrapper;
 
         // Widgets
