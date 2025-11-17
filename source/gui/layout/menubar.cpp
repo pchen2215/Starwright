@@ -37,8 +37,8 @@ gui::lyt::menubar gui::lyt::create_menubar() {
     // Create minimize button
     mb.minimize_button = tgui::Button::create(); {
         mb.minimize_button->setWidth(50);
-        auto renderer = mb.minimize_button->getRenderer();
-        renderer->setBorders(0);
+        auto r = mb.minimize_button->getRenderer();
+        r->setBorders(0);
     }
 
     // Create maximize button
@@ -46,9 +46,11 @@ gui::lyt::menubar gui::lyt::create_menubar() {
 
     // Create exit button
     mb.exit_button = tgui::Button::copy(mb.minimize_button); {
-        auto renderer = mb.exit_button->getRenderer();
-        renderer->setBackgroundColorHover({ 170, 60, 50, 255 });
-        renderer->setBackgroundColorDownHover({ 130, 20, 10, 255 });
+        auto r = mb.exit_button->getRenderer();
+        // TEMP find a way to access GUI theme properties instead of hardcoding
+        r->setBackgroundColorHover({ 170, 60, 50, 255 });
+        r->setBackgroundColorDownHover({ 130, 20, 10, 255 });
+        // TEMP
     }
 
     // Create buttons wrapper

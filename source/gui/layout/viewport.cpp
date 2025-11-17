@@ -6,9 +6,10 @@ constexpr const double MIN_ZOOM = 0.000005;
 constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
 // TEMP
 
-// Color defines
+// TEMP find a way to access GUI theme properties instead of hardcoding
 #define BG_COLOR 15, 15, 15, 55
 #define SCALE_COLOR 205, 205, 205, 255
+// TEMP
 
 gui::lyt::Viewport::Viewport(): _zoom(1) { }
 
@@ -16,9 +17,9 @@ void gui::lyt::Viewport::create() {
     // Create base panel
     base = tgui::Panel::create(); {
         base->setAutoLayout(tgui::AutoLayout::Fill);
-        auto renderer = base->getRenderer();
-        renderer->setBorders(1);
-        renderer->setBackgroundColor(tgui::Color::Transparent);
+        auto r = base->getRenderer();
+        r->setBorders(1);
+        r->setBackgroundColor(tgui::Color::Transparent);
         base->onSizeChange(&Viewport::rebuild_bounds, this);
     }
 
@@ -27,8 +28,8 @@ void gui::lyt::Viewport::create() {
         base->add(scale_label_top);
         scale_label_top->setTextSize(12);
         scale_label_top->setPosition(5, "parent.h - 36");
-        auto renderer = scale_label_top->getRenderer();
-        renderer->setTextColor({ SCALE_COLOR });
+        auto r = scale_label_top->getRenderer();
+        r->setTextColor({ SCALE_COLOR });
     }
 
     // Create bottom scale label

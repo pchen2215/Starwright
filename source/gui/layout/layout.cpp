@@ -10,9 +10,11 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _wrapper = tgui::Panel::create(); {
         _wrapper->add(_wrap_group);
         _base.add(_wrapper);
-        auto renderer = _wrapper->getRenderer();
-        renderer->setBorderColor({ 40, 40, 40, 255 });
-        renderer->setBackgroundColor(tgui::Color::Transparent);
+        auto r = _wrapper->getRenderer();
+        // TEMP find a way to access GUI theme properties instead of hardcoding
+        r->setBorderColor({ 40, 40, 40, 255 });
+        // TEMP
+        r->setBackgroundColor(tgui::Color::Transparent);
         toggle_window_border(!window.is_maximized());
     }
 
@@ -35,8 +37,8 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         _lower_wrapper->add(_top_bar);
         _lower_wrapper->add(_dockpanel.wrapper);
         _lower_wrapper->add(_viewport.base);
-        auto renderer = _lower_wrapper->getRenderer();
-        renderer->setPadding(5);
+        auto r = _lower_wrapper->getRenderer();
+        r->setPadding(5);
     }
 
     // Attach widgets to GUI
@@ -76,6 +78,6 @@ void gui::Layout::set_font(const std::string& file) {
 }
 
 void gui::Layout::toggle_window_border(bool on) {
-    auto renderer = _wrapper->getRenderer();
-    _wrapper->getRenderer()->setBorders(on ? 2 : 0);
+    auto r = _wrapper->getRenderer();
+    r->setBorders(on ? 2 : 0);
 }
