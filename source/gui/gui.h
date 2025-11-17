@@ -18,10 +18,7 @@ namespace gui {
     /// attempting to create() a GUI layout.
     /// </summary>
     /// <param name="file">The file containing the theme.</param>
-    inline void set_theme(const std::string& file) {
-        tgui::Theme theme(file);
-        theme.setDefault(file);
-    }
+    inline void set_theme(const std::string& file) { tgui::Theme::setDefault(file); }
 
 }
 
