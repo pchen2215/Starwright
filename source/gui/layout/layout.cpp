@@ -32,7 +32,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _window_wrapper = tgui::Panel::create(); {
         auto renderer = _window_wrapper->getRenderer();
         renderer->setBorders(2);
-        renderer->setBorderColor({ 35, 35, 35, 255 });
+        renderer->setBorderColor({ 40, 40, 40, 255 });
         renderer->setBackgroundColor(tgui::Color::Transparent);
     }
 
