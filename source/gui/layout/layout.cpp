@@ -72,7 +72,5 @@ void gui::Layout::set_font(const std::string& file) {
 
 void gui::Layout::toggle_window_border(bool on) {
     auto renderer = _wrapper->getRenderer();
-    if (on) {
-        renderer->setBorders(2);
-    } else renderer->setBorders(0);
+    _wrapper->getRenderer()->setBorders(on ? 2 : 0);
 }
