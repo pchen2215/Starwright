@@ -6,7 +6,9 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _base.setWindow(window.base, renderer.base);
 
     // Set up main wrapper
+    _wrap_group = tgui::Group::create();
     _wrapper = tgui::Panel::create(); {
+        _wrapper->add(_wrap_group);
         _base.add(_wrapper);
         auto renderer = _wrapper->getRenderer();
         renderer->setBorderColor({ 40, 40, 40, 255 });
@@ -38,12 +40,15 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     }
 
     // Attach widgets to GUI
-    _wrapper->add(_menubar.wrapper);
-    _wrapper->add(_lower_wrapper);
+    _wrap_group->add(_menubar.wrapper);
+    _wrap_group->add(_lower_wrapper);
 }
 
 bool gui::Layout::handle_event(const SDL_Event& e) {
-    _base.handleEvent(e);
+    bool consumed = _base.handleEvent(e);
+
+    // Check for exit event
+    if (e.type == SDL_EVENT_QUIT) { return false; }
 
     // TEMP
     if (e.type == SDL_EVENT_KEY_DOWN) {

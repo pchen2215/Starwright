@@ -14,8 +14,6 @@ gui::lyt::menubar gui::lyt::create_menubar() {
         mb.wrapper->add(mb.menus);
         mb.menus->setAutoLayout(tgui::AutoLayout::Left);
         mb.menus->setMinimumSubMenuWidth(125);
-        auto renderer = mb.menus->getRenderer();
-        renderer->setSelectedBackgroundColor({ 60, 60, 60, 255 });
 
         // Create game menu
         mb.menus->addMenu("Game"); {
@@ -37,8 +35,11 @@ gui::lyt::menubar gui::lyt::create_menubar() {
     }
 
     // Create minimize button
-    mb.minimize_button = tgui::Button::create();
-    mb.minimize_button->setWidth(50);
+    mb.minimize_button = tgui::Button::create(); {
+        mb.minimize_button->setWidth(50);
+        auto renderer = mb.minimize_button->getRenderer();
+        renderer->setBorders(0);
+    }
 
     // Create maximize button
     mb.maximize_button = tgui::Button::copy(mb.minimize_button);
