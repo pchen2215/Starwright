@@ -12,7 +12,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         _base.add(_wrapper);
         auto r = _wrapper->getRenderer();
         // TEMP find a way to access GUI theme properties instead of hardcoding
-        r->setBorderColor({ 40, 40, 40, 255 });
+        r->setBorderColor({ 40, 40, 40, 255 }); // property: base heavy
         // TEMP
         r->setBackgroundColor(tgui::Color::Transparent);
         toggle_window_border(!window.is_maximized());

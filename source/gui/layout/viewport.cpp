@@ -7,8 +7,8 @@ constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
 // TEMP
 
 // TEMP find a way to access GUI theme properties instead of hardcoding
-#define BG_COLOR 15, 15, 15, 55
-#define SCALE_COLOR 205, 205, 205, 255
+#define BG_COLOR 15, 15, 15, 55 // property: base 2
+#define SCALE_COLOR 205, 205, 205, 255 // property: text
 // TEMP
 
 gui::lyt::Viewport::Viewport(): _zoom(1) { }
