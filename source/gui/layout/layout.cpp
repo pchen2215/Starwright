@@ -18,17 +18,13 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         toggle_window_border(!window.is_maximized());
     }
 
-    // Set up menu bar and top bar
+    // Set up window elements
     _menubar = lyt::create_menubar();
     _top_bar = tgui::Panel::create(); {
         _top_bar->setAutoLayout(tgui::AutoLayout::Top);
         _top_bar->setHeight("15%");
     }
-
-    // Set up dockpanel
     _dockpanel = lyt::create_dockpanel(tgui::AutoLayout::Left);
-
-    // Set up viewport
     _viewport.create();
 
     // Set up wrapper for window elements
