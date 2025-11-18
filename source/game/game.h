@@ -1,7 +1,7 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-// Other-directory headers
+// Higher-level headers
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "simulation/simulation.h"

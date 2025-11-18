@@ -1,10 +1,10 @@
 #ifndef __ORDER_CONTEXT_H
 #define __ORDER_CONTEXT_H
 
-// Same-directory headers
+// Lower-level headers
 #include "order_book.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/data_structures/slot_map.h"
 #include "simulation/components/order_component.h"
 

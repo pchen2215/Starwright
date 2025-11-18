@@ -1,7 +1,7 @@
 #ifndef __MOVE_TREE_H
 #define __MOVE_TREE_H
 
-// Other-directory headers
+// Higher-level headers
 #include "common/data_structures/slot_map.h"
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"

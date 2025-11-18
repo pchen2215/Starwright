@@ -1,7 +1,7 @@
 #ifndef __ELLIPSE_H
 #define __ELLIPSE_H
 
-// Same-directory headers
+// Lower-level headers
 #include "vec2.h"
 
 struct ellipse {

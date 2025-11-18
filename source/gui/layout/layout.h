@@ -1,12 +1,12 @@
 #ifndef __GUI_LAYOUT_H
 #define __GUI_LAYOUT_H
 
-// Same-directory headers
+// Lower-level headers
 #include "dockpanel.h"
 #include "menubar.h"
 #include "viewport.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"

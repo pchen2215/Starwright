@@ -1,7 +1,7 @@
 #ifndef __GUI_THEME_H
 #define __GUI_THEME_H
 
-// Other-directory headers
+// Higher-level headers
 #include "gfx/color.h"
 
 namespace gui {

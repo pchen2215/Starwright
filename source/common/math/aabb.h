@@ -1,7 +1,7 @@
 #ifndef __AABB_H
 #define __AABB_H
 
-// Same-directory headers
+// Lower-level headers
 #include "vec2.h"
 
 // Defines

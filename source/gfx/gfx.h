@@ -1,7 +1,7 @@
 #ifndef __GFX_H
 #define __GFX_H
 
-// Same-directory headers
+// Lower-level headers
 #include "renderer.h"
 #include "rwindow.h"
 #include "shapes.h"

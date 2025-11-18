@@ -1,11 +1,11 @@
 #ifndef __SIMULATION_H
 #define __SIMULATION_H
 
-// Same-directory headers
+// Lower-level headers
 #include "context/all_contexts.h"
 #include "database/database.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/math/aabb.h"
 
 /// <summary>

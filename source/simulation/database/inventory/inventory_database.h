@@ -1,10 +1,10 @@
 #ifndef __INVENTORY_DATABASE_H
 #define __INVENTORY_DATABASE_H
 
-// Same-directory headers
+// Lower-level headers
 #include "inventory.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/data_structures/slot_map.h"
 
 namespace db {

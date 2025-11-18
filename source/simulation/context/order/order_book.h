@@ -1,7 +1,7 @@
 #ifndef __ORDER_BOOK_H
 #define __ORDER_BOOK_H
 
-// Other-directory headers
+// Higher-level headers
 #include "simulation/components/order_component.h"
 
 struct order_book {

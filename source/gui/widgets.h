@@ -1,7 +1,7 @@
 #ifndef __GUI_WIDGETS_H
 #define __GUI_WIDGETS_H
 
-// Same-directory headers
+// Lower-level headers
 #include "theme.h"
 
 // External headers

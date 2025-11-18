@@ -1,7 +1,7 @@
 #ifndef __ASSET_DATABASE_H
 #define __ASSET_DATABASE_H
 
-// Same-directory headers
+// Lower-level headers
 #include "asset.h"
 
 namespace db {

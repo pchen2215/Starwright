@@ -1,7 +1,7 @@
 #ifndef __MOVE_COMPONENT_H
 #define __MOVE_COMPONENT_H
 
-// Other-directory headers
+// Higher-level headers
 #include "common/math/vec2.h"
 
 namespace cmp {

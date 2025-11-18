@@ -1,7 +1,7 @@
 #ifndef __GUI_H
 #define __GUI_H
 
-// Same-directory headers
+// Lower-level headers
 #include "binder.h"
 #include "layout/layout.h"
 #include "theme.h"

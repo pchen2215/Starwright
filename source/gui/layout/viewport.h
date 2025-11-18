@@ -1,7 +1,7 @@
 #ifndef __GUI_VIEWPORT_H
 #define __GUI_VIEWPORT_H
 
-// Other-directory headers
+// Higher-level headers
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"

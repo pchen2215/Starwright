@@ -1,10 +1,10 @@
 #ifndef __GFX_RENDERER_H
 #define __GFX_RENDERER_H
 
-// Same-directory headers
+// Lower-level headers
 #include "color.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/math/vec2.h"
 
 // External headers

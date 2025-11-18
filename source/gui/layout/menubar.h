@@ -1,7 +1,7 @@
 #ifndef __GUI_LAYOUT_MENUBAR_H
 #define __GUI_LAYOUT_MENUBAR_H
 
-// Other-directory headers
+// Higher-level headers
 #include "gui/theme.h"
 
 // External headers

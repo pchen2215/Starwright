@@ -1,7 +1,7 @@
 #ifndef __GFX_RWINDOW_H
 #define __GFX_RWINDOW_H
 
-// Same-directory headers
+// Lower-level headers
 #include "renderer.h"
 
 // External headers

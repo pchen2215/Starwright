@@ -1,7 +1,7 @@
 #ifndef __PHYSICS_H
 #define __PYHSICS_H
 
-// Same-directory headers
+// Lower-level headers
 #include "math.h"
 
 namespace physics {

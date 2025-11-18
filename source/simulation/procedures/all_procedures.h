@@ -1,7 +1,7 @@
 #ifndef __ALL_PROCEDURES_H
 #define __ALL_PROCEDURES_H
 
-// Other-directory headers
+// Higher-level headers
 #include "simulation/context/all_contexts.h"
 #include "simulation/database/database.h"
 #include "simulation/requests/all_requests.h"

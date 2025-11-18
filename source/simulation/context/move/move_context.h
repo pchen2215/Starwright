@@ -1,10 +1,10 @@
 #ifndef __MOVE_CONTEXT_H
 #define __MOVE_CONTEXT_H
 
-// Same-directory headers
+// Lower-level headers
 #include "move_tree.h"
 
-// Other-directory headers
+// Higher-level headers
 #include "common/data_structures/slot_map.h"
 #include "simulation/components/move_component.h"
 
