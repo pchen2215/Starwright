@@ -5,6 +5,7 @@
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
+#include "gui/theme.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -27,7 +28,8 @@ namespace gui {
             /// <summary>
             /// Creates the viewport.
             /// </summary>
-            void create();
+            /// <param name="th">The theme to use.</param>
+            void create(theme th);
 
             /// <summary>
             /// Displays the map through the viewport.
@@ -114,6 +116,7 @@ namespace gui {
             void zoom_into(double z, vec2 pt);
 
         private:
+            theme _theme;
             AABB _bounds;
             double _zoom;
 

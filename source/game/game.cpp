@@ -17,8 +17,12 @@ bool Game::initialize() {
     _window = gfx::create_rwindow("Guidestar: The New Odyssey", 1600, 900);
     _renderer = _window.create_renderer();
 
-    // Create GUI and set DPI
-    gui::set_theme("resources/themes/dark.txt");
+    // Load GUI color theme
+    gui::theme theme = gui::load_theme("resources/themes/theme.txt");
+    gui::apply_theme(theme);
+    _gui.set_theme(theme);
+
+    // Create GUI
     _gui.create(_window, _renderer);
     _gui.set_font("resources/fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     gui::binder::bind(*this, _gui);
@@ -67,9 +71,7 @@ void Game::run() {
         }
 
         // Rendering
-        // TEMP find a way to access GUI theme properties instead of hardcoding
-        _renderer.clear(20, 20, 20, 255); // property: base 1
-        // TEMP
+        _renderer.clear(_gui.get_theme().base_1);
         _gui.display(_renderer);
         _renderer.display();
 

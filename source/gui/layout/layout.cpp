@@ -11,21 +11,19 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         _wrapper->add(_wrap_group);
         _base.add(_wrapper);
         auto r = _wrapper->getRenderer();
-        // TEMP find a way to access GUI theme properties instead of hardcoding
-        r->setBorderColor({ 40, 40, 40, 255 }); // property: base heavy
-        // TEMP
+        r->setBorderColor(_theme.base_heavy);
         r->setBackgroundColor(tgui::Color::Transparent);
         toggle_window_border(!window.is_maximized());
     }
 
     // Set up window elements
-    _menubar = lyt::create_menubar();
+    _menubar = lyt::create_menubar(_theme);
     _top_bar = tgui::Panel::create(); {
         _top_bar->setAutoLayout(tgui::AutoLayout::Top);
         _top_bar->setHeight("15%");
     }
     _dockpanel = lyt::create_dockpanel(tgui::AutoLayout::Left);
-    _viewport.create();
+    _viewport.create(_theme);
 
     // Set up wrapper for window elements
     _lower_wrapper = tgui::Group::create(); {
@@ -63,6 +61,9 @@ void gui::Layout::display(gfx::renderer r) {
     _viewport.display(r);
     _base.draw();
 }
+
+gui::theme gui::Layout::get_theme() const { return _theme; }
+void gui::Layout::set_theme(theme th) { _theme = th; }
 
 void gui::Layout::set_dpi(float dpi) {
     _base.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });

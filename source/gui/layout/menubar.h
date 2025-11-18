@@ -1,6 +1,9 @@
 #ifndef __GUI_LAYOUT_MENUBAR_H
 #define __GUI_LAYOUT_MENUBAR_H
 
+// Other-directory headers
+#include "gui/theme.h"
+
 // External headers
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -21,8 +24,9 @@ namespace gui {
         /// <summary>
         /// Creates a menubar for the GUI layout.
         /// </summary>
+        /// <param name="th">The theme to use.</param>
         /// <returns>The created menubar.</returns>
-        menubar create_menubar();
+        menubar create_menubar(theme th);
 
     }
 }

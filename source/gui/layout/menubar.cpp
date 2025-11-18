@@ -1,6 +1,6 @@
 #include "menubar.h"
 
-gui::lyt::menubar gui::lyt::create_menubar() {
+gui::lyt::menubar gui::lyt::create_menubar(theme th) {
     menubar mb;
 
     // Create wrapper
@@ -47,10 +47,8 @@ gui::lyt::menubar gui::lyt::create_menubar() {
     // Create exit button
     mb.exit_button = tgui::Button::copy(mb.minimize_button); {
         auto r = mb.exit_button->getRenderer();
-        // TEMP find a way to access GUI theme properties instead of hardcoding
-        r->setBackgroundColorHover({ 170, 60, 50, 255 }); // property: exitbutton
-        r->setBackgroundColorDownHover({ 130, 20, 10, 255 }); // property: exitbutton heavy
-        // TEMP
+        r->setBackgroundColorHover(th.exit_button);
+        r->setBackgroundColorDownHover(th.exit_button_heavy);
     }
 
     // Create buttons wrapper

@@ -1,6 +1,9 @@
 #ifndef __GUI_WIDGETS_H
 #define __GUI_WIDGETS_H
 
+// Same-directory headers
+#include "theme.h"
+
 // External headers
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -20,9 +23,10 @@ namespace gui {
         /// <summary>
         /// Creates and sets up a clickable hyperlink widget for the GUI.
         /// </summary>
-        /// <param name="t">The text of the hyperlink.</param>
+        /// <param name="th">The theme to use.</param>
+        /// <param name="text">The text of the hyperlink.</param>
         /// <returns>A pointer to the created hyperlink widget.</returns>
-        tgui::Label::Ptr create_hyperlink(const std::string& text = "");
+        tgui::Label::Ptr create_hyperlink(theme th, const std::string& text = "");
 
     }
 }

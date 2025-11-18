@@ -1,13 +1,3 @@
-NOTICE
-For now, this file does nothing...
-Eventually, a file with this format will be used by the program to dynamically
-generate a TGUI .txt theme file at runtime.
-It's necessary to hide the actual TGUI file from the player because there are a
-lot of properties in that file (borders, padding, spacing, etc) that a player
-should not be able to see or modify. This way, the end user can still create and
-play with a custom color theme while being unable to modify the actual layout
-of the GUI.
-
 base 1 = 20 20 20
 base 2 = 15 15 15
 base heavy = 40 40 40

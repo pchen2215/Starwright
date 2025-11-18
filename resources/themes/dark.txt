@@ -1,13 +1,12 @@
-TextColor = rgb(205, 205, 205);
-TextColorHover = rgb(255, 205, 105);
-TextColorDownHover = rgb(205, 155, 55);
-
 BackgroundColor = rgb(20, 20, 20);
 BackgroundColorHover = rgb(40, 40, 40);
 BackgroundColorDownHover = rgb(60, 60, 60);
-
 BorderColor = rgb(70, 70, 70);
-
+TextColor = rgb(205, 205, 205);
+TextColorHover = rgb(255, 205, 105);
+TextColorDownHover = rgb(205, 155, 55);
+CloseButtonBackgroundColorHover = rgb(170, 60, 50);
+CloseButtonBackgroundColorDownHover = rgb(130, 20, 10);
 Button {
 	BackgroundColor = &BackgroundColor;
 	BackgroundColorHover = &BackgroundColorHover;
@@ -15,12 +14,10 @@ Button {
 	Borders = 1;
 	BorderColor = &BorderColor;
 }
-
 CloseButton: Button {
-	BackgroundColorHover = rgb(170, 60, 50);
-	BackgroundColorDownHover = rgb(130, 20, 10);
+	BackgroundColorHover = &CloseButtonBackgroundColorHover;
+	BackgroundColorDownHover = &CloseButtonBackgroundColorDownHover;
 }
-
 ChildWindow {
 	TitleBarColor = &BackgroundColor;
 	BackgroundColor = &BackgroundColor;
@@ -29,7 +26,6 @@ ChildWindow {
 	DistanceToSide = 2;
 	CloseButton = &CloseButton;
 }
-
 MenuBar {
 	BackgroundColor = &BackgroundColor;
 	SelectedBackgroundColor = &BackgroundColorHover;

@@ -6,14 +6,11 @@ constexpr const double MIN_ZOOM = 0.000005;
 constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
 // TEMP
 
-// TEMP find a way to access GUI theme properties instead of hardcoding
-#define BG_COLOR 15, 15, 15, 55 // property: base 2
-#define SCALE_COLOR 205, 205, 205, 255 // property: text
-// TEMP
-
 gui::lyt::Viewport::Viewport(): _zoom(1) { }
 
-void gui::lyt::Viewport::create() {
+void gui::lyt::Viewport::create(theme th) {
+    _theme = th;
+
     // Create base panel
     base = tgui::Panel::create(); {
         base->setAutoLayout(tgui::AutoLayout::Fill);
@@ -29,7 +26,7 @@ void gui::lyt::Viewport::create() {
         scale_label_top->setTextSize(12);
         scale_label_top->setPosition(5, "parent.h - 36");
         auto r = scale_label_top->getRenderer();
-        r->setTextColor({ SCALE_COLOR });
+        r->setTextColor(_theme.text);
     }
 
     // Create bottom scale label
@@ -42,7 +39,7 @@ void gui::lyt::Viewport::create() {
 void gui::lyt::Viewport::display(gfx::renderer r) {
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
-    r.set_color(BG_COLOR);
+    r.set_color(_theme.base_2);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
     // TODO: somehow retrieve things to draw from the simulation
@@ -59,7 +56,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     scale_label_bot->setText(scale_label_LY);
 
     // Draw map scale
-    r.set_color(SCALE_COLOR);
+    r.set_color(_theme.text);
     gfx::render_fill_rect(r, 6, base->getSize().y - 21, scale_px, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area

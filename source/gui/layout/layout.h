@@ -9,6 +9,7 @@
 // Other-directory headers
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
+#include "gui/theme.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -47,6 +48,19 @@ namespace gui {
         void display(gfx::renderer r);
 
         /// <summary>
+        /// Retrieves the color theme used by the GUI layout.
+        /// </summary>
+        /// <returns>The theme.</returns>
+        theme get_theme() const;
+
+        /// <summary>
+        /// Sets the color theme for the GUI. This function should be called
+        /// before attempting to create() the GUI layout.
+        /// </summary>
+        /// <param name="th">The color theme to use.</param>
+        void set_theme(theme th);
+
+        /// <summary>
         /// Sets the DPI factor for the GUI.
         /// </summary>
         /// <param name="dpi">The DPI factor.</param>
@@ -70,6 +84,9 @@ namespace gui {
         tgui::Panel::Ptr _top_bar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
+
+        // Theme
+        theme _theme;
 
         /// <summary>
         /// Displays or hides the border of the entire GUI layout.

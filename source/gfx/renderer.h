@@ -1,6 +1,9 @@
 #ifndef __GFX_RENDERER_H
 #define __GFX_RENDERER_H
 
+// Same-directory headers
+#include "color.h"
+
 // Other-directory headers
 #include "common/math/vec2.h"
 
@@ -35,6 +38,12 @@ namespace gfx {
         }
 
         /// <summary>
+        /// Sets the color for the renderer.
+        /// </summary>
+        /// <param name="c">The color.</param>
+        void set_color(rgba c) { set_color(c.r, c.g, c.b, c.a); }
+
+        /// <summary>
         /// Clears the renderer with the current render color.
         /// </summary>
         void clear() { SDL_RenderClear(base); }
@@ -50,6 +59,12 @@ namespace gfx {
             set_color(r, g, b, a);
             clear();
         }
+
+        /// <summary>
+        /// Clears the renderer with the specified color.
+        /// </summary>
+        /// <param name="c">The color.</param>
+        void clear(rgba c) { clear(c.r, c.g, c.b, c.a); }
 
         /// <summary>
         /// Constrains the renderer to the content area of a GUI panel.
