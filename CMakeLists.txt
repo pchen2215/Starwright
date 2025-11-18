@@ -1,6 +1,6 @@
 # =============================================================================
 cmake_minimum_required(VERSION 3.16)
-project(ProjectGuidestar)
+project(Guidestar-3714)
 include(FetchContent)
 
 # Build Config
