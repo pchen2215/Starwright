@@ -28,7 +28,7 @@ void thread_pool::terminate() {
 void thread_pool::wait() {
     std::unique_lock<std::mutex> lock(_priv.mtx);
     if (_priv.remaining_jobs != 0) {
-        auto condition = [&priv = _priv] { return priv.remaining_jobs == 0; };
+        auto condition = [&p = _priv] { return p.remaining_jobs == 0; };
         _priv.cv_pool.wait(lock, condition);
     }
 }
@@ -39,7 +39,7 @@ void thread_pool::work_loop() {
     std::unique_lock<std::mutex> lock(_priv.mtx);
     while (_priv.running) {
         // Wait until pool is terminated or job is avaliable
-        auto condition = [&priv = _priv] { return !priv.running || !priv.jobs.empty(); };
+        auto condition = [&p = _priv] { return !p.running || !p.jobs.empty(); };
         _priv.cv_workers.wait(lock, condition);
         if (!_priv.running) { return; }
 
