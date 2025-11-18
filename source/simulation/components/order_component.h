@@ -8,8 +8,8 @@ using price_t = uint64;
 namespace cmp {
 
     /// <summary>
-    /// cmp::order holds basic data about individual market orders that can be used
-    /// to match buy and sell orders in the same order book and produce appropriate
+    /// Struct cmp::order holds basic data about individual market orders that can be
+    /// used to match buy and sell orders in the same order book and produce appropriate
     /// item move requests.
     /// </summary>
     struct order {

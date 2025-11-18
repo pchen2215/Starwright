@@ -7,7 +7,7 @@
 namespace cmp {
 
     /// <summary>
-    /// cmp::move holds basic kinematic data for world objects.
+    /// Struct cmp::move holds basic kinematic data for world objects.
     /// </summary>
     struct move {
         vec2 position;
@@ -20,9 +20,9 @@ namespace cmp {
     };
 
     /// <summary>
-    /// cmp::orbit_move is an extension of the move component that
-    /// holds both a move component and and auxiliary data related to
-    /// movement processing for set-orbit objects.
+    /// Struct cmp::orbit_move is an extension of the move component
+    /// that holds both a move component and and auxiliary data related
+    /// to movement processing for set-orbit objects.
     /// </summary>
     struct orbit_move {
         move move;

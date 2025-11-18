@@ -9,7 +9,7 @@
 #include "simulation/components/move_component.h"
 
 /// <summary>
-/// MoveContext is the context module for move components.
+/// Class MoveContext is the context module for move components.
 /// It handles component organization for movement components in the
 /// simulation world.
 /// </summary>

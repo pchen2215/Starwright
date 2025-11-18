@@ -9,15 +9,13 @@
 /// quantity demanded/offered by the order can not be reduced to zero, the order will be
 /// emplaced into the order book; otherwise the order will be erased.
 /// </summary>
-/// <typeparam name="SameMap">order_book::ask_map or order_book::buy_map.</typeparam>
-/// <typeparam name="OtherMap">order_book::buy_map or order_book::ask_map.</typeparam>
 /// <param name="curr_id">The asset ID of the currency of the payment.</param>
 /// <param name="asset_id">The asset ID of the asset being bought/sold.</param>
 /// <param name="order_id">The ID of the order to match.</param>
-/// <param name="same_map">The order book map containing orders of the
-/// same type as the order.</param>
-/// <param name="other_map">The order book map containing orders of the
-/// opposing type as the order.</param>
+/// <param name="same_map">The order book map containing orders of
+/// like type to the order.</param>
+/// <param name="other_map">The order book map containing orders of
+/// unlike type to the order.</param>
 /// <param name="orders">The map of orders in the order context.</param>
 /// <param name="reqs">The request queue to enqueue to.</param>
 template <typename SameMap, typename OtherMap>

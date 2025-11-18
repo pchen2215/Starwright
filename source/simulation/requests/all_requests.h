@@ -7,7 +7,7 @@ struct database;
 namespace rq {
 
     /// <summary>
-    /// rq::add_item contains data required by the dispatcher
+    /// Struct rq::add_item contains data required by the dispatcher
     /// to add an item to an inventory.
     /// </summary>
     struct add_item {
@@ -24,7 +24,7 @@ namespace rq {
     void dispatch(database& dbase, const add_item& req);
 
     /// <summary>
-    /// rq::remove_item contains data required by the dispatcher
+    /// Struct rq::remove_item contains data required by the dispatcher
     /// to remove an item from an inventory.
     /// </summary>
     struct remove_item {
@@ -41,7 +41,7 @@ namespace rq {
     void dispatch(database& dbase, const remove_item& req);
 
     /// <summary>
-    /// rq::move_item contains data required by the dispatcher
+    /// Struct rq::move_item contains data required by the dispatcher
     /// to transfer an item from one inventory to another.
     /// </summary>
     struct move_item {

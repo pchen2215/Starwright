@@ -8,6 +8,9 @@
 // Other-directory headers
 #include "common/math/aabb.h"
 
+/// <summary>
+/// Struct simulation holds all state data for the game simulation.
+/// </summary>
 struct simulation {
     // Database
     database dbase;
