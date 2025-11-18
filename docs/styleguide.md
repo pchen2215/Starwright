@@ -6,8 +6,15 @@ Usage
 - Quotations "" when including internal files.
 
 Include Order
-- Headers should be #included in three categories based on where the header file is located relative to the file of inclusion.
-1. The same directory or a lower-level directory.
+
+Headers should be #included in three categories:
+
+1. Headers located in the same or lower-level directory relative to the file of inclusion.
+2. Headers located in a higher-level directory relative to the file of inclusion.
+3. Headers located in an external library (STL included).
+
+Relative filepaths should be used for category 1 and absolute filepaths should be used for the other categories.
+Individual #includes should be sorted alphabetically within each category.
 
 ### Header Guards
 
