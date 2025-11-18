@@ -1,4 +1,4 @@
-# Project Guidestar .editorconfig settings
+# Guidestar 3714 .editorconfig settings
 root = true
 [*.{c,cpp,h,hpp}]
 
