@@ -1,4 +1,4 @@
-# Project Guidestar Style Guide
+# Guidestar 3714 Code Style Guide
 
 ### Includes
 Usage
