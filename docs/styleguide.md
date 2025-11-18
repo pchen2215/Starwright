@@ -4,10 +4,10 @@
 Usage
 - Angle brackets <> when including external files.
 - Quotations "" when including internal files.
-- All filepaths should be relative to the source directory.
 
 Include Order
-- Always #include internal files before external files.
+- Headers should be #included in three categories based on where the header file is located relative to the file of inclusion.
+1. The same directory or a lower-level directory.
 
 ### Header Guards
 
