@@ -16,18 +16,12 @@ namespace gfx {
     /// <summary>
     /// Initializes the graphics system.
     /// </summary>
-    inline void initialize() {
-        SDL_Init(SDL_INIT_AUDIO | SDL_INIT_VIDEO);
-        TTF_Init();
-    }
+    void initialize();
 
     /// <summary>
     /// Shuts down the graphics system.
     /// </summary>
-    inline void terminate() {
-        TTF_Quit();
-        SDL_Quit();
-    }
+    void terminate();
 
     /// <summary>
     /// Converts a pixel value from the logical to actual value.
