@@ -2,6 +2,7 @@
 #define __GFX_H
 
 // Lower-level headers
+#include "color.h"
 #include "renderer.h"
 #include "rwindow.h"
 #include "shapes.h"
