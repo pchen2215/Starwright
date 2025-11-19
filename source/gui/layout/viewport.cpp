@@ -25,8 +25,6 @@ void gui::lyt::Viewport::create(theme th) {
         base->add(scale_label_top);
         scale_label_top->setTextSize(12);
         scale_label_top->setPosition(5, "parent.h - 36");
-        auto r = scale_label_top->getRenderer();
-        r->setTextColor(_theme.text);
     }
 
     // Create bottom scale label

@@ -24,6 +24,12 @@ namespace gfx {
     void terminate();
 
     /// <summary>
+    /// Sets the appearance of the mouse cursor.
+    /// </summary>
+    /// <param name="cursor">The appearance to set to.</param>
+    void set_cursor(SDL_SystemCursor cursor);
+
+    /// <summary>
     /// Converts a pixel value from the logical to actual value.
     /// </summary>
     /// <param name="r">The renderer to use for conversion.</param>
