@@ -7,7 +7,7 @@ border = 70 70 70
 
 text = 205 205 205
 text heavy = 255 205 105
-text superheavy = 205 155 55
+text superheavy = 235 165 65
 
 exitbutton = 170 60 50
 exitbutton heavy = 130 20 10
