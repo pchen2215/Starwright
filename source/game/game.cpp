@@ -111,14 +111,6 @@ void Game::handle_event(const SDL_Event& e) {
         case SDL_EVENT_QUIT:
             _bitflags.set(bitflag::RUNNING, false);
             return;
-        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
-            // G key press to generate galaxy
-            case SDL_SCANCODE_G:
-                if (g) { return; }
-                g = true;
-                generate_galaxy(_simulation);
-                return;
-            default: return;
-        }
+        default: return;
     }
 }

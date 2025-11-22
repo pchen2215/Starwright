@@ -17,6 +17,17 @@ void gui::binder::bind(Game& g, Layout& l) {
     l._menubar.maximize_button->onPress(maximixe);
     l._menubar.exit_button->onPress(exit);
 
+    // TEMP
+    auto generate = [&s = g._simulation] {
+        static bool generated = false;
+        if (!generated) {
+            generate_galaxy(s);
+            generated = true;
+        }
+    };
+    l._menubar.menus->connectMenuItem("Game", "New Game", generate);
+    // TEMP
+
     // Create and bind viewport callback
     const MoveContext& move_ctx = g._simulation.move_ctx;
     auto fetch_for_display = [&ctx = move_ctx](AABB bounds)->std::vector<vec2>& {

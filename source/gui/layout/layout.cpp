@@ -53,6 +53,29 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     // Check for exit event
     if (e.type == SDL_EVENT_QUIT) { return false; }
 
+    // Check for viewport input
+    if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
+        case SDL_SCANCODE_MINUS:
+            _viewport.zoom_in(0.1);
+            return true;
+        case SDL_SCANCODE_EQUALS:
+            _viewport.zoom_in(-0.1);
+            return true;
+        case SDL_SCANCODE_UP:
+            _viewport.shift(0, -10 * _viewport.zoom());
+            return true;
+        case SDL_SCANCODE_DOWN:
+            _viewport.shift(0, 10 * _viewport.zoom());
+            return true;
+        case SDL_SCANCODE_LEFT:
+            _viewport.shift(-10 * _viewport.zoom(), 0);
+            return true;
+        case SDL_SCANCODE_RIGHT:
+            _viewport.shift(10 * _viewport.zoom(), 0);
+            return true;
+        default: break;
+    }
+
     // TEMP
     if (e.type == SDL_EVENT_KEY_DOWN) {
         if (e.key.scancode == SDL_SCANCODE_T) { toggle_dockpanel(); }
