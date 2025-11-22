@@ -18,7 +18,7 @@ int main() {
     }
 
     // Exit main process
-    gfx::terminate();
     thread_pool::terminate();
+    gfx::terminate();
     return exit_code;
 }
