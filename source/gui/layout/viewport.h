@@ -8,6 +8,7 @@
 #include "gui/theme.h"
 
 // External headers
+#include <functional>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -30,6 +31,14 @@ namespace gui {
             /// </summary>
             /// <param name="th">The theme to use.</param>
             void create(theme th);
+
+            /// <summary>
+            /// Binds the callback for fetching objects to display through
+            /// the viewport.
+            /// </summary>
+            /// <param name="func">The function. It should accept an AABB
+            /// and return a vector of objects to display in the viewport.</param>
+            void bind(std::function<std::vector<vec2>&(AABB)> func);
 
             /// <summary>
             /// Displays the map through the viewport.
@@ -119,6 +128,7 @@ namespace gui {
             theme _theme;
             AABB _bounds;
             double _zoom;
+            std::function<std::vector<vec2>&(AABB)> _fetch_for_display;
 
             /// <summary>
             /// Reconstructs the bounding box with the current screen dimensions

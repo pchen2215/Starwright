@@ -24,7 +24,7 @@ public:
     /// Initializes the module.
     /// </summary>
     /// <param name="area">The area to be managed by the module.</param>
-    void initialize(const AABB& area);
+    void initialize(AABB area);
 
     /// <summary>
     /// Creates a new move component. Set-orbit move components should be
@@ -33,7 +33,7 @@ public:
     /// <param name="pos">The position of the new component.</param>
     /// <param name="vel">The velocity of the new component.</param>
     /// <returns>The ID of the new move component.</returns>
-    id_t create_component(const vec2& pos, const vec2& vel);
+    id_t create_component(vec2 pos, vec2 vel);
 
     /// <summary>
     /// Retrieves a move component from the module.
@@ -63,10 +63,10 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all move components within
     /// the bounding box.</returns>
-    std::vector<id_t> query(const AABB& bbox) const;
+    std::vector<id_t> query(AABB bbox) const;
 
     // TEMP
-    void test_generate_node(const vec2& pos);
+    void test_generate_node(vec2 pos);
     void test_generate_node_finish() {
         for (int i = 0; i < _orbit_components.size(); i++) {
             _tree.attach(i);

@@ -26,7 +26,7 @@ public:
     /// </summary>
     /// <param name="context">The owning move context.</param>
     /// <param name="area">The area to be managed by the tree.</param>
-    void initialize(const MoveContext& context, const AABB& area);
+    void initialize(const MoveContext& context, AABB area);
 
     /// <summary>
     /// Finds the move ID of all components in the tree within a given bounding box.
@@ -34,7 +34,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all components within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<id_t> query(const AABB& bbox) const;
+    std::vector<id_t> query(AABB bbox) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
@@ -134,7 +134,7 @@ private:
     /// <param name="n">The index of the node to begin searching from.
     /// The function will start searching from the root by default.</param>
     /// <returns>The index of the leaf node that contains the point.</returns>
-    idx_t find_leaf(const vec2& pt, idx_t n = 0) const;
+    idx_t find_leaf(vec2 pt, idx_t n = 0) const;
 
     /// <summary>
     /// Recursively collects items contained in a bounding box in the subtree with
@@ -143,7 +143,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) const;
+    void collect_items(AABB bbox, std::vector<id_t>& vec, idx_t n) const;
 };
 
 #endif

@@ -1,6 +1,6 @@
 #include "move_context.h"
 
-void MoveContext::initialize(const AABB& area) {
+void MoveContext::initialize(AABB area) {
     // Initialize tree
     _tree.initialize(*this, area);
 
@@ -9,7 +9,7 @@ void MoveContext::initialize(const AABB& area) {
     _orbit_chunks.emplace_back(0);
 }
 
-id_t MoveContext::create_component(const vec2& pos, const vec2& vel) {
+id_t MoveContext::create_component(vec2 pos, vec2 vel) {
     id_t id = ORBIT_MAX;
     id += _components.emplace(pos, vel).idx();
     _tree.attach(id);
@@ -30,10 +30,10 @@ void MoveContext::destroy_component(id_t id) {
     _components.erase(id - ORBIT_MAX);
 }
 
-std::vector<id_t> MoveContext::query(const AABB& bbox) const { return _tree.query(bbox); }
+std::vector<id_t> MoveContext::query(AABB bbox) const { return _tree.query(bbox); }
 
 #include "common/math/physics.h"
-void MoveContext::test_generate_node(const vec2& pos) {
+void MoveContext::test_generate_node(vec2 pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
     constexpr uint8 EARTH = 2;

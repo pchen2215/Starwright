@@ -35,15 +35,25 @@ void gui::lyt::Viewport::create(theme th) {
     }
 }
 
+void gui::lyt::Viewport::bind(std::function<std::vector<vec2>&(AABB)> func) {
+    _fetch_for_display.swap(func);
+}
+
 void gui::lyt::Viewport::display(gfx::renderer r) {
+    assert(_fetch_for_display);
+
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
     r.set_color(_theme.base_2);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
-    // TODO: somehow retrieve things to draw from the simulation
-    // TODO: draw the things to draw
-    // TODO: draw stuff that results from use input (highlight things the cursor is hovering over for example...)
+    // TEMP eventually the viewport will require more advanced rendering (it needs to display labels, orbit paths, cull nearby objects at large zoom levels, etc)
+    // Retrieve and display objects in viewport bounds
+    r.set_color(_theme.text);
+    std::vector<vec2>& to_display = _fetch_for_display(_bounds);
+    for (const vec2& obj: to_display) {
+        gfx::render_fill_circle(r, to_screen(obj), 1.25);
+    }
 
     // Update map scale labels
     double scale_px = base->getSize().x / 5;

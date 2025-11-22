@@ -7,14 +7,14 @@ constexpr int NODE_LIMIT = 50;
 
 MoveTree::MoveTree(): _context(nullptr) { }
 
-void MoveTree::initialize(const MoveContext& context, const AABB& area) {
+void MoveTree::initialize(const MoveContext& context, AABB area) {
     assert(_nodes.size() == 0);
     _context = &context;
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<id_t> MoveTree::query(const AABB& bbox) const {
+std::vector<id_t> MoveTree::query(AABB bbox) const {
     std::vector<id_t> result;
     collect_items(bbox, result, 0);
     return result;
@@ -130,7 +130,7 @@ void MoveTree::destroy_children(idx_t n) {
     }
 }
 
-MoveTree::idx_t MoveTree::find_leaf(const vec2& pt, idx_t n) const {
+MoveTree::idx_t MoveTree::find_leaf(vec2 pt, idx_t n) const {
     while (!_nodes[n].bbox.contains(pt)) { n = _nodes[n].parent; }
     while (!_nodes[n].is_leaf()) {
         const tree_node& node = _nodes[n];
@@ -142,7 +142,7 @@ MoveTree::idx_t MoveTree::find_leaf(const vec2& pt, idx_t n) const {
     return n;
 }
 
-void MoveTree::collect_items(const AABB& bbox, std::vector<id_t>& vec, idx_t n) const {
+void MoveTree::collect_items(AABB bbox, std::vector<id_t>& vec, idx_t n) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
