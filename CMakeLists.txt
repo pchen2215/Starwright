@@ -1,6 +1,6 @@
 # =============================================================================
 cmake_minimum_required(VERSION 3.16)
-project(Guidestar-3714)
+project(Starwright)
 include(FetchContent)
 
 # Build Config

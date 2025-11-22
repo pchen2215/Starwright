@@ -1,4 +1,4 @@
-# Guidestar 3714 .editorconfig settings
+# Starwright .editorconfig settings
 root = true
 [*.{c,cpp,h,hpp}]
 
