@@ -19,7 +19,7 @@ static void inventory_add(db::inventory& inv, id_t asset, uint64 quantity, uint6
 /// <param name="cap">The capacity taken up by the item.</param>
 static void inventory_remove(db::inventory& inv, id_t asset, uint64 quantity, uint64 cap);
 
-void rq::dispatch(database& dbase, const add_item& req) {
+void rq::dispatch(database& dbase, add_item req) {
     assert(req.where != ID_NULL && req.what != ID_NULL);
 
     // Load data
@@ -30,7 +30,7 @@ void rq::dispatch(database& dbase, const add_item& req) {
     inventory_add(inv, req.what, req.quantity, req.quantity * asset.size);
 }
 
-void rq::dispatch(database& dbase, const remove_item& req) {
+void rq::dispatch(database& dbase, remove_item req) {
     assert(req.where != ID_NULL && req.what != ID_NULL);
 
     // Load data
@@ -41,7 +41,7 @@ void rq::dispatch(database& dbase, const remove_item& req) {
     inventory_remove(inv, req.what, req.quantity, req.quantity * asset.size);
 }
 
-void rq::dispatch(database& dbase, const move_item& req) {
+void rq::dispatch(database& dbase, move_item req) {
     assert(req.from != ID_NULL && req.to != ID_NULL && req.what != ID_NULL);
 
     // Load data

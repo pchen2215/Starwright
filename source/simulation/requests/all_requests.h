@@ -20,7 +20,7 @@ namespace rq {
     /// </summary>
     /// <param name="dbase">The database to modify.</param>
     /// <param name="req">The request.</param>
-    void dispatch(database& dbase, const add_item& req);
+    void dispatch(database& dbase, add_item req);
 
     /// <summary>
     /// rq::remove_item contains data required by the dispatcher
@@ -37,7 +37,7 @@ namespace rq {
     /// </summary>
     /// <param name="dbase">The database to modify.</param>
     /// <param name="req">The request.</param>
-    void dispatch(database& dbase, const remove_item& req);
+    void dispatch(database& dbase, remove_item req);
 
     /// <summary>
     /// rq::move_item contains data required by the dispatcher
@@ -55,7 +55,7 @@ namespace rq {
     /// </summary>
     /// <param name="dbase">The database to modify.</param>
     /// <param name="req">The request.</param>
-    void dispatch(database& dbase, const move_item& req);
+    void dispatch(database& dbase, move_item req);
 
 }
 
