@@ -18,7 +18,7 @@ namespace gui {
         /// </summary>
         /// <param name="t">The title of the subwindow.</param>
         /// <returns>A pointer to the created subwindow widget.</returns>
-        tgui::ChildWindow::Ptr create_subwindow(const std::string& title= "");
+        tgui::ChildWindow::Ptr create_subwindow(const std::string& title = "");
 
         /// <summary>
         /// Creates and sets up a clickable hyperlink widget for the GUI.
