@@ -4,6 +4,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     // Link window and renderer to GUI
     assert(window.base != nullptr && renderer.base != nullptr);
     _base.setWindow(window.base, renderer.base);
+    _base.setTextSize(13);
 
     // Set up main wrapper
     _wrap_group = tgui::Group::create();

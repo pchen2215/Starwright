@@ -14,6 +14,8 @@ gui::lyt::menubar gui::lyt::create_menubar(theme th) {
         mb.wrapper->add(mb.menus);
         mb.menus->setAutoLayout(tgui::AutoLayout::Left);
         mb.menus->setMinimumSubMenuWidth(125);
+        auto r = mb.menus->getRenderer();
+        r->setTextSize(13);
 
         // Create game menu
         mb.menus->addMenu("Game"); {
