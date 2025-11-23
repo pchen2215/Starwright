@@ -78,11 +78,12 @@ gui::theme gui::load_theme(const std::string& file) {
     std::vector<gfx::rgba> colors;
     std::string buffer;
     while (istr >> buffer) if (buffer == "=") {
-        std::string r;
-        std::string g;
-        std::string b;
-        istr >> r >> g >> b;
-        colors.emplace_back(std::stoi(r), std::stoi(g), std::stoi(b), 255);
+        int r = -1;
+        int g = -1;
+        int b = -1;
+        int a = -1;
+        istr >> r >> g >> b >> a;
+        colors.emplace_back(r, g, b, a);
     }
 
     // Build theme
