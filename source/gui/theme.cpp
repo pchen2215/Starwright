@@ -7,20 +7,6 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 /// <summary>
-/// Converts a color to string representation.
-/// </summary>
-/// <param name="color">The color to convert.</param>
-/// <returns>The string representation of the color in the form:
-/// "rgba(r, g, b, a)"</returns>
-static std::string to_string(gfx::rgba color) {
-    std::string r = std::to_string(color.r);
-    std::string g = std::to_string(color.g);
-    std::string b = std::to_string(color.b);
-    std::string a = std::to_string(color.a);
-    return "rgba(" + r + ", " + g + ", " + b + ", " + a + ")";
-}
-
-/// <summary>
 /// Writes a theme file for TGUI usage using the provided GUI color theme.
 /// </summary>
 /// <param name="file">The file to write.</param>
@@ -30,15 +16,15 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
     ostr.open(file);
 
     // Write colors
-    ostr << "BackgroundColor = " + to_string(th.base_1) + ";\n" +
-            "BackgroundColorHover = " + to_string(th.base_heavy) + ";\n" +
-            "BackgroundColorDownHover = " + to_string(th.base_superheavy) + ";\n" +
-            "BorderColor = " + to_string(th.border) + ";\n" +
-            "TextColor = " + to_string(th.text) + ";\n" +
-            "TextColorHover = " + to_string(th.text_heavy) + ";\n" +
-            "TextColorDownHover = " + to_string(th.text_superheavy) + ";\n" +
-            "CloseButtonBackgroundColorHover = " + to_string(th.exit_button) + ";\n" +
-            "CloseButtonBackgroundColorDownHover = " + to_string(th.exit_button_heavy) + ";\n";
+    ostr << "BackgroundColor = " + th.base_1.to_string() + ";\n" +
+            "BackgroundColorHover = " + th.base_heavy.to_string() + ";\n" +
+            "BackgroundColorDownHover = " + th.base_superheavy.to_string() + ";\n" +
+            "BorderColor = " + th.border.to_string() + ";\n" +
+            "TextColor = " + th.text.to_string() + ";\n" +
+            "TextColorHover = " + th.text_heavy.to_string() + ";\n" +
+            "TextColorDownHover = " + th.text_superheavy.to_string() + ";\n" +
+            "CloseButtonBackgroundColorHover = " + th.exit_button.to_string() + ";\n" +
+            "CloseButtonBackgroundColorDownHover = " + th.exit_button_heavy.to_string() + ";\n";
 
     // Write widget settings
     ostr << "Button {\n"
