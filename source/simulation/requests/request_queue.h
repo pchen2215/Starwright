@@ -29,7 +29,6 @@ namespace rq {
         /// <summary>
         /// Adds a request to the queue.
         /// </summary>
-        /// <typeparam name="...Args">The constructor argument types.</typeparam>
         /// <param name="...args">The constructor arguments.</param>
         template <typename... Args>
         void enqueue(Args&&... args) { _queue.emplace(std::forward<Args>(args)...); }

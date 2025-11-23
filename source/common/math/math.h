@@ -22,7 +22,6 @@ namespace math {
     /// This function is consteval and can only operate on literal
     /// or consteval values. For runtime calculations, prefer std::pow().
     /// </summary>
-    /// <typeparam name="T">The data type of the value.</typeparam>
     /// <param name="base">The base value.</param>
     /// <param name="exp">The exponent value.</param>
     /// <returns>The value of base raised to exp.</returns>

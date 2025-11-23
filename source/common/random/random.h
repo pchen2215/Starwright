@@ -37,7 +37,6 @@ namespace rng {
     /// <summary>
     /// Functor for generating random values.
     /// </summary>
-    /// <typeparam name="Distribution">The distribution used by the generator.</typeparam>
     template <typename Distribution>
     class generator {
     public:
