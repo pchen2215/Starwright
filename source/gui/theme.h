@@ -11,17 +11,21 @@ namespace gui {
     /// that are used to color GUI elements.
     /// </summary>
     struct theme {
+        // Base colors
         gfx::rgba base_1;
         gfx::rgba base_2;
         gfx::rgba base_heavy;
         gfx::rgba base_superheavy;
 
+        // Border color
         gfx::rgba border;
 
+        // Text colors
         gfx::rgba text;
         gfx::rgba text_heavy;
         gfx::rgba text_superheavy;
 
+        // Exit button colors
         gfx::rgba exit_button;
         gfx::rgba exit_button_heavy;
     };
