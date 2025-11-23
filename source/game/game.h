@@ -33,6 +33,11 @@ public:
     void run();
 
     /// <summary>
+    /// Stops the game.
+    /// </summary>
+    void stop();
+
+    /// <summary>
     /// Sets the DPI scaling factor used by the game.
     /// </summary>
     /// <param name="dpi">The DPI scaling factor.</param>

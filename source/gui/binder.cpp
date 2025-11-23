@@ -9,13 +9,12 @@ void gui::binder::bind(Game& g, Layout& l) {
         l.toggle_window_border(maximized);
         maximized ? w.restore() : w.maximize();
     };
-    auto exit = [&b = g._bitflags] { b.set(Game::bitflag::RUNNING, false); };
 
     // Bind menubar callbacks
-    l._menubar.menus->connectMenuItem("Game", "Exit", exit);
+    l._menubar.menus->connectMenuItem("Game", "Exit", &Game::stop, std::ref(g));
     l._menubar.minimize_button->onPress(&gfx::rwindow::minimize, std::ref(g._window));
     l._menubar.maximize_button->onPress(maximixe);
-    l._menubar.exit_button->onPress(exit);
+    l._menubar.exit_button->onPress(&Game::stop, std::ref(g));
 
     // TEMP
     auto generate = [&s = g._simulation] {

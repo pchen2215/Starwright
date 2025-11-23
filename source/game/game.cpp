@@ -87,10 +87,10 @@ void Game::run() {
     gfx::destroy_rwindow(_window);
 }
 
+void Game::stop() { _bitflags.set(bitflag::RUNNING, false); }
+
 void Game::set_dpi(float dpi) {
     _renderer.dpi = dpi;
-
-    // Update GUI elements
     _gui.set_dpi(dpi);
 }
 
@@ -99,17 +99,13 @@ void Game::set_tps(uint32 tps) { _tps = std::min<uint32>(1, tps); }
 void Game::handle_event(const SDL_Event& e) {
     bool consumed = false;
 
-    // TEMP
-    static bool g = false;
-    // TEMP
-
     // Pass event to GUI
     consumed = _gui.handle_event(e);
 
     // Handle unconsumed event
     if (!consumed) switch (e.type) {
         case SDL_EVENT_QUIT:
-            _bitflags.set(bitflag::RUNNING, false);
+            stop();
             return;
         default: return;
     }
