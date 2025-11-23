@@ -11,7 +11,7 @@
 /// </summary>
 /// <param name="file">The file to write.</param>
 /// <param name="th">The theme.</param>
-static void write_theme_file(const std::string& file, const gui::theme& th) {
+static void write_theme_file(const std::string& file, gui::theme th) {
     std::ofstream ostr;
     ostr.open(file);
 
@@ -77,11 +77,11 @@ gui::theme gui::load_theme(const std::string& file) {
         // Base colors
         colors[0], colors[1], colors[2], colors[3],
         // Border color
-        colors[4],
+        colors[4], colors[5],
         // Text colors
-        colors[5], colors[6], colors[7],
+        colors[6], colors[7], colors[8],
         // Exit button colors
-        colors[8], colors[9],
+        colors[9], colors[10],
     };
 
     // Return
