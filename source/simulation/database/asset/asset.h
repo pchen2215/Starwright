@@ -7,7 +7,7 @@ namespace db {
     constexpr int MAX_ASSET_TAGS = 32;
 
     /// <summary>
-    /// Struct db::asset contains information about an asset class.
+    /// db::asset contains information about an asset class.
     /// </summary>
     struct asset {
         std::string name;

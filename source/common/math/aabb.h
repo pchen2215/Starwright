@@ -8,9 +8,9 @@
 #define CHECK_REP assert(_tl.x <= _br.x && _tl.y >= _br.y)
 
 /// <summary>
-/// Class AABB (axis-aligned bounding box) represents a rectangle in a 2d coordinate
-/// plane with rightwards-increasing x and upwards-increasing y. This class is meant
-/// to be used internally by the database, not for rendering or final graphical display.
+/// AABB (axis-aligned bounding box) represents a rectangle in a 2d coordinate plane
+/// with rightwards-increasing x and upwards-increasing y. This class is meant to be
+/// used internally by the database, not for rendering or final graphical display.
 /// </summary>
 class AABB {
 public:

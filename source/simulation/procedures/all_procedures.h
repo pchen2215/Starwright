@@ -8,9 +8,9 @@
 #include "simulation/requests/request_queue.h"
 
 /// <summary>
-/// Class ctxproc is a class wrapper around procedure functions.
-/// Context procedures are operations that can be used to mutate
-/// the state of the simulation.
+/// ctxproc is a class wrapper around procedure functions. Context
+/// procedures are operations that can be used to mutate the state
+/// of the simulation.
 /// </summary>
 class ctxproc {
 public:

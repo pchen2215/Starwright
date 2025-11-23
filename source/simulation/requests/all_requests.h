@@ -1,13 +1,12 @@
 #ifndef __ALL_REQUESTS_H
 #define __ALL_REQUESTS_H
 
-// Forward declarations
-struct database;
+struct database; // Forward decl.
 
 namespace rq {
 
     /// <summary>
-    /// Struct rq::add_item contains data required by the dispatcher
+    /// rq::add_item contains data required by the dispatcher
     /// to add an item to an inventory.
     /// </summary>
     struct add_item {
@@ -24,7 +23,7 @@ namespace rq {
     void dispatch(database& dbase, const add_item& req);
 
     /// <summary>
-    /// Struct rq::remove_item contains data required by the dispatcher
+    /// rq::remove_item contains data required by the dispatcher
     /// to remove an item from an inventory.
     /// </summary>
     struct remove_item {
@@ -41,7 +40,7 @@ namespace rq {
     void dispatch(database& dbase, const remove_item& req);
 
     /// <summary>
-    /// Struct rq::move_item contains data required by the dispatcher
+    /// rq::move_item contains data required by the dispatcher
     /// to transfer an item from one inventory to another.
     /// </summary>
     struct move_item {

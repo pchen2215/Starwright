@@ -16,11 +16,9 @@
 namespace gfx {
 
     /// <summary>
-    /// Struct gfx::renderer wraps an SDL_Renderer pointer along with custom
-    /// renderer properties. It is used by the graphics interface as a
-    /// pass-by-value reference for rendering uses. Only one renderer should
-    /// be active for a given rwindow at any time to minimize renderer creation
-    /// costs.
+    /// gfx::renderer wraps an SDL_Renderer pointer along with custom renderer
+    /// properties. It is used by the graphics interface as a pass-by-value
+    /// reference for rendering uses.
     /// </summary>
     struct renderer {
         SDL_Renderer* base = nullptr;

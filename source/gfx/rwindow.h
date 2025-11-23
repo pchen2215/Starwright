@@ -10,7 +10,7 @@
 namespace gfx {
 
     /// <summary>
-    /// Struct gfx::rwindow wraps an SDL_Window pointer and is used by the graphics
+    /// gfx::rwindow wraps an SDL_Window pointer and is used by the graphics
     /// interface as a pass-by-value reference to the underlying window.
     /// </summary>
     struct rwindow {

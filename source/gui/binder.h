@@ -8,9 +8,9 @@ namespace gui {
     class Layout; // Forward decl.
 
     /// <summary>
-    /// Class gui::binder is a class wrapper around the bind()
-    /// function which provides it with friend access to the
-    /// Game and gui::Layout classes.
+    /// gui::binder is a class wrapper around the bind() function
+    /// which provides it with friend access to the Game and
+    /// gui::Layout classes.
     /// </summary>
     class binder {
     public:

@@ -7,13 +7,12 @@
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
 
-// Forward declaration
-class MoveContext;
+class MoveContext; // Forward decl.
 
 /// <summary>
-/// Class MoveTree sorts move components by position for efficient proximity lookup.
-/// It must be attached to a move context and provides logarithmic-time collection
-/// of its components by position.
+/// MoveTree sorts move components by position for efficient proximity lookup.
+/// It must be attached to a move context and provides logarithmic-time
+/// collection of its components by position.
 /// </summary>
 class MoveTree {
     using idx_t = uint32;

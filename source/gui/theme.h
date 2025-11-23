@@ -7,8 +7,8 @@
 namespace gui {
 
     /// <summary>
-    /// Struct gui::theme stores a set of named color values
-    /// that are used to color GUI elements.
+    /// gui::theme stores a set of named color values that are
+    /// used to color GUI elements.
     /// </summary>
     struct theme {
         // Base colors
