@@ -14,8 +14,9 @@ void MoveTree::initialize(const MoveContext& context, AABB area) {
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<id_t> MoveTree::query(AABB bbox) const {
-    std::vector<id_t> result;
+std::vector<id_t>& MoveTree::query(AABB bbox) const {
+    static std::vector<id_t> result;
+    result.clear();
     collect_items(bbox, result, 0);
     return result;
 }

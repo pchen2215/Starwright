@@ -33,7 +33,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A vector containing the IDs of all components within the bounding
     /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<id_t> query(AABB bbox) const;
+    std::vector<id_t>& query(AABB bbox) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for

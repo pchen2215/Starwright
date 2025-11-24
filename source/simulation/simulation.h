@@ -40,10 +40,4 @@ inline void generate_galaxy(simulation& sim) {
 }
 // TEMP
 
-// TEMP
-inline std::vector<id_t> query_map(const simulation& sim, const AABB& bbox) {
-    return sim.move_ctx.query(bbox);
-}
-// TEMP
-
 #endif
