@@ -38,12 +38,8 @@ void gui::lyt::Viewport::create(theme th) {
     base->onSizeChange(&Viewport::rebuild_bounds, this);
 }
 
-void gui::lyt::Viewport::bind(std::function<std::vector<display_info>&(AABB)> func) {
-    _fetch_for_display.swap(func);
-}
-
 void gui::lyt::Viewport::display(gfx::renderer r) {
-    assert(_fetch_for_display);
+    assert(_get_display_info);
 
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
@@ -53,7 +49,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Prepare to render viewport
     r.set_color(_theme.text);
     _displayed.clear();
-    std::vector<display_info>& to_display = _fetch_for_display(_bounds);
+    std::vector<display_info>& to_display = _get_display_info();
 
     // Display objects
     for (const display_info& info: to_display) {

@@ -18,9 +18,13 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 namespace gui {
+
+    class binder; // Forward decl.
+
     namespace lyt {
 
         class Viewport {
+            friend class binder;
         public:
             tgui::Panel::Ptr base;
             tgui::Label::Ptr scale_label_top;
@@ -34,14 +38,6 @@ namespace gui {
             /// </summary>
             /// <param name="th">The theme to use.</param>
             void create(theme th);
-
-            /// <summary>
-            /// Binds the callback for fetching objects to display through
-            /// the viewport.
-            /// </summary>
-            /// <param name="func">The function. It should accept an AABB
-            /// and return a vector of objects to display in the viewport.</param>
-            void bind(std::function<std::vector<display_info>&(AABB)> func);
 
             /// <summary>
             /// Displays the map through the viewport.
@@ -133,7 +129,7 @@ namespace gui {
             double _zoom;
 
             // Utility members for display functionality
-            std::function<std::vector<display_info>&(AABB)> _fetch_for_display;
+            std::function<std::vector<display_info>&(void)> _get_display_info;
             std::unordered_map<id_t, tgui::Label::Ptr> _labels;
             std::unordered_set<id_t> _displayed;
 
