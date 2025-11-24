@@ -65,7 +65,6 @@ gui::theme gui::load_theme(const std::string& file) {
     std::string buffer;
     while (istr >> buffer) if (buffer == "=") {
         int r, g, b, a;
-        r = g = b = a = -1;
         istr >> r >> g >> b >> a;
         colors.emplace_back(r, g, b, a);
     }
