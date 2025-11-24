@@ -29,11 +29,11 @@ void gui::binder::bind(Game& g, Layout& l) {
 
     // Create and bind viewport callback
     const MoveContext& move_ctx = g._simulation.move_ctx;
-    auto fetch_for_display = [&ctx = move_ctx](AABB bounds)->std::vector<vec2>& {
-        static std::vector<vec2> to_display;
+    auto fetch_for_display = [&ctx = move_ctx](AABB bounds)->std::vector<display_info>& {
+        static std::vector<display_info> to_display;
         to_display.clear();
-        for (id_t obj: ctx.query(bounds)) {
-            to_display.push_back(ctx.get_component(obj).position);
+        for (id_t id: ctx.query(bounds)) {
+            to_display.emplace_back(id, ctx.get_component(id).position);
         }
         return to_display;
     };

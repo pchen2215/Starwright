@@ -1,6 +1,9 @@
 #ifndef __GUI_VIEWPORT_H
 #define __GUI_VIEWPORT_H
 
+// Lower-level headers
+#include "display_info.h"
+
 // Higher-level headers
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"
@@ -38,7 +41,7 @@ namespace gui {
             /// </summary>
             /// <param name="func">The function. It should accept an AABB
             /// and return a vector of objects to display in the viewport.</param>
-            void bind(std::function<std::vector<vec2>&(AABB)> func);
+            void bind(std::function<std::vector<display_info>&(AABB)> func);
 
             /// <summary>
             /// Displays the map through the viewport.
@@ -128,7 +131,11 @@ namespace gui {
             theme _theme;
             AABB _bounds;
             double _zoom;
-            std::function<std::vector<vec2>&(AABB)> _fetch_for_display;
+
+            // Utility members for display functionality
+            std::function<std::vector<display_info>&(AABB)> _fetch_for_display;
+            std::unordered_map<id_t, tgui::Label::Ptr> _labels;
+            std::unordered_set<id_t> _displayed;
 
             /// <summary>
             /// Reconstructs the bounding box with the current screen dimensions

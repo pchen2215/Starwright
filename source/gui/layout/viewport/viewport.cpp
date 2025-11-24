@@ -1,4 +1,5 @@
 #include "viewport.h"
+#include "gui/widgets.h"
 #include <format>
 
 // TEMP maybe there should be a better way to define constants
@@ -17,7 +18,6 @@ void gui::lyt::Viewport::create(theme th) {
         auto r = base->getRenderer();
         r->setBorders(1);
         r->setBackgroundColor(tgui::Color::Transparent);
-        base->onSizeChange(&Viewport::rebuild_bounds, this);
     }
 
     // Create top scale label
@@ -33,9 +33,12 @@ void gui::lyt::Viewport::create(theme th) {
         base->add(scale_label_bot);
         scale_label_bot->setPosition(5, "parent.h - 21");
     }
+
+    // Bind callbacks
+    base->onSizeChange(&Viewport::rebuild_bounds, this);
 }
 
-void gui::lyt::Viewport::bind(std::function<std::vector<vec2>&(AABB)> func) {
+void gui::lyt::Viewport::bind(std::function<std::vector<display_info>&(AABB)> func) {
     _fetch_for_display.swap(func);
 }
 
@@ -47,12 +50,39 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     r.set_color(_theme.base_2);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
-    // TEMP eventually the viewport will require more advanced rendering (it needs to display labels, orbit paths, cull nearby objects at large zoom levels, etc)
-    // Retrieve and display objects in viewport bounds
+    // Prepare to render viewport
     r.set_color(_theme.text);
-    std::vector<vec2>& to_display = _fetch_for_display(_bounds);
-    for (const vec2& obj: to_display) {
-        gfx::render_fill_circle(r, to_screen(obj), 1.25);
+    _displayed.clear();
+    std::vector<display_info>& to_display = _fetch_for_display(_bounds);
+
+    // Display objects
+    for (const display_info& info: to_display) {
+        _displayed.emplace(info.id);
+        vec2 pos = to_screen(info.pos);
+
+        // Create label if the object does not have one
+        tgui::Label::Ptr label;
+        auto it = _labels.find(info.id);
+        if (it == _labels.end()) {
+            label = wdgt::create_hyperlink(_theme, "???");
+            label->setOrigin(0.5, 0);
+            label->getRenderer()->setTextSize(12);
+            base->add(label);
+            _labels.emplace(info.id, label);
+        } else label = it->second;
+
+        // Render object and label
+        label->setPosition(pos.x, pos.y + 2);
+        gfx::render_fill_circle(r, pos, 1.25);
+    }
+
+    // Remove labels for objects not currently in view
+    auto it = _labels.begin();
+    while (it != _labels.end()) {
+        if (!_displayed.contains(it->first)) {
+            base->remove(it->second);
+            it = _labels.erase(it);
+        } else it++;
     }
 
     // Update map scale labels

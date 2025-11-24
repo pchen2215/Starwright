@@ -4,7 +4,7 @@
 // Lower-level headers
 #include "dockpanel.h"
 #include "menubar.h"
-#include "viewport.h"
+#include "viewport/viewport.h"
 
 // Higher-level headers
 #include "common/math/vec2.h"

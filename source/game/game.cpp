@@ -107,6 +107,12 @@ void Game::handle_event(const SDL_Event& e) {
         case SDL_EVENT_QUIT:
             stop();
             return;
+        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
+            case SDL_SCANCODE_SPACE:
+                _bitflags.flip(bitflag::PAUSED);
+                return;
+            default: return;
+        }
         default: return;
     }
 }
