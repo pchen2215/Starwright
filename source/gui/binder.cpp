@@ -1,5 +1,5 @@
 #include "binder.h"
-#include "game/game.h"
+#include "game.h"
 #include "layout/layout.h"
 
 void gui::binder::bind(Game& g, Layout& l) {

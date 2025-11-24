@@ -1,6 +1,6 @@
 #include "common/random/random.h"
 #include "common/thread_pool/thread_pool.h"
-#include "game/game.h"
+#include "game.h"
 #include "gfx/gfx.h"
 
 int main() {
