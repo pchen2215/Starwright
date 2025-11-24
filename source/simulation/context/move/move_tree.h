@@ -56,8 +56,8 @@ public:
     void update();
 
 private:
-    // Reference to owner module
     const MoveContext* _context;
+    mutable std::vector<id_t> _query_result;
 
     // Internal structs
     struct item_node {
@@ -136,13 +136,12 @@ private:
     idx_t find_leaf(vec2 pt, idx_t n = 0) const;
 
     /// <summary>
-    /// Recursively collects items contained in a bounding box in the subtree with
-    /// the specified root.
+    /// Recursively collects items contained in a bounding box in the
+    /// subtree with the specified root.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector to place items into.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(AABB bbox, std::vector<id_t>& vec, idx_t n) const;
+    void collect_items(AABB bbox, idx_t n) const;
 };
 
 #endif
