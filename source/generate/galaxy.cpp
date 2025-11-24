@@ -89,7 +89,7 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
 
     // Create waves
     std::vector<ellipse> waves;
-    waves.emplace_back(ellipse(vec2(), 5, 4, std::numbers::pi / 2));
+    waves.emplace_back(vec2(0, 0), 5, 4, std::numbers::pi / 2);
     for (int i = 1; i < NUM_WAVES; i++) {
         // Create major spirals
         ellipse new_wave = waves.back();

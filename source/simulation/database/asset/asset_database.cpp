@@ -103,7 +103,7 @@ id_t db::AssetDatabase::make_asset(const std::string& name, const std::string& d
 }
 
 id_t db::AssetDatabase::make_asset_tag(const std::string& name) {
-    _tags.emplace_back(name);
+    _tags.push_back(name);
     return _tags.size() - 1;
 }
 

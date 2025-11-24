@@ -159,7 +159,7 @@ namespace ds {
         /// <param name="cap">The desired capacity.</param>
         constexpr void reserve(uint32 cap) {
             if (cap <= _slots.size()) { return; }
-            for (uint32 i = capacity(); i < cap; i++) { _reuse.emplace_back(i); }
+            for (uint32 i = capacity(); i < cap; i++) { _reuse.push_back(i); }
             _slots.resize(cap);
         }
 
@@ -320,7 +320,7 @@ namespace ds {
         constexpr void erase(uint32 idx) {
             slot& slot = _slots[idx];
             slot.reset();
-            _reuse.emplace_back(idx);
+            _reuse.push_back(idx);
             _size--;
         }
 

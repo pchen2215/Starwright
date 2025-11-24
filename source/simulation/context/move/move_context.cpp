@@ -6,7 +6,7 @@ void MoveContext::initialize(AABB area) {
 
     // Initialize set-orbit data storage
     _orbit_components.reserve(ORBIT_MAX);
-    _orbit_chunks.emplace_back(0);
+    _orbit_chunks.push_back(0);
 }
 
 id_t MoveContext::create_component(vec2 pos, vec2 vel) {
