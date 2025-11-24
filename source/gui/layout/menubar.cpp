@@ -38,6 +38,7 @@ gui::lyt::menubar gui::lyt::create_menubar(theme th) {
 
     // Create minimize button
     mb.minimize_button = tgui::Button::create(); {
+        mb.minimize_button->setIgnoreKeyEvents(true);
         mb.minimize_button->setWidth(50);
         auto r = mb.minimize_button->getRenderer();
         r->setBorders(0);
@@ -45,9 +46,11 @@ gui::lyt::menubar gui::lyt::create_menubar(theme th) {
 
     // Create maximize button
     mb.maximize_button = tgui::Button::copy(mb.minimize_button);
+    mb.maximize_button->setIgnoreKeyEvents(true);
 
     // Create exit button
     mb.exit_button = tgui::Button::copy(mb.minimize_button); {
+        mb.exit_button->setIgnoreKeyEvents(true);
         auto r = mb.exit_button->getRenderer();
         r->setBackgroundColorHover(th.exit_button);
         r->setBackgroundColorDownHover(th.exit_button_heavy);

@@ -5,6 +5,8 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     assert(window.base != nullptr && renderer.base != nullptr);
     _base.setWindow(window.base, renderer.base);
     _base.setTextSize(13);
+    _base.setKeyboardNavigationEnabled(false);
+    _base.setTabKeyUsageEnabled(false);
 
     // Set up main wrapper
     _wrap_group = tgui::Group::create();
@@ -76,12 +78,6 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
             return true;
         default: break;
     }
-
-    // TEMP
-    if (e.type == SDL_EVENT_KEY_DOWN) {
-        if (e.key.scancode == SDL_SCANCODE_T) { toggle_dockpanel(); }
-    }
-    // TEMP
 
     /* TODO: implement all event handling related to the GUI... */
 
