@@ -47,6 +47,8 @@ public:
 
 private:
     const Simulation* _simulation;
+
+    // Mutable buffers
     mutable std::vector<id_t> _map_query_result;
 };
 
