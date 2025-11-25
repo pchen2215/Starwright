@@ -111,9 +111,9 @@ vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
     return pt;
 }
 
-const AABB& gui::lyt::Viewport::bounds() const { return _bounds; }
+AABB gui::lyt::Viewport::bounds() const { return _bounds; }
 
-void gui::lyt::Viewport::set_bounds(const AABB& bbox) {
+void gui::lyt::Viewport::set_bounds(AABB bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio

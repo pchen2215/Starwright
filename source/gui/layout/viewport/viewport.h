@@ -65,13 +65,13 @@ namespace gui {
             /// Retrieves the bounds of the viewport on the map.
             /// </summary>
             /// <returns>The bounds of the viewport.</returns>
-            const AABB& bounds() const;
+            AABB bounds() const;
 
             /// <summary>
             /// Sets the bounds of the viewport on the map.
             /// </summary>
             /// <param name="bounds">The bounds of the viewport.</param>
-            void set_bounds(const AABB& bounds);
+            void set_bounds(AABB bounds);
 
             /// <summary>
             /// Sets the center of the viewport to the provided map coordinates.
