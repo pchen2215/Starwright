@@ -35,11 +35,13 @@ void gui::binder::bind(Game& g, Layout& l) {
             static std::vector<display_info> to_display;
             to_display.clear();
 
-            // Query for objects in viewport bounds
+            // Slightly expand bounds for smooth edge cutoff
             double x_padding = bounds.width() / 20;
             double y_padding = bounds.height() / 20;
             vec2 padded_tl = bounds.get_corner(AABB::TL) + vec2(-x_padding, y_padding);
             vec2 padded_br = bounds.get_corner(AABB::BR) + vec2(x_padding, -y_padding);
+
+            // Query for objects to display
             for (id_t id: inspector.query_map(AABB(padded_tl, padded_br))) {
                 to_display.emplace_back(id, inspector.query_position(id));
             }
