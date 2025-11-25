@@ -1,11 +1,7 @@
 #include "game.h"
 #include "common/tempo.h"
 
-// TEMP
-int FPS = 60;
-// TEMP
-
-Game::Game(): _tps(1) { }
+Game::Game(): _fps(60), _tps(1) { }
 
 bool Game::initialize() {
     // Set default metaflags
@@ -49,7 +45,7 @@ void Game::run() {
     while (_bitflags[bitflag::RUNNING]) {
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
-        std::chrono::nanoseconds frame_time(1000000000 / FPS);
+        std::chrono::nanoseconds frame_time(1000000000 / _fps);
         std::chrono::nanoseconds tick_time(1000000000 / _tps);
 
         // Handle events
@@ -65,7 +61,7 @@ void Game::run() {
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                uint32 ticks = std::ceil((double)_tps / FPS);
+                uint32 ticks = std::ceil((double)_tps / _fps);
                 for (uint32 tick = 0; tick < ticks; tick++) { _simulation.tick(); }
                 last_tick = std::chrono::steady_clock::now();
             }

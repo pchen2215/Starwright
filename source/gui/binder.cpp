@@ -35,8 +35,12 @@ void gui::binder::bind(Game& g, Layout& l) {
             static std::vector<display_info> to_display;
             to_display.clear();
 
-            // Collect objects in view bounds from move context
-            for (id_t id: inspector.query_map(bounds)) {
+            // Query for objects in viewport bounds
+            double x_padding = bounds.width() / 20;
+            double y_padding = bounds.height() / 20;
+            vec2 padded_tl = bounds.get_corner(AABB::TL) + vec2(-x_padding, y_padding);
+            vec2 padded_br = bounds.get_corner(AABB::BR) + vec2(x_padding, -y_padding);
+            for (id_t id: inspector.query_map(AABB(padded_tl, padded_br))) {
                 to_display.emplace_back(id, inspector.query_position(id));
             }
 

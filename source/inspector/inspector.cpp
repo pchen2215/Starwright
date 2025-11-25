@@ -2,14 +2,27 @@
 #include "simulation/simulation.h"
 
 Inspector::Inspector(): _simulation(nullptr) { }
-Inspector::Inspector(const Simulation& simulation): _simulation(&simulation) { }
+
+Inspector::Inspector(const Simulation& simulation):
+    _simulation(nullptr) {
+    attach(simulation);
+}
 
 void Inspector::attach(const Simulation& simulation) {
+    if (_simulation == &simulation) { return; }
+    if (_simulation != nullptr) { detach(); }
     _simulation = &simulation;
+
+    /* TODO: implement inspector-side state changes from attaching */
+
 }
 
 void Inspector::detach() {
-    /* TODO: implement this */
+    if (_simulation == nullptr) { return; }
+
+    /* TODO: implement inspector-side state changes from detaching */
+
+    _simulation = nullptr;
 }
 
 std::vector<id_t>& Inspector::query_map(AABB bounds) const {

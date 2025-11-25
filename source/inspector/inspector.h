@@ -9,8 +9,8 @@
 class Simulation;
 
 /// <summary>
-/// Inspector provides the public interface for querying data from
-/// a simulation.
+/// Inspector provides the sole public interface for querying data
+/// from the simulation.
 /// </summary>
 class Inspector {
 public:
@@ -19,6 +19,8 @@ public:
 
     /// <summary>
     /// Attaches the inspector to a simulation.
+    /// If the inspector is already attached to another simulation,
+    /// it will be detached from that simulation first.
     /// </summary>
     /// <param name="simulation">The simulation.</param>
     void attach(const Simulation& simulation);

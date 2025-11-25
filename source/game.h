@@ -66,6 +66,9 @@ private:
     // Simulation
     Simulation _simulation;
     Inspector _inspector;
+
+    // Miscellanous
+    uint32 _fps;
     uint32 _tps;
 
     /// <summary>
