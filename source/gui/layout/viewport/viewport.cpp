@@ -101,11 +101,11 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 vec2 gui::lyt::Viewport::to_map(vec2 pt) const {
     vec2 offset = pt * _zoom;
     offset.y *= -1;
-    return _bounds.get_corner(AABB::quadrant::TL) + offset;
+    return _bounds.get_corner(AABB::TL) + offset;
 }
 
 vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
-    pt -= _bounds.get_corner(AABB::quadrant::TL);
+    pt -= _bounds.get_corner(AABB::TL);
     pt /= _zoom;
     pt.y *= -1;
     return pt;

@@ -14,7 +14,11 @@
 /// </summary>
 class AABB {
 public:
-    enum class quadrant: uint8 { TL, TR, BR, BL };
+    using quadrant = uint8;
+    static constexpr quadrant TL = 0;
+    static constexpr quadrant TR = 1;
+    static constexpr quadrant BR = 2;
+    static constexpr quadrant BL = 3;
 
     // Default constructor
     constexpr AABB() = default;
@@ -61,10 +65,10 @@ public:
     /// <returns>The corner point.</returns>
     constexpr vec2 get_corner(quadrant c) const {
         switch (c) {
-            case quadrant::TL: return _tl;
-            case quadrant::TR: return { _br.x, _tl.y };
-            case quadrant::BR: return _br;
-            case quadrant::BL: return { _tl.x, _br.y };
+            case TL: return _tl;
+            case TR: return { _br.x, _tl.y };
+            case BR: return _br;
+            case BL: return { _tl.x, _br.y };
             default: CRASH;
         }
     }
@@ -76,10 +80,10 @@ public:
     /// <param name="pt">The point to set the corner to.</param>
     constexpr void set_corner(quadrant c, const vec2& pt) {
         switch (c) {
-            case quadrant::TL: _tl = pt; CHECK_REP; break;
-            case quadrant::TR: set_x_max(pt.x); set_y_max(pt.y); break;
-            case quadrant::BR: _br = pt; CHECK_REP; break;
-            case quadrant::BL: set_x_min(pt.x); set_y_min(pt.y); break;
+            case TL: _tl = pt; CHECK_REP; break;
+            case TR: set_x_max(pt.x); set_y_max(pt.y); break;
+            case BR: _br = pt; CHECK_REP; break;
+            case BL: set_x_min(pt.x); set_y_min(pt.y); break;
             default: CRASH;
         }
     }

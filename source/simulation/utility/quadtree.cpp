@@ -96,13 +96,13 @@ void Quadtree::make_children(idx_t n) {
     // Split bounding box
     const AABB& bbox = node.bbox;
     const vec2 center = bbox.center();
-    AABB quadrant = AABB(bbox.get_corner(AABB::quadrant::TL), center);
+    AABB quadrant = AABB(bbox.get_corner(AABB::TL), center);
     _nodes[node.children] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::quadrant::TR), center);
+    quadrant = AABB(bbox.get_corner(AABB::TR), center);
     _nodes[node.children + 1] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::quadrant::BR), center);
+    quadrant = AABB(bbox.get_corner(AABB::BR), center);
     _nodes[node.children + 2] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::quadrant::BL), center);
+    quadrant = AABB(bbox.get_corner(AABB::BL), center);
     _nodes[node.children + 3] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
 }
 
