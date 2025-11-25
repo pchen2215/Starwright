@@ -1,4 +1,5 @@
 #include "inspector.h"
+#include "simulation/simulation.h"
 
 Inspector::Inspector(): _simulation(nullptr) { }
 Inspector::Inspector(const Simulation& simulation): _simulation(&simulation) { }
