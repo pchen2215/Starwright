@@ -10,25 +10,23 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui {
-    namespace lyt {
+namespace gui::lyt {
 
-        struct menubar {
-            tgui::Panel::Ptr wrapper;
-            tgui::MenuBar::Ptr menus;
-            tgui::Button::Ptr minimize_button;
-            tgui::Button::Ptr maximize_button;
-            tgui::Button::Ptr exit_button;
-        };
+    struct menubar {
+        tgui::Panel::Ptr wrapper;
+        tgui::MenuBar::Ptr menus;
+        tgui::Button::Ptr minimize_button;
+        tgui::Button::Ptr maximize_button;
+        tgui::Button::Ptr exit_button;
+    };
 
-        /// <summary>
-        /// Creates a menubar for the GUI layout.
-        /// </summary>
-        /// <param name="th">The theme to use.</param>
-        /// <returns>The created menubar.</returns>
-        menubar create_menubar(theme th);
+    /// <summary>
+    /// Creates a menubar for the GUI layout.
+    /// </summary>
+    /// <param name="th">The theme to use.</param>
+    /// <returns>The created menubar.</returns>
+    menubar create_menubar(theme th);
 
-    }
 }
 
 #endif

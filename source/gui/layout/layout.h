@@ -17,9 +17,10 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui {
+// Forward declarations
+namespace gui { class binder; }
 
-    class binder; // Forward decl.
+namespace gui {
 
     class Layout {
         friend class binder;

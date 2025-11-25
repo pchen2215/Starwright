@@ -1,11 +1,11 @@
 #ifndef __GUI_BINDER_H
 #define __GUI_BINDER_H
 
-class Game; // Forward decl.
+// Forward declarations
+class Game;
+namespace gui { class Layout; }
 
 namespace gui {
-
-    class Layout; // Forward decl.
 
     /// <summary>
     /// gui::binder is a class wrapper around the bind() function
