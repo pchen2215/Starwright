@@ -7,7 +7,8 @@
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
 
-class MoveContext; // Forward decl.
+// Forward declarations
+class MoveContext;
 
 /// <summary>
 /// MoveTree sorts move components by position for efficient proximity lookup.

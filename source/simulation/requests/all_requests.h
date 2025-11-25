@@ -1,7 +1,8 @@
 #ifndef __ALL_REQUESTS_H
 #define __ALL_REQUESTS_H
 
-struct database; // Forward decl.
+// Forward declarations
+struct database;
 
 namespace rq {
 
