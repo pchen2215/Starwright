@@ -1,26 +1,22 @@
-#include "move_tree.h"
-#include "move_context.h"
+#include "quadtree.h"
+#include "simulation/context/move_context.h"
 
 constexpr int NODE_LIMIT = 50;
 
-#define get_position(id) _context->get_component(id).position
-
-MoveTree::MoveTree(): _context(nullptr) { }
-
-void MoveTree::initialize(const MoveContext& context, AABB area) {
+void Quadtree::initialize(const MoveContext& ctx, AABB area) {
     assert(_nodes.size() == 0);
-    _context = &context;
+    get_position = [&ctx](id_t id) { return ctx.get_component(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
 // revisit (refactor to iteration maybe)
-void MoveTree::query(AABB bbox, std::vector<id_t>& vec) const {
+void Quadtree::query(AABB bbox, std::vector<id_t>& vec) const {
     collect_items(bbox, 0, vec);
 }
 
-void MoveTree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
+void Quadtree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
 
-void MoveTree::detach(id_t id) {
+void Quadtree::detach(id_t id) {
     tree_node& node = _nodes[find_leaf(get_position(id))];
     idx_t i = node.items;
     while (i != NULL_IDX) {
@@ -32,13 +28,13 @@ void MoveTree::detach(id_t id) {
     _items.erase(i);
 }
 
-void MoveTree::update() {
+void Quadtree::update() {
     auto it = _items.begin();
     while (it != _items.end()) { percolate(it.key().idx()); }
     rebalance(0);
 }
 
-void MoveTree::percolate(idx_t i) {
+void Quadtree::percolate(idx_t i) {
     item_node& item = _items[i];
     const vec2& pos = get_position(item.id);
 
@@ -59,7 +55,7 @@ void MoveTree::percolate(idx_t i) {
     if (item.next != NULL_IDX) { _items[item.next].prev = i; }
 }
 
-void MoveTree::remove_from_node(idx_t i) {
+void Quadtree::remove_from_node(idx_t i) {
     item_node& item = _items[i];
     tree_node& node = _nodes[item.node];
     if (item.prev != NULL_IDX) {
@@ -70,7 +66,7 @@ void MoveTree::remove_from_node(idx_t i) {
 }
 
 // revisit (refactor to iteration maybe)
-MoveTree::idx_t MoveTree::rebalance(idx_t n) {
+Quadtree::idx_t Quadtree::rebalance(idx_t n) {
     idx_t sum = 0;
     if (!_nodes[n].is_leaf()) {
         for (int i = 0; i < 4; i++) { sum += rebalance(_nodes[n].children + i); }
@@ -83,13 +79,13 @@ MoveTree::idx_t MoveTree::rebalance(idx_t n) {
     return sum;
 }
 
-void MoveTree::partition(idx_t n) {
+void Quadtree::partition(idx_t n) {
     make_children(n);
     while (_nodes[n].items != NULL_IDX) { percolate(_nodes[n].items); }
     _nodes[n].num_items = NULL_IDX;
 }
 
-void MoveTree::make_children(idx_t n) {
+void Quadtree::make_children(idx_t n) {
     // Allocate space for children
     _nodes[n].children = _nodes.emplace().idx();
     _nodes.emplace();
@@ -110,7 +106,7 @@ void MoveTree::make_children(idx_t n) {
     _nodes[node.children + 3] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
 }
 
-void MoveTree::destroy_children(idx_t n) {
+void Quadtree::destroy_children(idx_t n) {
     tree_node& node = _nodes[n];
     if (!node.is_leaf()) {
         // Destroy grandchildren if children are not leaves
@@ -128,7 +124,7 @@ void MoveTree::destroy_children(idx_t n) {
     }
 }
 
-MoveTree::idx_t MoveTree::find_leaf(vec2 pt, idx_t n) const {
+Quadtree::idx_t Quadtree::find_leaf(vec2 pt, idx_t n) const {
     while (!_nodes[n].bbox.contains(pt)) { n = _nodes[n].parent; }
     while (!_nodes[n].is_leaf()) {
         const tree_node& node = _nodes[n];
@@ -140,7 +136,7 @@ MoveTree::idx_t MoveTree::find_leaf(vec2 pt, idx_t n) const {
     return n;
 }
 
-void MoveTree::collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const {
+void Quadtree::collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
@@ -149,5 +145,3 @@ void MoveTree::collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const {
         if (AABB::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i, vec); }
     }
 }
-
-bool MoveTree::tree_node::is_leaf() const { return children == NULL_IDX; }

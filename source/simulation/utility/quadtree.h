@@ -1,32 +1,34 @@
-#ifndef __MOVE_TREE_H
-#define __MOVE_TREE_H
+#ifndef __QUADTREE_H
+#define __QUADTREE_H
 
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
 #include "common/math/aabb.h"
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
+#include "utils/types/id.h"
+
+// External headers
+#include <functional>
 
 // Forward declarations
 class MoveContext;
 
 /// <summary>
-/// MoveTree sorts move components by position for efficient proximity lookup.
-/// It must be attached to a move context and provides logarithmic-time
-/// collection of its components by position.
+/// Quadtree sorts map objects by position for logarithmic-time spatial querying.
 /// </summary>
-class MoveTree {
+class Quadtree {
     using idx_t = uint32;
     static constexpr idx_t NULL_IDX = UINT32_MAX;
 public:
-    MoveTree();
+    Quadtree() = default;
 
     /// <summary>
-    /// Initializes the move tree.
+    /// Initializes the quadtree.
     /// </summary>
-    /// <param name="context">The owning move context.</param>
+    /// <param name="ctx">The owning move context.</param>
     /// <param name="area">The area to be managed by the tree.</param>
-    void initialize(const MoveContext& context, AABB area);
+    void initialize(const MoveContext& ctx, AABB area);
 
     /// <summary>
     /// Finds the move ID of all components in the tree within a given bounding box.
@@ -56,7 +58,7 @@ public:
     void update();
 
 private:
-    const MoveContext* _context;
+    std::function<vec2(id_t)> get_position;
 
     // Internal structs
     struct item_node {
@@ -76,7 +78,7 @@ private:
         /// Checks if the tree node is a leaf.
         /// </summary>
         /// <returns>true if the node is a leaf, else false.</returns>
-        bool is_leaf() const;
+        bool is_leaf() const { return children == NULL_IDX; }
     };
 
     // Data storage

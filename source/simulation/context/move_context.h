@@ -1,12 +1,12 @@
 #ifndef __MOVE_CONTEXT_H
 #define __MOVE_CONTEXT_H
 
-// Lower-level headers
-#include "move_tree.h"
-
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
+#include "common/math/aabb.h"
+#include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
+#include "simulation/utility/quadtree.h"
 
 /// <summary>
 /// MoveContext is the context module for move components. It handles
@@ -76,7 +76,7 @@ public:
 
 private:
     // Data storage
-    MoveTree _tree;
+    Quadtree _tree;
     ds::slot_map<cmp::move> _components;
 
     // Set-orbit data
