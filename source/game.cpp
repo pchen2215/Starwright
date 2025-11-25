@@ -30,6 +30,7 @@ bool Game::initialize() {
 
     // Initialize simulation
     _simulation.initialize();
+    _inspector.attach(_simulation);
 
     // Mark game as initialized
     _bitflags.set(bitflag::INITIALIZED, true);

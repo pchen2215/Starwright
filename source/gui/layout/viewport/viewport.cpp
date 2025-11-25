@@ -39,7 +39,7 @@ void gui::lyt::Viewport::create(theme th) {
 }
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
-    assert(_get_display_info);
+    assert(get_display_info);
 
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
@@ -49,7 +49,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Prepare to render viewport
     r.set_color(_theme.text);
     _displayed.clear();
-    std::vector<display_info>& to_display = _get_display_info();
+    std::vector<display_info>& to_display = get_display_info();
 
     // Display objects
     for (const display_info& info: to_display) {

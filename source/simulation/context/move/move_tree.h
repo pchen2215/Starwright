@@ -31,9 +31,8 @@ public:
     /// Finds the move ID of all components in the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the IDs of all components within the bounding
-    /// box. There is no guarantee about the order of items in the vector.</returns>
-    std::vector<id_t>& query(AABB bbox) const;
+    /// <param name="vec">The vector to store the results in.</param>
+    void query(AABB bbox, std::vector<id_t>& vec) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
@@ -57,7 +56,6 @@ public:
 
 private:
     const MoveContext* _context;
-    mutable std::vector<id_t> _query_result;
 
     // Internal structs
     struct item_node {
@@ -141,7 +139,8 @@ private:
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <param name="n">The index of the current node.</param>
-    void collect_items(AABB bbox, idx_t n) const;
+    /// <param name="vec">The vector to store the results in.</param>
+    void collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const;
 };
 
 #endif

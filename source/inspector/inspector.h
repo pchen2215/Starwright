@@ -1,0 +1,53 @@
+#ifndef __INSPECTOR_H
+#define __INSPECTOR_H
+
+// Higher-level headers
+#include "common/math/aabb.h"
+#include "utils/types/id.h"
+
+// Forward declarations
+class Simulation;
+
+/// <summary>
+/// Inspector provides the public interface for querying data from
+/// a simulation.
+/// </summary>
+class Inspector {
+public:
+    Inspector();
+    Inspector(const Simulation& simulation);
+
+    /// <summary>
+    /// Attaches the inspector to a simulation.
+    /// </summary>
+    /// <param name="simulation">The simulation.</param>
+    void attach(const Simulation& simulation);
+
+    /// <summary>
+    /// Detaches the inspector from its current simulation.
+    /// </summary>
+    void detach();
+
+    /// <summary>
+    /// Queries the simulation map
+    /// </summary>
+    /// <param name="bounds"></param>
+    /// <returns></returns>
+    std::vector<id_t>& query_map(AABB bounds) const;
+
+    /// <summary>
+    /// Queries the position of a map object in the galaxy.
+    /// Results in undefined behavior if the provided ID does not
+    /// refer to a map object.
+    /// </summary>
+    /// <param name="obj">The ID of the map object.</param>
+    /// <returns>The current position of the object in
+    /// the simulation.</returns>
+    vec2 query_position(id_t obj) const;
+
+private:
+    const Simulation* _simulation;
+    mutable std::vector<id_t> _map_query_result;
+};
+
+#endif

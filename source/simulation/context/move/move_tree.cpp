@@ -14,10 +14,8 @@ void MoveTree::initialize(const MoveContext& context, AABB area) {
 }
 
 // revisit (refactor to iteration maybe)
-std::vector<id_t>& MoveTree::query(AABB bbox) const {
-    _query_result.clear();
-    collect_items(bbox, 0);
-    return _query_result;
+void MoveTree::query(AABB bbox, std::vector<id_t>& vec) const {
+    collect_items(bbox, 0, vec);
 }
 
 void MoveTree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
@@ -142,13 +140,13 @@ MoveTree::idx_t MoveTree::find_leaf(vec2 pt, idx_t n) const {
     return n;
 }
 
-void MoveTree::collect_items(AABB bbox, idx_t n) const {
+void MoveTree::collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
-        if (bbox.contains(get_position(item.id))) { _query_result.push_back(item.id); }
+        if (bbox.contains(get_position(item.id))) { vec.push_back(item.id); }
     } else for (idx_t i = node.children; i < node.children + 4; i++) {
-        if (AABB::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i); }
+        if (AABB::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i, vec); }
     }
 }
 

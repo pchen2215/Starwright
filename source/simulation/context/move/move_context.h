@@ -59,11 +59,11 @@ public:
 
     /// <summary>
     /// Retrieves a list of all move components within a given bounding box.
+    /// The list is not guaranteed to be in any particular sorted order.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <returns>A vector containing the IDs of all move components within
-    /// the bounding box.</returns>
-    std::vector<id_t>& query(AABB bbox) const;
+    /// <param name="vec">The vector to store the results in.</param>
+    void query(AABB bbox, std::vector<id_t>& vec) const;
 
     // TEMP
     void test_generate_node(vec2 pos);

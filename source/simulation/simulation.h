@@ -5,18 +5,17 @@
 #include "context/all_contexts.h"
 #include "database/database.h"
 
-// Higher-level headers
-#include "common/math/aabb.h"
+// TEMP
+#include "generate/galaxy.h"
+// TEMP
 
 /// <summary>
-/// simulation holds all state data for the game simulation.
+/// Simulation holds all state data for the game simulation.
 /// </summary>
-struct simulation {
-    // Database
-    database dbase;
-
-    // Contexts
-    MoveContext move_ctx;
+class Simulation {
+    friend class Inspector;
+public:
+    Simulation() = default;
 
     /// <summary>
     /// Initializes the simulation.
@@ -27,17 +26,20 @@ struct simulation {
     /// Runs the simulation for one tick.
     /// </summary>
     void tick();
-};
 
-// TEMP
-#include "generate/galaxy.h"
-inline void generate_galaxy(simulation& sim) {
-    auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-    auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
-    systems.emplace_back(0, 0);
-    for (const vec2& system: systems) { sim.move_ctx.test_generate_node(system); }
-    sim.move_ctx.test_generate_node_finish();
-}
-// TEMP
+    // TEMP
+    void generate_galaxy() {
+        auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
+        auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
+        systems.emplace_back(0, 0);
+        for (const vec2& system: systems) { _move_ctx.test_generate_node(system); }
+        _move_ctx.test_generate_node_finish();
+    }
+    // TEMP
+
+private:
+    database _db;
+    MoveContext _move_ctx;
+};
 
 #endif

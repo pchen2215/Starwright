@@ -4,6 +4,7 @@
 // Higher-level headers
 #include "gfx/gfx.h"
 #include "gui/gui.h"
+#include "inspector/inspector.h"
 #include "simulation/simulation.h"
 
 // External headers
@@ -63,7 +64,8 @@ private:
     gui::Layout _gui;
 
     // Simulation
-    simulation _simulation;
+    Simulation _simulation;
+    Inspector _inspector;
     uint32 _tps;
 
     /// <summary>

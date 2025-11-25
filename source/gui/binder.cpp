@@ -19,31 +19,48 @@ void gui::binder::bind(Game& g, Layout& l) {
         mb.exit_button->onPress(&Game::stop, &g);
 
         // TEMP
-        auto generate = [&s = g._simulation] {
-            static bool generated = false;
-            if (!generated) {
-                generate_galaxy(s);
-                generated = true;
-            }
-        };
-        mb.menus->connectMenuItem("Game", "New Game", generate);
+        mb.menus->connectMenuItem("Game", "New Game", &Simulation::generate_galaxy, &g._simulation);
         // TEMP
     }
 
     // Bind viewport callback
     lyt::Viewport& vp = l._viewport; {
         // Make aliases
-        const MoveContext& ctx = g._simulation.move_ctx;
-        const AABB& bounds = l._viewport._bounds;
-        const double& zoom = l._viewport._zoom;
+        const Inspector& inspector = g._inspector;
+        const AABB& bounds = vp._bounds;
+        const double& zoom = vp._zoom;
 
         // Create and bind callback
-        vp._get_display_info = [&ctx, &bounds, &zoom]()->auto& {
+        vp.get_display_info = [&inspector, &bounds, &zoom]()->auto& {
             static std::vector<display_info> to_display;
             to_display.clear();
-            for (id_t id: ctx.query(bounds)) {
-                to_display.emplace_back(id, ctx.get_component(id).position);
+
+            // Collect objects in view bounds from move context
+            for (id_t id: inspector.query_map(bounds)) {
+                to_display.emplace_back(id, inspector.query_position(id));
             }
+
+            // TEMP WIP
+            // Filter moons from display info if zoomed out enough
+            constexpr double ZOOM_LEVEL_EX_MOON = 0.0;
+            if (zoom > ZOOM_LEVEL_EX_MOON) {
+                size_t i = 0;
+                while (i < to_display.size()) {
+
+                }
+            }
+
+            // Filter planets from display info if zoomed out enough
+            constexpr double ZOOM_LEVEL_EX_PLANET = 0.0;
+            if (zoom > ZOOM_LEVEL_EX_PLANET) {
+                size_t i = 0;
+                while (i < to_display.size()) {
+
+                }
+            }
+            // TEMP WIP
+
+            // Return
             return to_display;
         };
     }

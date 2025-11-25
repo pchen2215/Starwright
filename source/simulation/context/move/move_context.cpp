@@ -30,7 +30,7 @@ void MoveContext::destroy_component(id_t id) {
     _components.erase(id - ORBIT_MAX);
 }
 
-std::vector<id_t>& MoveContext::query(AABB bbox) const { return _tree.query(bbox); }
+void MoveContext::query(AABB bbox, std::vector<id_t>& vec) const { _tree.query(bbox, vec); }
 
 #include "common/math/physics.h"
 void MoveContext::test_generate_node(vec2 pos) {

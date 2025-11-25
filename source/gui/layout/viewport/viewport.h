@@ -129,7 +129,7 @@ namespace gui {
             double _zoom;
 
             // Utility members for display functionality
-            std::function<std::vector<display_info>&(void)> _get_display_info;
+            std::function<std::vector<display_info>&(void)> get_display_info;
             std::unordered_map<id_t, tgui::Label::Ptr> _labels;
             std::unordered_set<id_t> _displayed;
 
