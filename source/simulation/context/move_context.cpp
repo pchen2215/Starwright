@@ -20,7 +20,7 @@ cmp::move& MoveContext::get_component(id_t id) {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 
-const cmp::move& MoveContext::get_component(id_t id) const {
+cmp::move MoveContext::get_component(id_t id) const {
     return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
 }
 

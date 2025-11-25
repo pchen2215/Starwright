@@ -47,7 +47,7 @@ public:
     /// </summary>
     /// <param name="id">The ID of the component.</param>
     /// <returns>The move component.</returns>
-    const cmp::move& get_component(id_t id) const;
+    cmp::move get_component(id_t id) const;
 
     /// <summary>
     /// Destroys a move component. Set-orbit move components cannot be
