@@ -67,7 +67,6 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             if (it == _labels.end()) {
                 label = wdgt::create_hyperlink(_theme, info.label);
                 label->setOrigin(0.5, 0);
-                label->getRenderer()->setTextSize(12);
                 label->onClick(&Viewport::lock_on, this, info.id);
                 base->add(label);
                 _labels.emplace(info.id, label);
