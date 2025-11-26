@@ -146,10 +146,10 @@ namespace gui::lyt {
         id_t _locked;
 
         // Utility members for display functionality
-        std::function<std::vector<display_info>&(void)> get_display_info;
+        std::function<std::vector<display_info>&(AABB, double)> get_display_info;
         std::function<vec2(id_t)> get_position;
         std::unordered_map<id_t, tgui::Label::Ptr> _labels;
-        std::unordered_set<id_t> _displayed;
+        std::unordered_set<id_t> _active_labels;
 
         /// <summary>
         /// Reconstructs the bounding box with the current screen dimensions

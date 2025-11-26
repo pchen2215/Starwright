@@ -49,35 +49,44 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Prepare to render viewport
     r.set_color(_theme.text);
-    _displayed.clear();
-    std::vector<display_info>& to_display = get_display_info();
+    _active_labels.clear();
+    std::vector<display_info>& to_display = get_display_info(_bounds, _zoom);
 
     // Display objects
     for (const display_info& info: to_display) {
-        _displayed.emplace(info.id);
         vec2 pos = to_screen(info.pos);
+        bool cull_max = to_display.size() > 1000;
 
-        // Create label if the object does not have one
-        tgui::Label::Ptr label;
-        auto it = _labels.find(info.id);
-        if (it == _labels.end()) {
-            label = wdgt::create_hyperlink(_theme, "???");
-            label->setOrigin(0.5, 0);
-            label->getRenderer()->setTextSize(12);
+        // Handle label
+        if (info.label != "" && !cull_max) {
+            tgui::Label::Ptr label;
+            _active_labels.insert(info.id);
+
+            // Create label if it doesn't exist
+            auto it = _labels.find(info.id);
+            if (it == _labels.end()) {
+                label = wdgt::create_hyperlink(_theme, info.label);
+                label->setOrigin(0.5, 0);
+                label->getRenderer()->setTextSize(12);
                 label->onClick(&Viewport::lock_on, this, info.id);
-            base->add(label);
-            _labels.emplace(info.id, label);
-        } else label = it->second;
+                base->add(label);
+                _labels.emplace(info.id, label);
+            } else label = it->second;
 
-        // Render object and label
-        label->setPosition(pos.x, pos.y + 2);
-        gfx::render_fill_circle(r, pos, 1.25);
+            // Update label position
+            label->setPosition(pos.x, pos.y + 2);
+        }
+
+        // Render object
+        if (cull_max) {
+            gfx::render_fill_rect(r, pos.x, pos.y, 1, 1);
+        } else gfx::render_fill_circle(r, pos, 1.25);
     }
 
-    // Remove labels for objects not currently in view
+    // Remove unused labels
     auto it = _labels.begin();
     while (it != _labels.end()) {
-        if (!_displayed.contains(it->first)) {
+        if (!_active_labels.contains(it->first)) {
             base->remove(it->second);
             it = _labels.erase(it);
         } else it++;

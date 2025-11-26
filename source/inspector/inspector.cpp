@@ -34,3 +34,31 @@ std::vector<id_t>& Inspector::query_map(AABB bounds) const {
 vec2 Inspector::query_position(id_t obj) const {
     return _simulation->_move_ctx.get_component(obj).position;
 }
+
+obj_type Inspector::query_object_type(id_t obj) const {
+    // TEMP this entire logic is hardcoded for the demo galaxy
+    obj %= 27;
+    if (obj == 0) { return obj_type::STAR; }
+    if (obj == 1 || obj == 2 || obj == 3 ||
+        obj == 5 || obj == 6 || obj == 11 ||
+        obj == 19 || obj == 25) { return obj_type::PLANET; }
+    return obj_type::MOON;
+    // TEMP
+}
+
+std::string Inspector::query_object_name(id_t obj) const {
+    // TEMP this entire logic is hardcoded for the demo galaxy
+    static std::vector<std::string> NAMES = {
+        "Sol",
+        "Mercury",
+        "Venus",
+        "Earth", "Luna",
+        "Mars",
+        "Jupiter", "Io", "Europa", "Ganymede", "Callisto",
+        "Saturn", "Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Titan", "Iapetus",
+        "Uranus", "Miranda", "Ariel", "Umbriel", "Titania", "Oberon",
+        "Neptune", "Triton"
+    };
+    return NAMES[obj % 27];
+    // TEMP
+}

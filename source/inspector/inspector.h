@@ -8,6 +8,12 @@
 // Forward declarations
 class Simulation;
 
+// TEMP
+enum class obj_type {
+    STAR, PLANET, MOON
+};
+// TEMP
+
 /// <summary>
 /// Inspector provides the sole public interface for querying data
 /// from the simulation.
@@ -46,6 +52,20 @@ public:
     /// <returns>The current position of the object in
     /// the simulation.</returns>
     vec2 query_position(id_t obj) const;
+
+    /// <summary>
+    /// Queries for the type of a simulation object.
+    /// </summary>
+    /// <param name="obj">The ID of the object.</param>
+    /// <returns>The type of the object.</returns>
+    obj_type query_object_type(id_t obj) const;
+
+    /// <summary>
+    /// Queries for the name of a simulation object.
+    /// </summary>
+    /// <param name="obj">The ID of the object.</param>
+    /// <returns>The type of the object.</returns>
+    std::string query_object_name(id_t obj) const;
 
 private:
     const Simulation* _simulation;
