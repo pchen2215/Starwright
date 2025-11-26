@@ -14,7 +14,7 @@ namespace gui {
     /// </summary>
     struct display_info {
         id_t id = ID_NULL;
-        std::string label;
+        std::string label; // REVISIT: possibly use std::string_view here instead
         vec2 pos;
     };
 
