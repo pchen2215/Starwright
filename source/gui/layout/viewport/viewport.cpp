@@ -127,7 +127,6 @@ void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
 AABB gui::lyt::Viewport::bounds() const { return _bounds; }
 
 void gui::lyt::Viewport::set_bounds(AABB bbox) {
-    lock_off();
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
@@ -142,12 +141,7 @@ void gui::lyt::Viewport::set_bounds(AABB bbox) {
 }
 
 void gui::lyt::Viewport::set_center(vec2 pt) { _bounds.shift(pt - _bounds.center()); }
-
-void gui::lyt::Viewport::shift(double x, double y) {
-    lock_off();
-    _bounds.shift(x, y);
-}
-
+void gui::lyt::Viewport::shift(double x, double y) { _bounds.shift(x, y); }
 void gui::lyt::Viewport::shift(vec2 offset) { shift(offset.x, offset.y); }
 double gui::lyt::Viewport::zoom() const { return _zoom; }
 
@@ -159,7 +153,6 @@ void gui::lyt::Viewport::set_zoom(double zoom) {
 void gui::lyt::Viewport::zoom_in(double z) { set_zoom(_zoom + _zoom * z); }
 
 void gui::lyt::Viewport::zoom_into(double z, vec2 pt) {
-    lock_off();
     vec2 offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);

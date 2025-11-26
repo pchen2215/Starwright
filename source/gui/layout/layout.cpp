@@ -65,15 +65,19 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
             _viewport.zoom_in(-0.1);
             return true;
         case SDL_SCANCODE_UP:
+            _viewport.lock_off();
             _viewport.shift(0, -10 * _viewport.zoom());
             return true;
         case SDL_SCANCODE_DOWN:
+            _viewport.lock_off();
             _viewport.shift(0, 10 * _viewport.zoom());
             return true;
         case SDL_SCANCODE_LEFT:
+            _viewport.lock_off();
             _viewport.shift(-10 * _viewport.zoom(), 0);
             return true;
         case SDL_SCANCODE_RIGHT:
+            _viewport.lock_off();
             _viewport.shift(10 * _viewport.zoom(), 0);
             return true;
         default: break;
