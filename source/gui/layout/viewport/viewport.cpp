@@ -67,7 +67,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             if (it == _labels.end()) {
                 label = wdgt::create_hyperlink(_theme, info.label);
                 label->setOrigin(0.5, 0);
-                label->onClick(&Viewport::lock_on, this, info.id);
+                label->onClick(&Viewport::lock_on, this, info.id); // TEMP still need to decide what interacting w/ map label actually does
                 base->add(label);
                 _labels.emplace(info.id, label);
             } else label = it->second;
