@@ -7,7 +7,7 @@ constexpr const double MIN_ZOOM = 0.000005;
 constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
 // TEMP
 
-gui::lyt::Viewport::Viewport(): _zoom(1) { }
+gui::lyt::Viewport::Viewport(): _zoom(1), _locked(ID_NULL) { }
 
 void gui::lyt::Viewport::create(theme th) {
     _theme = th;
@@ -39,7 +39,8 @@ void gui::lyt::Viewport::create(theme th) {
 }
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
-    assert(get_display_info);
+    assert(get_display_info && get_position);
+    if (locked()) { set_center(get_position(_locked)); }
 
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
@@ -63,6 +64,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             label = wdgt::create_hyperlink(_theme, "???");
             label->setOrigin(0.5, 0);
             label->getRenderer()->setTextSize(12);
+                label->onClick(&Viewport::lock_on, this, info.id);
             base->add(label);
             _labels.emplace(info.id, label);
         } else label = it->second;
@@ -111,9 +113,13 @@ vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
     return pt;
 }
 
+bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
+void gui::lyt::Viewport::lock_on(id_t id) { _locked = id; }
+void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
 AABB gui::lyt::Viewport::bounds() const { return _bounds; }
 
 void gui::lyt::Viewport::set_bounds(AABB bbox) {
+    lock_off();
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
@@ -128,8 +134,13 @@ void gui::lyt::Viewport::set_bounds(AABB bbox) {
 }
 
 void gui::lyt::Viewport::set_center(vec2 pt) { _bounds.shift(pt - _bounds.center()); }
-void gui::lyt::Viewport::shift(double x, double y) { _bounds.shift(x, y); }
-void gui::lyt::Viewport::shift(vec2 offset) { _bounds.shift(offset); }
+
+void gui::lyt::Viewport::shift(double x, double y) {
+    lock_off();
+    _bounds.shift(x, y);
+}
+
+void gui::lyt::Viewport::shift(vec2 offset) { shift(offset.x, offset.y); }
 double gui::lyt::Viewport::zoom() const { return _zoom; }
 
 void gui::lyt::Viewport::set_zoom(double zoom) {
@@ -140,6 +151,7 @@ void gui::lyt::Viewport::set_zoom(double zoom) {
 void gui::lyt::Viewport::zoom_in(double z) { set_zoom(_zoom + _zoom * z); }
 
 void gui::lyt::Viewport::zoom_into(double z, vec2 pt) {
+    lock_off();
     vec2 offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);

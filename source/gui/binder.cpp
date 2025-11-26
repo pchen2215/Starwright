@@ -23,14 +23,17 @@ void gui::binder::bind(Game& g, Layout& l) {
         // TEMP
     }
 
-    // Bind viewport callback
+    // Bind viewport callbacks
     lyt::Viewport& vp = l._viewport; {
         // Make aliases
         const Inspector& inspector = g._inspector;
         const AABB& bounds = vp._bounds;
         const double& zoom = vp._zoom;
 
-        // Create and bind callback
+        // Bind callback for querying position
+        vp.get_position = [&inspector](id_t id) { return inspector.query_position(id); };
+
+        // Create and bind callback for collecting display info
         vp.get_display_info = [&inspector, &bounds, &zoom]()->auto& {
             static std::vector<display_info> to_display;
             to_display.clear();

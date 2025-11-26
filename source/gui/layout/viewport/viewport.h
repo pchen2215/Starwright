@@ -61,6 +61,23 @@ namespace gui::lyt {
         vec2 to_screen(vec2 pt) const;
 
         /// <summary>
+        /// Checks if the viewport is currently locked on an object.
+        /// </summary>
+        /// <returns>true if the viewport is locked, else false.</returns>
+        bool locked() const;
+
+        /// <summary>
+        /// Locks the the viewport to follow a simulation object.
+        /// </summary>
+        /// <param name="id">The ID of the object.</param>
+        void lock_on(id_t id);
+
+        /// <summary>
+        /// Unlocks the viewport from a simulation object, if it is locked.
+        /// </summary>
+        void lock_off();
+
+        /// <summary>
         /// Retrieves the bounds of the viewport on the map.
         /// </summary>
         /// <returns>The bounds of the viewport.</returns>
@@ -126,9 +143,11 @@ namespace gui::lyt {
         theme _theme;
         AABB _bounds;
         double _zoom;
+        id_t _locked;
 
         // Utility members for display functionality
         std::function<std::vector<display_info>&(void)> get_display_info;
+        std::function<vec2(id_t)> get_position;
         std::unordered_map<id_t, tgui::Label::Ptr> _labels;
         std::unordered_set<id_t> _displayed;
 
