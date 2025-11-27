@@ -1,7 +1,7 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-// Higher-level headers
+// Lower-level headers
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "inspector/inspector.h"
