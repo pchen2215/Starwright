@@ -29,6 +29,9 @@ public:
 
     // TEMP
     void generate_galaxy() {
+        static bool generated = false;
+        if (generated) { return; }
+        generated = true;
         auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
         auto systems = generate::make_galaxy(5000 * units::LY_TO_AU, density_waves);
         systems.emplace_back(0, 0);
