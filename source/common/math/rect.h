@@ -132,7 +132,6 @@ struct rect {
             default: CRASH;
         }
     }
-
 };
 
 #endif
