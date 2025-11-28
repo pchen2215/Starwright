@@ -7,11 +7,6 @@ struct vec2 {
 
     constexpr vec2() = default;
 
-    template <typename T = double>
-    constexpr vec2(T x = 0, T y = 0): x(x), y(y) {
-        static_assert(std::is_arithmetic<T>::value, "vec2 type must be numeric");
-    }
-
     template <typename T, typename U>
     constexpr vec2(T x = 0, U y = 0): x(x), y(y) {
         static_assert(std::is_arithmetic<T>::value, "vec2 type must be numeric");

@@ -111,11 +111,11 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 vec2 gui::lyt::Viewport::to_map(vec2 pt) const {
     vec2 offset = pt * _zoom;
     offset.y *= -1;
-    return _bounds.get_corner(AABB::TL) + offset;
+    return _bounds.get_corner(rect::TL) + offset;
 }
 
 vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
-    pt -= _bounds.get_corner(AABB::TL);
+    pt -= _bounds.get_corner(rect::TL);
     pt /= _zoom;
     pt.y *= -1;
     return pt;
@@ -124,23 +124,22 @@ vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
 bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
 void gui::lyt::Viewport::lock_on(id_t id) { _locked = id; }
 void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
-AABB gui::lyt::Viewport::bounds() const { return _bounds; }
+rect gui::lyt::Viewport::bounds() const { return _bounds; }
 
-void gui::lyt::Viewport::set_bounds(AABB bbox) {
+void gui::lyt::Viewport::set_bounds(rect bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
-    double bbox_aspect_ratio = bbox.width() / bbox.height();
+    double bbox_aspect_ratio = bbox.w / bbox.h;
     double screen_aspect_ratio = w / h;
-    _zoom = bbox_aspect_ratio > screen_aspect_ratio
-            ? bbox.width() / w : bbox.height() / h;
+    _zoom = bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h;
 
     // Move bounding box center and rebuild
-    set_center(bbox.center());
+    set_center(bbox.get_center());
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::set_center(vec2 pt) { _bounds.shift(pt - _bounds.center()); }
+void gui::lyt::Viewport::set_center(vec2 pt) { _bounds.shift(pt - _bounds.get_center()); }
 void gui::lyt::Viewport::shift(double x, double y) { _bounds.shift(x, y); }
 void gui::lyt::Viewport::shift(vec2 offset) { shift(offset.x, offset.y); }
 double gui::lyt::Viewport::zoom() const { return _zoom; }
@@ -163,5 +162,5 @@ void gui::lyt::Viewport::rebuild_bounds() {
     auto [w, h] = base->getSize();
     vec2 offset = { w / 2, h / 2 };
     offset *= _zoom;
-    _bounds = AABB(_bounds.center() + offset, _bounds.center() - offset);
+    _bounds = rect(_bounds.get_center() + offset, _bounds.get_center() - offset);
 }

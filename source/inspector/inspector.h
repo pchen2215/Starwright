@@ -2,7 +2,8 @@
 #define __INSPECTOR_H
 
 // Higher-level headers
-#include "common/math/aabb.h"
+#include "common/math/rect.h"
+#include "common/math/vec2.h"
 #include "utils/types/id.h"
 
 // Forward declarations
@@ -39,9 +40,9 @@ public:
     /// <summary>
     /// Queries the simulation map
     /// </summary>
-    /// <param name="bounds"></param>
-    /// <returns></returns>
-    std::vector<id_t>& query_map(AABB bounds) const;
+    /// <param name="bounds">The bounding box to query.</param>
+    /// <returns>A vector of map objects within the bounding box.</returns>
+    std::vector<id_t>& query_map(rect bounds) const;
 
     /// <summary>
     /// Queries the position of a map object in the galaxy.

@@ -3,7 +3,7 @@
 
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
-#include "common/math/aabb.h"
+#include "common/math/rect.h"
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
 #include "utils/types/id.h"
@@ -28,14 +28,14 @@ public:
     /// </summary>
     /// <param name="ctx">The owning move context.</param>
     /// <param name="area">The area to be managed by the tree.</param>
-    void initialize(const MoveContext& ctx, AABB area);
+    void initialize(const MoveContext& ctx, rect area);
 
     /// <summary>
     /// Finds the move ID of all components in the tree within a given bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to store the results in.</param>
-    void query(AABB bbox, std::vector<id_t>& vec) const;
+    void query(rect bbox, std::vector<id_t>& vec) const;
 
     /// <summary>
     /// Attaches a component to the tree. Its position will be fetched for
@@ -68,7 +68,7 @@ private:
         idx_t next = NULL_IDX;
     };
     struct tree_node {
-        AABB bbox;
+        rect bbox;
         idx_t parent = NULL_IDX;
         idx_t children = NULL_IDX;
         idx_t items = NULL_IDX;
@@ -143,7 +143,7 @@ private:
     /// <param name="bbox">The bounding box.</param>
     /// <param name="n">The index of the current node.</param>
     /// <param name="vec">The vector to store the results in.</param>
-    void collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const;
+    void collect_items(rect bbox, idx_t n, std::vector<id_t>& vec) const;
 };
 
 #endif

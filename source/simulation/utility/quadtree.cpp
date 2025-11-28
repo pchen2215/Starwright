@@ -3,14 +3,14 @@
 
 constexpr int NODE_LIMIT = 50;
 
-void Quadtree::initialize(const MoveContext& ctx, AABB area) {
+void Quadtree::initialize(const MoveContext& ctx, rect area) {
     assert(_nodes.size() == 0);
     get_position = [&ctx](id_t id) { return ctx.get_component(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
 // revisit (refactor to iteration maybe)
-void Quadtree::query(AABB bbox, std::vector<id_t>& vec) const {
+void Quadtree::query(rect bbox, std::vector<id_t>& vec) const {
     collect_items(bbox, 0, vec);
 }
 
@@ -36,7 +36,7 @@ void Quadtree::update() {
 
 void Quadtree::percolate(idx_t i) {
     item_node& item = _items[i];
-    const vec2& pos = get_position(item.id);
+    const vec2 pos = get_position(item.id);
 
     // Find appropriate leaf for the item
     if (item.node != NULL_IDX) {
@@ -94,15 +94,15 @@ void Quadtree::make_children(idx_t n) {
     tree_node& node = _nodes[n];
 
     // Split bounding box
-    const AABB& bbox = node.bbox;
-    const vec2 center = bbox.center();
-    AABB quadrant = AABB(bbox.get_corner(AABB::TL), center);
+    const rect bbox = node.bbox;
+    const vec2 center = bbox.get_center();
+    rect quadrant = rect(bbox.get_corner(rect::TL), center);
     _nodes[node.children] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::TR), center);
+    quadrant = rect(bbox.get_corner(rect::TR), center);
     _nodes[node.children + 1] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::BR), center);
+    quadrant = rect(bbox.get_corner(rect::BR), center);
     _nodes[node.children + 2] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = AABB(bbox.get_corner(AABB::BL), center);
+    quadrant = rect(bbox.get_corner(rect::BL), center);
     _nodes[node.children + 3] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
 }
 
@@ -136,12 +136,12 @@ Quadtree::idx_t Quadtree::find_leaf(vec2 pt, idx_t n) const {
     return n;
 }
 
-void Quadtree::collect_items(AABB bbox, idx_t n, std::vector<id_t>& vec) const {
+void Quadtree::collect_items(rect bbox, idx_t n, std::vector<id_t>& vec) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
         if (bbox.contains(get_position(item.id))) { vec.push_back(item.id); }
     } else for (idx_t i = node.children; i < node.children + 4; i++) {
-        if (AABB::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i, vec); }
+        if (rect::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i, vec); }
     }
 }

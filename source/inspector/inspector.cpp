@@ -25,7 +25,7 @@ void Inspector::detach() {
     _simulation = nullptr;
 }
 
-std::vector<id_t>& Inspector::query_map(AABB bounds) const {
+std::vector<id_t>& Inspector::query_map(rect bounds) const {
     _map_query_result.clear();
     _simulation->_move_ctx.query(bounds, _map_query_result);
     return _map_query_result;

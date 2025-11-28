@@ -27,25 +27,23 @@ void gui::binder::bind(Game& g, Layout& l) {
     lyt::Viewport& vp = l._viewport; {
         // Make aliases
         const Inspector& inspector = g._inspector;
-        const AABB& bounds = vp._bounds;
-        const double& zoom = vp._zoom;
 
         // Bind callback for querying position
         vp.get_position = [&inspector](id_t id) { return inspector.query_position(id); };
 
         // Create and bind callback for collecting display info
-        vp.get_display_info = [&inspector](AABB bounds, double zoom)->auto& {
+        vp.get_display_info = [&inspector](rect bounds, double zoom)->auto& {
             static std::vector<display_info> to_display;
             to_display.clear();
 
             // Slightly expand bounds for smooth edge cutoff
-            double x_padding = bounds.width() / 20;
-            double y_padding = bounds.height() / 20;
-            vec2 padded_tl = bounds.get_corner(AABB::TL) + vec2(-x_padding, y_padding);
-            vec2 padded_br = bounds.get_corner(AABB::BR) + vec2(x_padding, -y_padding);
+            double x_padding = bounds.w / 20;
+            double y_padding = bounds.h / 20;
+            vec2 padded_tl = bounds.get_corner(rect::TL) + vec2(-x_padding, y_padding);
+            vec2 padded_br = bounds.get_corner(rect::BR) + vec2(x_padding, -y_padding);
 
             // Query for objects to display
-            for (id_t id: inspector.query_map(AABB(padded_tl, padded_br))) {
+            for (id_t id: inspector.query_map(rect(padded_tl, padded_br))) {
                 std::string label = inspector.query_object_name(id);
                 vec2 pos = inspector.query_position(id);
                 to_display.emplace_back(id, std::move(label), pos);

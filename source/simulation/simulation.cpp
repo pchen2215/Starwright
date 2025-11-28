@@ -6,7 +6,7 @@ void Simulation::initialize() {
     // Initialize move context
     vec2 corner = { 5500, 5500 };
     corner *= units::LY_TO_AU;
-    _move_ctx.initialize(AABB(corner, corner * -1));
+    _move_ctx.initialize(rect(corner, corner * -1));
 }
 
 void Simulation::tick() {

@@ -3,7 +3,7 @@
 
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
-#include "common/math/aabb.h"
+#include "common/math/rect.h"
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
 #include "simulation/utility/quadtree.h"
@@ -24,7 +24,7 @@ public:
     /// Initializes the module.
     /// </summary>
     /// <param name="area">The area to be managed by the module.</param>
-    void initialize(AABB area);
+    void initialize(rect area);
 
     /// <summary>
     /// Creates a new move component. Set-orbit move components should be
@@ -63,7 +63,7 @@ public:
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to store the results in.</param>
-    void query(AABB bbox, std::vector<id_t>& vec) const;
+    void query(rect bbox, std::vector<id_t>& vec) const;
 
     // TEMP
     void test_generate_node(vec2 pos);

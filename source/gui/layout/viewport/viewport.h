@@ -5,7 +5,7 @@
 #include "display_info.h"
 
 // Higher-level headers
-#include "common/math/aabb.h"
+#include "common/math/rect.h"
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"
@@ -81,13 +81,13 @@ namespace gui::lyt {
         /// Retrieves the bounds of the viewport on the map.
         /// </summary>
         /// <returns>The bounds of the viewport.</returns>
-        AABB bounds() const;
+        rect bounds() const;
 
         /// <summary>
         /// Sets the bounds of the viewport on the map.
         /// </summary>
         /// <param name="bounds">The bounds of the viewport.</param>
-        void set_bounds(AABB bounds);
+        void set_bounds(rect bounds);
 
         /// <summary>
         /// Sets the center of the viewport to the provided map coordinates.
@@ -141,12 +141,12 @@ namespace gui::lyt {
 
     private:
         theme _theme;
-        AABB _bounds;
+        rect _bounds;
         double _zoom;
         id_t _locked;
 
         // Utility members for display functionality
-        std::function<std::vector<display_info>&(AABB, double)> get_display_info;
+        std::function<std::vector<display_info>&(rect, double)> get_display_info;
         std::function<vec2(id_t)> get_position;
         std::unordered_map<id_t, tgui::Label::Ptr> _labels;
         std::unordered_set<id_t> _active_labels;
