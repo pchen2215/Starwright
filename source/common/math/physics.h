@@ -23,7 +23,7 @@ namespace phys {
     /// <returns>The magnitude of gravitational acceleration in m/s^2.</returns>
     inline double gravity_kg_m(double m, double d) {
         assert(m != 0 && d != 0);
-        return (G * m) / std::pow(d, 2);
+        return m * G / std::pow(d, 2);
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ namespace phys {
     /// <returns>The magnitude of gravitational acceleration in AU/minutes^2.</returns>
     inline double gravity_em_au(double m, double d) {
         assert(m != 0 && d != 0);
-        return (G_ALT * m) / std::pow(d, 2);
+        return m * G_ALT / std::pow(d, 2);
     }
 
     /// <summary>
