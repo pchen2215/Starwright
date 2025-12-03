@@ -22,7 +22,7 @@ namespace phys {
     /// <param name="d">The distance between the two bodies in m.</param>
     /// <returns>The magnitude of gravitational acceleration in m/s^2.</returns>
     inline double gravity_kg_m(double m, double d) {
-        assert(d != 0);
+        assert(m != 0 && d != 0);
         return (G * m) / std::pow(d, 2);
     }
 
@@ -35,7 +35,7 @@ namespace phys {
     /// <param name="d">The distance between the two bodies in AU.</param>
     /// <returns>The magnitude of gravitational acceleration in AU/minutes^2.</returns>
     inline double gravity_em_au(double m, double d) {
-        assert(d != 0);
+        assert(m != 0 && d != 0);
         return (G_ALT * m) / std::pow(d, 2);
     }
 
@@ -50,6 +50,7 @@ namespace phys {
     /// for the object to remain in perfect circular orbit around the central
     /// mass.</returns>
     inline double fit_init_velocity(double m, double d) {
+        assert(m != 0 && d != 0);
         return std::sqrt(m * G_ALT / d);
     }
 
@@ -67,8 +68,10 @@ namespace phys {
     /// AU/minute required for the object to remain in stable orbit around
     /// the central mass with the specified apsides.</returns>
     inline double fit_init_velocity(double m, double a1, double a2) {
+        assert(m != 0 && a1 != 0 && a2 != 0);
+        const double semi_major = (a1 + a2) / 2;
+
         // Apply vis-viva equation and solve for v
-        double semi_major = (a1 + a2) / 2;
         return std::sqrt(m * G_ALT * ((2 / a1) - (1 / semi_major)));
     }
 
