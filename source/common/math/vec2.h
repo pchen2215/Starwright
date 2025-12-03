@@ -25,7 +25,7 @@ struct vec2 {
     /// <param name="v1">The first vec2.</param>
     /// <param name="v2">The second vec2.</param>
     /// <returns>The absolute value distance between v1 and v2.</returns>
-    static double distance(const vec2& v1, const vec2& v2) {
+    static double distance(vec2 v1, vec2 v2) {
         return (v1 - v2).magnitude();
     }
 
@@ -37,10 +37,10 @@ struct vec2 {
     constexpr vec2& operator/=(double val) { x /= val; y /= val; return *this;}
 
     // Arithmetic Operators
-    constexpr vec2 operator+(const vec2& v) const { return vec2(x + v.x, y + v.y); }
-    constexpr vec2 operator-(const vec2& v) const { return vec2(x - v.x, y - v.y); }
-    constexpr vec2 operator*(double val) const { return vec2(x * val, y * val); }
-    constexpr vec2 operator/(double val) const { return vec2(x / val, y / val); }
+    constexpr vec2 operator+(const vec2& v) const { return { x + v.x, y + v.y }; }
+    constexpr vec2 operator-(const vec2& v) const { return { x - v.x, y - v.y }; }
+    constexpr vec2 operator*(double val) const { return { x * val, y * val }; }
+    constexpr vec2 operator/(double val) const { return { x / val, y / val }; }
 
     // Comparison Operators
     constexpr bool operator==(const vec2& v) const = default;
