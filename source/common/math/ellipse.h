@@ -12,16 +12,6 @@ struct ellipse {
 
     // Assignment Operators
     constexpr ellipse& operator=(const ellipse& e) = default;
-    constexpr ellipse& operator*=(double val) {
-        semi_major *= val;
-        semi_minor *= val;
-        return *this;
-    }
-    constexpr ellipse& operator/=(double val) {
-        semi_major /= val;
-        semi_minor /= val;
-        return *this;
-    }
 
     // Comparison Operators
     constexpr bool operator==(const ellipse& e) const = default;

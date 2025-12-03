@@ -94,7 +94,8 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
         // Create major spirals
         ellipse new_wave = waves.back();
         new_wave.angle = i * PER_WAVE_ROTATION;
-        new_wave *= PER_WAVE_EXPANSION;
+        new_wave.semi_major *= PER_WAVE_EXPANSION;
+        new_wave.semi_minor *= PER_WAVE_EXPANSION;
 
         // Generate minor spirals
         waves.push_back(new_wave);
