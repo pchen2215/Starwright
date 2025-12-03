@@ -2,12 +2,13 @@
 #include "gfx.h" // For gfx::px_actual()
 
 void gfx::render_line(renderer renderer, float x1, float y1, float x2, float y2, float t) {
+    assert(renderer.good());
     assert(t > 0);
     CRASH;
 }
 
 void gfx::render_rect(renderer renderer, float x, float y, float w, float h, float t) {
-    assert(renderer.base != nullptr && renderer.dpi != 0);
+    assert(renderer.good());
 
     // Forward rendering to render_line()
     render_line(renderer, x, y, x + w, y, t);
@@ -17,7 +18,7 @@ void gfx::render_rect(renderer renderer, float x, float y, float w, float h, flo
 }
 
 void gfx::render_fill_rect(renderer renderer, float x, float y, float w, float h) {
-    assert(renderer.base != nullptr && renderer.dpi != 0);
+    assert(renderer.good());
 
     // Adjust for DPI
     x = px_actual(renderer, x);
@@ -31,7 +32,7 @@ void gfx::render_fill_rect(renderer renderer, float x, float y, float w, float h
 }
 
 void gfx::render_fill_circle(renderer renderer, float cx, float cy, float r) {
-    assert(renderer.base != nullptr && renderer.dpi != 0);
+    assert(renderer.good());
 
     // Adjust for DPI
     cx = px_actual(renderer, cx);

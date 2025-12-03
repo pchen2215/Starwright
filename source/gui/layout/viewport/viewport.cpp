@@ -40,6 +40,7 @@ void gui::lyt::Viewport::create(theme th) {
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
     assert(get_display_info && get_position);
+    assert(r.good());
     if (locked()) { set_center(get_position(_locked)); }
 
     // Constrain renderer to screen area of viewport
