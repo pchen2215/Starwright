@@ -54,7 +54,7 @@ void MoveContext::test_generate_node(vec2 pos) {
     for (int i = 0; i < 8; i++) {
         planet_init_positions[i] = pos;
         planet_init_positions[i].x += PLANET_DISTANCES[i];
-        planet_init_velocities[i].y = MOVEMENT_INTERVAL * physics::base_init_velocity(STAR_MASS, PLANET_DISTANCES[i]);
+        planet_init_velocities[i].y = MOVEMENT_INTERVAL * phys::base_init_velocity(STAR_MASS, PLANET_DISTANCES[i]);
     }
 
     // Preset data for moons
@@ -84,7 +84,7 @@ void MoveContext::test_generate_node(vec2 pos) {
     for (int i = 0; i < 18; i++) {
         moon_init_positions[i] = planet_init_positions[MOON_PLANETS[i]];
         moon_init_positions[i].x += moon_distances[i];
-        moon_init_velocities[i].y = MOVEMENT_INTERVAL * physics::base_init_velocity(PLANET_MASSES[MOON_PLANETS[i]], moon_distances[i]);
+        moon_init_velocities[i].y = MOVEMENT_INTERVAL * phys::base_init_velocity(PLANET_MASSES[MOON_PLANETS[i]], moon_distances[i]);
         moon_init_velocities[i] += planet_init_velocities[MOON_PLANETS[i]];
     }
 
