@@ -38,13 +38,6 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         r->setPadding(5);
     }
 
-    // TEMP set camera zoom level
-    double screen_w = window.width();
-    double system_w = 50;
-    double zoom = 2 * system_w / screen_w;
-    _viewport.set_zoom(zoom);
-    // TEMP
-
     // Attach widgets to GUI
     _wrap_group->add(_menubar.wrapper);
     _wrap_group->add(_lower_wrapper);
