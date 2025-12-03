@@ -76,6 +76,25 @@ namespace gfx {
     }
 
     /// <summary>
+    /// Renders a circle.
+    /// </summary>
+    /// <param name="renderer">The renderer.</param>
+    /// <param name="cx">The x-value of the center in logical pixels.</param>
+    /// <param name="cy">The y-value of the center in logical pixels.</param>
+    /// <param name="r">The radius in logical pixels.</param>
+    void render_circle(renderer renderer, float cx, float cy, float r);
+
+    /// <summary>
+    /// Renders a filled circle.
+    /// </summary>
+    /// <param name="renderer">The renderer to use.</param>
+    /// <param name="c">The center of the circle in logical pixels.</param>
+    /// <param name="r">The radius of the circle in logical pixels.</param>
+    inline void render_circle(renderer renderer, vec2 c, float r) {
+        render_circle(renderer, c.x, c.y, r);
+    }
+
+    /// <summary>
     /// Renders a filled circle.
     /// </summary>
     /// <param name="renderer">The renderer to use.</param>
