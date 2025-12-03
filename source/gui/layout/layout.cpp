@@ -66,11 +66,11 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
             return true;
         case SDL_SCANCODE_UP:
             _viewport.lock_off();
-            _viewport.shift(0, -10 * _viewport.zoom());
+            _viewport.shift(0, 10 * _viewport.zoom());
             return true;
         case SDL_SCANCODE_DOWN:
             _viewport.lock_off();
-            _viewport.shift(0, 10 * _viewport.zoom());
+            _viewport.shift(0, -10 * _viewport.zoom());
             return true;
         case SDL_SCANCODE_LEFT:
             _viewport.lock_off();
