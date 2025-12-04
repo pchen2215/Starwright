@@ -17,9 +17,10 @@ namespace phys {
     /// Computes the orbital period of a body around a central mass.
     /// </summary>
     /// <param name="m">The mass of the central body in Earth-masses.</param>
-    /// <param name="a">The semi-major axis of orbit in AU.</param>
+    /// <param name="a">The length of the semi-major orbital axis in AU.</param>
     /// <returns>The orbital period in minutes.</returns>
     inline uint64 orbital_period(double m, double a) {
+        assert(m != 0 && a != 0);
         return 2 * std::numbers::pi * std::sqrt(std::pow(a, 3) / (m * G_ALT));
     }
 
