@@ -17,8 +17,7 @@ namespace gfx {
     /// <param name="y1">The y-value of the first point in logical pixels.</param>
     /// <param name="x2">The x-value of the second point in logical pixels.</param>
     /// <param name="y2">The y-value of the second point in logical pixels.</param>
-    /// <param name="t">The thickness of the line in logical pixels.</param>
-    void render_line(renderer renderer, float x1, float y1, float x2, float y2, float t);
+    void render_line(renderer renderer, float x1, float y1, float x2, float y2);
 
     /// <summary>
     /// Renders a line.
@@ -26,9 +25,8 @@ namespace gfx {
     /// <param name="renderer">The renderer to use.</param>
     /// <param name="p1">The first point in logical pixels.</param>
     /// <param name="p2">The second point in logical pixels.</param>
-    /// <param name="t">The thickness of the line in logical pixels.</param>
-    inline void render_line(renderer renderer, vec2 p1, vec2 p2, float t) {
-        render_line(renderer, p1.x, p1.y, p2.x, p2.y, t);
+    inline void render_line(renderer renderer, vec2 p1, vec2 p2) {
+        render_line(renderer, p1.x, p1.y, p2.x, p2.y);
     }
 
     /// <summary>
@@ -39,8 +37,7 @@ namespace gfx {
     /// <param name="y">The y-value of the top-left corner in logical pixels.</param>
     /// <param name="w">The width of the rectangle in logical pixels.</param>
     /// <param name="h">The height of the rectangle in logical pixels.</param>
-    /// <param name="t">The thickness of the rectangle outline in logical pixels.</param>
-    void render_rect(renderer renderer, float x, float y, float w, float h, float t);
+    void render_rect(renderer renderer, float x, float y, float w, float h);
 
     /// <summary>
     /// Renders a rectangle.
@@ -48,10 +45,9 @@ namespace gfx {
     /// <param name="renderer">The renderer to use.</param>
     /// <param name="tl">The top-left corner in logical pixels.</param>
     /// <param name="br">The bottom-right corner in logical pixels.</param>
-    /// <param name="t">The thickness of the rectangle outline in logical pixels.</param>
-    inline void render_rect(renderer renderer, vec2 tl, vec2 br, float t) {
+    inline void render_rect(renderer renderer, vec2 tl, vec2 br) {
         assert(tl.x <= br.x && tl.y >= br.y);
-        render_rect(renderer, tl.x, tl.y, br.x, br.y, t);
+        render_rect(renderer, tl.x, tl.y, br.x, br.y);
     }
 
     /// <summary>
