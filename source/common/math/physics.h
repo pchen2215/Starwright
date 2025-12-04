@@ -14,6 +14,16 @@ namespace phys {
                              / units::KG_TO_EARTH_MASS;
 
     /// <summary>
+    /// Computes the orbital period of a body around a central mass.
+    /// </summary>
+    /// <param name="m">The mass of the central body in Earth-masses.</param>
+    /// <param name="a">The semi-major axis of orbit in AU.</param>
+    /// <returns>The orbital period in minutes.</returns>
+    inline uint64 orbital_period(double m, double a) {
+        return 2 * std::numbers::pi * std::sqrt(std::pow(a, 3) / (m * G_ALT));
+    }
+
+    /// <summary>
     /// Computes the magnitude of gravitational acceleration
     /// exerted by a mass. Only the mass of the more massive
     /// body is considered.
