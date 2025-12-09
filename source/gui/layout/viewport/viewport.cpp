@@ -34,7 +34,7 @@ void gui::lyt::Viewport::create(theme th) {
 
     // Create zoom levels
     constexpr double MIN_ZOOM = units::km_to_au(100000.0) / 1920;
-    constexpr double MAX_ZOOM = units::km_to_au(10000.0) / 1920;
+    constexpr double MAX_ZOOM = units::ly_to_au(10000.0) / 1920;
     _zoom_levels.push_back(MIN_ZOOM);
     while (_zoom_levels.back() < MAX_ZOOM) {
         _zoom_levels.push_back(_zoom_levels.back() * 1.1);
