@@ -10,7 +10,7 @@ namespace phys {
     constexpr double G = 6.6743e-11;
 
     // Gravitational constant in (AU^3)/(Earth-masses * minute^2)
-    constexpr double G_ALT = G * 3600 * math::pow(units::M_TO_AU, 3)
+    constexpr double G_ALT = G * 3600 * math::pow(units::m_to_au(1.0), 3)
                              / units::KG_TO_EARTH_MASS;
 
     /// <summary>

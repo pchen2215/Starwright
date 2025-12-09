@@ -4,8 +4,8 @@
 std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
                                         const std::vector<vec2>& predefined) {
     // Settings
-    constexpr double NEIGHBOR_DISTANCE = 7.5 * units::LY_TO_AU;
-    constexpr double MIN_SEPARATION = 2 * units::LY_TO_AU;
+    constexpr double NEIGHBOR_DISTANCE = units::ly_to_au(7.5);
+    constexpr double MIN_SEPARATION = units::ly_to_au(2);
     constexpr double MAX_OFFSET = 0.0375;
     constexpr double EXTRA_STARS_FACTOR = 0.25;
     constexpr int RANDOM_EXTRA_STARS = 1000;

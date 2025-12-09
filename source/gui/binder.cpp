@@ -56,7 +56,7 @@ void gui::binder::bind(Game& g, Layout& l) {
             // zoom level times some constant multiple
 
             // Filter moons from display info if zoomed out enough
-            constexpr double CULL_LEVEL_EX_MOONS = 3000000 * units::KM_TO_AU;
+            constexpr double CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
             constexpr double CULL_LEVEL_EX_MOON_LABELS = CULL_LEVEL_EX_MOONS / 2;
             if (zoom > CULL_LEVEL_EX_MOONS) {
                 size_t i = 0;
