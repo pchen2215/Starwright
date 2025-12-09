@@ -44,9 +44,10 @@ void gui::binder::bind(Game& g, Layout& l) {
 
             // Query for objects to display
             for (id_t id: inspector.query_map(rect(padded_tl, padded_br))) {
+                float size = std::max(inspector.query_object_size(id) / zoom, 1.0);
                 std::string label = inspector.query_object_name(id);
                 vec2 pos = inspector.query_position(id);
-                to_display.emplace_back(id, std::move(label), pos);
+                to_display.emplace_back(id, size, std::move(label), pos);
             }
 
             // TEMP currently the culling mechanism treats objects of a like type exactly the same

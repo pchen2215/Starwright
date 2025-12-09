@@ -68,6 +68,10 @@ public:
     /// <returns>The type of the object.</returns>
     std::string query_object_name(id_t obj) const;
 
+    // TEMP
+    double query_object_size(id_t obj) const;
+    // TEMP
+
 private:
     const Simulation* _simulation;
 

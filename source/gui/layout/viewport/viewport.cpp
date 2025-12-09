@@ -2,12 +2,7 @@
 #include "gui/widgets.h"
 #include <format>
 
-// TEMP maybe there should be a better way to define constants
-constexpr const double MIN_ZOOM = 0.000005;
-constexpr const double MAX_ZOOM = 10 * units::LY_TO_AU;
-// TEMP
-
-gui::lyt::Viewport::Viewport(): _zoom(1), _locked(ID_NULL) { }
+gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0) { }
 
 void gui::lyt::Viewport::create(theme th) {
     _theme = th;
@@ -36,6 +31,14 @@ void gui::lyt::Viewport::create(theme th) {
 
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
+
+    // Create zoom levels
+    constexpr double MIN_ZOOM = units::km_to_au(100000.0) / 1920;
+    constexpr double MAX_ZOOM = units::km_to_au(10000.0) / 1920;
+    _zoom_levels.push_back(MIN_ZOOM);
+    while (_zoom_levels.back() < MAX_ZOOM) {
+        _zoom_levels.push_back(_zoom_levels.back() * 1.1);
+    }
 }
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
@@ -51,7 +54,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Prepare to render viewport
     r.set_color(_theme.text);
     _active_labels.clear();
-    std::vector<display_info>& to_display = get_display_info(_bounds, _zoom);
+    auto& to_display = get_display_info(_bounds, zoom_scaling());
 
     // Display objects
     for (const display_info& info: to_display) {
@@ -74,13 +77,13 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             } else label = it->second;
 
             // Update label position
-            label->setPosition(pos.x, pos.y + 2);
+            label->setPosition(pos.x, pos.y + info.size + 1);
         }
 
         // Render object
-        if (cull_max) {
-            gfx::render_fill_rect(r, pos.x, pos.y, 1, 1);
-        } else gfx::render_fill_circle(r, pos, 1.25);
+        if (info.size == 1.0) {
+            gfx::render_fill_rect(r, pos.x - 1, pos.y - 1, 2, 2);
+        } else gfx::render_fill_circle(r, pos, info.size);
     }
 
     // Remove unused labels
@@ -94,8 +97,8 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Update map scale labels
     double scale_px = base->getSize().x / 5;
-    double scale_au = scale_px * _zoom;
-    double scale_ly = units::AU_TO_LY * scale_au;
+    double scale_au = scale_px * zoom_scaling();
+    double scale_ly = units::au_to_ly(scale_au);
     std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
     std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
     scale_label_top->setText(scale_label_AU);
@@ -110,14 +113,14 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 }
 
 vec2 gui::lyt::Viewport::to_map(vec2 pt) const {
-    vec2 offset = pt * _zoom;
+    vec2 offset = pt * zoom_scaling();
     offset.y *= -1;
     return _bounds.get_corner(rect::TL) + offset;
 }
 
 vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
     pt -= _bounds.get_corner(rect::TL);
-    pt /= _zoom;
+    pt /= zoom_scaling();
     pt.y *= -1;
     return pt;
 }
@@ -133,7 +136,7 @@ void gui::lyt::Viewport::set_bounds(rect bbox) {
     // Find which axis to use for zoom level change to preserve aspect ratio
     double bbox_aspect_ratio = bbox.w / bbox.h;
     double screen_aspect_ratio = w / h;
-    _zoom = bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h;
+    set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h);
 
     // Move bounding box center and rebuild
     set_center(bbox.get_center());
@@ -143,16 +146,40 @@ void gui::lyt::Viewport::set_bounds(rect bbox) {
 void gui::lyt::Viewport::set_center(vec2 pt) { _bounds.shift(pt - _bounds.get_center()); }
 void gui::lyt::Viewport::shift(double x, double y) { _bounds.shift(x, y); }
 void gui::lyt::Viewport::shift(vec2 offset) { shift(offset.x, offset.y); }
-double gui::lyt::Viewport::zoom() const { return _zoom; }
+double gui::lyt::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
 
-void gui::lyt::Viewport::set_zoom(double zoom) {
-    _zoom = std::clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+void gui::lyt::Viewport::set_zoom_scaling(double sc) {
+    // Find the closest zoom level to the requested scaling
+    auto it = std::lower_bound(_zoom_levels.begin(), _zoom_levels.end(), sc);
+
+    // Case where requested scaling is larger than max zoom
+    if (it == _zoom_levels.end()) {
+        _zoom = _zoom_levels.size() - 1;
+    // Case where requested scaling is lower than min zoom
+    } else if (it == _zoom_levels.begin()) {
+        _zoom = 0;
+    // General case
+    } else {
+        size_t idx = std::distance(_zoom_levels.begin(), it);
+        double diff_upper = *it - sc;
+        double diff_lower = sc - *std::prev(it);
+        if (diff_upper < diff_lower) {
+            _zoom = idx;
+        } else _zoom = --idx;
+    }
+
+    // Update bounds
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::zoom_in(double z) { set_zoom(_zoom + _zoom * z); }
+void gui::lyt::Viewport::set_zoom(int32 z) {
+    _zoom = std::clamp<int32>(z, 0, _zoom_levels.size() - 1);
+    rebuild_bounds();
+}
 
-void gui::lyt::Viewport::zoom_into(double z, vec2 pt) {
+void gui::lyt::Viewport::zoom_in(int32 z) { set_zoom(_zoom + z); }
+
+void gui::lyt::Viewport::zoom_into(int32 z, vec2 pt) {
     vec2 offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);
@@ -162,6 +189,7 @@ void gui::lyt::Viewport::zoom_into(double z, vec2 pt) {
 void gui::lyt::Viewport::rebuild_bounds() {
     auto [w, h] = base->getSize();
     vec2 offset = { w / 2, h / 2 };
-    offset *= _zoom;
-    _bounds = rect(_bounds.get_center() + offset, _bounds.get_center() - offset);
+    vec2 center = _bounds.get_center();
+    offset *= zoom_scaling();
+    _bounds = rect(center + offset, center - offset);
 }
