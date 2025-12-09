@@ -8,6 +8,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
     constexpr double MIN_SEPARATION = 2 * units::LY_TO_AU;
     constexpr double MAX_OFFSET = 0.0375;
     constexpr double EXTRA_STARS_FACTOR = 0.25;
+    constexpr int RANDOM_EXTRA_STARS = 1000;
 
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
@@ -55,6 +56,13 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
         candidates.back().x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
         candidates.back().y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+    }
+
+    // Add random stars
+    for (size_t i = 0; i < RANDOM_EXTRA_STARS; i++) {
+        candidates.emplace_back(2 * rng::randf() - 1, 2 * rng::randf() - 1);
+        candidates.back() *= 1.075 * radius;
+        if (candidates.back().magnitude() > 1.075 * radius) { candidates.pop_back(); }
     }
 
     // Prune candidates closer than the minimum separation distance to predefined systems
