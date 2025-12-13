@@ -19,8 +19,8 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
             double angle = rng::randf() * 2 * std::numbers::pi;
             double x = wave.semi_major * cos(angle);
             double y = wave.semi_minor * sin(angle);
-            candidates.emplace_back(x * cos(wave.angle) - y * sin(wave.angle),
-                                    x * sin(wave.angle) + y * cos(wave.angle));
+            candidates.emplace_back(x * cos(wave.theta) - y * sin(wave.theta),
+                                    x * sin(wave.theta) + y * cos(wave.theta));
         }
     }
 
@@ -101,19 +101,19 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
     for (int i = 1; i < NUM_WAVES; i++) {
         // Create major spirals
         ellipse new_wave = waves.back();
-        new_wave.angle = i * PER_WAVE_ROTATION;
+        new_wave.theta = i * PER_WAVE_ROTATION;
         new_wave.semi_major *= PER_WAVE_EXPANSION;
         new_wave.semi_minor *= PER_WAVE_EXPANSION;
 
         // Generate minor spirals
         waves.push_back(new_wave);
         if (i < MINOR_ARM_WAVES) {
-            new_wave.angle += std::numbers::pi / 2;
+            new_wave.theta += std::numbers::pi / 2;
             waves.push_back(new_wave);
         }
     }
 
     // Account for galaxy spin
-    if (spin == COUNTERCLOCKWISE) for (ellipse& wave: waves) { wave.angle *= -1; }
+    if (spin == COUNTERCLOCKWISE) for (ellipse& wave: waves) { wave.theta *= -1; }
     return waves;
 }
