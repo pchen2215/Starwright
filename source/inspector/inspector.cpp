@@ -66,23 +66,23 @@ std::string Inspector::query_object_name(id_t obj) const {
 // TEMP
 double Inspector::query_object_size(id_t obj) const {
     static std::vector<double> SIZES = {
-        // Sol (Sun)
-        695700.0,
+        // Sol
+        695700,
         // Mercury
         2439.7,
         // Venus
         6051.8,
-        // Earth and Luna (Moon)
+        // Earth system
         6378.1, 1737.4,
         // Mars
         3389.5,
-        // Jupiter and its Galilean Moons
+        // Jupiter system
         69911.0, 1821.6, 1560.8, 2634.1, 2410.3,
-        // Saturn and its Major Moons
+        // Saturn system
         58232.0, 198.2, 252.1, 531.0, 563.0, 764.0, 2574.7, 734.5,
-        // Uranus and its Major Moons
+        // Uranus system
         25559.0, 235.8, 578.9, 584.7, 788.9, 761.4,
-        // Neptune and Triton
+        // Neptune system
         24622.0, 1353.4
     };
     static bool ADJUSTED = false;
