@@ -1,5 +1,5 @@
 #ifndef __PHYSICS_H
-#define __PYHSICS_H
+#define __PHYSICS_H
 
 // Lower-level headers
 #include "math.h"
