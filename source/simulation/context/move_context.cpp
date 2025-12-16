@@ -33,6 +33,7 @@ void MoveContext::destroy_component(id_t id) {
 void MoveContext::query(rect bbox, std::vector<id_t>& vec) const { _tree.query(bbox, vec); }
 
 #include "common/math/physics.h"
+#include "statedata/kepler_orbit.h"
 void MoveContext::test_generate_node(vec2 pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
@@ -47,15 +48,37 @@ void MoveContext::test_generate_node(vec2 pos) {
     constexpr double STAR_MASS = 332946.0;
 
     // Preset data for planets
-    constexpr std::array<double, 8> PLANET_DISTANCES = { 0.39, 0.72, 1.0, 1.52, 5.2, 9.54, 19.2, 30.06 };
+    std::array<double, 8> PLANET_DISTANCES = {
+        sd::KEPLER_ORBIT_MERCURY.r_periapsis,
+        sd::KEPLER_ORBIT_VENUS.r_periapsis,
+        sd::KEPLER_ORBIT_EARTH.r_periapsis,
+        sd::KEPLER_ORBIT_MARS.r_periapsis,
+        sd::KEPLER_ORBIT_JUPITER.r_periapsis,
+        sd::KEPLER_ORBIT_SATURN.r_periapsis,
+        sd::KEPLER_ORBIT_URANUS.r_periapsis,
+        sd::KEPLER_ORBIT_NEPTUNE.r_periapsis
+    };
     constexpr std::array<double, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
-    std::array<vec2, 8> planet_init_velocities;
-    std::array<vec2, 8> planet_init_positions;
-    for (int i = 0; i < 8; i++) {
-        planet_init_positions[i] = pos;
-        planet_init_positions[i].x += PLANET_DISTANCES[i];
-        planet_init_velocities[i].y = MOVEMENT_INTERVAL * phys::fit_init_velocity(STAR_MASS, PLANET_DISTANCES[i]);
-    }
+    std::array<vec2, 8> planet_init_positions = {
+        pos + sd::KEPLER_ORBIT_MERCURY.periapsis(),
+        pos + sd::KEPLER_ORBIT_VENUS.periapsis(),
+        pos + sd::KEPLER_ORBIT_EARTH.periapsis(),
+        pos + sd::KEPLER_ORBIT_MARS.periapsis(),
+        pos + sd::KEPLER_ORBIT_JUPITER.periapsis(),
+        pos + sd::KEPLER_ORBIT_SATURN.periapsis(),
+        pos + sd::KEPLER_ORBIT_URANUS.periapsis(),
+        pos + sd::KEPLER_ORBIT_NEPTUNE.periapsis()
+    };
+    std::array<vec2, 8> planet_init_velocities = {
+        sd::KEPLER_ORBIT_MERCURY.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_VENUS.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_EARTH.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_MARS.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_JUPITER.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_SATURN.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_URANUS.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL,
+        sd::KEPLER_ORBIT_NEPTUNE.fit_init_velocity(STAR_MASS) * MOVEMENT_INTERVAL
+    };
 
     // Preset data for moons
     constexpr std::array<uint8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
