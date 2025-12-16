@@ -43,8 +43,8 @@ void gfx::render_circle(renderer renderer, float cx, float cy, float r) {
     constexpr int SEGMENTS = math::pow(2, 10);
     constexpr float DELTA_THETA = 2 * std::numbers::pi / SEGMENTS;
     static std::array<SDL_FPoint, SEGMENTS + 1> vertices;
-    vertices.front() = vertices.back() = { cx + r, 0 };
-    for (int i = 1; i < SEGMENTS; ++i) {
+    vertices.front() = vertices.back() = { cx + r, cy };
+    for (int i = 1; i < SEGMENTS; i++) {
         float theta = i * DELTA_THETA;
         vertices[i] = { cx + r * std::cosf(theta), cy + r * std::sinf(theta) };
     }
