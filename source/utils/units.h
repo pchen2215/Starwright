@@ -3,6 +3,20 @@
 
 namespace units {
 
+    /// <summary>
+    /// Converts an angle from radians to degrees.
+    /// </summary>
+    /// <param name="r">The angle in radians.</param>
+    /// <returns>The angle in degrees.</returns>
+    constexpr double rtod(double r) { return r * 180 / std::numbers::pi; }
+
+    /// <summary>
+    /// Converts an angle from degrees to radians.
+    /// </summary>
+    /// <param name="d">The angle in degrees.</param>
+    /// <returns>The angle in radians.</returns>
+    constexpr double dtor(double d) { return d * std::numbers::pi / 180; }
+
     // Conversion constants
     constexpr double M_IN_LY = 9460730472580800.0;
     constexpr double M_IN_AU = 149597870700.0;
