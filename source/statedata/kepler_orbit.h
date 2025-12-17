@@ -33,6 +33,12 @@ namespace sd {
             return k;
         }
 
+        /// <summary>
+        /// Computes the initial velocity at periapsis required to remain in stable orbit.
+        /// </summary>
+        /// <param name="m">The mass of the central body.</param>
+        /// <returns>The initial velocity vector at periapsis required to remain in
+        /// stable orbit.</returns>
         vec2 fit_init_velocity(double m) const {
             // Aliases
             const double& ra = r_apoapsis;
@@ -48,14 +54,26 @@ namespace sd {
             return { magnitude * std::cos(theta), magnitude * std::sin(theta) };
         }
 
+        /// <summary>
+        /// Computes the point of periapsis relative to the central body.
+        /// </summary>
+        /// <returns>The point of periapsis in AU, relative to the central body.</returns>
         vec2 periapsis() const {
             return { r_periapsis * std::cos(argument), r_periapsis * std::sin(argument) };
         }
 
+        /// <summary>
+        /// Computes the point of apoapsis relative to the central body.
+        /// </summary>
+        /// <returns>The point of apoapsis in AU, relative to the central body.</returns>
         vec2 apoapsis() const {
             return { r_apoapsis * std::cos(-argument), r_periapsis * std::sin(-argument) };
         }
 
+        /// <summary>
+        /// Generates an ellipse representing the trajectory of the kepler orbit.
+        /// </summary>
+        /// <returns>An ellipse representing the trajectory of the orbit.</returns>
         ellipse path() const {
             ellipse e;
 
