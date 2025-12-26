@@ -94,14 +94,27 @@ namespace sd {
         kepler_orbit() = default;
     };
 
-    inline kepler_orbit KEPLER_ORBIT_MERCURY = kepler_orbit::create(0.466697, 0.307499, units::dtor(29.124), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_VENUS = kepler_orbit::create(0.728213, 0.718440, units::dtor(54.884), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_EARTH = kepler_orbit::create(units::km_to_au(152097597.0), units::km_to_au(147098450.0), units::dtor(114.20783), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_MARS = kepler_orbit::create(1.66621, 1.3814, units::dtor(286.5), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_JUPITER = kepler_orbit::create(5.4570, 4.9506, units::dtor(273.867), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_SATURN = kepler_orbit::create(10.1238, 9.0412, units::dtor(339.392), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_URANUS = kepler_orbit::create(20.0965, 18.2861, units::dtor(96.998857), units::SOLAR_MASS_TO_EARTH_MASS);
-    inline kepler_orbit KEPLER_ORBIT_NEPTUNE = kepler_orbit::create(30.33, 29.81, units::dtor(273.187), units::SOLAR_MASS_TO_EARTH_MASS);
+    // TEMP
+    inline std::array<kepler_orbit, 8> PRESET_KEPLER_ORBITS = {
+        kepler_orbit::create(0.466697, 0.307499, units::dtor(29.124), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(0.728213, 0.718440, units::dtor(54.884), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(152097597.0), units::km_to_au(147098450.0), units::dtor(114.20783), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(1.66621, 1.3814, units::dtor(286.5), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(5.4570, 4.9506, units::dtor(273.867), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(10.1238, 9.0412, units::dtor(339.392), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(20.0965, 18.2861, units::dtor(96.998857), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(30.33, 29.81, units::dtor(273.187), units::SOLAR_MASS_TO_EARTH_MASS)
+    };
+
+    inline kepler_orbit& KEPLER_ORBIT_MERCURY = PRESET_KEPLER_ORBITS[0];
+    inline kepler_orbit& KEPLER_ORBIT_VENUS = PRESET_KEPLER_ORBITS[1];
+    inline kepler_orbit& KEPLER_ORBIT_EARTH = PRESET_KEPLER_ORBITS[2];
+    inline kepler_orbit& KEPLER_ORBIT_MARS = PRESET_KEPLER_ORBITS[3];
+    inline kepler_orbit& KEPLER_ORBIT_JUPITER = PRESET_KEPLER_ORBITS[4];
+    inline kepler_orbit& KEPLER_ORBIT_SATURN = PRESET_KEPLER_ORBITS[5];
+    inline kepler_orbit& KEPLER_ORBIT_URANUS = PRESET_KEPLER_ORBITS[6];
+    inline kepler_orbit& KEPLER_ORBIT_NEPTUNE = PRESET_KEPLER_ORBITS[7];
+    // TEMP
 
 }
 

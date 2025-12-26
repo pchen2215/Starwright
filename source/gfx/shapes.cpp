@@ -1,7 +1,8 @@
 #include "shapes.h"
+#include "common/math/math.h"
 #include "gfx.h"
 
-static constexpr int VERTEX_BUFFER_CAP = 4096;
+static constexpr int VERTEX_BUFFER_CAP = math::pow(2, 11);
 static std::array<SDL_FPoint, VERTEX_BUFFER_CAP + 1> vertex_buffer;
 
 /// <summary>
@@ -103,10 +104,11 @@ void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b, flo
     }
 
     // Center vertices and set rotation
+    t = -t;
     for (int i = 0; i < segments + 1; i++) {
         SDL_FPoint& pt = vertex_buffer[i];
-        pt = { cx + pt.x * std::cosf(-t) + pt.y * std::sinf(-t),
-               cy + pt.x * std::sinf(-t) - pt.y * std::cosf(-t) };
+        pt = { cx + pt.x * std::cosf(t) + pt.y * std::sinf(t),
+               cy + pt.x * std::sinf(t) - pt.y * std::cosf(t) };
     }
 
     // Render
