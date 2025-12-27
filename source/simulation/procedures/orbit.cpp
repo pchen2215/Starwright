@@ -27,7 +27,7 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
 
             // Calculate delta-v from gravity
             double grav = phys::gravity_em_au(star_data.mass, dist);
-            grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
+            grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
             planet_data.delta_v = offset * grav;
             planet_data.move.velocity += planet_data.delta_v;
 
@@ -42,7 +42,7 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
 
                 // Calculate delta-v from gravity
                 grav = phys::gravity_em_au(planet_data.mass, dist);
-                grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
+                grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
                 moon_data.delta_v = planet_data.delta_v + offset * grav;
                 moon_data.move.velocity += moon_data.delta_v;
                 moon_data.move.apply();

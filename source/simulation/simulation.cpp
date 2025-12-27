@@ -13,7 +13,7 @@ void Simulation::tick() {
     _db.time.step(1);
 
     // Check for update cycles
-    if (_db.time.minute() % 10 == 0) {
+    if (_db.time.minute() % MOVE_INTERVAL == 0) {
         ctxproc::orbit_procedure(_move_storage);
         ctxproc::move_procedure(_move_storage);
     }

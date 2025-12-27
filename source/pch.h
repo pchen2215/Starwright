@@ -31,6 +31,6 @@
 // Defines
 #include "utils/units.h"
 #define CRASH abort()
-constexpr int MOVEMENT_INTERVAL = 10;
+constexpr int MOVE_INTERVAL = 5;
 
 #endif
