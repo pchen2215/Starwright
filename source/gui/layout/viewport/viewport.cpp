@@ -69,7 +69,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             // Create label if it doesn't exist
             auto it = _labels.find(info.id);
             if (it == _labels.end()) {
-                label = wdgt::create_hyperlink(_theme, info.label);
+                label = wdgt::create_hyperlink(info.label, _theme.text_heavy, _theme.text_superheavy);
                 label->setOrigin(0.5, 0);
                 label->onClick(&Viewport::lock_on, this, info.id); // TEMP still need to decide what interacting w/ map label actually does
                 base->add(label);
