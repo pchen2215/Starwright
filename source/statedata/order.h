@@ -1,14 +1,14 @@
-#ifndef __ORDER_COMPONENT_H
-#define __ORDER_COMPONENT_H
+#ifndef __STATEDATA_ORDER_H
+#define __STATEDATA_ORDER_H
 
 // TEMP
 using price_t = uint64;
 // TEMP
 
-namespace cmp {
+namespace sd {
 
     /// <summary>
-    /// cmp::order holds basic data about individual market orders that can be
+    /// sd::order holds basic data about individual market orders that can be
     /// used to match buy and sell orders in the same order book and produce
     /// appropriate item move requests.
     /// </summary>
@@ -21,5 +21,6 @@ namespace cmp {
     };
 
 }
+
 
 #endif

@@ -34,15 +34,15 @@ public:
 
     /// <summary>
     /// Runs the order match procedure. The order match procedure
-    /// processes all pending orders in order queues and matches them to
-    /// existing orders of the opposite type. The procedure will produce
-    /// a queue of move_item requests for asset transfers as a result
-    /// of the matching.
+    /// processes all pending orders in order queues and attempts to
+    /// match them to existing orders of the opposite type. The procedure
+    /// will produce a queue of move_item requests for asset transfers as
+    /// a result of the matching.
     /// </summary>
-    /// <param name="context">The context to operate on.</param>
+    /// <param name="storage">The storage to operate on.</param>
     /// <returns>A queue of item_move requests that resulted from the
     /// order matching.</returns>
-    static rq::queue<rq::move_item> order_match_procedure(OrderContext& context);
+    static rq::queue<rq::move_item> order_match_procedure(ctx::OrderStorage& storage);
 
 };
 
