@@ -11,7 +11,7 @@ namespace sd {
         double eccentricity = 0;
         double r_apoapsis = 0;
         double r_periapsis = 0;
-        double argument = 0; // argument of periapsis
+        float argument = 0; // argument of periapsis
         uint32 period = 0;
 
         /// <summary>
@@ -22,8 +22,7 @@ namespace sd {
         /// <param name="a">The argument of periapsis in AU.</param>
         /// <param name="m">The mass of the central body in Earth-masses.</param>
         /// <returns>The constructed kepler_orbit object.</returns>
-        static kepler_orbit create(double ra, double rp,
-                                   double a, double m) {
+        static kepler_orbit create(double ra, double rp, float a, double m) {
             kepler_orbit k;
             k.eccentricity = (ra - rp) / (ra + rp);
             k.r_apoapsis = ra;
