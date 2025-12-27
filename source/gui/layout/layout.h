@@ -10,7 +10,6 @@
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"
-#include "inspector/inspector.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -20,6 +19,7 @@
 
 // Forward declarations
 namespace gui { class binder; }
+class Inspector;
 
 namespace gui {
 

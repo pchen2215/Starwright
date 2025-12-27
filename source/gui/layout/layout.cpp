@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "inspector/inspector.h"
 
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     assert(renderer.good());

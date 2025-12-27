@@ -1,5 +1,6 @@
 #include "viewport.h"
 #include "gui/widgets.h"
+#include "inspector/inspector.h"
 #include <format>
 
 // The pixel length of the map scale
