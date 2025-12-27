@@ -4,7 +4,6 @@
 // Higher-level headers
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
-#include "utils/types/id.h"
 
 // Forward declarations
 class Simulation;

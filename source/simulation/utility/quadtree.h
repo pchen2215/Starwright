@@ -6,7 +6,6 @@
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
 #include "simulation/components/move_component.h"
-#include "utils/types/id.h"
 
 // External headers
 #include <functional>
