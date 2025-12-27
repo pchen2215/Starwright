@@ -82,6 +82,10 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     return false;
 }
 
+void gui::Layout::update(const Inspector& ins) {
+    _viewport.update(ins);
+}
+
 void gui::Layout::display(gfx::renderer r) {
     _viewport.display(r);
     _base.draw();

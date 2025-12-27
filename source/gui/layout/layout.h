@@ -10,6 +10,7 @@
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"
+#include "inspector/inspector.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -41,6 +42,13 @@ namespace gui {
         /// <returns>true if the event was completely consumed by the
         /// GUI, else false.</returns>
         bool handle_event(const SDL_Event& e);
+
+        /// <summary>
+        /// Updates the GUI state to reflect the current simulation state.
+        /// </summary>
+        /// <param name="ins">The inspector to use for querying data
+        /// from the simulation.</param>
+        void update(const Inspector& ins);
 
         /// <summary>
         /// Displays all GUI elements in the layout.

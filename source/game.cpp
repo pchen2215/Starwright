@@ -67,6 +67,9 @@ void Game::run() {
             }
         }
 
+        // Update GUI
+        _gui.update(_inspector);
+
         // Rendering
         _renderer.clear(_gui.get_theme().base_1);
         _gui.display(_renderer);

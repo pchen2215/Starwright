@@ -2,6 +2,9 @@
 #include "gui/widgets.h"
 #include <format>
 
+// The pixel length of the map scale
+#define SCALE_PX (base->getSize().x * 0.2)
+
 gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0) { }
 
 void gui::lyt::Viewport::create(theme th) {
@@ -41,51 +44,105 @@ void gui::lyt::Viewport::create(theme th) {
     }
 }
 
-void gui::lyt::Viewport::display(gfx::renderer r) {
-    assert(get_display_info && get_position);
-    assert(r.good());
-    if (locked()) { set_center(get_position(_locked)); }
+void gui::lyt::Viewport::update(const Inspector& ins) {
+    if (locked()) { set_center(ins.query_position(_locked)); }
 
-    // Constrain renderer to screen area of viewport
-    vec2 area = r.constrain(base);
-    r.set_color(_theme.base_2);
-    gfx::render_fill_rect(r, 0, 0, area.x, area.y);
+    // Update map scale labels
+    double scale_au = SCALE_PX * zoom_scaling();
+    double scale_ly = units::au_to_ly(scale_au);
+    std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
+    std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
+    scale_label_top->setText(scale_label_AU);
+    scale_label_bot->setText(scale_label_LY);
 
-    // Prepare to render viewport
-    r.set_color(_theme.text);
+    // Find objects to display
+    _to_display.clear(); {
+        // Slightly expand bounds for smooth edge cutoff
+        double x_padding = _bounds.w / 20;
+        double y_padding = _bounds.h / 20;
+        vec2 padded_tl = _bounds.get_corner(rect::TL) + vec2(-x_padding, y_padding);
+        vec2 padded_br = _bounds.get_corner(rect::BR) + vec2(x_padding, -y_padding);
+
+        // Query for objects to display
+        for (id_t id: ins.query_map(rect(padded_tl, padded_br))) {
+            float size = std::max(ins.query_object_size(id) / zoom_scaling(), 1.0);
+            std::string label = ins.query_object_name(id);
+            vec2 pos = to_screen(ins.query_position(id));
+            _to_display.emplace_back(id, size, std::move(label), pos);
+        }
+
+        // TEMP currently the culling mechanism treats objects of a like type exactly the same
+        // ideally, culling should be determined per-object based on its estimated distance to neighboring objects
+            
+        // for orbital bodies they should be culled if the semi-major axis of orbit is lesser than the
+        // zoom level times some constant multiple
+
+        // Filter moons from display info if zoomed out enough
+        constexpr double CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
+        constexpr double CULL_LEVEL_EX_MOON_LABELS = CULL_LEVEL_EX_MOONS / 2;
+        if (zoom_scaling() > CULL_LEVEL_EX_MOONS) {
+            size_t i = 0;
+            while (i < _to_display.size()) {
+                id_t id = _to_display[i].id;
+                if (ins.query_object_type(id) == obj_type::MOON) {
+                    _to_display[i] = _to_display.back();
+                    _to_display.pop_back();
+                } else i++;
+            }
+        } else if (zoom_scaling() > CULL_LEVEL_EX_MOON_LABELS) {
+            for (dpkg& pkg: _to_display) {
+                if (ins.query_object_type(pkg.id) == obj_type::MOON) {
+                    pkg.label = "";
+                }
+            }
+        }
+
+        // Filter planets from display info if zoomed out enough
+        constexpr double CULL_LEVEL_EX_PLANETS = 15;
+        constexpr double CULL_LEVEL_EX_PLANET_LABELS = CULL_LEVEL_EX_PLANETS / 2;
+        if (zoom_scaling() > CULL_LEVEL_EX_PLANETS) {
+            size_t i = 0;
+            while (i < _to_display.size()) {
+                id_t id = _to_display[i].id;
+                if (ins.query_object_type(id) == obj_type::PLANET) {
+                    _to_display[i] = _to_display.back();
+                    _to_display.pop_back();
+                } else i++;
+            }
+        } else if (zoom_scaling() > CULL_LEVEL_EX_PLANET_LABELS) {
+            for (dpkg& pkg: _to_display) {
+                if (ins.query_object_type(pkg.id) == obj_type::PLANET) {
+                    pkg.label = "";
+                }
+            }
+        }
+    }
+
+    // Update labels for displayed objects
     _active_labels.clear();
-    auto& to_display = get_display_info(_bounds, zoom_scaling());
-
-    // Display objects
-    for (const display_info& info: to_display) {
-        vec2 pos = to_screen(info.pos);
-        bool cull_max = to_display.size() > 1000;
+    for (const dpkg& pkg: _to_display) {
+        bool cull_max = _to_display.size() > 1000;
 
         // Handle label
-        if (info.label != "" && !cull_max) {
+        if (pkg.label != "" && !cull_max) {
             tgui::Label::Ptr label;
-            _active_labels.insert(info.id);
+            _active_labels.insert(pkg.id);
 
             // Create label if it doesn't exist
-            auto it = _labels.find(info.id);
+            auto it = _labels.find(pkg.id);
             if (it == _labels.end()) {
-                label = wdgt::create_hyperlink(info.label, _theme.text_heavy, _theme.text_superheavy);
+                label = wdgt::create_hyperlink(pkg.label, _theme.text_heavy, _theme.text_superheavy);
                 label->setOrigin(0.5, 0);
-                label->onClick(&Viewport::lock_on, this, info.id); // TEMP still need to decide what interacting w/ map label actually does
+                label->onClick(&Viewport::lock_on, this, pkg.id); // TEMP still need to decide what interacting w/ map label actually does
                 base->add(label);
-                _labels.emplace(info.id, label);
+                _labels.emplace(pkg.id, label);
             } else label = it->second;
 
             // Update label position
-            label->setPosition(pos.x, pos.y + info.size + 1);
+            label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + 1);
         }
-
-        // Render object
-        if (info.size == 1.0) {
-            gfx::render_fill_rect(r, pos.x - 1, pos.y - 1, 2, 2);
-        } else gfx::render_fill_circle(r, pos, info.size);
     }
-
+    
     // Remove unused labels
     auto it = _labels.begin();
     while (it != _labels.end()) {
@@ -94,19 +151,30 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
             it = _labels.erase(it);
         } else it++;
     }
+}
 
-    // Update map scale labels
-    double scale_px = base->getSize().x / 5;
-    double scale_au = scale_px * zoom_scaling();
-    double scale_ly = units::au_to_ly(scale_au);
-    std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
-    std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
-    scale_label_top->setText(scale_label_AU);
-    scale_label_bot->setText(scale_label_LY);
+void gui::lyt::Viewport::display(gfx::renderer r) {
+    assert(r.good());
+
+    // Constrain renderer to screen area of viewport
+    vec2 area = r.constrain(base);
+    r.set_color(_theme.base_2);
+    gfx::render_fill_rect(r, 0, 0, area.x, area.y);
+
+    // Prepare to render viewport
+    r.set_color(_theme.text);
+
+    // Display objects
+    for (const dpkg& pkg: _to_display) {
+        // Render object
+        if (pkg.size == 1.0) {
+            gfx::render_fill_rect(r, pkg.pos.x - 1, pkg.pos.y - 1, 2, 2);
+        } else gfx::render_fill_circle(r, pkg.pos, pkg.size);
+    }
 
     // Draw map scale
     r.set_color(_theme.text);
-    gfx::render_fill_rect(r, 6, base->getSize().y - 21, scale_px, 1); // TODO: try not to have magic numbers here
+    gfx::render_fill_rect(r, 6, base->getSize().y - 21, SCALE_PX, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area
     r.unconstrain();

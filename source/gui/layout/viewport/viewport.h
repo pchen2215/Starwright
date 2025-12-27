@@ -1,14 +1,12 @@
 #ifndef __GUI_VIEWPORT_H
 #define __GUI_VIEWPORT_H
 
-// Lower-level headers
-#include "display_info.h"
-
 // Higher-level headers
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"
+#include "inspector/inspector.h"
 
 // External headers
 #include <functional>
@@ -38,6 +36,14 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="th">The theme to use.</param>
         void create(theme th);
+
+        /// <summary>
+        /// Updates the viewport internal state to reflect the current
+        /// simulation state.
+        /// </summary>
+        /// <param name="ins">The inspector to use for querying data
+        /// from the simulation.</param>
+        void update(const Inspector& ins);
 
         /// <summary>
         /// Displays the map through the viewport.
@@ -157,9 +163,19 @@ namespace gui::lyt {
         std::vector<double> _zoom_levels;
         int32 _zoom;
 
-        // Utility members for display functionality
-        std::function<std::vector<display_info>&(rect, double)> get_display_info;
-        std::function<vec2(id_t)> get_position;
+        /// <summary>
+        /// dpkg contains all data required by the viewport to render a map
+        /// object and its associated label.
+        /// </summary>
+        struct dpkg {
+            id_t id = ID_NULL;
+            float size = 0;
+            std::string label; // REVISIT: possibly use std::string_view here instead
+            vec2 pos;
+        };
+
+        // Display buffers
+        std::vector<dpkg> _to_display;
         std::unordered_map<id_t, tgui::Label::Ptr> _labels;
         std::unordered_set<id_t> _active_labels;
 
