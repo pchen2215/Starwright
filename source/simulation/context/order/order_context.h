@@ -8,7 +8,8 @@
 #include "common/data_structures/slot_map.h"
 #include "simulation/components/order_component.h"
 
-class OrderContext { CONTEXT_MODULE;
+class OrderContext {
+    friend class ctxproc;
 public:
     OrderContext() = default;
 

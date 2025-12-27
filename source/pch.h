@@ -31,7 +31,6 @@
 // Defines
 #include "utils/units.h"
 #define CRASH abort()
-#define CONTEXT_MODULE friend class ctxproc
 constexpr int MOVEMENT_INTERVAL = 10;
 
 #endif

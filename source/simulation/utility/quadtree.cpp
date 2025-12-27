@@ -3,9 +3,9 @@
 
 constexpr int NODE_LIMIT = 50;
 
-void Quadtree::initialize(const MoveContext& ctx, rect area) {
+void Quadtree::initialize(const ctx::MoveStorage& storage, rect area) {
     assert(_nodes.size() == 0);
-    get_position = [&ctx](id_t id) { return ctx.get_component(id).position; };
+    get_position = [&storage](id_t id) { return storage.get_data(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 

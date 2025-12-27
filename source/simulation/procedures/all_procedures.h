@@ -17,21 +17,20 @@ public:
     ctxproc() = delete;
 
     /// <summary>
-    /// Runs the move procedure. The move procedure applies
-    /// adds the instantaneous velocity vector to the current
-    /// position vector of all move components in the provided
-    /// context.
+    /// Runs the move procedure. The move procedure adds the
+    /// instantaneous velocity vector to the current position vector
+    /// for all move data instances in the provided storage.
     /// </summary>
-    /// <param name="context">The context to operate on.</param>
-    static void move_procedure(MoveContext& context);
+    /// <param name="storage">The storage to operate on.</param>
+    static void move_procedure(ctx::MoveStorage& storage);
 
     /// <summary>
     /// Runs the orbit procedure. The orbit procedure applies delta-v
-    /// due to gravity to move components of set-orbit bodies in the
-    /// provided context.
+    /// due to gravity to move data for bodies undertaking a kepler
+    /// orbit in the provided move storage.
     /// </summary>
-    /// <param name="context">The context to operate on.</param>
-    static void orbit_procedure(MoveContext& context);
+    /// <param name="storage">The storage to operate on.</param>
+    static void orbit_procedure(ctx::MoveStorage& storage);
 
     /// <summary>
     /// Runs the order match procedure. The order match procedure

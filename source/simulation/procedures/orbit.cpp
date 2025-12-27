@@ -4,62 +4,61 @@
 #include "common/thread_pool/thread_pool.h"
 
 /// <summary>
-/// Runs the orbit procedure on a range of a component list.
+/// Runs the orbit procedure on a range of the data vector.
 /// </summary>
-/// <param name="components">The components.</param>
+/// <param name="data">The data vector.</param>
 /// <param name="begin">The starting index of the range to process (inclusive).</param>
 /// <param name="end">The ending index of the range to process (exclusive).</param>
-static void process_range(std::vector<cmp::orbit_move>& components,
-                          size_t begin, size_t end) {
-    assert(begin <= end && end <= components.size());
+static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t end) {
+    assert(begin <= end && end <= data.size());
 
     // Run through the range
     for (size_t i = begin; i < end;) {
-        cmp::orbit_move& star_cmp = components[i];
+        ctx::kmove& star_data = data[i];
 
         // Process first-level children
         i++;
-        for (size_t j = 0; j < star_cmp.num_satellites; j++) {
-            cmp::orbit_move& planet_cmp = components[i];
+        for (size_t j = 0; j < star_data.num_satellites; j++) {
+            ctx::kmove& planet_data = data[i];
 
             // Find distance
-            vec2 offset = planet_cmp.move.position - star_cmp.move.position;
+            vec2 offset = planet_data.move.position - star_data.move.position;
             double dist = offset.magnitude();
 
             // Calculate delta-v from gravity
-            double grav = phys::gravity_em_au(star_cmp.mass, dist);
+            double grav = phys::gravity_em_au(star_data.mass, dist);
             grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
-            planet_cmp.delta_v = offset * grav;
-            planet_cmp.move.velocity += planet_cmp.delta_v;
+            planet_data.delta_v = offset * grav;
+            planet_data.move.velocity += planet_data.delta_v;
 
             // Process second-level children
             i++;
-            for (size_t k = 0; k < planet_cmp.num_satellites; k++, i++) {
-                cmp::orbit_move& moon_cmp = components[i];
+            for (size_t k = 0; k < planet_data.num_satellites; k++, i++) {
+                ctx::kmove& moon_data = data[i];
 
                 // Find distance
-                offset = moon_cmp.move.position - planet_cmp.move.position;
+                offset = moon_data.move.position - planet_data.move.position;
                 dist = offset.magnitude();
 
                 // Calculate delta-v from gravity
-                grav = phys::gravity_em_au(planet_cmp.mass, dist);
+                grav = phys::gravity_em_au(planet_data.mass, dist);
                 grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
-                moon_cmp.delta_v = planet_cmp.delta_v + offset * grav;
-                moon_cmp.move.velocity += moon_cmp.delta_v;
-                moon_cmp.move.apply();
+                moon_data.delta_v = planet_data.delta_v + offset * grav;
+                moon_data.move.velocity += moon_data.delta_v;
+                moon_data.move.apply();
             }
 
             // Finalize planet position
-            planet_cmp.move.apply();
+            planet_data.move.apply();
         }
     }
 }
 
-void ctxproc::orbit_procedure(MoveContext& context) {
+void ctxproc::orbit_procedure(ctx::MoveStorage& storage) {
     // Load data
-    std::vector<cmp::orbit_move>& components = context._orbit_components;
-    const std::vector<size_t>& chunks = context._orbit_chunks;
-    assert(components.size() == chunks.back());
+    std::vector<ctx::kmove>& data = storage._kmove_data;
+    const std::vector<size_t>& chunks = storage._kmove_chunks;
+    assert(data.size() == chunks.back());
 
     // Determine job size
     size_t num_jobs = thread_pool::worker_count() * 8;
@@ -71,10 +70,10 @@ void ctxproc::orbit_procedure(MoveContext& context) {
     if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
         begin = end;
         end = chunks[(i + 1) * job_size];
-        thread_pool::queue_job(process_range, std::ref(components), begin, end);
+        thread_pool::queue_job(process_range, std::ref(data), begin, end);
     }
 
     // Process final job on main thread
-    process_range(components, end, chunks.back());
+    process_range(data, end, chunks.back());
     thread_pool::wait();
 }

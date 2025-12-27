@@ -5,83 +5,100 @@
 #include "common/data_structures/slot_map.h"
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
-#include "simulation/components/move_component.h"
 #include "simulation/utility/quadtree.h"
+#include "statedata/move.h"
 
-/// <summary>
-/// MoveContext is the context module for move components. It handles
-/// component organization for movement components in the simulation
-/// world.
-/// </summary>
-class MoveContext { CONTEXT_MODULE;
-    using idx_t = uint32;
-    static constexpr idx_t NULL_IDX = UINT32_MAX;
-    static constexpr idx_t ORBIT_MAX = 2000000;
-public:
-    MoveContext() = default;
+// Forward declarations
+class ctxproc;
+
+namespace ctx {
 
     /// <summary>
-    /// Initializes the module.
+    /// ctx::kmove contains data required by the orbit procedure to
+    /// update move data for objects undertaking a kepler orbit.
     /// </summary>
-    /// <param name="area">The area to be managed by the module.</param>
-    void initialize(rect area);
+    struct kmove {
+        sd::move move;
+        vec2 delta_v;
+        float mass = 0;
+        uint32 num_satellites = 0;
+    };
 
     /// <summary>
-    /// Creates a new move component. Set-orbit move components should be
-    /// created using the specialized orbit creation procedure instead.
+    /// ctx::MoveStorage is the storage container for simulation move data.
+    /// It handles all data organization for move data in the simulation world.
     /// </summary>
-    /// <param name="pos">The position of the new component.</param>
-    /// <param name="vel">The velocity of the new component.</param>
-    /// <returns>The ID of the new move component.</returns>
-    id_t create_component(vec2 pos, vec2 vel);
+    class MoveStorage {
+        friend class ctxproc;
+        using idx_t = uint32;
+        static constexpr idx_t NULL_IDX = UINT32_MAX;
+        static constexpr idx_t KMOVE_MAX = 2000000;
+    public:
+        MoveStorage() = default;
 
-    /// <summary>
-    /// Retrieves a move component from the module.
-    /// </summary>
-    /// <param name="id">The ID of the component.</param>
-    /// <returns>The move component.</returns>
-    cmp::move& get_component(id_t id);
+        /// <summary>
+        /// Initializes the storage.
+        /// </summary>
+        /// <param name="area">The area to be managed by the storage.</param>
+        void initialize(rect area);
 
-    /// <summary>
-    /// Retrieves a move component from the module.
-    /// </summary>
-    /// <param name="id">The ID of the component.</param>
-    /// <returns>The move component.</returns>
-    cmp::move get_component(id_t id) const;
+        /// <summary>
+        /// Creates a new move data instance. Kepler move data must be created
+        /// using the specialized kepler data creation procedure instead.
+        /// </summary>
+        /// <param name="pos">The position component of the move data.</param>
+        /// <param name="vel">The velocity component of the move data.</param>
+        /// <returns>The ID of the new move data instance.</returns>
+        id_t create_data(vec2 pos, vec2 vel);
 
-    /// <summary>
-    /// Destroys a move component. Set-orbit move components cannot be
-    /// deleted individually and must be deleted by terminating the entire
-    /// move context.
-    /// </summary>
-    /// <param name="id">The ID of the component to destroy.</param>
-    void destroy_component(id_t id);
+        /// <summary>
+        /// Retrieves a move data instance from the module.
+        /// </summary>
+        /// <param name="id">The ID of the data instance.</param>
+        /// <returns>The move data.</returns>
+        sd::move& get_data(id_t id);
 
-    /// <summary>
-    /// Retrieves a list of all move components within a given bounding box.
-    /// The list is not guaranteed to be in any particular sorted order.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector to store the results in.</param>
-    void query(rect bbox, std::vector<id_t>& vec) const;
+        /// <summary>
+        /// Retrieves a move data instance from the module.
+        /// </summary>
+        /// <param name="id">The ID of the data instance.</param>
+        /// <returns>The move data.</returns>
+        const sd::move& get_data(id_t id) const;
 
-    // TEMP
-    void test_generate_node(vec2 pos);
-    void test_generate_node_finish() {
-        for (int i = 0; i < _orbit_components.size(); i++) {
-            _tree.attach(i);
+        /// <summary>
+        /// Destroys a move data instance. Kepler move data cannot be deleted
+        /// individually and must be deleted by terminating the entire move storage.
+        /// </summary>
+        /// <param name="id">The ID of the data instance to destroy.</param>
+        void destroy_component(id_t id);
+
+        /// <summary>
+        /// Retrieves a list of all move data within a given bounding box. The list
+        /// is not guaranteed to be in any particular sorted order.
+        /// </summary>
+        /// <param name="bbox">The bounding box.</param>
+        /// <param name="vec">The vector to store the results in.</param>
+        void query(rect bbox, std::vector<id_t>& vec) const;
+
+        // TEMP
+        void test_generate_node(vec2 pos);
+        void test_generate_node_finish() {
+            for (int i = 0; i < _kmove_data.size(); i++) {
+                _tree.attach(i);
+            }
         }
-    }
-    // TEMP
+        // TEMP
 
-private:
-    // Data storage
-    Quadtree _tree;
-    ds::slot_map<cmp::move> _components;
+    private:
+        // Data storage
+        Quadtree _tree;
+        ds::slot_map<sd::move> _move_data;
 
-    // Set-orbit data
-    std::vector<cmp::orbit_move> _orbit_components;
-    std::vector<size_t> _orbit_chunks;
-};
+        // Kepler move data
+        std::vector<kmove> _kmove_data;
+        std::vector<size_t> _kmove_chunks;
+    };
+
+}
 
 #endif

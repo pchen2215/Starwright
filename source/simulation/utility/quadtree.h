@@ -5,16 +5,15 @@
 #include "common/data_structures/slot_map.h"
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
-#include "simulation/components/move_component.h"
 
 // External headers
 #include <functional>
 
 // Forward declarations
-class MoveContext;
+namespace ctx { class MoveStorage; }
 
 /// <summary>
-/// Quadtree sorts map objects by position for logarithmic-time spatial querying.
+/// Quadtree sorts move data by position for logarithmic-time spatial querying.
 /// </summary>
 class Quadtree {
     using idx_t = uint32;
@@ -25,28 +24,29 @@ public:
     /// <summary>
     /// Initializes the quadtree.
     /// </summary>
-    /// <param name="ctx">The owning move context.</param>
+    /// <param name="storage">The owning move storage.</param>
     /// <param name="area">The area to be managed by the tree.</param>
-    void initialize(const MoveContext& ctx, rect area);
+    void initialize(const ctx::MoveStorage& storage, rect area);
 
     /// <summary>
-    /// Finds the move ID of all components in the tree within a given bounding box.
+    /// Finds the ID of all move data instances in the tree within a given
+    /// bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <param name="vec">The vector to store the results in.</param>
     void query(rect bbox, std::vector<id_t>& vec) const;
 
     /// <summary>
-    /// Attaches a component to the tree. Its position will be fetched for
-    /// internal operations automatically using the provided ID.
+    /// Attaches a data instance to the tree. Its position will be fetched
+    /// for internal operations automatically using the provided ID.
     /// </summary>
-    /// <param name="id">The component's ID.</param>
+    /// <param name="id">The ID of the data instance.</param>
     void attach(id_t id);
 
     /// <summary>
-    /// Detaches a component from the tree.
+    /// Detaches a data instance from the tree.
     /// </summary>
-    /// <param name="id">The component's ID.</param>
+    /// <param name="id">The ID of the data instance.</param>
     void detach(id_t id);
 
     /// <summary>

@@ -1,40 +1,42 @@
 #include "move_context.h"
 
-void MoveContext::initialize(rect area) {
+void ctx::MoveStorage::initialize(rect area) {
     // Initialize tree
     _tree.initialize(*this, area);
 
-    // Initialize set-orbit data storage
-    _orbit_components.reserve(ORBIT_MAX);
-    _orbit_chunks.push_back(0);
+    // Initialize kmove data storage
+    _kmove_data.reserve(KMOVE_MAX);
+    _kmove_chunks.push_back(0);
 }
 
-id_t MoveContext::create_component(vec2 pos, vec2 vel) {
-    id_t id = ORBIT_MAX;
-    id += _components.emplace(pos, vel).idx();
+id_t ctx::MoveStorage::create_data(vec2 pos, vec2 vel) {
+    id_t id = KMOVE_MAX;
+    id += _move_data.emplace(pos, vel).idx();
     _tree.attach(id);
     return id;
 }
 
-cmp::move& MoveContext::get_component(id_t id) {
-    return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
+sd::move& ctx::MoveStorage::get_data(id_t id) {
+    return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-cmp::move MoveContext::get_component(id_t id) const {
-    return id < ORBIT_MAX ? _orbit_components[id].move : _components[id - ORBIT_MAX];
+const sd::move& ctx::MoveStorage::get_data(id_t id) const {
+    return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-void MoveContext::destroy_component(id_t id) {
-    assert(id >= ORBIT_MAX);
+void ctx::MoveStorage::destroy_component(id_t id) {
+    assert(id >= KMOVE_MAX);
     _tree.detach(id);
-    _components.erase(id - ORBIT_MAX);
+    _move_data.erase(id - KMOVE_MAX);
 }
 
-void MoveContext::query(rect bbox, std::vector<id_t>& vec) const { _tree.query(bbox, vec); }
+void ctx::MoveStorage::query(rect bbox, std::vector<id_t>& vec) const {
+    _tree.query(bbox, vec);
+}
 
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
-void MoveContext::test_generate_node(vec2 pos) {
+void ctx::MoveStorage::test_generate_node(vec2 pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
     constexpr uint8 EARTH = 2;
@@ -112,23 +114,23 @@ void MoveContext::test_generate_node(vec2 pos) {
     }
 
     // Add star
-    cmp::orbit_move& sun = _orbit_components.emplace_back();
+    kmove& sun = _kmove_data.emplace_back();
     sun.mass = STAR_MASS;
     sun.move = { pos };
     sun.num_satellites = 8;
 
     // Add mercury
-    cmp::orbit_move& mercury = _orbit_components.emplace_back();
+    kmove& mercury = _kmove_data.emplace_back();
     mercury.mass = PLANET_MASSES[MERCURY];
     mercury.move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
 
     // Add venus
-    cmp::orbit_move& venus = _orbit_components.emplace_back();
+    kmove& venus = _kmove_data.emplace_back();
     venus.mass = PLANET_MASSES[VENUS];
     venus.move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
 
     // Add earth
-    cmp::orbit_move& earth = _orbit_components.emplace_back();
+    kmove& earth = _kmove_data.emplace_back();
     earth.mass = PLANET_MASSES[EARTH];
     earth.move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
     earth.num_satellites = 1;
@@ -137,42 +139,42 @@ void MoveContext::test_generate_node(vec2 pos) {
     for (int i = 0; i < 18; i++) {
         if (i == 1) {
             // add mars
-            cmp::orbit_move& mars = _orbit_components.emplace_back();
+            kmove& mars = _kmove_data.emplace_back();
             mars.mass = PLANET_MASSES[MARS];
             mars.move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
 
             // add jupiter
-            cmp::orbit_move& jupiter = _orbit_components.emplace_back();
+            kmove& jupiter = _kmove_data.emplace_back();
             jupiter.mass = PLANET_MASSES[JUPITER];
             jupiter.move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
             jupiter.num_satellites = 4;
         }
         if (i == 5) {
             // add saturn
-            cmp::orbit_move& saturn = _orbit_components.emplace_back();
+            kmove& saturn = _kmove_data.emplace_back();
             saturn.mass = PLANET_MASSES[SATURN];
             saturn.move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
             saturn.num_satellites = 7;
         }
         if (i == 12) {
             // add uranus
-            cmp::orbit_move& uranus = _orbit_components.emplace_back();
+            kmove& uranus = _kmove_data.emplace_back();
             uranus.mass = PLANET_MASSES[URANUS];
             uranus.move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
             uranus.num_satellites = 5;
         }
         if (i == 17) {
             // add neptune
-            cmp::orbit_move& neptune = _orbit_components.emplace_back();
+            kmove& neptune = _kmove_data.emplace_back();
             neptune.mass = PLANET_MASSES[NEPTUNE];
             neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
             neptune.num_satellites = 1;
         }
 
-        cmp::orbit_move& moon = _orbit_components.emplace_back();
+        kmove& moon = _kmove_data.emplace_back();
         moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
 
     // Register chunk for star system
-    _orbit_chunks.emplace_back(_orbit_components.size());
+    _kmove_chunks.emplace_back(_kmove_data.size());
 }

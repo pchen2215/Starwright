@@ -27,12 +27,12 @@ void Inspector::detach() {
 
 std::vector<id_t>& Inspector::query_map(rect bounds) const {
     _map_query_result.clear();
-    _simulation->_move_ctx.query(bounds, _map_query_result);
+    _simulation->_move_storage.query(bounds, _map_query_result);
     return _map_query_result;
 }
 
 vec2 Inspector::query_position(id_t obj) const {
-    return _simulation->_move_ctx.get_component(obj).position;
+    return _simulation->_move_storage.get_data(obj).position;
 }
 
 obj_type Inspector::query_object_type(id_t obj) const {

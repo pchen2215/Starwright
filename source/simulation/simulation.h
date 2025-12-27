@@ -35,14 +35,14 @@ public:
         auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
         auto systems = generate::make_galaxy(units::ly_to_au(5000), density_waves);
         systems.emplace_back(0, 0);
-        for (const vec2& system: systems) { _move_ctx.test_generate_node(system); }
-        _move_ctx.test_generate_node_finish();
+        for (const vec2& system: systems) { _move_storage.test_generate_node(system); }
+        _move_storage.test_generate_node_finish();
     }
     // TEMP
 
 private:
     database _db;
-    MoveContext _move_ctx;
+    ctx::MoveStorage _move_storage;
 };
 
 #endif
