@@ -4,10 +4,11 @@
 std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
                                         const std::vector<vec2>& predefined) {
     // Settings
-    constexpr double NEIGHBOR_DISTANCE = 7.5 * units::LY_TO_AU;
-    constexpr double MIN_SEPARATION = 2 * units::LY_TO_AU;
+    constexpr double NEIGHBOR_DISTANCE = units::ly_to_au(7.5);
+    constexpr double MIN_SEPARATION = units::ly_to_au(2);
     constexpr double MAX_OFFSET = 0.0375;
     constexpr double EXTRA_STARS_FACTOR = 0.25;
+    constexpr int RANDOM_EXTRA_STARS = 1000;
 
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
@@ -18,8 +19,8 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
             double angle = rng::randf() * 2 * std::numbers::pi;
             double x = wave.semi_major * cos(angle);
             double y = wave.semi_minor * sin(angle);
-            candidates.emplace_back(x * cos(wave.angle) - y * sin(wave.angle),
-                                    x * sin(wave.angle) + y * cos(wave.angle));
+            candidates.emplace_back(x * cos(wave.theta) - y * sin(wave.theta),
+                                    x * sin(wave.theta) + y * cos(wave.theta));
         }
     }
 
@@ -55,6 +56,13 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
         candidates.back().x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
         candidates.back().y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+    }
+
+    // Add random stars
+    for (size_t i = 0; i < RANDOM_EXTRA_STARS; i++) {
+        candidates.emplace_back(2 * rng::randf() - 1, 2 * rng::randf() - 1);
+        candidates.back() *= 1.075 * radius;
+        if (candidates.back().magnitude() > 1.075 * radius) { candidates.pop_back(); }
     }
 
     // Prune candidates closer than the minimum separation distance to predefined systems
@@ -93,18 +101,19 @@ std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
     for (int i = 1; i < NUM_WAVES; i++) {
         // Create major spirals
         ellipse new_wave = waves.back();
-        new_wave.angle = i * PER_WAVE_ROTATION;
-        new_wave *= PER_WAVE_EXPANSION;
+        new_wave.theta = i * PER_WAVE_ROTATION;
+        new_wave.semi_major *= PER_WAVE_EXPANSION;
+        new_wave.semi_minor *= PER_WAVE_EXPANSION;
 
         // Generate minor spirals
         waves.push_back(new_wave);
         if (i < MINOR_ARM_WAVES) {
-            new_wave.angle += std::numbers::pi / 2;
+            new_wave.theta += std::numbers::pi / 2;
             waves.push_back(new_wave);
         }
     }
 
     // Account for galaxy spin
-    if (spin == COUNTERCLOCKWISE) for (ellipse& wave: waves) { wave.angle *= -1; }
+    if (spin == COUNTERCLOCKWISE) for (ellipse& wave: waves) { wave.theta *= -1; }
     return waves;
 }

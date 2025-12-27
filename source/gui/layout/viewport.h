@@ -1,9 +1,6 @@
 #ifndef __GUI_VIEWPORT_H
 #define __GUI_VIEWPORT_H
 
-// Lower-level headers
-#include "display_info.h"
-
 // Higher-level headers
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
@@ -19,12 +16,14 @@
 
 // Forward declarations
 namespace gui { class binder; }
+class Inspector;
 
 namespace gui::lyt {
 
     class Viewport {
         friend class binder;
     public:
+        // TGUI widgets
         tgui::Panel::Ptr base;
         tgui::Label::Ptr scale_label_top;
         tgui::Label::Ptr scale_label_bot;
@@ -37,6 +36,14 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="th">The theme to use.</param>
         void create(theme th);
+
+        /// <summary>
+        /// Updates the viewport internal state to reflect the current
+        /// simulation state.
+        /// </summary>
+        /// <param name="ins">The inspector to use for querying data
+        /// from the simulation.</param>
+        void update(const Inspector& ins);
 
         /// <summary>
         /// Displays the map through the viewport.
@@ -110,24 +117,32 @@ namespace gui::lyt {
         void shift(vec2 val);
 
         /// <summary>
-        /// Retrieves the zoom level of the viewport in AU per pixel.
+        /// Retrieves the zoom scaling of the viewport in AU per pixel.
         /// </summary>
-        /// <returns>The zoom level in AU per pixel.</returns>
-        double zoom() const;
+        /// <returns>The zoom scaling in AU per pixel.</returns>
+        double zoom_scaling() const;
+
+        /// <summary>
+        /// Attempts to set the zoom scaling factor. Since the scaling
+        /// levels are discrete, the level will be set to the closest level
+        /// to the requested scaling value.
+        /// </summary>
+        /// <param name="sc">The requested scaling factor.</param>
+        void set_zoom_scaling(double sc);
 
         /// <summary>
         /// Sets the zoom level. The viewport bounds will be adjusted
         /// while preserving the center point on the map.
         /// </summary>
         /// <param name="zoom">The new zoom level.</param>
-        void set_zoom(double z);
+        void set_zoom(int32 z);
 
         /// <summary>
         /// Zooms the viewport by a certain percentage. The viewport bounds
         /// will be adjusted while preserving the center point on the map.
         /// </summary>
-        /// <param name="z">The percentage to zoom.</param>
-        void zoom_in(double z);
+        /// <param name="z">The number of levels to zoom.</param>
+        void zoom_in(int32 z);
 
         /// <summary>
         /// Zooms the viewport by a certain percentage. The viewport bounds
@@ -135,19 +150,32 @@ namespace gui::lyt {
         /// i.e. the return value of to_map(pt) is preserved before and
         /// after the zoom.
         /// </summary>
-        /// <param name="z">The percentage to zoom.</param>
+        /// <param name="z">The number of levels to zoom.</param>
         /// <param name="pt">The point on screen to preserve.</param>
-        void zoom_into(double z, vec2 pt);
+        void zoom_into(int32 z, vec2 pt);
 
     private:
         theme _theme;
-        rect _bounds;
-        double _zoom;
         id_t _locked;
+        rect _bounds;
 
-        // Utility members for display functionality
-        std::function<std::vector<display_info>&(rect, double)> get_display_info;
-        std::function<vec2(id_t)> get_position;
+        // Zoom functionality
+        std::vector<double> _zoom_levels;
+        int32 _zoom;
+
+        /// <summary>
+        /// dpkg contains all data required by the viewport to render a map
+        /// object and its associated label.
+        /// </summary>
+        struct dpkg {
+            id_t id = ID_NULL;
+            float size = 0;
+            std::string label; // REVISIT: possibly use std::string_view here instead
+            vec2 pos;
+        };
+
+        // Display buffers
+        std::vector<dpkg> _to_display;
         std::unordered_map<id_t, tgui::Label::Ptr> _labels;
         std::unordered_set<id_t> _active_labels;
 

@@ -82,6 +82,11 @@ namespace gfx {
         /// </summary>
         void display() { SDL_RenderPresent(base); }
 
+        /// <summary>
+        /// Checks if the renderer is good for use.
+        /// </summary>
+        /// <returns>true if the renderer is good for use, else false.</returns>
+        bool good() const { return base != nullptr && dpi != 0; }
     };
 
     /// <summary>

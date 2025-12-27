@@ -4,7 +4,6 @@
 // Higher-level headers
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
-#include "utils/types/id.h"
 
 // Forward declarations
 class Simulation;
@@ -67,6 +66,10 @@ public:
     /// <param name="obj">The ID of the object.</param>
     /// <returns>The type of the object.</returns>
     std::string query_object_name(id_t obj) const;
+
+    // TEMP
+    double query_object_size(id_t obj) const;
+    // TEMP
 
 private:
     const Simulation* _simulation;

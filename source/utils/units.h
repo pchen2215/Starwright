@@ -3,39 +3,125 @@
 
 namespace units {
 
-    ///
-    /// Due to the scale of the simulation, different kinds of objects must be
-    /// represented with different units of distance and mass.
-    /// Generally, there are two systems. For celestial bodies and galaxy mapping,
-    /// we use Astronomial Units (AU) for the basic unit of distance,
-    /// and Earth Masses for the basic unit of mass.
-    /// This can adequately represent galactic-scale distances as well as the range
-    /// of masses of celestial bodies (small moons to massive stars) within double
-    /// precision range.
-    /// For the human scale, we use kilometers and kilograms. These are used, for example,
-    /// to represent ships, planet surfaces, etc.
-    /// MECHANICALLY, there should be very little conversion between these two unit systems.
-    /// Most of the conversion should happen at the user-level (for rendering the map,
-    /// displaying data to the user in different units, etc.)
-    /// Care should always be taken to not violate double precision limits.
-    ///
+    /// <summary>
+    /// Converts an angle from radians to degrees.
+    /// </summary>
+    /// <param name="r">The angle in radians.</param>
+    /// <returns>The angle in degrees.</returns>
+    constexpr double rtod(double r) { return r * 180 / std::numbers::pi; }
 
-    // Distance
-    constexpr double LY_TO_M = 9460730472580800;
-    constexpr double LY_TO_KM = 9460730472580.8;
-    constexpr double LY_TO_AU = 63241.0770843;
+    /// <summary>
+    /// Converts an angle from degrees to radians.
+    /// </summary>
+    /// <param name="d">The angle in degrees.</param>
+    /// <returns>The angle in radians.</returns>
+    constexpr double dtor(double d) { return d * std::numbers::pi / 180; }
 
-    constexpr double AU_TO_M = 149597870700;
-    constexpr double AU_TO_KM = 149597870.7;
-    constexpr double AU_TO_LY = 1.0 / LY_TO_AU;
+    // Conversion constants
+    constexpr double M_IN_LY = 9460730472580800.0;
+    constexpr double M_IN_AU = 149597870700.0;
+    constexpr double M_IN_KM = 1000.0;
 
-    constexpr double KM_TO_M = 1000;
-    constexpr double KM_TO_AU = 1.0 / AU_TO_KM;
-    constexpr double KM_TO_LY = 1.0 / LY_TO_KM;
+    constexpr double KM_IN_LY = M_IN_LY / M_IN_KM;
+    constexpr double KM_IN_AU = M_IN_AU / M_IN_KM;
 
-    constexpr double M_TO_KM = 1.0 / KM_TO_M;
-    constexpr double M_TO_AU = 1.0 / AU_TO_M;
-    constexpr double M_TO_LY = 1.0 / LY_TO_M;
+    constexpr double AU_IN_LY = M_IN_LY / M_IN_AU;
+
+    /// <summary>
+    /// Converts a distance in light years to meters.
+    /// </summary>
+    /// <param name="ly">The distance in light years.</param>
+    /// <returns>The distance in meters.</returns>
+    template <typename T>
+    constexpr T ly_to_m(T ly) { return ly * M_IN_LY; }
+
+    /// <summary>
+    /// Converts a distance in light years to kilometers.
+    /// </summary>
+    /// <param name="ly">The distance in light years.</param>
+    /// <returns>The distance in kilometers.</returns>
+    template <typename T>
+    constexpr T ly_to_km(T ly) { return ly * KM_IN_LY; }
+
+    /// <summary>
+    /// Converts a distance in light years to astronomical units.
+    /// </summary>
+    /// <param name="ly">The distance in light years.</param>
+    /// <returns>The distance in astronomical units.</returns>
+    template <typename T>
+    constexpr T ly_to_au(T ly) { return ly * AU_IN_LY; }
+
+    /// <summary>
+    /// Converts a distance in astronomical units to meters.
+    /// </summary>
+    /// <param name="au">The distance in astronomical units.</param>
+    /// <returns>The distance in meters.</returns>
+    template <typename T>
+    constexpr T au_to_m(T au) { return au * M_IN_AU; }
+
+    /// <summary>
+    /// Converts a distance in astronomical units to kilometers.
+    /// </summary>
+    /// <param name="au">The distance in astronomical units.</param>
+    /// <returns>The distance in kilometers.</returns>
+    template <typename T>
+    constexpr T au_to_km(T au) { return au * KM_IN_AU; }
+
+    /// <summary>
+    /// Converts a distance in astronomical units to light years.
+    /// </summary>
+    /// <param name="au">The distance in astronomical units.</param>
+    /// <returns>The distance in light years.</returns>
+    template <typename T>
+    constexpr T au_to_ly(T au) { return au / AU_IN_LY; }
+
+    /// <summary>
+    /// Converts a distance in kilometers to meters.
+    /// </summary>
+    /// <param name="km">The distance in kilometers.</param>
+    /// <returns>The distance in meters.</returns>
+    template <typename T>
+    constexpr T km_to_m(T km) { return km * M_IN_KM; }
+
+    /// <summary>
+    /// Converts a distance in kilometers to astronomical units.
+    /// </summary>
+    /// <param name="km">The distance in kilometers.</param>
+    /// <returns>The distance in astronomical units.</returns>
+    template <typename T>
+    constexpr T km_to_au(T km) { return km / KM_IN_AU; }
+
+    /// <summary>
+    /// Converts a distance in kilometers to light years.
+    /// </summary>
+    /// <param name="km">The distance in kilometers.</param>
+    /// <returns>The distance in light years.</returns>
+    template <typename T>
+    constexpr T km_to_ly(T km) { return km / KM_IN_LY; }
+
+    /// <summary>
+    /// Converts a distance in meters to kilometers.
+    /// </summary>
+    /// <param name="m">The distance in meters.</param>
+    /// <returns>The distance in kilometers.</returns>
+    template <typename T>
+    constexpr T m_to_km(T m) { return m / M_IN_KM; }
+
+    /// <summary>
+    /// Converts a distance in meters to astronomical units.
+    /// </summary>
+    /// <param name="m">The distance in meters.</param>
+    /// <returns>The distance in astronomical units.</returns>
+    template <typename T>
+    constexpr T m_to_au(T m) { return m / M_IN_AU; }
+
+    /// <summary>
+    /// Converts a distance in meters to light years.
+    /// </summary>
+    /// <param name="m">The distance in meters.</param>
+    /// <returns>The distance in light years.</returns>
+    template <typename T>
+    constexpr T m_to_ly(T m) { return m / M_IN_LY; }
 
     // Mass
     constexpr double SOLAR_MASS_TO_KG = 1.988416e30;

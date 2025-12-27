@@ -1,8 +1,10 @@
 #include "layout.h"
+#include "inspector/inspector.h"
 
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
+    assert(renderer.good());
+
     // Link window and renderer to GUI
-    assert(window.base != nullptr && renderer.base != nullptr);
     _base.setWindow(window.base, renderer.base);
     _base.setTextSize(13);
     _base.setKeyboardNavigationEnabled(false);
@@ -52,26 +54,26 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     // Check for viewport input
     if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
         case SDL_SCANCODE_MINUS:
-            _viewport.zoom_in(0.1);
+            _viewport.zoom_in(1);
             return true;
         case SDL_SCANCODE_EQUALS:
-            _viewport.zoom_in(-0.1);
+            _viewport.zoom_in(-1);
             return true;
         case SDL_SCANCODE_UP:
             _viewport.lock_off();
-            _viewport.shift(0, 10 * _viewport.zoom());
+            _viewport.shift(0, 10 * _viewport.zoom_scaling());
             return true;
         case SDL_SCANCODE_DOWN:
             _viewport.lock_off();
-            _viewport.shift(0, -10 * _viewport.zoom());
+            _viewport.shift(0, -10 * _viewport.zoom_scaling());
             return true;
         case SDL_SCANCODE_LEFT:
             _viewport.lock_off();
-            _viewport.shift(-10 * _viewport.zoom(), 0);
+            _viewport.shift(-10 * _viewport.zoom_scaling(), 0);
             return true;
         case SDL_SCANCODE_RIGHT:
             _viewport.lock_off();
-            _viewport.shift(10 * _viewport.zoom(), 0);
+            _viewport.shift(10 * _viewport.zoom_scaling(), 0);
             return true;
         default: break;
     }
@@ -79,6 +81,10 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     /* TODO: implement all event handling related to the GUI... */
 
     return false;
+}
+
+void gui::Layout::update(const Inspector& ins) {
+    _viewport.update(ins);
 }
 
 void gui::Layout::display(gfx::renderer r) {

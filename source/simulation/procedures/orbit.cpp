@@ -1,4 +1,5 @@
 #include "all_procedures.h"
+#include "common/math/math.h"
 #include "common/math/physics.h"
 #include "common/thread_pool/thread_pool.h"
 
@@ -26,8 +27,8 @@ static void process_range(std::vector<cmp::orbit_move>& components,
             double dist = offset.magnitude();
 
             // Calculate delta-v from gravity
-            double grav = physics::space_gravitation(star_cmp.mass, dist);
-            grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
+            double grav = phys::gravity_em_au(star_cmp.mass, dist);
+            grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
             planet_cmp.delta_v = offset * grav;
             planet_cmp.move.velocity += planet_cmp.delta_v;
 
@@ -41,8 +42,8 @@ static void process_range(std::vector<cmp::orbit_move>& components,
                 dist = offset.magnitude();
 
                 // Calculate delta-v from gravity
-                grav = physics::space_gravitation(planet_cmp.mass, dist);
-                grav *= -MOVEMENT_INTERVAL * MOVEMENT_INTERVAL / dist;
+                grav = phys::gravity_em_au(planet_cmp.mass, dist);
+                grav *= -math::pow(MOVEMENT_INTERVAL, 2) / dist;
                 moon_cmp.delta_v = planet_cmp.delta_v + offset * grav;
                 moon_cmp.move.velocity += moon_cmp.delta_v;
                 moon_cmp.move.apply();

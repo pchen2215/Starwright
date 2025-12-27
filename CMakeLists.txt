@@ -28,7 +28,7 @@ file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 # =============================================================================
 # Add SDL
 FetchContent_Declare(SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL
-                          GIT_TAG release-3.2.26
+                          GIT_TAG release-3.2.28
                           GIT_SHALLOW ON
                           EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(SDL3)

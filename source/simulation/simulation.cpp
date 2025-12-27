@@ -4,8 +4,8 @@
 
 void Simulation::initialize() {
     // Initialize move context
-    vec2 corner = { 5500, 5500 };
-    corner *= units::LY_TO_AU;
+    vec2 corner = { 6000, 6000 };
+    corner = units::ly_to_au(corner);
     _move_ctx.initialize(rect(corner, corner * -1));
 }
 
