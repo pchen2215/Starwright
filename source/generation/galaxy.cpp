@@ -1,8 +1,8 @@
 #include "galaxy.h"
 #include "common/random/random.h"
 
-std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse>& density_waves,
-                                        const std::vector<vec2>& predefined) {
+std::vector<vec2> generation::create_galaxy(double radius, const std::vector<ellipse>& density_waves,
+                                            const std::vector<vec2>& predefined) {
     // Settings
     constexpr double NEIGHBOR_DISTANCE = units::ly_to_au(7.5);
     constexpr double MIN_SEPARATION = units::ly_to_au(2);
@@ -88,7 +88,7 @@ std::vector<vec2> generate::make_galaxy(double radius, const std::vector<ellipse
     return candidates;
 }
 
-std::vector<ellipse> generate::make_density_waves(generate::GalaxySpin spin) {
+std::vector<ellipse> generation::make_density_waves(generation::GalaxySpin spin) {
     // Settings
     constexpr int NUM_WAVES = 200;
     constexpr double PER_WAVE_ROTATION = 0.1;

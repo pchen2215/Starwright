@@ -6,7 +6,7 @@
 #include "database/database.h"
 
 // TEMP
-#include "generate/galaxy.h"
+#include "generation/galaxy.h"
 // TEMP
 
 /// <summary>
@@ -32,8 +32,8 @@ public:
         static bool generated = false;
         if (generated) { return; }
         generated = true;
-        auto density_waves = generate::make_density_waves(generate::GalaxySpin::CLOCKWISE);
-        auto systems = generate::make_galaxy(units::ly_to_au(5000), density_waves);
+        auto density_waves = generation::make_density_waves(generation::GalaxySpin::CLOCKWISE);
+        auto systems = generation::create_galaxy(units::ly_to_au(5000), density_waves);
         systems.emplace_back(0, 0);
         for (const vec2& system: systems) { _move_storage.test_generate_node(system); }
         _move_storage.test_generate_node_finish();

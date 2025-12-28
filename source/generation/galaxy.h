@@ -4,7 +4,7 @@
 #include "common/math/ellipse.h"
 #include "common/math/vec2.h"
 
-namespace generate {
+namespace generation {
 
     enum GalaxySpin { CLOCKWISE, COUNTERCLOCKWISE };
 
@@ -15,8 +15,8 @@ namespace generate {
     /// <param name="density_waves">The density waves to use for generation.</param>
     /// <param name="predefined">Positions to ensure star system placement at.</param>
     /// <returns>A vector containing the position of every star system in the galaxy.</returns>
-    std::vector<vec2> make_galaxy(double radius, const std::vector<ellipse>& density_waves,
-                                  const std::vector<vec2>& predefined = std::vector<vec2>());
+    std::vector<vec2> create_galaxy(double radius, const std::vector<ellipse>& density_waves,
+                                    const std::vector<vec2>& predefined = std::vector<vec2>());
 
     /// <summary>
     /// Generates density waves for star placement in a galaxy.
