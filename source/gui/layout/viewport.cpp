@@ -59,8 +59,8 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     // Find objects to display
     _to_display.clear(); {
         // Slightly expand bounds for smooth edge cutoff
-        double x_padding = _bounds.w / 20;
-        double y_padding = _bounds.h / 20;
+        double x_padding = _bounds.w / 10;
+        double y_padding = _bounds.h / 10;
         vec2 padded_tl = _bounds.get_corner(rect::TL) + vec2(-x_padding, y_padding);
         vec2 padded_br = _bounds.get_corner(rect::BR) + vec2(x_padding, -y_padding);
 
