@@ -11,7 +11,7 @@
 /// </summary>
 /// <param name="file">The file to write.</param>
 /// <param name="th">The theme.</param>
-static void write_theme_file(const std::string& file, gui::theme th) {
+static void write_theme_file(const std::string& file, const gui::theme& th) {
     std::ofstream ostr;
     ostr.open(file);
 
@@ -79,13 +79,16 @@ gui::theme gui::load_theme(const std::string& file) {
         colors[6], colors[7], colors[8],
         // Exit button colors
         colors[9], colors[10],
+        // Viewport colors
+        colors[11], colors[12], colors[13], colors[14],
+        colors[15], colors[16], colors[17], colors[18],
     };
 
     // Return
     return th;
 }
 
-void gui::apply_theme(theme th) {
+void gui::apply_theme(const theme& th) {
     // Create temporary TGUI theme file
     std::string filepath = "resources/themes/~backendtheme";
     write_theme_file(filepath, th);

@@ -60,14 +60,14 @@ namespace gui {
         /// Retrieves the color theme used by the GUI layout.
         /// </summary>
         /// <returns>The theme.</returns>
-        theme get_theme() const;
+        const theme& get_theme() const;
 
         /// <summary>
         /// Sets the color theme for the GUI. This function should be called
         /// before attempting to create() the GUI layout.
         /// </summary>
         /// <param name="th">The color theme to use.</param>
-        void set_theme(theme th);
+        void set_theme(const theme& th);
 
         /// <summary>
         /// Sets the DPI factor for the GUI.

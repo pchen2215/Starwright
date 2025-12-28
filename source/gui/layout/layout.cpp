@@ -92,8 +92,8 @@ void gui::Layout::display(gfx::renderer r) {
     _base.draw();
 }
 
-gui::theme gui::Layout::get_theme() const { return _theme; }
-void gui::Layout::set_theme(theme th) { _theme = th; }
+const gui::theme& gui::Layout::get_theme() const { return _theme; }
+void gui::Layout::set_theme(const theme& th) { _theme = th; }
 
 void gui::Layout::set_dpi(float dpi) {
     _base.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });

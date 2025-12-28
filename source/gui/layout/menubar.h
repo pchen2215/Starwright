@@ -25,7 +25,7 @@ namespace gui::lyt {
     /// </summary>
     /// <param name="th">The theme to use.</param>
     /// <returns>The created menubar.</returns>
-    menubar create_menubar(theme th);
+    menubar create_menubar(const theme& th);
 
 }
 

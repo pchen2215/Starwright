@@ -12,3 +12,12 @@ text superheavy = 235 165 65 255
 
 exitbutton = 170 60 50 255
 exitbutton heavy = 130 20 10 255
+
+viewport background = 15 15 15 255
+viewport trajectory 1 = 50 50 50 255
+viewport trajectory 2 = 0 0 0 0
+viewport entity neutral = 85 85 85 255
+viewport entity self = 120 160 90 255
+viewport entity ally = 10 125 235 255
+viewport entity enemy = 180 35 35 255
+viewport entity outline = 175 175 175 255

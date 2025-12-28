@@ -1,6 +1,6 @@
 #include "menubar.h"
 
-gui::lyt::menubar gui::lyt::create_menubar(theme th) {
+gui::lyt::menubar gui::lyt::create_menubar(const theme& th) {
     menubar mb;
 
     // Create wrapper

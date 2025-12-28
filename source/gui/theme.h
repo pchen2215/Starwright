@@ -29,6 +29,16 @@ namespace gui {
         // Exit button colors
         gfx::rgba exit_button;
         gfx::rgba exit_button_heavy;
+
+        // Viewport colors
+        gfx::rgba viewport_background;
+        gfx::rgba viewport_trajectory_1;
+        gfx::rgba viewport_trajectory_2;
+        gfx::rgba viewport_entity_neutral;
+        gfx::rgba viewport_entity_self;
+        gfx::rgba viewport_entity_ally;
+        gfx::rgba viewport_entity_enemy;
+        gfx::rgba viewport_entity_outline;
     };
 
     /// <summary>
@@ -43,7 +53,7 @@ namespace gui {
     /// called once over the lifetime of the program.
     /// </summary>
     /// <param name="th">The theme.</param>
-    void apply_theme(theme th);
+    void apply_theme(const theme& th);
 
 }
 

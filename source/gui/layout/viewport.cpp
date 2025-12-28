@@ -6,9 +6,12 @@
 // The pixel length of the map scale
 #define SCALE_PX (base->getSize().x * 0.2)
 
+constexpr float ENTITY_MIN_SIZE = 3;
+constexpr float ENTITY_OUTLINE = 1.15;
+
 gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0) { }
 
-void gui::lyt::Viewport::create(theme th) {
+void gui::lyt::Viewport::create(const theme& th) {
     _theme = th;
 
     // Create base panel
@@ -66,7 +69,8 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
 
         // Query for objects to display
         for (id_t id: ins.query_map(rect(padded_tl, padded_br))) {
-            float size = std::max(ins.query_object_size(id) / zoom_scaling(), 1.0);
+            float size = ins.query_object_size(id) / zoom_scaling();
+            size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = ins.query_object_name(id);
             vec2 pos = to_screen(ins.query_position(id));
             _to_display.emplace_back(id, size, std::move(label), pos);
@@ -132,15 +136,15 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             // Create label if it doesn't exist
             auto it = _labels.find(pkg.id);
             if (it == _labels.end()) {
-                label = wdgt::create_hyperlink(pkg.label, _theme.text_heavy, _theme.text_superheavy);
+                label = wdgt::create_hyperlink(pkg.label, _theme.viewport_entity_neutral, _theme.text_superheavy); // TODO: label color should be chosen dynamically
                 label->setOrigin(0.5, 0);
-                label->onClick(&Viewport::lock_on, this, pkg.id); // TEMP still need to decide what interacting w/ map label actually does
+                label->onClick(&Viewport::lock_on, this, pkg.id); // TODO: still need to decide what interacting w/ map label actually does
                 base->add(label);
                 _labels.emplace(pkg.id, label);
             } else label = it->second;
 
             // Update label position
-            label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + 1);
+            label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + ENTITY_OUTLINE);
         }
     }
     
@@ -159,19 +163,18 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
-    r.set_color(_theme.base_2);
+    r.set_color(_theme.viewport_background);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
     // Prepare to render viewport
     r.set_color(_theme.text);
 
     // Display objects
-    for (dpkg& pkg: _to_display) {
-        pkg.size = std::max(pkg.size, 2.5f);
-        r.set_color(35, 35, 150, 255);
+    for (const dpkg& pkg: _to_display) {
+        r.set_color(_theme.viewport_entity_ally); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
-        r.set_color(155, 155, 155, 255);
-        gfx::render_circle(r, pkg.pos, pkg.size, 1);
+        r.set_color(_theme.viewport_entity_outline);
+        gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
     }
 
     // Draw map scale

@@ -35,7 +35,7 @@ namespace gui::lyt {
         /// Creates the viewport.
         /// </summary>
         /// <param name="th">The theme to use.</param>
-        void create(theme th);
+        void create(const theme& th);
 
         /// <summary>
         /// Updates the viewport internal state to reflect the current
