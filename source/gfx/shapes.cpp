@@ -2,7 +2,7 @@
 #include "common/math/math.h"
 #include "gfx.h"
 
-static constexpr int BUFFER_CAP = math::pow(2, 11);
+static constexpr int BUFFER_CAP = math::pow(2, 12);
 static std::vector<SDL_Vertex> vertex_buffer;
 static std::vector<int> index_buffer;
 
@@ -154,14 +154,17 @@ void gfx::render_circle(gfx::renderer rnd, float cx, float cy, float r, float t)
 
     // Compute vertices
     int segments = num_segments(r);
-    float outer_r = r + t / 2;
-    float inner_r = r - t / 2;
+    float d_theta = 2 * std::numbers::pi / segments;
+    float r1 = r + t / 2;
+    float r2 = r - t / 2;
     for (int i = 0; i < segments + 1; i++) {
-        float angle = i * 2 * std::numbers::pi / segments;
-        float cos = std::cosf(angle);
-        float sin = std::sinf(angle);
-        SDL_FPoint outer = { cx + outer_r * cos, cy + outer_r * sin };
-        SDL_FPoint inner = { cx + inner_r * cos, cy + inner_r * sin };
+        float theta = i * d_theta;
+        float cos = std::cosf(theta);
+        float sin = std::sinf(theta);
+
+        // Use outer and inner ring of vertices for triangle mesh
+        SDL_FPoint outer = { cx + r1 * cos, cy + r1 * sin };
+        SDL_FPoint inner = { cx + r2 * cos, cy + r2 * sin };
         vertex_buffer.emplace_back(outer, color);
         vertex_buffer.emplace_back(inner, color);
     }
@@ -192,10 +195,11 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
 
     // Compute vertices
     int segments = num_segments(r);
+    float d_theta = 2 * std::numbers::pi / segments;
     for (int i = 0; i < segments + 1; i++) {
-        float angle = i * 2 * std::numbers::pi / segments;
-        float cos = std::cosf(angle);
-        float sin = std::sinf(angle);
+        float theta = i * d_theta;
+        float cos = std::cosf(theta);
+        float sin = std::sinf(theta);
         vertex_buffer.emplace_back(SDL_FPoint(cx + r * cos, cy + r * sin), color);
     }
     vertex_buffer.emplace_back(SDL_FPoint(cx, cy), color);
@@ -214,34 +218,53 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
 void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b,
                          float th, float t) {
     assert(rnd.good());
+    clear_buffer();
 
-    static std::vector<SDL_FPoint> vertex_buffer(BUFFER_CAP);
+    // Fetch color from renderer
+    SDL_FColor color = { };
+    SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
 
     // Adjust for DPI
     cx = px_actual(rnd, cx);
     cy = px_actual(rnd, cy);
     a = px_actual(rnd, a);
     b = px_actual(rnd, b);
+    t = px_actual(rnd, t);
 
     // Compute vertices
     int segments = num_segments(a);
     float d_theta = 2 * std::numbers::pi / segments;
-    vertex_buffer[0] = { a, 0 };
-    vertex_buffer[segments] = vertex_buffer[0];
-    for (int i = 1; i < segments; i++) {
-        SDL_FPoint& pt = vertex_buffer[i];
+    float a1 = a + t / 2;
+    float b1 = b + t / 2;
+    float a2 = a - t / 2;
+    float b2 = b - t / 2;
+    for (int i = 0; i < segments + 1; i++) {
         float theta = i * d_theta;
-        pt = { a * std::cosf(theta), b * std::sinf(theta) };
+        float cos = std::cosf(theta);
+        float sin = std::sinf(theta);
+
+        // Use outer and inner ring of vertices for triangle mesh
+        SDL_FPoint outer = { a1 * cos, b1 * sin };
+        SDL_FPoint inner = { a2 * cos, b2 * sin };
+
+        // Center and rotate by given theta
+        cos = std::cosf(-th);
+        sin = std::sinf(-th);
+        outer = { cx + outer.x * cos + outer.y * sin, cy + outer.x * sin - outer.y * cos };
+        inner = { cx + inner.x * cos + inner.y * sin, cy + inner.x * sin - inner.y * cos };
+
+        // Add vertices to buffer
+        vertex_buffer.emplace_back(outer, color);
+        vertex_buffer.emplace_back(inner, color);
     }
 
-    // Center vertices and set rotation
-    th = -th;
-    for (int i = 0; i < segments + 1; i++) {
-        SDL_FPoint& pt = vertex_buffer[i];
-        pt = { cx + pt.x * std::cosf(th) + pt.y * std::sinf(th),
-               cy + pt.x * std::sinf(th) - pt.y * std::cosf(th) };
+    // Compute indices
+    for (int i = 0; i < segments * 2; ++i) {
+        index_buffer.push_back(i);
+        index_buffer.push_back(i + 1);
+        index_buffer.push_back(i + 2);
     }
 
     // Render
-    SDL_RenderLines(rnd.base, vertex_buffer.data(), segments + 1);
+    render_buffer_geometry(rnd);
 }
