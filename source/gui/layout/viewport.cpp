@@ -10,8 +10,10 @@
 // The pixel length of the map scale
 #define SCALE_PX (base->getSize().x * 0.2)
 
+// Constants
 constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.15;
+constexpr float TRAJECTORY_OUTLINE = 1.25;
 
 gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0) { }
 
@@ -172,16 +174,17 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Render orbital trajectories
     r.set_color(_theme.viewport_trajectory_1);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 26; i++) {
         ellipse e = sd::PRESET_KEPLER_ORBITS[i].path();
         e.center = to_screen(e.center);
         e.semi_major /= zoom_scaling();
         e.semi_minor /= zoom_scaling();
-        gfx::render_ellipse(r, e, 1.25);
+        gfx::render_ellipse(r, e, TRAJECTORY_OUTLINE);
     }
 
     // Display objects
     for (const dpkg& pkg: _to_display) {
+        // Render entity
         r.set_color(_theme.viewport_entity_neutral); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
         r.set_color(_theme.viewport_entity_outline);
