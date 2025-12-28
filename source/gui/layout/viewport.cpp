@@ -166,11 +166,12 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     r.set_color(_theme.text);
 
     // Display objects
-    for (const dpkg& pkg: _to_display) {
-        // Render object
-        if (pkg.size == 1.0) {
-            gfx::render_fill_rect(r, pkg.pos.x - 1, pkg.pos.y - 1, 2, 2);
-        } else gfx::render_fill_circle(r, pkg.pos, pkg.size);
+    for (dpkg& pkg: _to_display) {
+        pkg.size = std::max(pkg.size, 2.5f);
+        r.set_color(35, 35, 150, 255);
+        gfx::render_fill_circle(r, pkg.pos, pkg.size);
+        r.set_color(155, 155, 155, 255);
+        gfx::render_circle(r, pkg.pos, pkg.size, 1);
     }
 
     // Draw map scale
