@@ -171,7 +171,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Display objects
     for (const dpkg& pkg: _to_display) {
-        r.set_color(_theme.viewport_entity_ally); // TODO: the color of the entity should be picked dynamically
+        r.set_color(_theme.viewport_entity_neutral); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
         r.set_color(_theme.viewport_entity_outline);
         gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
