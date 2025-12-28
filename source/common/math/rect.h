@@ -5,6 +5,12 @@
 #include "math.h"
 #include "vec2.h"
 
+/// <summary>
+/// rect represents an axis-aligned rectangle defined by the x
+/// and y values of a corner and the width and height of the rectangle.
+/// The canonical corner of reference used for rectangle operations is
+/// the bottom-left corner.
+/// </summary>
 struct rect {
     using corner = uint8;
     static constexpr corner TL = 0;
