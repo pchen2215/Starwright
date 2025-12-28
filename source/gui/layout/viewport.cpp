@@ -3,6 +3,10 @@
 #include "inspector/inspector.h"
 #include <format>
 
+// TEMP
+#include "statedata/kepler_orbit.h"
+// TEMP
+
 // The pixel length of the map scale
 #define SCALE_PX (base->getSize().x * 0.2)
 
@@ -166,8 +170,15 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     r.set_color(_theme.viewport_background);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
-    // Prepare to render viewport
-    r.set_color(_theme.text);
+    // Render orbital trajectories
+    r.set_color(_theme.viewport_trajectory_1);
+    for (int i = 0; i < 8; i++) {
+        ellipse e = sd::PRESET_KEPLER_ORBITS[i].path();
+        e.center = to_screen(e.center);
+        e.semi_major /= zoom_scaling();
+        e.semi_minor /= zoom_scaling();
+        gfx::render_ellipse(r, e, 1.25);
+    }
 
     // Display objects
     for (const dpkg& pkg: _to_display) {
