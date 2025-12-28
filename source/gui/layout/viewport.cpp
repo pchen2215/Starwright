@@ -66,66 +66,53 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     scale_label_bot->setText(scale_label_LY);
 
     // Find objects to display
-    _to_display.clear(); {
+    _to_display.clear();
+    _to_display_orbits.clear(); {
         // Slightly expand bounds for smooth edge cutoff
         double x_padding = _bounds.w / 10;
         double y_padding = _bounds.h / 10;
         vec2 padded_tl = _bounds.get_corner(rect::TL) + vec2(-x_padding, y_padding);
         vec2 padded_br = _bounds.get_corner(rect::BR) + vec2(x_padding, -y_padding);
 
+        // TEMP
+        constexpr double CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
+        bool cull_moons = zoom_scaling() > CULL_LEVEL_EX_MOONS;
+
+        constexpr double CULL_LEVEL_EX_PLANETS = 15;
+        bool cull_planets = zoom_scaling() > CULL_LEVEL_EX_PLANETS;
+        // TEMP
+
         // Query for objects to display
         for (id_t id: ins.query_map(rect(padded_tl, padded_br))) {
+            // TEMP
+            if (cull_moons && ins.query_object_type(id) == obj_type::MOON) { continue; }
+            if (cull_planets && ins.query_object_type(id) == obj_type::PLANET) { continue; }
+            // TEMP
+
+            // Generate display package
             float size = ins.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = ins.query_object_name(id);
             vec2 pos = to_screen(ins.query_position(id));
             _to_display.emplace_back(id, size, std::move(label), pos);
-        }
 
-        // TEMP currently the culling mechanism treats objects of a like type exactly the same
-        // ideally, culling should be determined per-object based on its estimated distance to neighboring objects
-            
-        // for orbital bodies they should be culled if the semi-major axis of orbit is lesser than the
-        // zoom level times some constant multiple
-
-        // Filter moons from display info if zoomed out enough
-        constexpr double CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
-        constexpr double CULL_LEVEL_EX_MOON_LABELS = CULL_LEVEL_EX_MOONS / 2;
-        if (zoom_scaling() > CULL_LEVEL_EX_MOONS) {
-            size_t i = 0;
-            while (i < _to_display.size()) {
-                id_t id = _to_display[i].id;
-                if (ins.query_object_type(id) == obj_type::MOON) {
-                    _to_display[i] = _to_display.back();
-                    _to_display.pop_back();
-                } else i++;
+            // TEMP generate orbit path
+            if (ins.query_object_type(id) == obj_type::PLANET) {
+                ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
+                while (ins.query_object_type(id) != obj_type::STAR) { id--; }
+                e.center = to_screen(e.center + ins.query_position(id));
+                e.semi_major /= zoom_scaling();
+                e.semi_minor /= zoom_scaling();
+                _to_display_orbits.push_back(e);
+            } else if (ins.query_object_type(id) == obj_type::MOON) {
+                ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
+                while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
+                e.center = to_screen(e.center + ins.query_position(id));
+                e.semi_major /= zoom_scaling();
+                e.semi_minor /= zoom_scaling();
+                _to_display_orbits.push_back(e);
             }
-        } else if (zoom_scaling() > CULL_LEVEL_EX_MOON_LABELS) {
-            for (dpkg& pkg: _to_display) {
-                if (ins.query_object_type(pkg.id) == obj_type::MOON) {
-                    pkg.label = "";
-                }
-            }
-        }
-
-        // Filter planets from display info if zoomed out enough
-        constexpr double CULL_LEVEL_EX_PLANETS = 15;
-        constexpr double CULL_LEVEL_EX_PLANET_LABELS = CULL_LEVEL_EX_PLANETS / 2;
-        if (zoom_scaling() > CULL_LEVEL_EX_PLANETS) {
-            size_t i = 0;
-            while (i < _to_display.size()) {
-                id_t id = _to_display[i].id;
-                if (ins.query_object_type(id) == obj_type::PLANET) {
-                    _to_display[i] = _to_display.back();
-                    _to_display.pop_back();
-                } else i++;
-            }
-        } else if (zoom_scaling() > CULL_LEVEL_EX_PLANET_LABELS) {
-            for (dpkg& pkg: _to_display) {
-                if (ins.query_object_type(pkg.id) == obj_type::PLANET) {
-                    pkg.label = "";
-                }
-            }
+            // TEMP
         }
     }
 
@@ -174,11 +161,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Render orbital trajectories
     r.set_color(_theme.viewport_trajectory_1);
-    for (int i = 0; i < 26; i++) {
-        ellipse e = sd::PRESET_KEPLER_ORBITS[i].path();
-        e.center = to_screen(e.center);
-        e.semi_major /= zoom_scaling();
-        e.semi_minor /= zoom_scaling();
+    for (const ellipse& e: _to_display_orbits) {
         gfx::render_ellipse(r, e, TRAJECTORY_OUTLINE);
     }
 

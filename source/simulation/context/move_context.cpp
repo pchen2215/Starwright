@@ -84,32 +84,48 @@ void ctx::MoveStorage::test_generate_node(vec2 pos) {
 
     // Preset data for moons
     constexpr std::array<uint8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
-    std::array<double, 18> moon_distances = { };
-    moon_distances[0] = units::km_to_au(384000.0);
-    moon_distances[1] = units::km_to_au(421800.0);
-    moon_distances[2] = units::km_to_au(671100.0);
-    moon_distances[3] = units::km_to_au(1070400.0);
-    moon_distances[4] = units::km_to_au(1882700.0);
-    moon_distances[5] = units::km_to_au(186000.0);
-    moon_distances[6] = units::km_to_au(238400.0);
-    moon_distances[7] = units::km_to_au(295000.0);
-    moon_distances[8] = units::km_to_au(377700.0);
-    moon_distances[9] = units::km_to_au(527200.0);
-    moon_distances[10] = units::km_to_au(1221900.0);
-    moon_distances[11] = units::km_to_au(3561700.0);
-    moon_distances[12] = units::km_to_au(129858.0);
-    moon_distances[13] = units::km_to_au(190930.0);
-    moon_distances[14] = units::km_to_au(265982.0);
-    moon_distances[15] = units::km_to_au(436282.0);
-    moon_distances[16] = units::km_to_au(583449.0);
-    moon_distances[17] = units::km_to_au(354759.0);
-    std::array<vec2, 18> moon_init_velocities;
-    std::array<vec2, 18> moon_init_positions;
-    static int i = 0;
+    std::array<vec2, 18> moon_init_velocities = {
+        sd::PRESET_KEPLER_ORBITS[3].fit_init_velocity(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[6].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[7].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[8].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[9].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[11].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[12].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[13].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[14].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[15].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[16].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[17].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[19].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[20].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[21].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[22].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[23].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        sd::PRESET_KEPLER_ORBITS[25].fit_init_velocity(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
+    };
+    std::array<vec2, 18> moon_init_positions = {
+        sd::PRESET_KEPLER_ORBITS[3].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[6].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[7].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[8].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[9].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[11].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[12].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[13].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[14].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[15].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[16].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[17].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[19].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[20].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[21].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[22].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[23].periapsis(),
+        sd::PRESET_KEPLER_ORBITS[25].periapsis()
+    };
     for (int i = 0; i < 18; i++) {
-        moon_init_positions[i] = planet_init_positions[MOON_PLANETS[i]];
-        moon_init_positions[i].x += moon_distances[i];
-        moon_init_velocities[i].y = MOVE_INTERVAL * phys::fit_init_velocity(PLANET_MASSES[MOON_PLANETS[i]], moon_distances[i]);
+        moon_init_positions[i] += planet_init_positions[MOON_PLANETS[i]];
         moon_init_velocities[i] += planet_init_velocities[MOON_PLANETS[i]];
     }
 
