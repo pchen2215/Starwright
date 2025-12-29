@@ -32,7 +32,10 @@ public:
         static bool generated = false;
         if (generated) { return; }
         generated = true;
-        auto systems = generation::create_galaxy(units::ly_to_au(5000), { });
+
+        random::engine rng;
+        gen::galaxy_settings settings;
+        auto systems = gen::generate_stars_pos(rng, settings, { });
         systems.emplace_back(0, 0);
         for (const vec2& system: systems) { _move_storage.test_generate_node(system); }
         _move_storage.test_generate_node_finish();
