@@ -1,4 +1,3 @@
-#include "common/random/random.h"
 #include "common/thread_pool/thread_pool.h"
 #include "game.h"
 #include "gfx/gfx.h"
@@ -6,7 +5,6 @@
 int main() {
     // Initialization
     gfx::initialize();
-    rng::initialize();
     thread_pool::initialize();
 
     // Run game

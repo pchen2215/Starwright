@@ -156,6 +156,9 @@ private:
 };
 
 std::vector<vec2> generation::create_galaxy(double radius, const std::vector<vec2>& predefined) {
+    // Random number generation engine used for galaxy generation
+    random::engine rng;
+
     // Settings
     constexpr int NUM_WAVES = 200;
     constexpr double PER_WAVE_ROTATION = 0.1;
@@ -198,7 +201,7 @@ std::vector<vec2> generation::create_galaxy(double radius, const std::vector<vec
         // Generate points for each wave
         for (int i = 0; i < wave.semi_minor / 2; i++) {
             // Choose random point along wave
-            double angle = rng::randf() * 2 * std::numbers::pi;
+            double angle = rng.randf() * 2 * std::numbers::pi;
             double x = wave.semi_major * cos(angle);
             double y = wave.semi_minor * sin(angle);
             candidates.emplace_back(x * cos(wave.theta) - y * sin(wave.theta),
@@ -218,31 +221,31 @@ std::vector<vec2> generation::create_galaxy(double radius, const std::vector<vec
 
     // Apply random offset
     for (vec2& pt: candidates) {
-        pt.x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
-        pt.y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+        pt.x += (rng.randf() - 0.5) * MAX_OFFSET * radius;
+        pt.y += (rng.randf() - 0.5) * MAX_OFFSET * radius;
     }
     
     // Add extra stars
     size_t size = candidates.size();
     for (size_t i = 0; i < size; i++) {
         // Add close neighbor
-        if (rng::chance(EXTRA_STARS_FACTOR)) { continue; }
-        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng::randf());
-        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng::randf());
+        if (random::chance(EXTRA_STARS_FACTOR, rng)) { continue; }
+        double x_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng.randf());
+        double y_offset = (2 * NEIGHBOR_DISTANCE) - (4 * NEIGHBOR_DISTANCE * rng.randf());
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
 
         // Add distant neighbor
-        if (rng::chance(EXTRA_STARS_FACTOR * 2)) { continue; }
-        x_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng::randf());
-        y_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng::randf());
+        if (random::chance(EXTRA_STARS_FACTOR * 2, rng)) { continue; }
+        x_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng.randf());
+        y_offset = (4 * NEIGHBOR_DISTANCE) - (8 * NEIGHBOR_DISTANCE * rng.randf());
         candidates.emplace_back(candidates[i].x + x_offset, candidates[i].y + y_offset);
-        candidates.back().x += (rng::randf() - 0.5) * MAX_OFFSET * radius;
-        candidates.back().y += (rng::randf() - 0.5) * MAX_OFFSET * radius;
+        candidates.back().x += (rng.randf() - 0.5) * MAX_OFFSET * radius;
+        candidates.back().y += (rng.randf() - 0.5) * MAX_OFFSET * radius;
     }
 
     // Add random stars
     for (size_t i = 0; i < RANDOM_EXTRA_STARS; i++) {
-        candidates.emplace_back(2 * rng::randf() - 1, 2 * rng::randf() - 1);
+        candidates.emplace_back(2 * rng.randf() - 1, 2 * rng.randf() - 1);
         candidates.back() *= 1.075 * radius;
         if (candidates.back().magnitude() > 1.075 * radius) { candidates.pop_back(); }
     }

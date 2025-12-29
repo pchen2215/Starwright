@@ -4,92 +4,106 @@
 // External headers
 #include <random>
 
-namespace rng {
+namespace random {
 
-    // Constants
-    static constexpr uint64 MAX = UINT64_MAX;
-
-    // Aliases
-    using seed_t = uint64;
-    using engine_t = std::mt19937_64;
+    static constexpr uint64 MAX = UINT64_MAX; // max int value that can be generated
 
     /// <summary>
-    /// Seeds the shared Mersenne Twister engine used by the provided
-    /// global generators.
+    /// rng::engine is a random number generation engine providing an interface
+    /// for generating a pseudorandom sequence of values as integers or doubles.
+    /// It is guaranteed to output the same sequence of values for any given seed.
     /// </summary>
-    /// <param name="seed">The seed value for the shared engine.</param>
-    void initialize(seed_t seed = engine_t::default_seed);
+    class engine {
+    public:
+        engine() = default;
+        engine(uint64 seed): _engine(seed) { }
+
+        // Delete copy constructor
+        engine(const engine& other) = delete;
+        engine(engine&& other) = delete;
+
+        /// <summary>
+        /// Reseeds the random number generation engine.
+        /// </summary>
+        /// <param name="seed">The seed to use.</param>
+        void seed(uint64 seed) { _engine.seed(seed); }
+
+        /// <summary>
+        /// Retrieves the underlying Mersenne Twister engine.
+        /// </summary>
+        /// <returns>The underlying Mersenne Twister engine.</returns>
+        std::mt19937_64& base() { return _engine; }
+
+        /// <summary>
+        /// Generates the next value in the pseudorandom sequence as an int.
+        /// </summary>
+        /// <returns>A random uint64 value in the range [0, rng::MAX]</returns>
+        uint64 rand() { return _dist(_engine); }
+
+        /// <summary>
+        /// Generates the next value in the pseudorandom sequence as an int.
+        /// </summary>
+        /// <returns>A random uint64 value in the range [0, max]</returns>
+        uint64 rand(uint64 max) {
+            std::uniform_int_distribution<uint64> dist(0, max);
+            return dist(_engine);
+        }
+
+        /// <summary>
+        /// Generates the next value in the pseudorandom sequence as a double.
+        /// </summary>
+        /// <returns>A random double value in the range [0.0, 1.0)</returns>
+        double randf() { return _distf(_engine); }
+
+        // Delete assignment operator
+        engine& operator=(const engine& other) = delete;
+        engine& operator=(engine&& other) = delete;
+
+    private:
+        std::mt19937_64 _engine;
+        std::uniform_int_distribution<uint64> _dist;
+        std::uniform_real_distribution<double> _distf;
+    };
 
     /// <summary>
-    /// Generates true or false based on a percentage chance.
-    /// Uses the shared randf() generator.
+    /// Generates true or false based on a given probability.
     /// </summary>
     /// <param name="c">The percentage chance to return true.</param>
     /// <returns>true or false based on the provided probability.</returns>
     bool chance(double c);
 
     /// <summary>
-    /// Retrieves the shared Mersenne Twister engine.
+    /// Generates true or false based on a given probability
+    /// using a provided random number generation engine.
     /// </summary>
-    /// <returns>The engine.</returns>
-    engine_t& get_engine();
-    
+    /// <param name="c">The percentage chance to return true.</param>
+    /// <param name="e">The engine to use.</param>
+    /// <returns>true or false based on the provided probability.</returns>
+    bool chance(double c, engine& e);
+
     /// <summary>
-    /// Functor for generating random values.
+    /// Shuffles the order of elements in a container in a given range.
     /// </summary>
-    template <typename Distribution>
-    class generator {
-    public:
-        generator(bool shared) { _engine = shared ? &get_engine() : new engine_t; }
-        generator(const generator& other): _distribution(other._distribution) {
-            _engine = other.is_shared() ? &get_engine() : new engine_t(*other._engine);
-        }
-        generator(generator&& other): _distribution(std::move(other._distribution)),
-                                      _engine(other._engine) { other._engine = nullptr; }
-        ~generator() { if (!is_shared()) { delete _engine; } }
+    /// <param name="begin">The start of the range.</param>
+    /// <param name="end">The end of the range.</param>
+    template <typename It>
+    void shuffle(It begin, It end) {
+        static engine rng(std::time(nullptr));
+        std::shuffle(begin, end, rng.base());
+    }
 
-        /// <summary>
-        /// Seeds the underlying Mersenne Twister engine.
-        /// If called on a shared generator, the shared engine will be reseeded.
-        /// </summary>
-        /// <param name="seed">The seed value.</param>
-        void seed(seed_t seed) { assert(_engine != nullptr); _engine->seed(seed); }
-
-        // Operators
-        auto operator()() { return _distribution(*_engine); }
-        generator& operator=(const generator& other) {
-            if (this == &other) { return *this; }
-            _distribution = other._distribution;
-            if (!is_shared()) { delete _engine; }
-            _engine = other.is_shared() ? &get_engine() : new engine_t(*other._engine);
-            return *this;
-        }
-        generator& operator=(generator&& other) {
-            if (this == &other) { return *this; }
-            _distribution = std::move(other._distribution);
-            if (!is_shared()) { delete _engine; }
-            _engine = other._engine;
-            other._engine = nullptr;
-            return *this;
-        }
-
-    private:
-        Distribution _distribution;
-        engine_t* _engine;
-
-        /// <summary>
-        /// Checks if the underlying engine is the shared engine.
-        /// </summary>
-        /// <returns>true if the underlying engine is the shared engine,
-        /// else false.</returns>
-        bool is_shared() const { return _engine == &get_engine(); }
-    };
-
-    // Shared generator for uint64 values in the range [0, rng::MAX]
-    extern generator<std::uniform_int_distribution<uint64>> rand;
-
-    // Shared generator for double values in the range [0.0, 1.0)
-    extern generator<std::uniform_real_distribution<double>> randf;
+    /// <summary>
+    /// Shuffles the order of elements in a container in a given range
+    /// using a provided random number generation engine.
+    /// </summary>
+    /// <param name="begin">The start of the range.</param>
+    /// <param name="end">The end of the range.</param>
+    /// <param name="e">The engine to use.</param>
+    template <typename It>
+    void shuffle(It begin, It end, engine& e) {
+        static engine rng(std::time(nullptr));
+        std::shuffle(begin, end, e.base());
+    }
 
 }
 

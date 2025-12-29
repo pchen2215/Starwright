@@ -84,7 +84,7 @@ rq::queue<rq::move_item> ctxproc::order_match_procedure(ctx::OrderStorage& stora
         id_t& asset_id = book.asset;
 
         // Process queue in random order for fairness
-        std::shuffle(book.queue.begin(), book.queue.end(), rng::get_engine());
+        random::shuffle(book.queue.begin(), book.queue.end());
         while (!book.queue.empty()) {
             auto& [order_id, type] = book.queue.back();
 
