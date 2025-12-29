@@ -46,8 +46,12 @@ void gui::lyt::Viewport::create(const theme& th) {
     base->onSizeChange(&Viewport::rebuild_bounds, this);
 
     // Create zoom levels
+
+    // TEMP this should be configurable
     constexpr double MIN_ZOOM = units::km_to_au(100000.0) / 1920;
-    constexpr double MAX_ZOOM = units::ly_to_au(10000.0) / 1920;
+    constexpr double MAX_ZOOM = units::ly_to_au(12500.0) / 1920;
+    // TEMP
+
     _zoom_levels.push_back(MIN_ZOOM);
     while (_zoom_levels.back() < MAX_ZOOM) {
         _zoom_levels.push_back(_zoom_levels.back() * 1.1);
@@ -167,6 +171,15 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Display objects
     for (const dpkg& pkg: _to_display) {
+
+        // TEMP just render tiny dots when zoomed out far enough
+        if (_to_display.size() > 1000) {
+            r.set_color(_theme.viewport_entity_outline);
+            gfx::render_fill_rect(r, pkg.pos.x - 1, pkg.pos.y - 1, 2, 2);
+            continue;
+        }
+        // TEMP
+
         // Render entity
         r.set_color(_theme.viewport_entity_neutral); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
