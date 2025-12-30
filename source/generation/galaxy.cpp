@@ -328,14 +328,11 @@ std::vector<vec2> gen::generate_stars_pos(random::engine& rng,
     for (const vec2& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
-            double chance = rng.randf();
-
-            // 75% chance to prune
-            if (chance < 0.75) {
+            if (random::chance(0.5)) {
                 geohash.remove(candidates[i]);
                 candidates[i] = candidates.back();
                 candidates.pop_back();
-            }
+            } else i++;
         } else i++;
     }
 
