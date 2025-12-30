@@ -10,6 +10,8 @@
 // The pixel length of the map scale
 #define SCALE_PX (base->getSize().x * 0.2)
 
+#define MAX_CULL (_zoom > 265)
+
 // Constants
 constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.15;
@@ -123,10 +125,8 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     // Update labels for displayed objects
     _active_labels.clear();
     for (const dpkg& pkg: _to_display) {
-        bool cull_max = _to_display.size() > 1000;
-
         // Handle label
-        if (pkg.label != "" && !cull_max) {
+        if (pkg.label != "" && !MAX_CULL) {
             tgui::Label::Ptr label;
             _active_labels.insert(pkg.id);
 
@@ -173,7 +173,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     for (const dpkg& pkg: _to_display) {
 
         // TEMP just render tiny dots when zoomed out far enough
-        if (_to_display.size() > 1000) {
+        if (MAX_CULL) {
             r.set_color(_theme.viewport_entity_outline);
             gfx::render_fill_rect(r, pkg.pos.x - 0.5, pkg.pos.y - 0.5, 1, 1);
             continue;
