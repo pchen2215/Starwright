@@ -14,8 +14,8 @@ class ctxproc;
 namespace ctx {
 
     /// <summary>
-    /// ctx::kmove contains data required by the orbit procedure to
-    /// update move data for objects undertaking a kepler orbit.
+    /// ctx::kmove wraps a sd::move instance with data required by the orbit
+    /// procedure to update move data for objects undertaking a kepler orbit.
     /// </summary>
     struct kmove {
         sd::move move;
