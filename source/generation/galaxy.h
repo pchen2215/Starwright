@@ -13,7 +13,7 @@ namespace gen {
         double max_offset = units::ly_to_au(100);
         double neighbor_distance = units::ly_to_au(10);
         double neighbor_chance = 0.75;
-        double neighborhood_distance = units::ly_to_au(50);
+        double isolation_distance = units::ly_to_au(50);
         double exclusion_distance = units::ly_to_au(2);
         int extra_stars = 5000;
     };

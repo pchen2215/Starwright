@@ -35,9 +35,11 @@ public:
 
         random::engine rng;
         gen::galaxy_settings settings;
-        auto systems = gen::generate_stars_pos(rng, settings, { });
-        systems.emplace_back(0, 0);
-        for (const vec2& system: systems) { _move_storage.test_generate_node(system); }
+        std::vector<vec2> predef;
+        predef.emplace_back(0, 0);
+        auto systems = gen::generate_stars_pos(rng, settings, predef);
+        for (const vec2& pt: predef) { _move_storage.test_generate_node(pt); }
+        for (const vec2& pt: systems) { _move_storage.test_generate_node(pt); }
         _move_storage.test_generate_node_finish();
     }
     // TEMP
