@@ -9,8 +9,7 @@
 /// time.
 /// </summary>
 class Geohash {
-    using idx_t = size_t;
-    static constexpr idx_t NULL_IDX = -1;
+    static constexpr size_t NULL_IDX = -1;
 public:
     Geohash(): _proximity(0), _cols(0), _rows(0) { }
 
@@ -38,7 +37,7 @@ public:
         if (!_area.contains(pt)) { return; }
 
         // Search the central bucket
-        idx_t b = hash(pt);
+        size_t b = hash(pt);
         bucket& bucket = _buckets[b];
         for (size_t i = 0; i < bucket.items.size(); i++) if (bucket.items[i] == pt) {
             bucket.items[i] = bucket.items.back();
@@ -103,7 +102,7 @@ public:
         size_t count = 0;
 
         // Search the central bucket
-        idx_t b = hash(pt);
+        size_t b = hash(pt);
         for (const vec2& item: _buckets[b].items) {
             if (vec2::distance(pt, item) < _proximity) { count++; }
         }
@@ -150,14 +149,14 @@ private:
     /// </summary>
     /// <param name="pt">The point.</param>
     /// <returns>The index of the bucket.</returns>
-    idx_t hash(vec2 pt) const {
+    size_t hash(vec2 pt) const {
         double cell_w = _area.w / _cols;
         double cell_h = _area.h / _rows;
         pt = { pt.x - _area.x, pt.y - _area.y };
 
         // Compute index
-        idx_t col = (idx_t)(pt.x / cell_w);
-        idx_t row = (idx_t)(pt.y / cell_h);
+        size_t col = (size_t)(pt.x / cell_w);
+        size_t row = (size_t)(pt.y / cell_h);
         return row * _cols + col;
     }
 
@@ -167,24 +166,24 @@ private:
     /// <param name="idx">The index of the central bucket.</param>
     /// <returns>An array containing the indexes of up to eight
     /// neighboring buckets, if they exist.</returns>
-    std::array<idx_t, 8> get_neighbors(idx_t idx) const {
-        std::array<idx_t, 8> neighbors = { };
+    std::array<size_t, 8> get_neighbors(size_t idx) const {
+        std::array<size_t, 8> neighbors = { };
         neighbors.fill(NULL_IDX);
 
         // Find row and column of central cell
-        idx_t col = idx % _cols;
-        idx_t row = idx / _cols;
+        size_t col = idx % _cols;
+        size_t row = idx / _cols;
 
         // Iterate through surrounding rows
         int count = 0;
         for (int dr = -1; dr < 2; dr++) {
             if (row == 0 && dr == -1) { continue; }
-            if (row == (idx_t)(_rows - 1) && dr == 1) { continue; }
+            if (row == (size_t)(_rows - 1) && dr == 1) { continue; }
 
             // Iterate through surrounding columns
             for (int dc = -1; dc < 2; dc++) {
                 if (col == 0 && dc == -1) { continue; }
-                if (col == (idx_t)(_cols - 1) && dc == 1) { continue; }
+                if (col == (size_t)(_cols - 1) && dc == 1) { continue; }
                 if (dr == 0 && dc == 0) { continue; }
 
                 // Add cell
