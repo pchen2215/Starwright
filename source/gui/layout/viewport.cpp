@@ -74,7 +74,7 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     // Quit if cursor is not on viewport
     if (!on_viewport) { return false; }
 
-    // Edge case for dragging logic
+    // Update dragging flag
     if (_dragging) { _dragging = input::button_down(SDL_BUTTON_LEFT); }
 
     // Use relative position for cursor
@@ -82,16 +82,17 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     vec2 pos = { cursor.x, cursor.y };
 
     // Read event
+    bool shift_down = input::key_down(SDL_SCANCODE_LSHIFT);
     switch (e.type) {
         // Mouse scroll to zoom
         case SDL_EVENT_MOUSE_WHEEL:
-            if (input::key_down(SDL_SCANCODE_LSHIFT)) {
-                zoom_into(-2 * e.wheel.integer_y, pos);
+            if (shift_down) {
+                zoom_into(-3 * e.wheel.integer_y, pos);
             } else zoom_into(-e.wheel.integer_y, pos);
             return true;
         // Begin dragging
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            if (e.button.button == SDL_BUTTON_LEFT && !on_label) {
+            if (e.button.button == SDL_BUTTON_LEFT && !shift_down && !on_label) {
                 _dragging = true;
                 _drag_down = to_map(pos);
             }
@@ -108,35 +109,43 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
         case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
             // Keybind to zoom out
             case SDL_SCANCODE_MINUS:
-                if (input::key_down(SDL_SCANCODE_LSHIFT)) {
-                    zoom_in(2);
+                if (shift_down) {
+                    zoom_in(3);
                 } else zoom_in(1);
                 return true;
             // Keybind to zoom in
             case SDL_SCANCODE_EQUALS:
-                if (input::key_down(SDL_SCANCODE_LSHIFT)) {
-                    zoom_in(-2);
+                if (shift_down) {
+                    zoom_in(-3);
                 } else zoom_in(-1);
                 return true;
             // Keybind to pan up
             case SDL_SCANCODE_W:
             case SDL_SCANCODE_UP:
-                shift(0, 10 * zoom_scaling());
+                if (shift_down) {
+                    shift(0, 30 * zoom_scaling());
+                } else shift(0, 10 * zoom_scaling());
                 return true;
             // Keybind to pan left
             case SDL_SCANCODE_A:
             case SDL_SCANCODE_LEFT:
-                shift(-10 * zoom_scaling(), 0);
+                if (shift_down) {
+                    shift(-30 * zoom_scaling(), 0);
+                } else shift(-10 * zoom_scaling(), 0);
                 return true;
             // Keybind to pan down
             case SDL_SCANCODE_S:
             case SDL_SCANCODE_DOWN:
-                shift(0, -10 * zoom_scaling());
+                if (shift_down) {
+                    shift(0, -30 * zoom_scaling());
+                } else shift(0, -10 * zoom_scaling());
                 return true;
             // Keybind to pan right
             case SDL_SCANCODE_D:
             case SDL_SCANCODE_RIGHT:
-                shift(10 * zoom_scaling(), 0);
+                if (shift_down) {
+                    shift(30 * zoom_scaling(), 0);
+                } else shift(10 * zoom_scaling(), 0);
                 return true;
             // Unhandled key
             default: return false;
