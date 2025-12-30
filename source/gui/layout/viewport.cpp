@@ -175,7 +175,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         // TEMP just render tiny dots when zoomed out far enough
         if (_to_display.size() > 1000) {
             r.set_color(_theme.viewport_entity_outline);
-            gfx::render_fill_rect(r, pkg.pos.x - 1, pkg.pos.y - 1, 2, 2);
+            gfx::render_fill_rect(r, pkg.pos.x - 0.5, pkg.pos.y - 0.5, 1, 1);
             continue;
         }
         // TEMP
