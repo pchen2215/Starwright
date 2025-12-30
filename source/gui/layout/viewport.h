@@ -38,6 +38,14 @@ namespace gui::lyt {
         void create(const theme& th);
 
         /// <summary>
+        /// Passes an SDL event to the viewport.
+        /// </summary>
+        /// <param name="e">The SDL event.</param>
+        /// <returns>true if the event was completely consumed by the
+        /// viewport, else false.</returns>
+        bool handle_event(const SDL_Event& e);
+
+        /// <summary>
         /// Updates the viewport internal state to reflect the current
         /// simulation state.
         /// </summary>
@@ -162,6 +170,10 @@ namespace gui::lyt {
         // Zoom functionality
         std::vector<double> _zoom_levels;
         int32 _zoom;
+
+        // Drag functionality
+        bool _dragging;
+        vec2 _drag_down;
 
         /// <summary>
         /// dpkg contains all data required by the viewport to render a map

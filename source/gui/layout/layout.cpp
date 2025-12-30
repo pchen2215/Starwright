@@ -52,33 +52,11 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     if (e.type == SDL_EVENT_QUIT) { return false; }
 
     // Check for viewport input
-    if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
-        case SDL_SCANCODE_MINUS:
-            _viewport.zoom_in(1);
-            return true;
-        case SDL_SCANCODE_EQUALS:
-            _viewport.zoom_in(-1);
-            return true;
-        case SDL_SCANCODE_UP:
-            _viewport.lock_off();
-            _viewport.shift(0, 10 * _viewport.zoom_scaling());
-            return true;
-        case SDL_SCANCODE_DOWN:
-            _viewport.lock_off();
-            _viewport.shift(0, -10 * _viewport.zoom_scaling());
-            return true;
-        case SDL_SCANCODE_LEFT:
-            _viewport.lock_off();
-            _viewport.shift(-10 * _viewport.zoom_scaling(), 0);
-            return true;
-        case SDL_SCANCODE_RIGHT:
-            _viewport.lock_off();
-            _viewport.shift(10 * _viewport.zoom_scaling(), 0);
-            return true;
-        default: break;
-    }
+    if (_viewport.handle_event(e)) { return true; }
+
 
     /* TODO: implement all event handling related to the GUI... */
+
 
     return false;
 }

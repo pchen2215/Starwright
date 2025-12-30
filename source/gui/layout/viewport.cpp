@@ -1,5 +1,6 @@
 #include "viewport.h"
 #include "gui/widgets.h"
+#include "input/input.h"
 #include "inspector/inspector.h"
 #include <format>
 
@@ -17,7 +18,7 @@ constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.15;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
 
-gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0) { }
+gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0), _dragging(false) { }
 
 void gui::lyt::Viewport::create(const theme& th) {
     _theme = th;
@@ -57,6 +58,91 @@ void gui::lyt::Viewport::create(const theme& th) {
     _zoom_levels.push_back(MIN_ZOOM);
     while (_zoom_levels.back() < MAX_ZOOM) {
         _zoom_levels.push_back(_zoom_levels.back() * 1.1);
+    }
+}
+
+bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
+    const tgui::BackendGui& gui = *base->getParentGui();
+
+    // Check if cursor is on viewport
+    tgui::Vector2f cursor = gui.mapPixelToCoords(gui.getLastMousePosition());
+    tgui::Widget::Ptr below_cursor = gui.getWidgetAtPos(cursor, true);
+    if (below_cursor == nullptr) { return false; }
+    bool on_label = below_cursor->getParent() == base.get();
+    bool on_viewport = on_label || below_cursor == base;
+
+    // Quit if cursor is not on viewport
+    if (!on_viewport) { return false; }
+
+    // Edge case for dragging logic
+    if (_dragging) { _dragging = input::button_down(SDL_BUTTON_LEFT); }
+
+    // Use relative position for cursor
+    cursor -= base->getAbsolutePosition();
+    vec2 pos = { cursor.x, cursor.y };
+
+    // Read event
+    switch (e.type) {
+        // Mouse scroll to zoom
+        case SDL_EVENT_MOUSE_WHEEL:
+            if (input::key_down(SDL_SCANCODE_LSHIFT)) {
+                zoom_into(-2 * e.wheel.integer_y, pos);
+            } else zoom_into(-e.wheel.integer_y, pos);
+            return true;
+        // Begin dragging
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (e.button.button == SDL_BUTTON_LEFT && !on_label) {
+                _dragging = true;
+                _drag_down = to_map(pos);
+            }
+            return true;
+        // Stop dragging
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (e.button.button == SDL_BUTTON_LEFT) { _dragging = false; }
+            return true;
+        // Dragging
+        case SDL_EVENT_MOUSE_MOTION:
+            if (_dragging) { shift(_drag_down - to_map(pos)); }
+            return true;
+        // Keybinds
+        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
+            // Keybind to zoom out
+            case SDL_SCANCODE_MINUS:
+                if (input::key_down(SDL_SCANCODE_LSHIFT)) {
+                    zoom_in(2);
+                } else zoom_in(1);
+                return true;
+            // Keybind to zoom in
+            case SDL_SCANCODE_EQUALS:
+                if (input::key_down(SDL_SCANCODE_LSHIFT)) {
+                    zoom_in(-2);
+                } else zoom_in(-1);
+                return true;
+            // Keybind to pan up
+            case SDL_SCANCODE_W:
+            case SDL_SCANCODE_UP:
+                shift(0, 10 * zoom_scaling());
+                return true;
+            // Keybind to pan left
+            case SDL_SCANCODE_A:
+            case SDL_SCANCODE_LEFT:
+                shift(-10 * zoom_scaling(), 0);
+                return true;
+            // Keybind to pan down
+            case SDL_SCANCODE_S:
+            case SDL_SCANCODE_DOWN:
+                shift(0, -10 * zoom_scaling());
+                return true;
+            // Keybind to pan right
+            case SDL_SCANCODE_D:
+            case SDL_SCANCODE_RIGHT:
+                shift(10 * zoom_scaling(), 0);
+                return true;
+            // Unhandled key
+            default: return false;
+        }
+        // Unhandled event
+        default: return false;
     }
 }
 
