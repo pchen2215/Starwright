@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "input/input.h"
 #include "inspector/inspector.h"
 
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
@@ -50,8 +51,36 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
 
     // Check for exit event
     if (e.type == SDL_EVENT_QUIT) { return false; }
+    
+    // Handle window dragging
+    static bool dragging = false;
+    static vec2 drag_down; {
+        if (_dragging) { _dragging = input::button_down(SDL_BUTTON_LEFT); }
 
-    // Check for viewport input
+        // Detect window drag begin
+        auto [x, y] = _base.mapPixelToCoords(_base.getLastMousePosition());
+        if (_base.getWidgetAtPos({ x, y }, true) == _menubar.menus) {
+            if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+                if (e.button.button == SDL_BUTTON_LEFT) {
+                    _dragging = true;
+                    SDL_GetMouseState(&x, &y);
+                    _drag_down = { x, y };
+                    return true;
+                }
+            }
+        }
+
+        // Handle window drag logic
+        if (_dragging && e.type == SDL_EVENT_MOUSE_MOTION) {
+            SDL_GetGlobalMouseState(&x, &y);
+            vec2 pos = { x - _drag_down.x, y - _drag_down.y };
+            pos.y = std::max(pos.y, 0.0); // ensure menubar stays in monitor
+            SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
+            return true;
+        }
+    }
+
+    // Forward event to viewport
     if (_viewport.handle_event(e)) { return true; }
 
 

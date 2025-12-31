@@ -97,6 +97,10 @@ namespace gui {
         // Theme
         theme _theme;
 
+        // Drag functionality
+        bool _dragging;
+        vec2 _drag_down;
+
         /// <summary>
         /// Displays or hides the border of the entire GUI layout.
         /// </summary>
@@ -113,17 +117,6 @@ namespace gui {
             } else _lower_wrapper->add(_dockpanel.wrapper);
         }
 
-        /// <summary>
-        /// Checks if the viewport is directly under the mouse cursor.
-        /// </summary>
-        /// <param name="cursor">The position of the cursor in
-        /// actual pixels.</param>
-        /// <returns>true if the viewport is directly under the
-        /// cursor, else false.</returns>
-        bool over_viewport(vec2 cursor) const {
-            tgui::Vector2i c = { (int)cursor.x, (int)cursor.y };
-            return _base.getWidgetBelowMouseCursor(c, true) == _viewport.base;
-        }
     };
 
 }
