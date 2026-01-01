@@ -79,8 +79,9 @@ namespace gfx {
     /// <returns>A struct wrapper for the new main window.</returns>
     inline rwindow create_rwindow(const std::string& title, uint16 w, uint16 h) {
         rwindow window;
-        uint64 flags = SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE;
-        window.base = SDL_CreateWindow(title.c_str(), w, h, flags);
+        constexpr uint64 FLAGS = SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE |
+                                 SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        window.base = SDL_CreateWindow(title.c_str(), w, h, FLAGS);
         return window;
     }
 

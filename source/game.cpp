@@ -23,7 +23,7 @@ bool Game::initialize() {
     _gui.create(_window, _renderer);
     _gui.set_font("resources/fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     gui::binder::bind(*this, _gui);
-    set_dpi(2.5);
+    set_dpi(SDL_GetWindowDisplayScale(_window.base));
 
     // Initialize simulation
     _simulation.initialize();
@@ -105,10 +105,17 @@ void Game::handle_event(const SDL_Event& e) {
 
     // Handle unconsumed event
     if (!consumed) switch (e.type) {
+        // Quit application
         case SDL_EVENT_QUIT:
             stop();
             return;
+        // DPI change event
+        case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+            set_dpi(SDL_GetWindowDisplayScale(_window.base));
+            return;
+        // Keybinds
         case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
+            // Simulation pause toggle
             case SDL_SCANCODE_SPACE:
                 _bitflags.flip(bitflag::PAUSED);
                 return;
