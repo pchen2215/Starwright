@@ -18,10 +18,11 @@ constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.15;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
 
-gui::lyt::Viewport::Viewport(): _locked(ID_NULL), _zoom(0), _dragging(false) { }
+gui::lyt::Viewport::Viewport():
+    _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(false) { }
 
 void gui::lyt::Viewport::create(const theme& th) {
-    _theme = th;
+    _theme = &th;
 
     // Create base panel
     base = tgui::Panel::create(); {
@@ -228,7 +229,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             // Create label if it doesn't exist
             auto it = _labels.find(pkg.id);
             if (it == _labels.end()) {
-                label = wdgt::create_hyperlink(pkg.label, _theme.viewport_entity_neutral, _theme.text_superheavy); // TODO: label color should be chosen dynamically
+                label = wdgt::create_hyperlink(pkg.label, _theme->vp_entity_neutral, _theme->text_superheavy); // TODO: label color should be chosen dynamically
                 label->setOrigin(0.5, 0);
                 label->onClick(&Viewport::lock_on, this, pkg.id); // TODO: still need to decide what interacting w/ map label actually does
                 base->add(label);
@@ -255,11 +256,11 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Constrain renderer to screen area of viewport
     vec2 area = r.constrain(base);
-    r.set_color(_theme.viewport_background);
+    r.set_color(_theme->vp_background);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
     // Render orbital trajectories
-    r.set_color(_theme.viewport_trajectory_1);
+    r.set_color(_theme->vp_trajectory_1);
     for (const ellipse& e: _to_display_orbits) {
         gfx::render_ellipse(r, e, TRAJECTORY_OUTLINE);
     }
@@ -269,21 +270,21 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
         // TEMP just render tiny dots when zoomed out far enough
         if (MAX_CULL) {
-            r.set_color(_theme.viewport_entity_outline);
+            r.set_color(_theme->vp_entity_outline);
             gfx::render_fill_rect(r, pkg.pos.x - 0.5, pkg.pos.y - 0.5, 1, 1);
             continue;
         }
         // TEMP
 
         // Render entity
-        r.set_color(_theme.viewport_entity_neutral); // TODO: the color of the entity should be picked dynamically
+        r.set_color(_theme->vp_entity_neutral); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
-        r.set_color(_theme.viewport_entity_outline);
+        r.set_color(_theme->vp_entity_outline);
         gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
     }
 
     // Draw map scale
-    r.set_color(_theme.text);
+    r.set_color(_theme->text);
     gfx::render_fill_rect(r, 6, base->getSize().y - 21, SCALE_PX, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area

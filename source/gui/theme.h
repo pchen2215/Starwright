@@ -31,14 +31,14 @@ namespace gui {
         gfx::rgba exit_button_heavy;
 
         // Viewport colors
-        gfx::rgba viewport_background;
-        gfx::rgba viewport_trajectory_1;
-        gfx::rgba viewport_trajectory_2;
-        gfx::rgba viewport_entity_neutral;
-        gfx::rgba viewport_entity_self;
-        gfx::rgba viewport_entity_ally;
-        gfx::rgba viewport_entity_enemy;
-        gfx::rgba viewport_entity_outline;
+        gfx::rgba vp_background;
+        gfx::rgba vp_trajectory_1;
+        gfx::rgba vp_trajectory_2;
+        gfx::rgba vp_entity_neutral;
+        gfx::rgba vp_entity_self;
+        gfx::rgba vp_entity_ally;
+        gfx::rgba vp_entity_enemy;
+        gfx::rgba vp_entity_outline;
     };
 
     /// <summary>

@@ -163,7 +163,7 @@ namespace gui::lyt {
         void zoom_into(int32 z, vec2 pt);
 
     private:
-        theme _theme;
+        const theme* _theme;
         id_t _locked;
         rect _bounds;
 
