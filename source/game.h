@@ -55,8 +55,10 @@ private:
         RUNNING,
         // Simulation flags
         PAUSED,
+        // Total number of bitflags in enum
+        __COUNT
     };
-    std::bitset<64> _bitflags;
+    std::bitset<bitflag::__COUNT> _bitflags;
 
     // Graphics
     gfx::rwindow _window;
