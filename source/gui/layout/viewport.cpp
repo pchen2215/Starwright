@@ -15,7 +15,7 @@
 
 // Constants
 constexpr float ENTITY_MIN_SIZE = 3;
-constexpr float ENTITY_OUTLINE = 1.15;
+constexpr float ENTITY_OUTLINE = 1.25;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
 
 gui::lyt::Viewport::Viewport():
