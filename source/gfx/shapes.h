@@ -52,7 +52,7 @@ namespace gfx {
     /// <param name="t">The thickness of the outline in logical pixels.</param>
     inline void render_rect(renderer rnd, vec2 tl, vec2 br, float t) {
         assert(tl.x <= br.x && tl.y >= br.y);
-        render_rect(rnd, tl.x, tl.y, br.x, br.y, t);
+        render_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y, t);
     }
 
     /// <summary>
@@ -73,7 +73,7 @@ namespace gfx {
     /// <param name="br">The bottom-right corner in logical pixels.</param>
     inline void render_fill_rect(renderer rnd, vec2 tl, vec2 br) {
         assert(tl.x <= br.x && tl.y >= br.y);
-        render_fill_rect(rnd, tl.x, tl.y, br.x, br.y);
+        render_fill_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y);
     }
 
     /// <summary>
