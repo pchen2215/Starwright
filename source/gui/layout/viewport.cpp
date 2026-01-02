@@ -1,6 +1,6 @@
 #include "viewport.h"
+#include "event/state.h"
 #include "gui/widgets.h"
-#include "input/input.h"
 #include "inspector/inspector.h"
 #include <format>
 
@@ -76,14 +76,14 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     if (!on_viewport) { return false; }
 
     // Update dragging flag
-    if (_dragging) { _dragging = input::button_down(SDL_BUTTON_LEFT); }
+    if (_dragging) { _dragging = ev::state::button_down(SDL_BUTTON_LEFT); }
 
     // Use relative position for cursor
     cursor -= base->getAbsolutePosition();
     vec2 pos = { cursor.x, cursor.y };
 
     // Read event
-    bool shift_down = input::key_down(SDL_SCANCODE_LSHIFT);
+    bool shift_down = ev::state::key_down(SDL_SCANCODE_LSHIFT);
     switch (e.type) {
         // Mouse scroll to zoom
         case SDL_EVENT_MOUSE_WHEEL:

@@ -1,10 +1,10 @@
-#include "input.h"
+#include "state.h"
 #include <bitset>
 
 static std::bitset<4> buttons; // size is 4 since SDL button keys starting at 1
 static std::bitset<SDL_Scancode::SDL_SCANCODE_COUNT> keys;
 
-void input::process(const SDL_Event& e) {
+void ev::state::update(const SDL_Event& e) {
     switch (e.type) {
         // Mouse button pressed
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -27,5 +27,5 @@ void input::process(const SDL_Event& e) {
     }
 }
 
-bool input::button_down(uint8 b) { return buttons[b]; }
-bool input::key_down(SDL_Scancode k) { return keys[k]; }
+bool ev::state::button_down(uint8 b) { return buttons[b]; }
+bool ev::state::key_down(SDL_Scancode k) { return keys[k]; }

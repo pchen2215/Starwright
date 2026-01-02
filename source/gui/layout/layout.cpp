@@ -1,5 +1,5 @@
 #include "layout.h"
-#include "input/input.h"
+#include "event/state.h"
 #include "inspector/inspector.h"
 
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
@@ -55,7 +55,7 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     // Handle window dragging
     static bool dragging = false;
     static vec2 drag_down; {
-        if (_dragging) { _dragging = input::button_down(SDL_BUTTON_LEFT); }
+        if (_dragging) { _dragging = ev::state::button_down(SDL_BUTTON_LEFT); }
 
         // Detect window drag begin
         auto [x, y] = _base.mapPixelToCoords(_base.getLastMousePosition());

@@ -1,6 +1,6 @@
 #include "game.h"
 #include "common/tempo.h"
-#include "input/input.h"
+#include "event/state.h"
 
 Game::Game(): _fps(60), _tps(1) { }
 
@@ -98,7 +98,7 @@ void Game::set_dpi(float dpi) {
 void Game::set_tps(uint32 tps) { _tps = std::max<uint32>(1, tps); }
 
 void Game::handle_event(const SDL_Event& e) {
-    input::process(e);
+    ev::state::update(e);
 
     // Pass event to GUI
     bool consumed = _gui.handle_event(e);
