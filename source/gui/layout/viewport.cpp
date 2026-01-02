@@ -450,7 +450,7 @@ void gui::lyt::Viewport::zoom_into(int32 z, vec2 pt) {
 }
 
 void gui::lyt::Viewport::rebuild_bounds() {
-    auto [w, h] = base->getSize();
+    auto [w, h] = base->getInnerSize();
     vec2 offset = { w / 2, h / 2 };
     vec2 center = _bounds.get_center();
     offset *= zoom_scaling();

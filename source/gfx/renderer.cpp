@@ -3,15 +3,15 @@
 
 vec2 gfx::renderer::constrain(tgui::Panel::Ptr panel) {
     // Get panel positional data
-    auto [x, y] = panel->getAbsolutePosition();
-    auto [w, h] = panel->getSize();
     auto borders = panel->getRenderer()->getBorders();
+    auto [x, y] = panel->getAbsolutePosition(borders.getOffset());
+    auto [w, h] = panel->getInnerSize();
 
     // Convert from logical to actual pixel values
-    x = px_actual(*this, x + borders.getLeft());
-    y = px_actual(*this, y + borders.getTop());
-    w = px_actual(*this, w - borders.getLeftPlusRight());
-    h = px_actual(*this, h - borders.getTopPlusBottom());
+    x = px_actual(*this, x);
+    y = px_actual(*this, y);
+    w = px_actual(*this, w);
+    h = px_actual(*this, h);
 
     // Assign viewport
     SDL_Rect viewport = { (int)std::round(x), (int)std::round(y),
