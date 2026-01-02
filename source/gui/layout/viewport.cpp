@@ -19,7 +19,7 @@
 constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.25;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
-constexpr float MARQUEE_OUTLINE = 1.25;
+constexpr float MARQUEE_OUTLINE = 1;
 
 gui::lyt::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(DRAG_NONE) { }
@@ -361,9 +361,9 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         rect marquee = rect(_drag_down, _drag_up).normalize();
         vec2 tl = to_screen(marquee.get_corner(rect::TL));
         vec2 br = to_screen(marquee.get_corner(rect::BR));
-        r.set_color(255, 0, 0, 255 / 2); // TODO: make marquee color configurable
+        r.set_color(175, 175, 175, 255 / 10); // TODO: make marquee color configurable
         gfx::render_fill_rect(r, tl, br);
-        r.set_color(255, 0, 0, 255); // TODO: make marquee color configurable
+        r.set_color(175, 175, 175, 255); // TODO: make marquee color configurable
         gfx::render_rect(r, tl, br, MARQUEE_OUTLINE);
     }
 
