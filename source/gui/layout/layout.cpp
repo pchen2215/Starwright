@@ -1,6 +1,9 @@
 #include "layout.h"
+#include "event/dispatcher.h"
 #include "event/state.h"
 #include "inspector/inspector.h"
+
+gui::Layout::Layout(): _dragging(false) { }
 
 void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     assert(renderer.good());
@@ -46,39 +49,44 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _wrap_group->add(_lower_wrapper);
 }
 
+void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
+    // Subscribe all child widgets
+    _viewport.subscribe_events(dispatcher);
+
+    // Mouse button down
+    std::function efunc = [&](const SDL_Event& e) {
+        if (e.button.button != SDL_BUTTON_LEFT) { return; }
+        tgui::Vector2i pos_actual = { (int)e.button.x, (int)e.button.y };
+        tgui::Vector2f pos_logical = _base.mapPixelToCoords(pos_actual);
+        if (_base.getWidgetAtPos(pos_logical, true) == _menubar.menus) {
+            _dragging = true;
+            _drag_down = { e.button.x, e.button.y };
+        }
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
+
+    // Mouse button up
+    efunc = [&](const SDL_Event& e) {
+        if (e.button.button != SDL_BUTTON_LEFT) { return; }
+        if (_dragging) { _dragging = false; }
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, efunc);
+
+    // Mouse motion
+    efunc = [&](const SDL_Event& e) {
+        if (!_dragging) { return; }
+        float x = 0;
+        float y = 0;
+        SDL_GetGlobalMouseState(&x, &y);
+        vec2 pos = { x - _drag_down.x, y - _drag_down.y };
+        pos.y = std::max(pos.y, 0.0); // ensure menubar stays in monitor
+        SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
+}
+
 bool gui::Layout::handle_event(const SDL_Event& e) {
-    bool consumed = _base.handleEvent(e);
-
-    // Check for exit event
-    if (e.type == SDL_EVENT_QUIT) { return false; }
-    
-    // Handle window dragging
-    static bool dragging = false;
-    static vec2 drag_down; {
-        if (_dragging) { _dragging = ev::state::button_down(SDL_BUTTON_LEFT); }
-
-        // Detect window drag begin
-        auto [x, y] = _base.mapPixelToCoords(_base.getLastMousePosition());
-        if (_base.getWidgetAtPos({ x, y }, true) == _menubar.menus) {
-            if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                if (e.button.button == SDL_BUTTON_LEFT) {
-                    _dragging = true;
-                    SDL_GetMouseState(&x, &y);
-                    _drag_down = { x, y };
-                    return true;
-                }
-            }
-        }
-
-        // Handle window drag logic
-        if (_dragging && e.type == SDL_EVENT_MOUSE_MOTION) {
-            SDL_GetGlobalMouseState(&x, &y);
-            vec2 pos = { x - _drag_down.x, y - _drag_down.y };
-            pos.y = std::max(pos.y, 0.0); // ensure menubar stays in monitor
-            SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
-            return true;
-        }
-    }
+    _base.handleEvent(e);
 
     // Forward event to viewport
     if (_viewport.handle_event(e)) { return true; }

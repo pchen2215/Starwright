@@ -18,6 +18,7 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 // Forward declarations
+namespace ev { class Dispatcher; }
 namespace gui { class binder; }
 class Inspector;
 
@@ -26,7 +27,7 @@ namespace gui {
     class Layout {
         friend class binder;
     public:
-        Layout() = default;
+        Layout();
 
         /// <summary>
         /// Creates the GUI layout.
@@ -34,6 +35,12 @@ namespace gui {
         /// <param name="window">The window to attach the GUI to.</param>
         /// <param name="renderer">The renderer to use for the GUI.</param>
         void create(gfx::rwindow window, gfx::renderer renderer);
+
+        /// <summary>
+        /// Adds all subscribers to the event dispatcher.
+        /// </summary>
+        /// <param name="dispatcher">The dispatcher.</param>
+        void subscribe_events(ev::Dispatcher& dispatcher);
 
         /// <summary>
         /// Passes an SDL event to the GUI layout.

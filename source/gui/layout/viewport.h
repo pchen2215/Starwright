@@ -15,6 +15,7 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 // Forward declarations
+namespace ev { class Dispatcher; }
 namespace gui { class binder; }
 class Inspector;
 
@@ -36,6 +37,12 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="th">The theme to use.</param>
         void create(const theme& th);
+
+        /// <summary>
+        /// Adds all subscribers to the event dispatcher.
+        /// </summary>
+        /// <param name="dispatcher">The dispatcher.</param>
+        void subscribe_events(ev::Dispatcher& dispatcher);
 
         /// <summary>
         /// Passes an SDL event to the viewport.
@@ -172,8 +179,17 @@ namespace gui::lyt {
         int32 _zoom;
 
         // Drag functionality
-        bool _dragging;
+        uint8 _dragging;
         vec2 _drag_down;
+        vec2 _drag_up;
+
+        // TEMP
+        static constexpr uint8 DRAG_NONE = 0;
+        static constexpr uint8 DRAG_LEFT = 1;
+        static constexpr uint8 DRAG_MID = 2;
+        static constexpr uint8 DRAG_CAMERA_PAN_TYPE = DRAG_MID;
+        static constexpr uint8 DRAG_MARQUEE_TYPE = DRAG_LEFT;
+        // TEMP
 
         /// <summary>
         /// dpkg contains all data required by the viewport to render a map

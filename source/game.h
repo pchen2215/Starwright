@@ -2,6 +2,7 @@
 #define __GAME_H
 
 // Lower-level headers
+#include "event/dispatcher.h"
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "inspector/inspector.h"
@@ -69,15 +70,17 @@ private:
     Simulation _simulation;
     Inspector _inspector;
 
+    // Event handling
+    ev::Dispatcher _dispatcher;
+
     // Miscellanous
     uint32 _fps;
     uint32 _tps;
 
     /// <summary>
-    /// Handles an event.
+    /// Adds all subscribers to the event dispatcher.
     /// </summary>
-    /// <param name="e">The event to handle.</param>
-    void handle_event(const SDL_Event& e);
+    void subscribe_events();
 };
 
 #endif

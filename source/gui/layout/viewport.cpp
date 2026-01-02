@@ -1,5 +1,7 @@
 #include "viewport.h"
+#include "event/dispatcher.h"
 #include "event/state.h"
+#include "gui/utility.h"
 #include "gui/widgets.h"
 #include "inspector/inspector.h"
 #include <format>
@@ -17,9 +19,10 @@
 constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.25;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
+constexpr float MARQUEE_OUTLINE = 1.25;
 
 gui::lyt::Viewport::Viewport():
-    _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(false) { }
+    _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(DRAG_NONE) { }
 
 void gui::lyt::Viewport::create(const theme& th) {
     _theme = &th;
@@ -62,6 +65,93 @@ void gui::lyt::Viewport::create(const theme& th) {
     }
 }
 
+void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
+    const tgui::BackendGui& gui = *base->getParentGui();
+
+    // Mouse button down
+    std::function efunc = [&](const SDL_Event& e) {
+        vec2 pos = get_window_pos(gui, { e.button.x, e.button.y });
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+
+        // Determine if click location is valid
+        bool accept = pt == base || pt == scale_label_top || pt == scale_label_bot;
+        bool accept_include_all = accept;
+        if (!accept_include_all && pt != nullptr) {
+            if (pt->getParent() == base.get()) { accept_include_all = true; }
+        }
+        if (!accept && !accept_include_all) { return; }
+
+        // Set cursor position relative to viewport
+        pos = get_relative_pos(base, { e.button.x, e.button.y });
+
+        switch (e.button.button) {
+            // Left-click drag for marquee selection
+            case DRAG_MARQUEE_TYPE:
+                if (!accept) { _dragging = DRAG_NONE; return; }
+                _dragging = DRAG_MARQUEE_TYPE;
+                _drag_down = to_map(pos);
+                _drag_up = _drag_down;
+                return;
+            // Middle-click drag for camera panning
+            case DRAG_CAMERA_PAN_TYPE:
+                if (!accept_include_all) { _dragging = DRAG_NONE; return; }
+                _dragging = DRAG_CAMERA_PAN_TYPE;
+                _drag_down = to_map(pos);
+                _drag_up = _drag_down;
+                return;
+            // Right-click for context menu
+            case SDL_BUTTON_RIGHT:
+                _dragging = DRAG_NONE;
+                if (!accept) { return; }
+
+                // TODO: implement context menu
+
+                return;
+            default: return;
+        }
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
+
+    // Mouse button up
+    efunc = [&](const SDL_Event& e) {
+        _drag_up = to_map(get_relative_pos(base, { e.button.x, e.button.y }));
+        if (_dragging == DRAG_MARQUEE_TYPE) {
+
+            // TODO: implement marquee select
+
+        }
+        _dragging = DRAG_NONE;
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, efunc);
+
+    // Mouse motion
+    efunc = [&](const SDL_Event& e) {
+        if (_dragging == DRAG_NONE) { return; }
+        vec2 pos = get_window_pos(gui, { e.button.x, e.button.y });
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+        bool on_viewport = pt == base || pt == scale_label_top || pt == scale_label_bot;
+
+        // Set cursor position relative to viewport
+        pos = get_relative_pos(base, { e.button.x, e.button.y });
+        _drag_up = to_map(pos);
+
+        // Handle drag logic
+        switch (_dragging) {
+            // Left-click drag for marquee selection
+            case DRAG_MARQUEE_TYPE:
+                _drag_up.x = std::clamp(_drag_up.x, _bounds.x, _bounds.x + _bounds.w);
+                _drag_up.y = std::clamp(_drag_up.y, _bounds.y, _bounds.y + _bounds.h);
+                return;
+            // Middle-click drag for camera panning
+            case DRAG_CAMERA_PAN_TYPE:
+                if (on_viewport) { shift(_drag_down - to_map(pos)); }
+                return;
+            default: return;
+        }
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
+}
+
 bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     const tgui::BackendGui& gui = *base->getParentGui();
 
@@ -75,9 +165,6 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     // Quit if cursor is not on viewport
     if (!on_viewport) { return false; }
 
-    // Update dragging flag
-    if (_dragging) { _dragging = ev::state::button_down(SDL_BUTTON_LEFT); }
-
     // Use relative position for cursor
     cursor -= base->getAbsolutePosition();
     vec2 pos = { cursor.x, cursor.y };
@@ -90,21 +177,6 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
             if (shift_down) {
                 zoom_into(-3 * e.wheel.integer_y, pos);
             } else zoom_into(-e.wheel.integer_y, pos);
-            return true;
-        // Begin dragging
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            if (e.button.button == SDL_BUTTON_LEFT && !shift_down && !on_label) {
-                _dragging = true;
-                _drag_down = to_map(pos);
-            }
-            return true;
-        // Stop dragging
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-            if (e.button.button == SDL_BUTTON_LEFT) { _dragging = false; }
-            return true;
-        // Dragging
-        case SDL_EVENT_MOUSE_MOTION:
-            if (_dragging) { shift(_drag_down - to_map(pos)); }
             return true;
         // Keybinds
         case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
@@ -281,6 +353,18 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
         r.set_color(_theme->vp_entity_outline);
         gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
+    }
+
+    // Draw marquee selection box
+    if (_dragging == DRAG_MARQUEE_TYPE) {
+        // Build marquee box and normalize
+        rect marquee = rect(_drag_down, _drag_up).normalize();
+        vec2 tl = to_screen(marquee.get_corner(rect::TL));
+        vec2 br = to_screen(marquee.get_corner(rect::BR));
+        r.set_color(255, 0, 0, 255 / 2); // TODO: make marquee color configurable
+        gfx::render_fill_rect(r, tl, br);
+        r.set_color(255, 0, 0, 255); // TODO: make marquee color configurable
+        gfx::render_rect(r, tl, br, MARQUEE_OUTLINE);
     }
 
     // Draw map scale

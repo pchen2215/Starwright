@@ -29,6 +29,10 @@ bool Game::initialize() {
     _simulation.initialize();
     _inspector.attach(_simulation);
 
+    // Subscribe events
+    subscribe_events();
+    _gui.subscribe_events(_dispatcher);
+
     // Mark game as initialized
     _bitflags.set(bitflag::INITIALIZED, true);
     return true;
@@ -51,7 +55,11 @@ void Game::run() {
 
         // Handle events
         SDL_Event e;
-        while (SDL_PollEvent(&e)) { handle_event(e); }
+        while (SDL_PollEvent(&e)) {
+            ev::state::update(e);
+            _gui.handle_event(e);
+            _dispatcher.process(e);
+        }
         if (!_bitflags[bitflag::RUNNING]) { break; }
 
         // Run simulation
@@ -97,30 +105,20 @@ void Game::set_dpi(float dpi) {
 
 void Game::set_tps(uint32 tps) { _tps = std::max<uint32>(1, tps); }
 
-void Game::handle_event(const SDL_Event& e) {
-    ev::state::update(e);
+void Game::subscribe_events() {
+    // Quit event
+    std::function vfunc = [&]() { stop(); };
+    _dispatcher.subscribe(SDL_EVENT_QUIT, vfunc);
 
-    // Pass event to GUI
-    bool consumed = _gui.handle_event(e);
+    // DPI change event
+    vfunc = [&]() { set_dpi(SDL_GetWindowDisplayScale(_window.base)); };
+    _dispatcher.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, vfunc);
 
-    // Handle unconsumed event
-    if (!consumed) switch (e.type) {
-        // Quit application
-        case SDL_EVENT_QUIT:
-            stop();
-            return;
-        // DPI change event
-        case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
-            set_dpi(SDL_GetWindowDisplayScale(_window.base));
-            return;
-        // Keybinds
-        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
-            // Simulation pause toggle
-            case SDL_SCANCODE_SPACE:
-                _bitflags.flip(bitflag::PAUSED);
-                return;
-            default: return;
+    // Pause event
+    std::function efunc = [&](const SDL_Event& e) {
+        if (e.key.scancode == SDL_SCANCODE_SPACE) {
+            _bitflags.flip(bitflag::PAUSED);
         }
-        default: return;
-    }
+    };
+    _dispatcher.subscribe(SDL_EVENT_KEY_DOWN, efunc);
 }
