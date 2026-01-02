@@ -66,7 +66,9 @@ namespace gfx {
         /// </summary>
         /// <returns>A struct wrapper for the renderer.</returns>
         renderer create_renderer() {
-            return { SDL_CreateRenderer(base, nullptr) };
+            SDL_Renderer* r = SDL_CreateRenderer(base, nullptr);
+            SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+            return { r };
         }
     };
 
