@@ -1,7 +1,7 @@
 #include "state.h"
 #include <bitset>
 
-static std::bitset<4> buttons; // size is 4 since SDL button keys starting at 1
+static std::bitset<UINT8_MAX> buttons;
 static std::bitset<SDL_Scancode::SDL_SCANCODE_COUNT> keys;
 
 void ev::state::update(const SDL_Event& e) {
