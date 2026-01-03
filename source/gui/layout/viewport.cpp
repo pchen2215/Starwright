@@ -50,7 +50,7 @@ void gui::lyt::Viewport::create(const theme& th) {
 
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
-
+    
     // Create zoom levels
 
     // TEMP this should be configurable
@@ -70,7 +70,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse button down
     std::function efunc = [&](const SDL_Event& e) {
         vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
-        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Break drag if clicked outside viewport or non-drag button clicked
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
@@ -105,7 +105,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     efunc = [&](const SDL_Event& e) {
         if (_dragging == DRAG_NONE) { return; }
         vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
-        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
@@ -129,7 +129,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse wheel scroll
     efunc = [&](const SDL_Event& e) {
         vec2 pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
-        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());

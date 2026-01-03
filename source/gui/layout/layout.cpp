@@ -1,6 +1,7 @@
 #include "layout.h"
 #include "event/dispatcher.h"
 #include "event/state.h"
+#include "gui/utility.h"
 #include "inspector/inspector.h"
 
 gui::Layout::Layout(): _dragging(false) { }
@@ -56,9 +57,9 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse button down
     std::function efunc = [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
-        tgui::Vector2i pos_actual = { (int)e.button.x, (int)e.button.y };
-        tgui::Vector2f pos_logical = _base.mapPixelToCoords(pos_actual);
-        if (_base.getWidgetAtPos(pos_logical, true) == _menubar.menus) {
+        auto [x, y] = to_window_pos(_base, e.button.x, e.button.y);
+        tgui::Widget::Ptr pt = _base.getWidgetAtPos(tgui::Vector2f(x, y), true);
+        if (pt == _menubar.menus) {
             _dragging = true;
             _drag_down = { e.button.x, e.button.y };
         }
@@ -79,7 +80,14 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
         float y = 0;
         SDL_GetGlobalMouseState(&x, &y);
         vec2 pos = { x - _drag_down.x, y - _drag_down.y };
-        pos.y = std::max(pos.y, 0.0); // ensure menubar stays in monitor
+
+        // Ensure menubar stays in usable display area
+        SDL_Rect area = { };
+        SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &area);
+        auto [w, h] = _menubar.wrapper->getFullSize();
+        h += _wrapper->getRenderer()->getBorders().getTop();
+        double y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
+        pos.y = std::clamp(pos.y, 0.0, y_max);
         SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
