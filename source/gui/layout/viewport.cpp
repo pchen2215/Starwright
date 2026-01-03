@@ -86,11 +86,22 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         _dragging = button;
         _drag_down = to_map(pos);
         _drag_curr = _drag_down;
+
+        // Change cursor if camera panning
+        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
+        }
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
 
     // Mouse button up
     efunc = [&](const SDL_Event& e) {
+        // Reset cursor if camera panning
+        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
+        }
+
+        // Marquee selection logic
         _drag_curr = to_map(to_relative_pos(base, e.button.x, e.button.y));
         if (_dragging == DRAG_MARQUEE_TYPE) {
 
