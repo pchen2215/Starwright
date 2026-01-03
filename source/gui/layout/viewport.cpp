@@ -2,7 +2,6 @@
 #include "event/dispatcher.h"
 #include "event/state.h"
 #include "gui/utility.h"
-#include "gui/widgets.h"
 #include "inspector/inspector.h"
 #include <format>
 
@@ -301,9 +300,9 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             // Create label if it doesn't exist
             auto it = _labels.find(pkg.id);
             if (it == _labels.end()) {
-                label = wdgt::create_hyperlink(pkg.label, _theme->vp_entity_neutral, _theme->text_superheavy); // TODO: label color should be chosen dynamically
+                label = tgui::Label::create(pkg.label);
                 label->setOrigin(0.5, 0);
-                label->onClick(&Viewport::lock_on, this, pkg.id); // TODO: still need to decide what interacting w/ map label actually does
+                label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
                 base->add(label);
                 _labels.emplace(pkg.id, label);
             } else label = it->second;
