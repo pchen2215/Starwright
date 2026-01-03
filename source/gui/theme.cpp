@@ -49,7 +49,6 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
             "MenuBar {\n"
             "    BackgroundColor = &BackgroundColor;\n"
             "    SelectedBackgroundColor = &BackgroundColorHover;\n"
-            "    SelectedTextColor = &TextColorHover;\n"
             "}\n";
 
     // Close file
