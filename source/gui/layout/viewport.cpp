@@ -69,51 +69,29 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
 
     // Mouse button down
     std::function efunc = [&](const SDL_Event& e) {
-        vec2 pos = get_window_pos(gui, { e.button.x, e.button.y });
+        vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
 
-        // Determine if click location is valid
-        bool accept = pt == base || pt == scale_label_top || pt == scale_label_bot;
-        bool accept_include_all = accept;
-        if (!accept_include_all && pt != nullptr) {
-            if (pt->getParent() == base.get()) { accept_include_all = true; }
+        // Break drag if clicked outside viewport or non-drag button clicked
+        bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
+        uint8 button = e.button.button;
+        bool valid_button = button == DRAG_MARQUEE_TYPE || button == DRAG_CAMERA_PAN_TYPE;
+        if (!valid_pos || !valid_button) {
+            _dragging = DRAG_NONE;
+            return;
         }
-        if (!accept && !accept_include_all) { return; }
 
-        // Set cursor position relative to viewport
-        pos = get_relative_pos(base, { e.button.x, e.button.y });
-
-        switch (e.button.button) {
-            // Left-click drag for marquee selection
-            case DRAG_MARQUEE_TYPE:
-                if (!accept) { _dragging = DRAG_NONE; return; }
-                _dragging = DRAG_MARQUEE_TYPE;
-                _drag_down = to_map(pos);
-                _drag_up = _drag_down;
-                return;
-            // Middle-click drag for camera panning
-            case DRAG_CAMERA_PAN_TYPE:
-                if (!accept_include_all) { _dragging = DRAG_NONE; return; }
-                _dragging = DRAG_CAMERA_PAN_TYPE;
-                _drag_down = to_map(pos);
-                _drag_up = _drag_down;
-                return;
-            // Right-click for context menu
-            case SDL_BUTTON_RIGHT:
-                _dragging = DRAG_NONE;
-                if (!accept) { return; }
-
-                // TODO: implement context menu
-
-                return;
-            default: return;
-        }
+        // Record drag down state
+        pos = to_relative_pos(base, e.button.x, e.button.y);
+        _dragging = button;
+        _drag_down = to_map(pos);
+        _drag_curr = _drag_down;
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
 
     // Mouse button up
     efunc = [&](const SDL_Event& e) {
-        _drag_up = to_map(get_relative_pos(base, { e.button.x, e.button.y }));
+        _drag_curr = to_map(to_relative_pos(base, e.button.x, e.button.y));
         if (_dragging == DRAG_MARQUEE_TYPE) {
 
             // TODO: implement marquee select
@@ -126,29 +104,44 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse motion
     efunc = [&](const SDL_Event& e) {
         if (_dragging == DRAG_NONE) { return; }
-        vec2 pos = get_window_pos(gui, { e.button.x, e.button.y });
+        vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
-        bool on_viewport = pt == base || pt == scale_label_top || pt == scale_label_bot;
+
+        // Check if cursor is inside viewport
+        bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
 
         // Set cursor position relative to viewport
-        pos = get_relative_pos(base, { e.button.x, e.button.y });
-        _drag_up = to_map(pos);
+        pos = to_relative_pos(base, e.button.x, e.button.y);
+        _drag_curr = to_map(pos);
 
-        // Handle drag logic
-        switch (_dragging) {
-            // Left-click drag for marquee selection
-            case DRAG_MARQUEE_TYPE:
-                _drag_up.x = std::clamp(_drag_up.x, _bounds.x, _bounds.x + _bounds.w);
-                _drag_up.y = std::clamp(_drag_up.y, _bounds.y, _bounds.y + _bounds.h);
-                return;
-            // Middle-click drag for camera panning
-            case DRAG_CAMERA_PAN_TYPE:
-                if (on_viewport) { shift(_drag_down - to_map(pos)); }
-                return;
-            default: return;
+        // Marquee selection logic
+        if (_dragging == DRAG_MARQUEE_TYPE) {
+            // Clamp selection to area inside viewport
+            _drag_curr.x = std::clamp(_drag_curr.x, _bounds.x, _bounds.x + _bounds.w);
+            _drag_curr.y = std::clamp(_drag_curr.y, _bounds.y, _bounds.y + _bounds.h);
+        // Camera pan logic
+        } else if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            if (valid_pos) { shift(_drag_down - _drag_curr); }
         }
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
+
+    // Mouse wheel scroll
+    efunc = [&](const SDL_Event& e) {
+        vec2 pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
+        tgui::Widget::Ptr pt = gui.getWidgetAtPos({ (float)pos.x, (float)pos.y }, true);
+
+        // Check if cursor is inside viewport
+        bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
+        if (!valid_pos) { return; }
+
+        // Zoom logic
+        pos = to_relative_pos(base, e.wheel.mouse_x, e.wheel.mouse_y);
+        if (ev::state::key_down(SDL_SCANCODE_LSHIFT)) {
+            zoom_into(-3 * e.wheel.integer_y, pos);
+        } else zoom_into(-e.wheel.integer_y, pos);
+    };
+    dispatcher.subscribe(SDL_EVENT_MOUSE_WHEEL, efunc);
 }
 
 bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
@@ -170,61 +163,51 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
 
     // Read event
     bool shift_down = ev::state::key_down(SDL_SCANCODE_LSHIFT);
-    switch (e.type) {
-        // Mouse scroll to zoom
-        case SDL_EVENT_MOUSE_WHEEL:
+    if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
+        // Keybind to zoom out
+        case SDL_SCANCODE_MINUS:
             if (shift_down) {
-                zoom_into(-3 * e.wheel.integer_y, pos);
-            } else zoom_into(-e.wheel.integer_y, pos);
+                zoom_in(3);
+            } else zoom_in(1);
             return true;
-        // Keybinds
-        case SDL_EVENT_KEY_DOWN: switch (e.key.scancode) {
-            // Keybind to zoom out
-            case SDL_SCANCODE_MINUS:
-                if (shift_down) {
-                    zoom_in(3);
-                } else zoom_in(1);
-                return true;
-            // Keybind to zoom in
-            case SDL_SCANCODE_EQUALS:
-                if (shift_down) {
-                    zoom_in(-3);
-                } else zoom_in(-1);
-                return true;
-            // Keybind to pan up
-            case SDL_SCANCODE_W:
-            case SDL_SCANCODE_UP:
-                if (shift_down) {
-                    shift(0, 30 * zoom_scaling());
-                } else shift(0, 10 * zoom_scaling());
-                return true;
-            // Keybind to pan left
-            case SDL_SCANCODE_A:
-            case SDL_SCANCODE_LEFT:
-                if (shift_down) {
-                    shift(-30 * zoom_scaling(), 0);
-                } else shift(-10 * zoom_scaling(), 0);
-                return true;
-            // Keybind to pan down
-            case SDL_SCANCODE_S:
-            case SDL_SCANCODE_DOWN:
-                if (shift_down) {
-                    shift(0, -30 * zoom_scaling());
-                } else shift(0, -10 * zoom_scaling());
-                return true;
-            // Keybind to pan right
-            case SDL_SCANCODE_D:
-            case SDL_SCANCODE_RIGHT:
-                if (shift_down) {
-                    shift(30 * zoom_scaling(), 0);
-                } else shift(10 * zoom_scaling(), 0);
-                return true;
-            // Unhandled key
-            default: return false;
-        }
-        // Unhandled event
+        // Keybind to zoom in
+        case SDL_SCANCODE_EQUALS:
+            if (shift_down) {
+                zoom_in(-3);
+            } else zoom_in(-1);
+            return true;
+        // Keybind to pan up
+        case SDL_SCANCODE_W:
+        case SDL_SCANCODE_UP:
+            if (shift_down) {
+                shift(0, 30 * zoom_scaling());
+            } else shift(0, 10 * zoom_scaling());
+            return true;
+        // Keybind to pan left
+        case SDL_SCANCODE_A:
+        case SDL_SCANCODE_LEFT:
+            if (shift_down) {
+                shift(-30 * zoom_scaling(), 0);
+            } else shift(-10 * zoom_scaling(), 0);
+            return true;
+        // Keybind to pan down
+        case SDL_SCANCODE_S:
+        case SDL_SCANCODE_DOWN:
+            if (shift_down) {
+                shift(0, -30 * zoom_scaling());
+            } else shift(0, -10 * zoom_scaling());
+            return true;
+        // Keybind to pan right
+        case SDL_SCANCODE_D:
+        case SDL_SCANCODE_RIGHT:
+            if (shift_down) {
+                shift(30 * zoom_scaling(), 0);
+            } else shift(10 * zoom_scaling(), 0);
+            return true;
+        // Unhandled key
         default: return false;
     }
+    return false;
 }
 
 void gui::lyt::Viewport::update(const Inspector& ins) {
@@ -357,7 +340,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Draw marquee selection box
     if (_dragging == DRAG_MARQUEE_TYPE) {
         // Build marquee box and normalize
-        rect marquee = rect(_drag_down, _drag_up).normalize();
+        rect marquee = rect(_drag_down, _drag_curr).normalize();
         vec2 tl = to_screen(marquee.get_corner(rect::TL));
         vec2 br = to_screen(marquee.get_corner(rect::BR));
         r.set_color(175, 175, 175, 255 / 10); // TODO: make marquee color configurable

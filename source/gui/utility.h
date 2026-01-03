@@ -13,37 +13,31 @@
 namespace gui {
 
     /// <summary>
-    /// Converts a position in actual pixels relative to the window
-    /// to the corresponding position in logical pixels relative to
-    /// the window.
+    /// Converts a position in actual pixels relative to the window to the
+    /// equivalent position in logical pixels relative to the window.
     /// </summary>
     /// <param name="gui">The GUI.</param>
-    /// <param name="pos">The position in actual pixels relative to
-    /// the window.</param>
-    /// <returns>The position in logical pixels relative to the
-    /// window.</returns>
-    inline vec2 get_window_pos(const tgui::BackendGui& gui, vec2 pos) {
-        tgui::Vector2i actual_pos = { (int)pos.x, (int)pos.y };
-        tgui::Vector2f logical_pos = gui.mapPixelToCoords(actual_pos);
-        return { logical_pos.x, logical_pos.y };
+    /// <param name="x">The x-value in actual pixels.</param>
+    /// <param name="y">The y-value in actual pixels.</param>
+    /// <returns>The window position in logical pixels.</returns>
+    inline vec2 to_window_pos(const tgui::BackendGui& gui, int x, int y) {
+        auto [lx, ly] = gui.mapPixelToCoords({ x, y });
+        return { lx, ly };
     }
 
     /// <summary>
-    /// Converts a position in actual pixels relative to the window
-    /// to the corresponding position in logical pixels relative to a
-    /// widget.
+    /// Converts a position in actual pixels relative to the window to the
+    /// equivalent position in logical pixels relative to the widget.
     /// </summary>
     /// <param name="widget">The widget.</param>
-    /// <param name="pos">The position in actual pixels relative to
-    /// the parent window.</param>
-    /// <returns>The position in logical pixels relative to the
-    /// provided widget.</returns>
-    inline vec2 get_relative_pos(tgui::Widget::Ptr widget, vec2 pos) {
+    /// <param name="x">The x-value in actual pixels.</param>
+    /// <param name="y">The y-value in actual pixels.</param>
+    /// <returns>The relative position in logical pixels.</returns>
+    inline vec2 to_relative_pos(tgui::Widget::Ptr widget, int x, int y) {
         const tgui::BackendGui& gui = *widget->getParentGui();
-        tgui::Vector2i actual_pos = { (int)pos.x, (int)pos.y };
-        tgui::Vector2f logical_pos = gui.mapPixelToCoords(actual_pos);
-        logical_pos -= widget->getAbsolutePosition();
-        return { logical_pos.x, logical_pos.y };
+        tgui::Vector2f pos = gui.mapPixelToCoords({ x, y });
+        pos -= widget->getAbsolutePosition();
+        return { pos.x, pos.y };
     }
 
 }

@@ -181,12 +181,12 @@ namespace gui::lyt {
         // Drag functionality
         uint8 _dragging;
         vec2 _drag_down;
-        vec2 _drag_up;
+        vec2 _drag_curr;
 
         // TEMP
-        static constexpr uint8 DRAG_NONE = 0;
-        static constexpr uint8 DRAG_LEFT = 1;
-        static constexpr uint8 DRAG_MID = 2;
+        static constexpr uint8 DRAG_NONE = -1;
+        static constexpr uint8 DRAG_LEFT = SDL_BUTTON_LEFT;
+        static constexpr uint8 DRAG_MID = SDL_BUTTON_MIDDLE;
         static constexpr uint8 DRAG_CAMERA_PAN_TYPE = DRAG_MID;
         static constexpr uint8 DRAG_MARQUEE_TYPE = DRAG_LEFT;
         // TEMP
