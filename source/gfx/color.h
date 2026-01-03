@@ -30,6 +30,10 @@ namespace gfx {
 
         // Type cast operator
         constexpr operator tgui::Color() const { return { r, g, b, a }; }
+
+        // Comparison operators
+        constexpr bool operator==(const rgba& other) const = default;
+        constexpr bool operator!=(const rgba& other) const = default;
     };
 
 }
