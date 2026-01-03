@@ -50,7 +50,7 @@ void gui::lyt::Viewport::create(const theme& th) {
 
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
-    
+
     // Create zoom levels
 
     // TEMP this should be configurable
@@ -90,7 +90,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         // Change cursor if camera panning
         if (_dragging == DRAG_CAMERA_PAN_TYPE) {
             gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
-        }
+        } else gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
 
