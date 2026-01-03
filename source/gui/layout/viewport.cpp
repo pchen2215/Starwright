@@ -157,10 +157,6 @@ bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
     // Quit if cursor is not on viewport
     if (!on_viewport) { return false; }
 
-    // Use relative position for cursor
-    cursor -= base->getAbsolutePosition();
-    vec2 pos = { cursor.x, cursor.y };
-
     // Read event
     bool shift_down = ev::state::key_down(SDL_SCANCODE_LSHIFT);
     if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
