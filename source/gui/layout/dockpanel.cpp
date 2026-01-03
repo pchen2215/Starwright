@@ -9,7 +9,7 @@ void gui::lyt::dockpanel::set_side(tgui::AutoLayout side) {
     } else r->setPadding({ 5, 0, 0, 0});
 }
 
-gui::lyt::dockpanel gui::lyt::create_dockpanel(tgui::AutoLayout side) {
+gui::lyt::dockpanel gui::lyt::dockpanel::create(tgui::AutoLayout side) {
     dockpanel dp;
 
     // Create wrapper for padding

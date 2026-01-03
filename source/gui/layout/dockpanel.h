@@ -15,19 +15,19 @@ namespace gui::lyt {
         tgui::TabContainer::Ptr docked;
 
         /// <summary>
+        /// Creates a dockpanel.
+        /// </summary>
+        /// <param name="side">Which side of the screen to
+        /// nest the dockpanel.</param>
+        /// <returns>The created dockpanel.</returns>
+        static dockpanel create(tgui::AutoLayout side);
+
+        /// <summary>
         /// Sets which side of the GUI to nest the dockpanel.
         /// </summary>
         /// <param name="side">The side of the GUI.</param>
         void set_side(tgui::AutoLayout side);
     };
-
-    /// <summary>
-    /// Creates a dockpanel for the GUI layout.
-    /// </summary>
-    /// <param name="side">Which side of the screen
-    /// to nest the dockpanel.</param>
-    /// <returns>The created dockpanel.</returns>
-    dockpanel create_dockpanel(tgui::AutoLayout side);
 
 }
 

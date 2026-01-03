@@ -18,14 +18,14 @@ namespace gui::lyt {
         tgui::Button::Ptr minimize_button;
         tgui::Button::Ptr maximize_button;
         tgui::Button::Ptr exit_button;
-    };
 
-    /// <summary>
-    /// Creates a menubar for the GUI layout.
-    /// </summary>
-    /// <param name="th">The theme to use.</param>
-    /// <returns>The created menubar.</returns>
-    menubar create_menubar(const theme& th);
+        /// <summary>
+        /// Creates a menubar.
+        /// </summary>
+        /// <param name="th">The theme to use.</param>
+        /// <returns>The created menubar.</returns>
+        static menubar create(const theme& th);
+    };
 
 }
 

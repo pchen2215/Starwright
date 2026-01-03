@@ -26,12 +26,12 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     }
 
     // Set up window elements
-    _menubar = lyt::create_menubar(_theme);
+    _menubar = lyt::menubar::create(_theme);
     _top_bar = tgui::Panel::create(); {
         _top_bar->setAutoLayout(tgui::AutoLayout::Top);
         _top_bar->setHeight("15%");
     }
-    _dockpanel = lyt::create_dockpanel(tgui::AutoLayout::Left);
+    _dockpanel = lyt::dockpanel::create(tgui::AutoLayout::Left);
     _viewport.create(_theme);
 
     // Set up wrapper for window elements
