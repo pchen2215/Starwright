@@ -351,9 +351,11 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         area.normalize();
 
         // Render box selection area
-        r.set_color(175, 175, 175, 255 / 10); // TODO: make box selection color configurable
-        gfx::render_fill_rect(r, area);
-        r.set_color(175, 175, 175, 255); // TODO: make box selection color configurable
+        if (_theme->vp_box_select.a != 0) {
+            r.set_color(_theme->vp_box_select);
+            gfx::render_fill_rect(r, area);
+        }
+        r.set_color(_theme->vp_box_select_outline);
         gfx::render_rect(r, area, BOX_SELECT_OUTLINE);
     }
 

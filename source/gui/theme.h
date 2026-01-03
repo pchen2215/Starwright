@@ -39,6 +39,8 @@ namespace gui {
         gfx::rgba vp_entity_ally;
         gfx::rgba vp_entity_enemy;
         gfx::rgba vp_entity_outline;
+        gfx::rgba vp_box_select;
+        gfx::rgba vp_box_select_outline;
     };
 
     /// <summary>

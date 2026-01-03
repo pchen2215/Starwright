@@ -63,9 +63,9 @@ gui::theme gui::load_theme(const std::string& file) {
     std::vector<gfx::rgba> colors;
     std::string buffer;
     while (istr >> buffer) if (buffer == "=") {
-        int r, g, b;
-        istr >> r >> g >> b;
-        colors.emplace_back(r, g, b, 255);
+        int r, g, b, a;
+        istr >> r >> g >> b >> a;
+        colors.emplace_back(r, g, b, a);
     }
 
     // Build theme
@@ -81,6 +81,7 @@ gui::theme gui::load_theme(const std::string& file) {
         // Viewport colors
         colors[11], colors[12], colors[13], colors[14],
         colors[15], colors[16], colors[17], colors[18],
+        colors[19], colors[20],
     };
 
     // Return
