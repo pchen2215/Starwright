@@ -336,13 +336,14 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Draw marquee selection box
     if (_dragging == DRAG_MARQUEE_TYPE) {
         // Build marquee box and normalize
-        rect marquee = rect(_drag_down, _drag_curr).normalize();
-        vec2 tl = to_screen(marquee.get_corner(rect::TL));
-        vec2 br = to_screen(marquee.get_corner(rect::BR));
+        rect rrect(to_screen(_drag_down), to_screen(_drag_curr));
+        rrect.normalize();
+
+        // Render marquee box
         r.set_color(175, 175, 175, 255 / 10); // TODO: make marquee color configurable
-        gfx::render_fill_rect(r, tl, br);
+        gfx::render_fill_rect(r, rrect);
         r.set_color(175, 175, 175, 255); // TODO: make marquee color configurable
-        gfx::render_rect(r, tl, br, MARQUEE_OUTLINE);
+        gfx::render_rect(r, rrect, MARQUEE_OUTLINE);
     }
 
     // Draw map scale

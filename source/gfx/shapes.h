@@ -6,6 +6,7 @@
 
 // Higher-level headers
 #include "common/math/ellipse.h"
+#include "common/math/rect.h"
 #include "common/math/vec2.h"
 
 namespace gfx {
@@ -56,6 +57,18 @@ namespace gfx {
     }
 
     /// <summary>
+    /// Renders a rectangle.
+    /// </summary>
+    /// <param name="rnd">The renderer to use.</param>
+    /// <param name="rrect">The rectangle with values in logical pixels.</param>
+    /// <param name="t">The thickness of the outline in logical pixels.</param>
+    inline void render_rect(renderer rnd, rect rrect, float t) {
+        vec2 tl = rrect.get_corner(rect::TL);
+        vec2 br = rrect.get_corner(rect::BR);
+        render_rect(rnd, tl, br, t);
+    }
+
+    /// <summary>
     /// Renders a filled rectangle.
     /// </summary>
     /// <param name="rnd">The renderer to use.</param>
@@ -74,6 +87,17 @@ namespace gfx {
     inline void render_fill_rect(renderer rnd, vec2 tl, vec2 br) {
         assert(tl.x <= br.x && tl.y >= br.y);
         render_fill_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    }
+
+    /// <summary>
+    /// Renders a filled rectangle.
+    /// </summary>
+    /// <param name="rnd">The renderer to use.</param>
+    /// <param name="rrect">The rectangle with values in logical pixels.</param>
+    inline void render_fill_rect(renderer rnd, rect rrect) {
+        vec2 tl = rrect.get_corner(rect::TL);
+        vec2 br = rrect.get_corner(rect::BR);
+        render_fill_rect(rnd, tl, br);
     }
 
     /// <summary>
