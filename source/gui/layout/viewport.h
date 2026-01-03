@@ -188,7 +188,7 @@ namespace gui::lyt {
         static constexpr uint8 DRAG_LEFT = SDL_BUTTON_LEFT;
         static constexpr uint8 DRAG_MID = SDL_BUTTON_MIDDLE;
         static constexpr uint8 DRAG_CAMERA_PAN_TYPE = DRAG_MID;
-        static constexpr uint8 DRAG_MARQUEE_TYPE = DRAG_LEFT;
+        static constexpr uint8 DRAG_BOX_SELECT_TYPE = DRAG_LEFT;
         // TEMP
 
         /// <summary>

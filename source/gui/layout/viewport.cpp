@@ -18,7 +18,7 @@
 constexpr float ENTITY_MIN_SIZE = 3;
 constexpr float ENTITY_OUTLINE = 1.25;
 constexpr float TRAJECTORY_OUTLINE = 1.25;
-constexpr float MARQUEE_OUTLINE = 1;
+constexpr float BOX_SELECT_OUTLINE = 1;
 
 gui::lyt::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(DRAG_NONE) { }
@@ -75,7 +75,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         // Break drag if clicked outside viewport or non-drag button clicked
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
         uint8 button = e.button.button;
-        bool valid_button = button == DRAG_MARQUEE_TYPE || button == DRAG_CAMERA_PAN_TYPE;
+        bool valid_button = button == DRAG_BOX_SELECT_TYPE || button == DRAG_CAMERA_PAN_TYPE;
         if (!valid_pos || !valid_button) {
             _dragging = DRAG_NONE;
             return;
@@ -101,11 +101,11 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
             gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
         }
 
-        // Marquee selection logic
+        // Box selection logic
         _drag_curr = to_map(to_relative_pos(base, e.button.x, e.button.y));
-        if (_dragging == DRAG_MARQUEE_TYPE) {
+        if (_dragging == DRAG_BOX_SELECT_TYPE) {
 
-            // TODO: implement marquee select
+            // TODO: implement box select
 
         }
         _dragging = DRAG_NONE;
@@ -125,8 +125,8 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         pos = to_relative_pos(base, e.button.x, e.button.y);
         _drag_curr = to_map(pos);
 
-        // Marquee selection logic
-        if (_dragging == DRAG_MARQUEE_TYPE) {
+        // Box selection logic
+        if (_dragging == DRAG_BOX_SELECT_TYPE) {
             // Clamp selection to area inside viewport
             _drag_curr.x = std::clamp(_drag_curr.x, _bounds.x, _bounds.x + _bounds.w);
             _drag_curr.y = std::clamp(_drag_curr.y, _bounds.y, _bounds.y + _bounds.h);
@@ -344,17 +344,17 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
     }
 
-    // Draw marquee selection box
-    if (_dragging == DRAG_MARQUEE_TYPE) {
-        // Build marquee box and normalize
-        rect rrect(to_screen(_drag_down), to_screen(_drag_curr));
-        rrect.normalize();
+    // Draw box selection box
+    if (_dragging == DRAG_BOX_SELECT_TYPE) {
+        // Build box selection area and normalize
+        rect area(to_screen(_drag_down), to_screen(_drag_curr));
+        area.normalize();
 
-        // Render marquee box
-        r.set_color(175, 175, 175, 255 / 10); // TODO: make marquee color configurable
-        gfx::render_fill_rect(r, rrect);
-        r.set_color(175, 175, 175, 255); // TODO: make marquee color configurable
-        gfx::render_rect(r, rrect, MARQUEE_OUTLINE);
+        // Render box selection area
+        r.set_color(175, 175, 175, 255 / 10); // TODO: make box selection color configurable
+        gfx::render_fill_rect(r, area);
+        r.set_color(175, 175, 175, 255); // TODO: make box selection color configurable
+        gfx::render_rect(r, area, BOX_SELECT_OUTLINE);
     }
 
     // Draw map scale
