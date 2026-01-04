@@ -4,6 +4,7 @@
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
 #include "common/math/vec2.h"
+#include "gfx/color.h"
 
 // External headers
 #include <SDL3/SDL.h>
@@ -22,15 +23,19 @@ namespace gui {
             // Construction
             Subwindow() = delete;
             Subwindow(const std::string& title, tgui::Vector2f size,
-                      tgui::Vector2f pos);
+                      tgui::Vector2f pos, gfx::rgba bg_color);
 
         private:
-            tgui::Vector2f _pos;
+            // Position management
+            tgui::Vector2f _pos; // position in parent as percentage of parent size
             void set_pos(tgui::Vector2f pos);
 
-            bool _collapse;
-            tgui::Vector2f _size;
+            // Collapse management
+            float _h; // nonzero value is uncollapsed height, zero when uncollapsed
             void toggle_collapse();
+
+            // Background color
+            gfx::rgba _color;
         };
 
         class SubwindowManager {
@@ -81,7 +86,8 @@ namespace gui {
             std::vector<Subwindow*> _windows;
 
             /// <summary>
-            /// Repositions all windows to fit into the base widget.
+            /// Repositions all windows to proper relative position
+            /// within the containing widget.
             /// </summary>
             void reposition_windows();
         };

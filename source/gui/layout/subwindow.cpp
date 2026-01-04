@@ -1,13 +1,13 @@
 #include "subwindow.h"
 
 gui::lyt::Subwindow::Subwindow(const std::string& title, tgui::Vector2f size,
-                               tgui::Vector2f pos):
-    _pos(pos.x - 5, pos.y - 5), _size(size), _collapse(false) {
+                               tgui::Vector2f pos, gfx::rgba bg_color):
+    _pos(pos.x - 5, pos.y - 5), _h(0), _color(bg_color) {
     base = tgui::ChildWindow::create(title);
-    base->setSize(_size);
+    base->setClientSize(size);
 
     // Default settings
-    base->setKeepInParent(true);
+    base->setKeepInParent(false);
     base->setPositionLocked(false);
     base->setResizable(false);
     base->setTitleButtons(tgui::ChildWindow::TitleButton::Close |
@@ -20,13 +20,27 @@ gui::lyt::Subwindow::Subwindow(const std::string& title, tgui::Vector2f size,
     base->onEscapeKeyPress(&tgui::ChildWindow::close, base);
 }
 
-void gui::lyt::Subwindow::set_pos(tgui::Vector2f pos) { _pos = pos; }
+void gui::lyt::Subwindow::set_pos(tgui::Vector2f pos) {
+    auto [x, y] = base->getParent()->getInnerSize();
+    _pos = { pos.x / x, pos.y / y };
+}
 
 void gui::lyt::Subwindow::toggle_collapse() {
-    if (_collapse) {
-        base->setClientSize(_size);
-    } else base->setClientSize({ base->getClientSize().x, 0 });
-    _collapse = !_collapse;
+    gfx::rgba color = _color;
+
+    // Collapse
+    if (_h == 0) {
+        _h = base->getClientSize().y;
+        base->setClientSize({ base->getClientSize().x, 0 });
+        color.a /= 4;
+    // Uncollapse
+    } else {
+        base->setClientSize({ base->getClientSize().x, _h });
+        _h = 0;
+    }
+
+    // Update title bar color
+    base->getRenderer()->setTitleBarColor(color);
 }
 
 gui::lyt::SubwindowManager::~SubwindowManager() {
@@ -87,6 +101,7 @@ void gui::lyt::SubwindowManager::remove(uint32 id) {
 
 void gui::lyt::SubwindowManager::reposition_windows() {
     for (Subwindow* sw: _windows) if (sw != nullptr) {
-        sw->base->setPosition(sw->_pos);
+        auto [x, y] = _base->getInnerSize();
+        sw->base->setPosition({ sw->_pos.x * x, sw->_pos.y * y });
     }
 }
