@@ -19,9 +19,9 @@ tgui::Label::Ptr gui::wdgt::create_hyperlink(const std::string& text, gfx::rgba 
     pt->onMouseEnter(&tgui::LabelRenderer::setTextStyle, r, tgui::TextStyle::Underlined);
     pt->onMouseLeave(&tgui::LabelRenderer::setTextStyle, r, tgui::TextStyle::Regular);
     if (c1 != c2) {
-    pt->onMouseLeave(&tgui::LabelRenderer::setTextColor, r, c1);
-    pt->onMousePress(&tgui::LabelRenderer::setTextColor, r, c2);
-    pt->onMouseRelease(&tgui::LabelRenderer::setTextColor, r, c1);
+        pt->onMouseLeave(&tgui::LabelRenderer::setTextColor, r, c1);
+        pt->onMousePress(&tgui::LabelRenderer::setTextColor, r, c2);
+        pt->onMouseRelease(&tgui::LabelRenderer::setTextColor, r, c1);
     }
 
     // Return
