@@ -4,7 +4,8 @@ base heavy = 40 40 40 255
 base superheavy = 60 60 60 255
 
 border = 70 70 70 255
-border heavy = 255 205 105 255
+border heavy = 170 170 170 255
+border superheavy = 0 0 0 0 NOT IN USE
 
 text = 205 205 205 255
 text heavy = 255 205 105 255
@@ -21,5 +22,5 @@ viewport entity self = 120 160 90 255
 viewport entity ally = 10 125 235 255
 viewport entity enemy = 180 35 35 255
 viewport entity outline = 175 175 175 255
-viewport box select = 175 175 175 10
-viewport box select outline = 175 175 175 255
+viewport box select = 170 170 170 10
+viewport box select outline = 170 170 170 255

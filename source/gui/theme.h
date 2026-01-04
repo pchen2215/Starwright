@@ -20,6 +20,7 @@ namespace gui {
         // Border color
         gfx::rgba border;
         gfx::rgba border_heavy;
+        gfx::rgba border_superheavy;
 
         // Text colors
         gfx::rgba text;

@@ -20,6 +20,7 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
             "BackgroundColorHover = " + th.base_heavy.to_string() + ";\n" +
             "BackgroundColorDownHover = " + th.base_superheavy.to_string() + ";\n" +
             "BorderColor = " + th.border.to_string() + ";\n" +
+            "BorderColorFocused = " + th.border_heavy.to_string() + ";\n" +
             "TextColor = " + th.text.to_string() + ";\n" +
             "TextColorHover = " + th.text_heavy.to_string() + ";\n" +
             "TextColorDownHover = " + th.text_superheavy.to_string() + ";\n" +
@@ -43,6 +44,7 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
             "    BackgroundColor = &BackgroundColor;\n"
             "    Borders = 1;\n"
             "    BorderColor = &BorderColor;\n"
+            "    BorderColorFocused = &BorderColorFocused;\n"
             "    DistanceToSide = 2;\n"
             "    CloseButton = &CloseButton;\n"
             "}\n"
@@ -73,15 +75,15 @@ gui::theme gui::load_theme(const std::string& file) {
         // Base colors
         colors[0], colors[1], colors[2], colors[3],
         // Border color
-        colors[4], colors[5],
+        colors[4], colors[5], colors[6],
         // Text colors
-        colors[6], colors[7], colors[8],
+        colors[7], colors[8], colors[9],
         // Exit button colors
-        colors[9], colors[10],
+        colors[10], colors[11],
         // Viewport colors
-        colors[11], colors[12], colors[13], colors[14],
-        colors[15], colors[16], colors[17], colors[18],
-        colors[19], colors[20],
+        colors[12], colors[13], colors[14], colors[15],
+        colors[16], colors[17], colors[18], colors[19],
+        colors[20], colors[21],
     };
 
     // Return
