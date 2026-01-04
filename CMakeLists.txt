@@ -43,7 +43,7 @@ FetchContent_MakeAvailable(SDL_ttf)
 # Add TGUI
 set(TGUI_BACKEND SDL_RENDERER)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
-                          GIT_TAG v1.11.0
+                          GIT_TAG 7031734
 						  GIT_SHALLOW ON
 						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
