@@ -4,6 +4,7 @@
 // Higher-level headers
 #include "common/math/rect.h"
 #include "common/math/vec2.h"
+#include "statedata/timestamp.h"
 
 // Forward declarations
 class Simulation;
@@ -70,6 +71,8 @@ public:
     // TEMP
     double query_object_size(id_t obj) const;
     // TEMP
+
+    sd::Timestamp query_timestamp() const;
 
 private:
     const Simulation* _simulation;

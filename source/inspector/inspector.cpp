@@ -93,3 +93,5 @@ double Inspector::query_object_size(id_t obj) const {
     return SIZES[obj % 27];
 }
 // TEMP
+
+sd::Timestamp Inspector::query_timestamp() const { return _simulation->_timestamp; }

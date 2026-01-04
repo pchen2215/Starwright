@@ -10,10 +10,10 @@ void Simulation::initialize() {
 
 void Simulation::tick() {
     // Increment the current timestamp
-    _db.time.step(1);
+    _timestamp.step(1);
 
     // Check for update cycles
-    if (_db.time.minute() % MOVE_INTERVAL == 0) {
+    if (_timestamp.minute() % MOVE_INTERVAL == 0) {
         ctxproc::orbit_procedure(_move_storage);
         ctxproc::move_procedure(_move_storage);
     }

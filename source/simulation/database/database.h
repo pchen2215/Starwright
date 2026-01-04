@@ -4,12 +4,8 @@
 // Lower-level headers
 #include "asset/asset_database.h"
 #include "inventory/inventory_database.h"
-#include "time/timestamp.h"
 
 struct database {
-    // Current time
-    db::Timestamp time;
-
     // Data
     db::AssetDatabase assets;
     db::InventoryDatabase inventories;

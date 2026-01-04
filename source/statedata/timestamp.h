@@ -1,7 +1,7 @@
-#ifndef __TIMESTAMP_H
-#define __TIMESTAMP_H
+#ifndef __STATEDATA_TIMESTAMP_H
+#define __STATEDATA_TIMESTAMP_H
 
-namespace db {
+namespace sd {
 
     constexpr std::array<uint8, 13> DAYS_PER_MONTH = {
         /* Jan */ 31, /* Feb (non-leap year) */ 28, /* Feb (leap year) */ 29,

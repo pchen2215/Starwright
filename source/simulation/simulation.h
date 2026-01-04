@@ -5,6 +5,9 @@
 #include "context/all_contexts.h"
 #include "database/database.h"
 
+// Higher-level headers
+#include "statedata/all.h"
+
 // TEMP
 #include "generation/galaxy.h"
 // TEMP
@@ -46,6 +49,7 @@ public:
 
 private:
     database _db;
+    sd::Timestamp _timestamp;
     ctx::MoveStorage _move_storage;
 };
 
