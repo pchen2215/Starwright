@@ -1,14 +1,6 @@
 #include "widgets.h"
 #include "gfx/gfx.h"
 
-tgui::ChildWindow::Ptr gui::wdgt::create_subwindow(const std::string& title) {
-    auto pt = tgui::ChildWindow::create(title);
-    pt->setKeepInParent(true);
-    pt->setResizable(true);
-    pt->setPositionLocked(false);
-    return pt;
-}
-
 tgui::Label::Ptr gui::wdgt::create_hyperlink(const std::string& text, gfx::rgba c1, gfx::rgba c2) {
     auto pt = tgui::Label::create(text);
     pt->setMouseCursor(tgui::Cursor::Type::Hand);

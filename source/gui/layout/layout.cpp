@@ -20,6 +20,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _wrapper = tgui::Panel::create(); {
         _wrapper->add(_wrap_group);
         _base.add(_wrapper);
+        _subwindows.initialize(_wrapper);
         auto r = _wrapper->getRenderer();
         r->setBorderColor(_theme.base_heavy);
         r->setBackgroundColor(tgui::Color::Transparent);

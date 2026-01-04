@@ -4,6 +4,7 @@
 // Lower-level headers
 #include "dockpanel.h"
 #include "menubar.h"
+#include "subwindow.h"
 #include "viewport.h"
 
 // Higher-level headers
@@ -100,6 +101,9 @@ namespace gui {
         tgui::Panel::Ptr _top_bar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
+
+        // Subwindow management
+        lyt::SubwindowManager _subwindows;
 
         // Theme
         theme _theme;
