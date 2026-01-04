@@ -50,6 +50,18 @@ void gui::lyt::Viewport::create(const theme& th) {
 
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
+    auto on_mouse_enter = [&]() {
+        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
+        }
+    };
+    base->onMouseEnter(on_mouse_enter);
+    auto on_mouse_leave = [&]() {
+        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
+        }
+    };
+    base->onMouseLeave(on_mouse_leave);
 
     // Create zoom levels
 
@@ -131,8 +143,8 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
             _drag_curr.x = std::clamp(_drag_curr.x, _bounds.x, _bounds.x + _bounds.w);
             _drag_curr.y = std::clamp(_drag_curr.y, _bounds.y, _bounds.y + _bounds.h);
         // Camera pan logic
-        } else if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            if (valid_pos) { shift(_drag_down - _drag_curr); }
+        } else if (_dragging == DRAG_CAMERA_PAN_TYPE && valid_pos) {
+            shift(_drag_down - _drag_curr);
         }
     };
     dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
