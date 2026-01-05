@@ -4,7 +4,7 @@ gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
     menubar mb;
 
     // Create wrapper
-    mb.wrapper = tgui::Panel::create(); {
+    mb.wrapper = tgui::Group::create(); {
         mb.wrapper->setAutoLayout(tgui::AutoLayout::Top);
         mb.wrapper->setHeight(20);
     }

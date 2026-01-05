@@ -12,7 +12,7 @@ void gui::binder::bind(Game& g, Layout& l) {
             maximized ? w.restore() : w.maximize();
         };
 
-        // Bind menubar callbacks
+        // Bind callbacks
         mb.menus->connectMenuItem("Game", "Exit", &Game::stop, &g);
         mb.minimize_button->onPress(&gfx::rwindow::minimize, &g._window);
         mb.maximize_button->onPress(maximixe);

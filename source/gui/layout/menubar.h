@@ -13,7 +13,7 @@
 namespace gui::lyt {
 
     struct menubar {
-        tgui::Panel::Ptr wrapper;
+        tgui::Group::Ptr wrapper;
         tgui::MenuBar::Ptr menus;
         tgui::Button::Ptr minimize_button;
         tgui::Button::Ptr maximize_button;
