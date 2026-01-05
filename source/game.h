@@ -39,10 +39,9 @@ public:
     void stop();
 
     /// <summary>
-    /// Sets the DPI scaling factor used by the game.
+    /// Updates the DPI scaling factor used by the game.
     /// </summary>
-    /// <param name="dpi">The DPI scaling factor.</param>
-    void set_dpi(float dpi);
+    void update_dpi();
 
     /// <summary>
     /// Setter for simulation speed in ticks per second.
