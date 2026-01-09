@@ -5,6 +5,7 @@
 #include "dockpanel.h"
 #include "menubar.h"
 #include "subwindow.h"
+#include "toolbar.h"
 #include "viewport.h"
 
 // Higher-level headers
@@ -98,7 +99,7 @@ namespace gui {
 
         // Widgets
         lyt::menubar _menubar;
-        tgui::Panel::Ptr _top_bar;
+        lyt::toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
 

@@ -29,17 +29,14 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
 
     // Set up window elements
     _menubar = lyt::menubar::create(_theme);
-    _top_bar = tgui::Panel::create(); {
-        _top_bar->setAutoLayout(tgui::AutoLayout::Top);
-        _top_bar->setHeight("15%");
-    }
+    _toolbar = lyt::toolbar::create();
     _dockpanel = lyt::dockpanel::create(tgui::AutoLayout::Left);
     _viewport.create(_theme);
 
-    // Set up wrapper for window elements
+    // Set up wrapper for lower elements
     _lower_wrapper = tgui::Group::create(); {
         _lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
-        _lower_wrapper->add(_top_bar);
+        _lower_wrapper->add(_toolbar.wrapper);
         _lower_wrapper->add(_dockpanel.wrapper);
         _lower_wrapper->add(_viewport.base);
         auto r = _lower_wrapper->getRenderer();
@@ -108,6 +105,8 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
 }
 
 void gui::Layout::update(const Inspector& ins) {
+    // Update static GUI elements
+    _toolbar.clock.update(ins);
     _viewport.update(ins);
 }
 
