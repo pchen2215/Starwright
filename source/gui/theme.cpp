@@ -16,42 +16,54 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
     ostr.open(file);
 
     // Write colors
-    ostr << "BackgroundColor = " + th.base_1.to_string() + ";\n" +
-            "BackgroundColorHover = " + th.base_heavy.to_string() + ";\n" +
-            "BackgroundColorDownHover = " + th.base_superheavy.to_string() + ";\n" +
-            "BorderColor = " + th.border.to_string() + ";\n" +
-            "BorderColorFocused = " + th.border_heavy.to_string() + ";\n" +
-            "TextColor = " + th.text.to_string() + ";\n" +
-            "TextColorHover = " + th.text_heavy.to_string() + ";\n" +
-            "TextColorDownHover = " + th.text_superheavy.to_string() + ";\n" +
-            "CloseButtonBackgroundColorHover = " + th.exit_button.to_string() + ";\n" +
-            "CloseButtonBackgroundColorDownHover = " + th.exit_button_heavy.to_string() + ";\n";
+    ostr << "BackgroundColor = " + th.base_1.to_string() + ";\n";
+    ostr << "BackgroundColorDown = " + th.base_heavy.to_string() + ";\n";
+    ostr << "BackgroundColorHover = " + th.base_heavy.to_string() + ";\n";
+    ostr << "BackgroundColorDownHover = " + th.base_superheavy.to_string() + ";\n";
+    ostr << "BorderColor = " + th.border.to_string() + ";\n";
+    ostr << "BorderColorFocused = " + th.border_heavy.to_string() + ";\n";
+    ostr << "TextColor = " + th.text.to_string() + ";\n";
+    ostr << "TextColorHover = " + th.text_heavy.to_string() + ";\n";
+    ostr << "TextColorDownHover = " + th.text_superheavy.to_string() + ";\n";
+    ostr << "CloseButtonBackgroundColorHover = " + th.exit_button.to_string() + ";\n";
+    ostr << "CloseButtonBackgroundColorDownHover = " + th.exit_button_heavy.to_string() + ";\n";
 
     // Write widget settings
-    ostr << "Button {\n"
-	        "    BackgroundColor = &BackgroundColor;\n"
-	        "    BackgroundColorHover = &BackgroundColorHover;\n"
-            "    BackgroundColorDownHover = &BackgroundColorDownHover;\n"
-            "    Borders = 1;\n"
-            "    BorderColor = &BorderColor;\n"
-            "}\n"
-            "CloseButton: Button {\n"
-            "    BackgroundColorHover = &CloseButtonBackgroundColorHover;\n"
-            "    BackgroundColorDownHover = &CloseButtonBackgroundColorDownHover;\n"
-            "}\n"
-            "ChildWindow {\n"
-            "    TitleBarColor = &BackgroundColor;\n"
-            "    BackgroundColor = &BackgroundColor;\n"
-            "    Borders = 1;\n"
-            "    BorderColor = &BorderColor;\n"
-            "    BorderColorFocused = &BorderColorFocused;\n"
-            "    DistanceToSide = 2;\n"
-            "    CloseButton = &CloseButton;\n"
-            "}\n"
-            "MenuBar {\n"
-            "    BackgroundColor = &BackgroundColor;\n"
-            "    SelectedBackgroundColor = &BackgroundColorHover;\n"
-            "}\n";
+    ostr << "Button {\n";
+    ostr << "    BackgroundColor = &BackgroundColor;\n";
+    ostr << "    BackgroundColorHover = &BackgroundColorHover;\n";
+    ostr << "    BackgroundColorDownHover = &BackgroundColorDownHover;\n";
+    ostr << "    Borders = 1;\n";
+    ostr << "    BorderColor = &BorderColor;\n";
+    ostr << "}\n";
+    ostr << "CloseButton: Button {\n";
+    ostr << "    BackgroundColorHover = &CloseButtonBackgroundColorHover;\n";
+    ostr << "    BackgroundColorDownHover = &CloseButtonBackgroundColorDownHover;\n";
+    ostr << "}\n";
+    ostr << "ToggleButton {\n";
+    ostr << "    BackgroundColor = &BackgroundColor;\n";
+    ostr << "    BackgroundColorDown = &BackgroundColorDown;\n";
+    ostr << "    BackgroundColorHover = &BackgroundColorHover;\n";
+    ostr << "    BackgroundColorDownHover = &BackgroundColorDownHover;\n";
+    ostr << "    Borders = 1;\n";
+    ostr << "    BorderColor = &BorderColor;\n";
+    ostr << "}\n";
+    ostr << "ChildWindow {\n";
+    ostr << "    TitleBarColor = &BackgroundColor;\n";
+    ostr << "    BackgroundColor = &BackgroundColor;\n";
+    ostr << "    Borders = 1;\n";
+    ostr << "    BorderColor = &BorderColor;\n";
+    ostr << "    BorderColorFocused = &BorderColorFocused;\n";
+    ostr << "    DistanceToSide = 2;\n";
+    ostr << "    CloseButton = &CloseButton;\n";
+    ostr << "}\n";
+    ostr << "EditBox {\n";
+    // TODO: EditBox customization
+    ostr << "}\n";
+    ostr << "MenuBar {\n";
+    ostr << "    BackgroundColor = &BackgroundColor;\n";
+    ostr << "    SelectedBackgroundColor = &BackgroundColorHover;\n";
+    ostr << "}\n";
 
     // Close file
     ostr.close();
