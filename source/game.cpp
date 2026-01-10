@@ -42,10 +42,6 @@ bool Game::initialize() {
 void Game::run() {
     assert(_bitflags[bitflag::INITIALIZED]);
 
-    // TEMP set tps to max
-    _tps = -1;
-    // TEMP
-
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
     while (_bitflags[bitflag::RUNNING]) {
@@ -78,7 +74,7 @@ void Game::run() {
         }
 
         // Update GUI
-        _gui.update(_inspector);
+        _gui.update(*this, _inspector);
 
         // Rendering
         _renderer.clear(_gui.get_theme().base_1);
@@ -105,6 +101,8 @@ void Game::update_dpi() {
     _gui.set_dpi(dpi);
 }
 
+bool Game::is_paused() const { return _bitflags[bitflag::PAUSED]; }
+uint32 Game::get_tps() const { return _tps; }
 void Game::set_tps(uint32 tps) { _tps = std::max<uint32>(1, tps); }
 
 void Game::subscribe_events() {

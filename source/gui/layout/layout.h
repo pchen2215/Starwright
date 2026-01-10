@@ -22,6 +22,7 @@
 // Forward declarations
 namespace ev { class Dispatcher; }
 namespace gui { class binder; }
+class Game;
 class Inspector;
 
 namespace gui {
@@ -53,11 +54,13 @@ namespace gui {
         bool handle_event(const SDL_Event& e);
 
         /// <summary>
-        /// Updates the GUI state to reflect the current simulation state.
+        /// Updates the GUI state to reflect the current game and
+        /// simulation state.
         /// </summary>
+        /// <param name="game">The game.</param>
         /// <param name="ins">The inspector to use for querying data
         /// from the simulation.</param>
-        void update(const Inspector& ins);
+        void update(const Game& game, const Inspector& ins);
 
         /// <summary>
         /// Displays all GUI elements in the layout.
@@ -99,7 +102,7 @@ namespace gui {
 
         // Widgets
         lyt::menubar _menubar;
-        lyt::toolbar _toolbar;
+        lyt::Toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
 

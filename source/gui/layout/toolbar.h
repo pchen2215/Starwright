@@ -10,25 +10,37 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+// Forward declarations
+namespace gui { class binder; }
+class Game;
+
 namespace gui::lyt {
 
-    struct toolbar {
+    class Toolbar {
+        friend class binder;
+    public:
+        // Constants
+        static constexpr int HEIGHT = 65;
+
+        // Toolbar wrapper
         tgui::Panel::Ptr wrapper;
-        Clock clock;
 
         /// <summary>
-        /// Updates the toolbar internal state to reflect the current
+        /// Creates the toolbar.
+        /// </summary>
+        void create();
+
+        /// <summary>
+        /// Updates the toolbar state to reflect the current game and
         /// simulation state.
         /// </summary>
+        /// <param name="game">The game.</param>
         /// <param name="ins">The inspector to use for querying data
         /// from the simulation.</param>
-        void update(const Inspector& ins);
+        void update(const Game& game, const Inspector& ins);
 
-        /// <summary>
-        /// Creates a toolbar.
-        /// </summary>
-        /// <returns>The created toolbar.</returns>
-        static toolbar create();
+    private:
+        Clock _clock;
     };
 
 }

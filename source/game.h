@@ -44,6 +44,18 @@ public:
     void update_dpi();
 
     /// <summary>
+    /// Checks if the simulation is currently paused.
+    /// </summary>
+    /// <returns>true if the simulation is currently paused, else false.</returns>
+    bool is_paused() const;
+
+    /// <summary>
+    /// Retrieves the simulation speed in ticks per second.
+    /// </summary>
+    /// <returns>The simulation speed in ticks per second.</returns>
+    uint32 get_tps() const;
+
+    /// <summary>
     /// Setter for simulation speed in ticks per second.
     /// </summary>
     /// <param name="tps">The number of simulation ticks to run per second.</param>

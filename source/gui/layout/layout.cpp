@@ -29,7 +29,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
 
     // Set up window elements
     _menubar = lyt::menubar::create(_theme);
-    _toolbar = lyt::toolbar::create();
+    _toolbar.create();
     _dockpanel = lyt::dockpanel::create(tgui::AutoLayout::Left);
     _viewport.create(_theme);
 
@@ -104,9 +104,9 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     return false;
 }
 
-void gui::Layout::update(const Inspector& ins) {
+void gui::Layout::update(const Game& game, const Inspector& ins) {
     // Update static GUI elements
-    _toolbar.clock.update(ins);
+    _toolbar.update(game, ins);
     _viewport.update(ins);
 }
 
