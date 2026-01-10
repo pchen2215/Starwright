@@ -30,39 +30,40 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
 
     // Write widget settings
     ostr << "Button {\n";
-    ostr << "    BackgroundColor = &BackgroundColor;\n";
-    ostr << "    BackgroundColorHover = &BackgroundColorHover;\n";
-    ostr << "    BackgroundColorDownHover = &BackgroundColorDownHover;\n";
-    ostr << "    Borders = 1;\n";
-    ostr << "    BorderColor = &BorderColor;\n";
+    ostr << "   BackgroundColor = &BackgroundColor;\n";
+    ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
+    ostr << "   BackgroundColorDownHover = &BackgroundColorDownHover;\n";
+    ostr << "   Borders = 1;\n";
+    ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
     ostr << "CloseButton: Button {\n";
-    ostr << "    BackgroundColorHover = &CloseButtonBackgroundColorHover;\n";
-    ostr << "    BackgroundColorDownHover = &CloseButtonBackgroundColorDownHover;\n";
+    ostr << "   BackgroundColorHover = &CloseButtonBackgroundColorHover;\n";
+    ostr << "   BackgroundColorDownHover = &CloseButtonBackgroundColorDownHover;\n";
     ostr << "}\n";
     ostr << "ToggleButton {\n";
-    ostr << "    BackgroundColor = &BackgroundColor;\n";
-    ostr << "    BackgroundColorDown = &BackgroundColorDown;\n";
-    ostr << "    BackgroundColorHover = &BackgroundColorHover;\n";
-    ostr << "    BackgroundColorDownHover = &BackgroundColorDownHover;\n";
-    ostr << "    Borders = 1;\n";
-    ostr << "    BorderColor = &BorderColor;\n";
+    ostr << "   BackgroundColor = &BackgroundColor;\n";
+    ostr << "   BackgroundColorDown = &BackgroundColorDown;\n";
+    ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
+    ostr << "   BackgroundColorDownHover = &BackgroundColorDownHover;\n";
+    ostr << "   Borders = 1;\n";
+    ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
     ostr << "ChildWindow {\n";
-    ostr << "    TitleBarColor = &BackgroundColor;\n";
-    ostr << "    BackgroundColor = &BackgroundColor;\n";
-    ostr << "    Borders = 1;\n";
-    ostr << "    BorderColor = &BorderColor;\n";
-    ostr << "    BorderColorFocused = &BorderColorFocused;\n";
-    ostr << "    DistanceToSide = 2;\n";
-    ostr << "    CloseButton = &CloseButton;\n";
+    ostr << "   TitleBarColor = &BackgroundColor;\n";
+    ostr << "   BackgroundColor = &BackgroundColor;\n";
+    ostr << "   Borders = 1;\n";
+    ostr << "   BorderColor = &BorderColor;\n";
+    ostr << "   BorderColorFocused = &BorderColorFocused;\n";
+    ostr << "   DistanceToSide = 2;\n";
+    ostr << "   CloseButton = &CloseButton; \n";
     ostr << "}\n";
     ostr << "EditBox {\n";
-    // TODO: EditBox customization
+    ostr << "   CaretWidth = 1;\n";
+    ostr << "   CaretColor = &TextColor;\n";
     ostr << "}\n";
     ostr << "MenuBar {\n";
-    ostr << "    BackgroundColor = &BackgroundColor;\n";
-    ostr << "    SelectedBackgroundColor = &BackgroundColorHover;\n";
+    ostr << "   BackgroundColor = &BackgroundColor;\n";
+    ostr << "   SelectedBackgroundColor = &BackgroundColorHover;\n";
     ostr << "}\n";
 
     // Close file
