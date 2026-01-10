@@ -2,8 +2,8 @@
 #define __GUI_BINDER_H
 
 // Forward declarations
-class Game;
 namespace gui { class Layout; }
+class Game;
 
 namespace gui {
 
