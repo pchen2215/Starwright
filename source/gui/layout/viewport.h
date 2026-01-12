@@ -203,10 +203,10 @@ namespace gui::lyt {
         };
 
         // Display buffers
+        size_t _prev_labels;
         std::vector<dpkg> _to_display;
         std::vector<ellipse> _to_display_orbits;
-        std::unordered_map<id_t, tgui::Label::Ptr> _labels;
-        std::unordered_set<id_t> _active_labels;
+        std::vector<tgui::Label::Ptr> _labels;
 
         /// <summary>
         /// Reconstructs the bounding box with the current screen dimensions

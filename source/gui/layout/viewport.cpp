@@ -21,7 +21,8 @@ constexpr float TRAJECTORY_OUTLINE = 1.25;
 constexpr float BOX_SELECT_OUTLINE = 1;
 
 gui::lyt::Viewport::Viewport():
-    _theme(nullptr), _locked(ID_NULL), _zoom(0), _dragging(DRAG_NONE) { }
+    _theme(nullptr), _locked(ID_NULL), _zoom(0),
+    _dragging(DRAG_NONE), _prev_labels(0) { }
 
 void gui::lyt::Viewport::create(const theme& th) {
     _theme = &th;
@@ -291,37 +292,30 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         }
     }
 
-    // Update labels for displayed objects
-    _active_labels.clear();
+    // Display labels
+    size_t idx = 0;
     for (const dpkg& pkg: _to_display) {
-        // Handle label
-        if (pkg.label != "" && !MAX_CULL) {
-            tgui::Label::Ptr label;
-            _active_labels.insert(pkg.id);
+        if (pkg.label == "" || MAX_CULL) { continue; }
+        tgui::Label::Ptr label;
 
-            // Create label if it doesn't exist
-            auto it = _labels.find(pkg.id);
-            if (it == _labels.end()) {
-                label = tgui::Label::create(pkg.label);
-                label->setOrigin(0.5, 0);
-                label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
-                base->add(label);
-                _labels.emplace(pkg.id, label);
-            } else label = it->second;
+        // Allocate new label if there are not enough labels
+        if (idx >= _labels.size()) {
+            label = tgui::Label::create();
+            label->setOrigin(0.5, 0);
+            label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
+            _labels.push_back(label);
+        } else label = _labels[idx];
 
-            // Update label position
-            label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + ENTITY_OUTLINE);
-        }
+        // Display label
+        label->setText(pkg.label);
+        label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + ENTITY_OUTLINE);
+        if (idx >= _prev_labels) { base->add(label); }
+        idx++;
     }
-    
-    // Remove unused labels
-    auto it = _labels.begin();
-    while (it != _labels.end()) {
-        if (!_active_labels.contains(it->first)) {
-            base->remove(it->second);
-            it = _labels.erase(it);
-        } else it++;
-    }
+
+    // Clean up unused labels
+    for (size_t i = idx; i < _prev_labels; i++) { base->remove(_labels[i]); }
+    _prev_labels = idx;
 }
 
 void gui::lyt::Viewport::display(gfx::renderer r) {
