@@ -302,13 +302,13 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         if (idx >= _labels.size()) {
             label = tgui::Label::create();
             label->setOrigin(0.5, 0);
-            label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
             _labels.push_back(label);
         } else label = _labels[idx];
 
         // Display label
         label->setText(pkg.label);
         label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + ENTITY_OUTLINE);
+        label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
         if (idx >= _prev_labels) { base->add(label); }
         idx++;
     }
