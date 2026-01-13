@@ -13,7 +13,9 @@
 namespace gui::lyt {
 
     struct menubar {
-        tgui::Group::Ptr wrapper;
+        static constexpr int HEIGHT = 20;
+
+        tgui::Group::Ptr base;
         tgui::MenuBar::Ptr menus;
         tgui::Button::Ptr minimize_button;
         tgui::Button::Ptr maximize_button;

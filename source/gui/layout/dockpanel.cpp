@@ -2,8 +2,8 @@
 
 void gui::lyt::dockpanel::set_side(tgui::AutoLayout side) {
     assert(side == tgui::AutoLayout::Left || side == tgui::AutoLayout::Right);
-    wrapper->setAutoLayout(side);
-    auto r = wrapper->getRenderer();
+    base->setAutoLayout(side);
+    auto r = base->getRenderer();
     if (side == tgui::AutoLayout::Left) {
         r->setPadding({ 0, 0, 5, 0 });
     } else r->setPadding({ 5, 0, 0, 0});
@@ -12,20 +12,19 @@ void gui::lyt::dockpanel::set_side(tgui::AutoLayout side) {
 gui::lyt::dockpanel gui::lyt::dockpanel::create(tgui::AutoLayout side) {
     dockpanel dp;
 
-    // Create wrapper for padding
-    dp.wrapper = tgui::Panel::create();
-    dp.wrapper->setWidth("25%");
+    // Create base
+    dp.base = tgui::Panel::create();
+    dp.base->setWidth("25%");
 
     // Create panel
-    dp.base = tgui::Panel::create(); {
-        dp.wrapper->add(dp.base);
-        auto r = dp.base->getRenderer();
-        r->setBorders(1);
+    dp.panel = tgui::Panel::create(); {
+        dp.panel->getRenderer()->setBorders(1);
+        dp.base->add(dp.panel);
     }
 
     // Create container for docked windows
     dp.docked = tgui::TabContainer::create();
-    dp.base->add(dp.docked);
+    dp.panel->add(dp.docked);
 
     // Return
     dp.set_side(side);

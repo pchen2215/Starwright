@@ -127,9 +127,9 @@ namespace gui {
         /// Toggles the dockpanel on or off.
         /// </summary>
         void toggle_dockpanel() {
-            if (_dockpanel.wrapper->getParentGui() == &_base) {
-                _lower_wrapper->remove(_dockpanel.wrapper);
-            } else _lower_wrapper->add(_dockpanel.wrapper);
+            if (_dockpanel.base->getParentGui() == &_base) {
+                _lower_wrapper->remove(_dockpanel.base);
+            } else _lower_wrapper->add(_dockpanel.base);
         }
 
     };

@@ -3,15 +3,15 @@
 gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
     menubar mb;
 
-    // Create wrapper
-    mb.wrapper = tgui::Group::create(); {
-        mb.wrapper->setAutoLayout(tgui::AutoLayout::Top);
-        mb.wrapper->setHeight(20);
+    // Create base
+    mb.base = tgui::Group::create(); {
+        mb.base->setAutoLayout(tgui::AutoLayout::Top);
+        mb.base->setHeight(HEIGHT);
     }
 
     // Create menus
     mb.menus = tgui::MenuBar::create(); {
-        mb.wrapper->add(mb.menus);
+        mb.base->add(mb.menus);
         mb.menus->setAutoLayout(tgui::AutoLayout::Left);
         mb.menus->setMinimumSubMenuWidth(125);
         auto r = mb.menus->getRenderer();
@@ -62,7 +62,7 @@ gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
         buttons->add(mb.minimize_button);
         buttons->add(mb.maximize_button);
         buttons->add(mb.exit_button);
-        mb.wrapper->add(buttons);
+        mb.base->add(buttons);
     }
 
     // Return

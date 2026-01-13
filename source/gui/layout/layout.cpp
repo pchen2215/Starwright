@@ -36,15 +36,15 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     // Set up wrapper for lower elements
     _lower_wrapper = tgui::Group::create(); {
         _lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
-        _lower_wrapper->add(_toolbar.wrapper);
-        _lower_wrapper->add(_dockpanel.wrapper);
+        _lower_wrapper->add(_toolbar.base);
+        _lower_wrapper->add(_dockpanel.base);
         _lower_wrapper->add(_viewport.base);
         auto r = _lower_wrapper->getRenderer();
         r->setPadding(5);
     }
 
     // Attach widgets to GUI
-    _wrap_group->add(_menubar.wrapper);
+    _wrap_group->add(_menubar.base);
     _wrap_group->add(_lower_wrapper);
 }
 
@@ -80,7 +80,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
         // Ensure menubar stays in usable display area
         SDL_Rect area = { };
         SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &area);
-        auto [w, h] = _menubar.wrapper->getFullSize();
+        auto [w, h] = _menubar.base->getFullSize();
         h += _wrapper->getRenderer()->getBorders().getTop();
         double y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
         pos.y = std::clamp(pos.y, 0.0, y_max);

@@ -10,8 +10,8 @@
 namespace gui::lyt {
 
     struct dockpanel {
-        tgui::Group::Ptr wrapper;
-        tgui::Panel::Ptr base;
+        tgui::Group::Ptr base;
+        tgui::Panel::Ptr panel;
         tgui::TabContainer::Ptr docked;
 
         /// <summary>

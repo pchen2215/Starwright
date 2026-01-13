@@ -24,10 +24,7 @@ namespace gui::lyt {
     class Viewport {
         friend class binder;
     public:
-        // TGUI widgets
         tgui::Panel::Ptr base;
-        tgui::Label::Ptr scale_label_top;
-        tgui::Label::Ptr scale_label_bot;
 
         // Construction
         Viewport();
@@ -170,7 +167,12 @@ namespace gui::lyt {
         void zoom_into(int32 z, vec2 pt);
 
     private:
+        // GUI widgets
         const theme* _theme;
+        tgui::Label::Ptr _scale_label_top;
+        tgui::Label::Ptr _scale_label_bot;
+
+        // Camera data
         id_t _locked;
         rect _bounds;
 

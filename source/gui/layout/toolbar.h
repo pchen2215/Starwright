@@ -22,8 +22,8 @@ namespace gui::lyt {
         // Constants
         static constexpr int HEIGHT = 65;
 
-        // Toolbar wrapper
-        tgui::Panel::Ptr wrapper;
+        // Base widget
+        tgui::Panel::Ptr base;
 
         /// <summary>
         /// Creates the toolbar.

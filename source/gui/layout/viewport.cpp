@@ -27,7 +27,7 @@ gui::lyt::Viewport::Viewport():
 void gui::lyt::Viewport::create(const theme& th) {
     _theme = &th;
 
-    // Create base panel
+    // Create base
     base = tgui::Panel::create(); {
         base->setAutoLayout(tgui::AutoLayout::Fill);
         auto r = base->getRenderer();
@@ -36,17 +36,17 @@ void gui::lyt::Viewport::create(const theme& th) {
     }
 
     // Create top scale label
-    scale_label_top = tgui::Label::create(); {
-        scale_label_top->setPosition(5, "parent.h - 36");
-        scale_label_top->setEnabled(false);
-        scale_label_top->getRenderer()->setTextSize(12);
-        base->add(scale_label_top);
+    _scale_label_top = tgui::Label::create(); {
+        _scale_label_top->setPosition(5, "parent.h - 36");
+        _scale_label_top->setEnabled(false);
+        _scale_label_top->getRenderer()->setTextSize(12);
+        base->add(_scale_label_top);
     }
 
     // Create bottom scale label
-    scale_label_bot = tgui::Label::copy(scale_label_top); {
-        scale_label_bot->setPosition(5, "parent.h - 21");
-        base->add(scale_label_bot);
+    _scale_label_bot = tgui::Label::copy(_scale_label_top); {
+        _scale_label_bot->setPosition(5, "parent.h - 21");
+        base->add(_scale_label_bot);
     }
 
     // Bind callbacks
@@ -257,8 +257,8 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     double scale_ly = units::au_to_ly(scale_au);
     std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
     std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
-    scale_label_top->setText(scale_label_AU);
-    scale_label_bot->setText(scale_label_LY);
+    _scale_label_top->setText(scale_label_AU);
+    _scale_label_bot->setText(scale_label_LY);
 
     // Find objects to display
     _to_display.clear();
