@@ -53,7 +53,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
     _viewport.subscribe_events(dispatcher);
 
     // Mouse button down
-    std::function efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         auto [x, y] = to_window_pos(_base, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = _base.getWidgetAtPos(tgui::Vector2f(x, y), true);
@@ -61,18 +61,16 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
             _dragging = true;
             _drag_down = { e.button.x, e.button.y };
         }
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
+    });
 
     // Mouse button up
-    efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         if (_dragging) { _dragging = false; }
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, efunc);
+    });
 
     // Mouse motion
-    efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&]() {
         if (!_dragging) { return; }
         float x = 0;
         float y = 0;
@@ -87,8 +85,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
         double y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
         pos.y = std::clamp(pos.y, 0.0, y_max);
         SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
+    });
 }
 
 bool gui::Layout::handle_event(const SDL_Event& e) {

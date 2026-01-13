@@ -107,18 +107,17 @@ void Game::set_tps(uint32 tps) { _tps = std::max<uint32>(1, tps); }
 
 void Game::subscribe_events() {
     // Quit event
-    std::function vfunc = [&]() { stop(); };
-    _dispatcher.subscribe(SDL_EVENT_QUIT, vfunc);
+    _dispatcher.subscribe(SDL_EVENT_QUIT, [&]() { stop(); });
 
     // DPI change event
-    vfunc = [&]() { update_dpi(); };
-    _dispatcher.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, vfunc);
+    _dispatcher.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
+        update_dpi();
+    });
 
     // Pause event
-    std::function efunc = [&](const SDL_Event& e) {
+    _dispatcher.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
             _bitflags.flip(bitflag::PAUSED);
         }
-    };
-    _dispatcher.subscribe(SDL_EVENT_KEY_DOWN, efunc);
+    });
 }

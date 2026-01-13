@@ -37,32 +37,42 @@ void gui::lyt::Viewport::create(const theme& th) {
 
     // Create top scale label
     scale_label_top = tgui::Label::create(); {
-        base->add(scale_label_top);
         scale_label_top->setPosition(5, "parent.h - 36");
-        auto r = scale_label_top->getRenderer();
-        r->setTextSize(12);
+        scale_label_top->setEnabled(false);
+        scale_label_top->getRenderer()->setTextSize(12);
+        base->add(scale_label_top);
     }
 
     // Create bottom scale label
     scale_label_bot = tgui::Label::copy(scale_label_top); {
-        base->add(scale_label_bot);
         scale_label_bot->setPosition(5, "parent.h - 21");
+        base->add(scale_label_bot);
     }
 
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
-    auto on_mouse_enter = [&]() {
+    base->onMouseEnter([&]() {
         if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
+
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE); // TEMP
+            /* ENABLE ONCE TGUI GETS MOVE CURSOR
+            tgui::BackendGui& gui = *base->getParentGui();
+            gui.setOverrideMouseCursor(tgui::Cursor::Type::Crosshair);
+            */
+
         }
-    };
-    base->onMouseEnter(on_mouse_enter);
-    auto on_mouse_leave = [&]() {
+    });
+    base->onMouseLeave([&]() {
         if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
+
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT); // TEMP
+            /* ENABLE ONCE TGUI GETS MOVE CURSOR
+            tgui::BackendGui& gui = *base->getParentGui();
+            gui.restoreOverrideMouseCursor();
+            */
+
         }
-    };
-    base->onMouseLeave(on_mouse_leave);
+    });
 
     // Create zoom levels
 
@@ -78,10 +88,9 @@ void gui::lyt::Viewport::create(const theme& th) {
 }
 
 void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
-    const tgui::BackendGui& gui = *base->getParentGui();
-
     // Mouse button down
-    std::function efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
+        tgui::BackendGui& gui = *base->getParentGui();
         vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
@@ -104,14 +113,25 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         if (_dragging == DRAG_CAMERA_PAN_TYPE) {
             gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
         } else gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, efunc);
+
+        /* TEMP: USE THIS INSTEAD ONCE TGUI ADDS MOVE CURSOR
+        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
+            gui.setOverrideMouseCursor(tgui::Cursor::Type::Crosshair);
+        } else gui.setOverrideMouseCursor(tgui::Cursor::Type::Arrow);
+        */
+
+    });
 
     // Mouse button up
-    efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
+        tgui::BackendGui& gui = *base->getParentGui();
+
         // Reset cursor if camera panning
         if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
+
+            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT); // TEMP: USE TGUI ONCE IT ADDS MOVE CURSOR
+            // gui.setOverrideMouseCursor(tgui::Cursor::Type::Arrow);
+
         }
 
         // Box selection logic
@@ -122,11 +142,11 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
 
         }
         _dragging = DRAG_NONE;
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, efunc);
+    });
 
     // Mouse motion
-    efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
+        const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
         vec2 pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
@@ -147,11 +167,11 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         } else if (_dragging == DRAG_CAMERA_PAN_TYPE && valid_pos) {
             shift(_drag_down - _drag_curr);
         }
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, efunc);
+    });
 
     // Mouse wheel scroll
-    efunc = [&](const SDL_Event& e) {
+    dispatcher.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
+        const tgui::BackendGui& gui = *base->getParentGui();
         vec2 pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
@@ -164,8 +184,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         if (ev::state::key_down(SDL_SCANCODE_LSHIFT)) {
             zoom_into(-3 * e.wheel.integer_y, pos);
         } else zoom_into(-e.wheel.integer_y, pos);
-    };
-    dispatcher.subscribe(SDL_EVENT_MOUSE_WHEEL, efunc);
+    });
 }
 
 bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
@@ -292,7 +311,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         }
     }
 
-    // Display labels
+    // Update labels
     size_t idx = 0;
     for (const dpkg& pkg: _to_display) {
         if (pkg.label == "" || MAX_CULL) { continue; }
@@ -302,6 +321,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         if (idx >= _labels.size()) {
             label = tgui::Label::create();
             label->setOrigin(0.5, 0);
+            label->setEnabled(false);
             _labels.push_back(label);
         } else label = _labels[idx];
 
