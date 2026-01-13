@@ -42,7 +42,7 @@ public:
     /// </summary>
     /// <param name="bounds">The bounding box to query.</param>
     /// <returns>A vector of map objects within the bounding box.</returns>
-    std::vector<id_t>& query_map(rect bounds) const;
+    const std::vector<id_t>& query_map(rect bounds) const;
 
     /// <summary>
     /// Queries the position of a map object in the galaxy.
@@ -76,9 +76,6 @@ public:
 
 private:
     const Simulation* _simulation;
-
-    // Mutable buffers
-    mutable std::vector<id_t> _map_query_result;
 };
 
 #endif

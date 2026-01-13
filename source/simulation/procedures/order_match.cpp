@@ -1,6 +1,8 @@
 #include "all_procedures.h"
 #include "common/random/random.h"
 
+#if 0 // comment out file
+
 /// <summary>
 /// Matches a single order to order(s) of the opposite type at an equal or better price level.
 /// The function will modify the quantity demanded/offered for matched orders and will erase
@@ -102,3 +104,5 @@ rq::queue<rq::move_item> ctxproc::order_match_procedure(ctx::OrderStorage& stora
     // Return
     return reqs;
 }
+
+#endif

@@ -75,10 +75,10 @@ namespace ctx {
         /// <summary>
         /// Retrieves a list of all move data within a given bounding box. The list
         /// is not guaranteed to be in any particular sorted order.
-        /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <param name="vec">The vector to store the results in.</param>
-        void query(rect bbox, std::vector<id_t>& vec) const;
+        /// <returns>A reference to a vector containing the ID of all move data
+        /// within the provided bounding box.</returns>
+        const std::vector<id_t>& query(rect bbox) const;
 
         // TEMP
         void test_generate_node(vec2 pos);

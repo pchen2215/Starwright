@@ -10,8 +10,10 @@ void Quadtree::initialize(const ctx::MoveStorage& storage, rect area) {
 }
 
 // revisit (refactor to iteration maybe)
-void Quadtree::query(rect bbox, std::vector<id_t>& vec) const {
-    collect_items(bbox, 0, vec);
+const std::vector<id_t>& Quadtree::query(rect bbox) const {
+    _query_buffer.clear();
+    collect_items(bbox, 0);
+    return _query_buffer;
 }
 
 void Quadtree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
@@ -136,12 +138,12 @@ Quadtree::idx_t Quadtree::find_leaf(vec2 pt, idx_t n) const {
     return n;
 }
 
-void Quadtree::collect_items(rect bbox, idx_t n, std::vector<id_t>& vec) const {
+void Quadtree::collect_items(rect bbox, idx_t n) const {
     const tree_node& node = _nodes[n];
     if (node.is_leaf()) for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
         const item_node& item = _items[i];
-        if (bbox.contains(get_position(item.id))) { vec.push_back(item.id); }
+        if (bbox.contains(get_position(item.id))) { _query_buffer.push_back(item.id); }
     } else for (idx_t i = node.children; i < node.children + 4; i++) {
-        if (rect::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i, vec); }
+        if (rect::overlaps(bbox, _nodes[i].bbox)) { collect_items(bbox, i); }
     }
 }

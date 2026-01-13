@@ -33,8 +33,9 @@ public:
     /// bounding box.
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
-    /// <param name="vec">The vector to store the results in.</param>
-    void query(rect bbox, std::vector<id_t>& vec) const;
+    /// <returns>A reference to a vector containing the ID of all move data
+    /// within the provided bounding box.</returns>
+    const std::vector<id_t>& query(rect bbox) const;
 
     /// <summary>
     /// Attaches a data instance to the tree. Its position will be fetched
@@ -57,6 +58,7 @@ public:
     void update();
 
 private:
+    mutable std::vector<id_t> _query_buffer;
     std::function<vec2(id_t)> get_position;
 
     // Internal structs
@@ -141,8 +143,7 @@ private:
     /// </summary>
     /// <param name="bbox">The bounding box.</param>
     /// <param name="n">The index of the current node.</param>
-    /// <param name="vec">The vector to store the results in.</param>
-    void collect_items(rect bbox, idx_t n, std::vector<id_t>& vec) const;
+    void collect_items(rect bbox, idx_t n) const;
 };
 
 #endif

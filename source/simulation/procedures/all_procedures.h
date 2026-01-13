@@ -2,8 +2,7 @@
 #define __ALL_PROCEDURES_H
 
 // Higher-level headers
-#include "simulation/context/all_contexts.h"
-#include "simulation/database/database.h"
+#include "simulation/context/all.h"
 #include "simulation/requests/all_requests.h"
 #include "simulation/requests/request_queue.h"
 
@@ -32,6 +31,8 @@ public:
     /// <param name="storage">The storage to operate on.</param>
     static void orbit_procedure(ctx::MoveStorage& storage);
 
+    /*
+
     /// <summary>
     /// Runs the order match procedure. The order match procedure
     /// processes all pending orders in order queues and attempts to
@@ -43,6 +44,8 @@ public:
     /// <returns>A queue of item_move requests that resulted from the
     /// order matching.</returns>
     static rq::queue<rq::move_item> order_match_procedure(ctx::OrderStorage& storage);
+
+    */
 
 };
 

@@ -30,8 +30,8 @@ void ctx::MoveStorage::destroy_component(id_t id) {
     _move_data.erase(id - KMOVE_MAX);
 }
 
-void ctx::MoveStorage::query(rect bbox, std::vector<id_t>& vec) const {
-    _tree.query(bbox, vec);
+const std::vector<id_t>& ctx::MoveStorage::query(rect bbox) const {
+    return _tree.query(bbox);
 }
 
 #include "common/math/physics.h"

@@ -2,8 +2,7 @@
 #define __SIMULATION_H
 
 // Lower-level headers
-#include "context/all_contexts.h"
-#include "database/database.h"
+#include "context/all.h"
 
 // Higher-level headers
 #include "statedata/all.h"
@@ -48,7 +47,6 @@ public:
     // TEMP
 
 private:
-    database _db;
     sd::Timestamp _timestamp;
     ctx::MoveStorage _move_storage;
 };
