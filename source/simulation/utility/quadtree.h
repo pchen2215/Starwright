@@ -58,7 +58,6 @@ public:
     void update();
 
 private:
-    mutable std::vector<id_t> _query_buffer;
     std::function<vec2(id_t)> get_position;
 
     // Internal structs
@@ -85,6 +84,10 @@ private:
     // Data storage
     ds::slot_map<tree_node> _nodes;
     ds::slot_map<item_node> _items;
+
+    // Mutable buffers
+    mutable std::vector<id_t> _query_buffer;
+    mutable std::vector<idx_t> _to_visit;
 
     /// <summary>
     /// Moves an item to the leaf node whose bounding box contains it.
@@ -132,18 +135,9 @@ private:
     /// Finds the leaf node whose bounding box contains the given point.
     /// </summary>
     /// <param name="pt">The point.</param>
-    /// <param name="n">The index of the node to begin searching from.
-    /// The function will start searching from the root by default.</param>
+    /// <param name="idx">The index of the node to begin searching from. </param>
     /// <returns>The index of the leaf node that contains the point.</returns>
-    idx_t find_leaf(vec2 pt, idx_t n = 0) const;
-
-    /// <summary>
-    /// Recursively collects items contained in a bounding box in the
-    /// subtree with the specified root.
-    /// </summary>
-    /// <param name="bbox">The bounding box.</param>
-    /// <param name="n">The index of the current node.</param>
-    void collect_items(rect bbox, idx_t n) const;
+    idx_t find_leaf(vec2 pt, idx_t idx) const;
 };
 
 #endif
