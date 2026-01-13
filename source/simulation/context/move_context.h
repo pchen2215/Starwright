@@ -20,7 +20,7 @@ namespace ctx {
     struct kmove {
         sd::move move;
         vec2 delta_v;
-        float mass = 0;
+        double mass = 0;
         uint32 num_satellites = 0;
     };
 
@@ -90,11 +90,8 @@ namespace ctx {
         // TEMP
 
     private:
-        // Data storage
         Quadtree _tree;
         ds::slot_map<sd::move> _move_data;
-
-        // Kepler move data
         std::vector<kmove> _kmove_data;
         std::vector<size_t> _kmove_chunks;
     };
