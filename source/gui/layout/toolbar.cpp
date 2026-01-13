@@ -6,16 +6,14 @@ void gui::lyt::Toolbar::create() {
     base = tgui::Panel::create(); {
         base->setAutoLayout(tgui::AutoLayout::Top);
         base->setHeight(HEIGHT);
-        auto r = base->getRenderer();
-        r->setPadding({ 0, 0, 0, 5 });
+        base->getRenderer()->setPadding({ 0, 0, 0, 5 });
     }
 
     // Create right layout
     auto layout_r = tgui::GrowHorizontalLayout::create(); {
         layout_r->setAutoLayout(tgui::AutoLayout::Right);
         layout_r->setHeight("100%");
-        auto r = layout_r->getRenderer();
-        r->setSpaceBetweenWidgets(2);
+        layout_r->getRenderer()->setSpaceBetweenWidgets(2);
         base->add(layout_r);
     }
 

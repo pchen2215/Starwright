@@ -44,8 +44,10 @@ void gui::lyt::Viewport::create(const theme& th) {
     }
 
     // Create bottom scale label
-    _scale_label_bot = tgui::Label::copy(_scale_label_top); {
+    _scale_label_bot = tgui::Label::create(); {
         _scale_label_bot->setPosition(5, "parent.h - 21");
+        _scale_label_bot->setEnabled(false);
+        _scale_label_bot->getRenderer()->setTextSize(12);
         base->add(_scale_label_bot);
     }
 

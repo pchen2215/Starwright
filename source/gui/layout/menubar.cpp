@@ -11,11 +11,9 @@ gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
 
     // Create menus
     mb.menus = tgui::MenuBar::create(); {
-        mb.base->add(mb.menus);
         mb.menus->setAutoLayout(tgui::AutoLayout::Left);
         mb.menus->setMinimumSubMenuWidth(125);
-        auto r = mb.menus->getRenderer();
-        r->setTextSize(13);
+        mb.menus->getRenderer()->setTextSize(13);
 
         // Create game menu
         mb.menus->addMenu("Game"); {
@@ -33,36 +31,45 @@ gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
         }
 
         // Create character menu
-        mb.menus->addMenu("Character");
+        mb.menus->addMenu("Character"); {
+
+        }
+
+        // Finalize
+        mb.base->add(mb.menus);
+    }
+
+    // Create button wrapper
+    auto button_wrapper = tgui::GrowHorizontalLayout::create(); {
+        button_wrapper->setAutoLayout(tgui::AutoLayout::Right);
+        mb.base->add(button_wrapper);
     }
 
     // Create minimize button
     mb.minimize_button = tgui::Button::create(); {
         mb.minimize_button->setIgnoreKeyEvents(true);
         mb.minimize_button->setWidth(50);
-        auto r = mb.minimize_button->getRenderer();
-        r->setBorders(0);
+        mb.minimize_button->getRenderer()->setBorders(0);
+        button_wrapper->add(mb.minimize_button);
     }
 
     // Create maximize button
-    mb.maximize_button = tgui::Button::copy(mb.minimize_button);
-    mb.maximize_button->setIgnoreKeyEvents(true);
+    mb.maximize_button = tgui::Button::create(); {
+        mb.maximize_button->setIgnoreKeyEvents(true);
+        mb.maximize_button->setWidth(50);
+        mb.maximize_button->getRenderer()->setBorders(0);
+        button_wrapper->add(mb.maximize_button);
+    }
 
     // Create exit button
-    mb.exit_button = tgui::Button::copy(mb.minimize_button); {
+    mb.exit_button = tgui::Button::create(); {
         mb.exit_button->setIgnoreKeyEvents(true);
+        mb.exit_button->setWidth(50);
+        mb.exit_button->getRenderer()->setBorders(0);
         auto r = mb.exit_button->getRenderer();
         r->setBackgroundColorHover(th.exit_button);
         r->setBackgroundColorDownHover(th.exit_button_heavy);
-    }
-
-    // Create buttons wrapper
-    auto buttons = tgui::GrowHorizontalLayout::create(); {
-        buttons->setAutoLayout(tgui::AutoLayout::Right);
-        buttons->add(mb.minimize_button);
-        buttons->add(mb.maximize_button);
-        buttons->add(mb.exit_button);
-        mb.base->add(buttons);
+        button_wrapper->add(mb.exit_button);
     }
 
     // Return
