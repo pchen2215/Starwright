@@ -185,14 +185,6 @@ namespace gui::lyt {
         vec2 _drag_down;
         vec2 _drag_curr;
 
-        // TEMP
-        static constexpr uint8 DRAG_NONE = -1;
-        static constexpr uint8 DRAG_LEFT = SDL_BUTTON_LEFT;
-        static constexpr uint8 DRAG_MID = SDL_BUTTON_MIDDLE;
-        static constexpr uint8 DRAG_CAMERA_PAN_TYPE = DRAG_MID;
-        static constexpr uint8 DRAG_BOX_SELECT_TYPE = DRAG_LEFT;
-        // TEMP
-
         /// <summary>
         /// dpkg contains all data required by the viewport to render a map
         /// object and its associated label.

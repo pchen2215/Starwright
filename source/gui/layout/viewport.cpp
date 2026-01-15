@@ -5,20 +5,20 @@
 #include "inspector/inspector.h"
 #include <format>
 
-// TEMP
-#include "statedata/kepler_orbit.h"
-// TEMP
+// Defines
+#define SCALE_PX (base->getSize().x * 0.2) // px length of map scale
+#define MAX_CULL (_zoom > 265) // zoom level to switch to simple display
 
-// The pixel length of the map scale
-#define SCALE_PX (base->getSize().x * 0.2)
+// Viewport display constants
+static constexpr float ENTITY_MIN_SIZE = 3;
+static constexpr float ENTITY_OUTLINE = 1.25;
+static constexpr float TRAJECTORY_OUTLINE = 1.25;
+static constexpr float BOX_SELECT_OUTLINE = 1;
 
-#define MAX_CULL (_zoom > 265)
-
-// Constants
-constexpr float ENTITY_MIN_SIZE = 3;
-constexpr float ENTITY_OUTLINE = 1.25;
-constexpr float TRAJECTORY_OUTLINE = 1.25;
-constexpr float BOX_SELECT_OUTLINE = 1;
+// Drag constants
+static constexpr uint8 DRAG_NONE = -1;
+static constexpr uint8 DRAG_CAMERA_PAN = SDL_BUTTON_MIDDLE;
+static constexpr uint8 DRAG_BOX_SELECT = SDL_BUTTON_LEFT;
 
 gui::lyt::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0),
@@ -54,25 +54,15 @@ void gui::lyt::Viewport::create(const theme& th) {
     // Bind callbacks
     base->onSizeChange(&Viewport::rebuild_bounds, this);
     base->onMouseEnter([&]() {
-        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE); // TEMP
-            /* ENABLE ONCE TGUI GETS MOVE CURSOR
+        if (_dragging == DRAG_CAMERA_PAN) {
             tgui::BackendGui& gui = *base->getParentGui();
-            gui.setOverrideMouseCursor(tgui::Cursor::Type::Crosshair);
-            */
-
+            gui.setOverrideMouseCursor(tgui::Cursor::Type::Move);
         }
     });
     base->onMouseLeave([&]() {
-        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT); // TEMP
-            /* ENABLE ONCE TGUI GETS MOVE CURSOR
+        if (_dragging == DRAG_CAMERA_PAN) {
             tgui::BackendGui& gui = *base->getParentGui();
             gui.restoreOverrideMouseCursor();
-            */
-
         }
     });
 
@@ -99,7 +89,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         // Break drag if clicked outside viewport or non-drag button clicked
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
         uint8 button = e.button.button;
-        bool valid_button = button == DRAG_BOX_SELECT_TYPE || button == DRAG_CAMERA_PAN_TYPE;
+        bool valid_button = button == DRAG_BOX_SELECT || button == DRAG_CAMERA_PAN;
         if (!valid_pos || !valid_button) {
             _dragging = DRAG_NONE;
             return;
@@ -112,16 +102,9 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         _drag_curr = _drag_down;
 
         // Change cursor if camera panning
-        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_MOVE);
-        } else gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT);
-
-        /* TEMP: USE THIS INSTEAD ONCE TGUI ADDS MOVE CURSOR
-        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-            gui.setOverrideMouseCursor(tgui::Cursor::Type::Crosshair);
-        } else gui.setOverrideMouseCursor(tgui::Cursor::Type::Arrow);
-        */
-
+        if (_dragging == DRAG_CAMERA_PAN) {
+            gui.setOverrideMouseCursor(tgui::Cursor::Type::Move);
+        } else gui.restoreOverrideMouseCursor();
     });
 
     // Mouse button up
@@ -129,16 +112,13 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         tgui::BackendGui& gui = *base->getParentGui();
 
         // Reset cursor if camera panning
-        if (_dragging == DRAG_CAMERA_PAN_TYPE) {
-
-            gfx::set_cursor(SDL_SYSTEM_CURSOR_DEFAULT); // TEMP: USE TGUI ONCE IT ADDS MOVE CURSOR
-            // gui.setOverrideMouseCursor(tgui::Cursor::Type::Arrow);
-
+        if (_dragging == DRAG_CAMERA_PAN) {
+            gui.restoreOverrideMouseCursor();
         }
 
         // Box selection logic
         _drag_curr = to_map(to_relative_pos(base, e.button.x, e.button.y));
-        if (_dragging == DRAG_BOX_SELECT_TYPE) {
+        if (_dragging == DRAG_BOX_SELECT) {
 
             // TODO: implement box select
 
@@ -161,12 +141,12 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
         _drag_curr = to_map(pos);
 
         // Box selection logic
-        if (_dragging == DRAG_BOX_SELECT_TYPE) {
+        if (_dragging == DRAG_BOX_SELECT) {
             // Clamp selection to area inside viewport
             _drag_curr.x = std::clamp(_drag_curr.x, _bounds.x, _bounds.x + _bounds.w);
             _drag_curr.y = std::clamp(_drag_curr.y, _bounds.y, _bounds.y + _bounds.h);
         // Camera pan logic
-        } else if (_dragging == DRAG_CAMERA_PAN_TYPE && valid_pos) {
+        } else if (_dragging == DRAG_CAMERA_PAN && valid_pos) {
             shift(_drag_down - _drag_curr);
         }
     });
@@ -373,7 +353,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     }
 
     // Draw box selection box
-    if (_dragging == DRAG_BOX_SELECT_TYPE) {
+    if (_dragging == DRAG_BOX_SELECT) {
         // Build box selection area and normalize
         rect area(to_screen(_drag_down), to_screen(_drag_curr));
         area.normalize();
