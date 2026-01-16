@@ -15,12 +15,8 @@ static void render_buffer_geometry(gfx::renderer rnd) {
     int* indices = index_buffer.data();
     SDL_RenderGeometry(rnd.base, nullptr, vertices, vertex_buffer.size(),
                        indices, index_buffer.size());
-}
 
-/// <summary>
-/// Clears the buffer.
-/// </summary>
-static void clear_buffer() {
+    // Clear rendering buffer
     vertex_buffer.clear();
     index_buffer.clear();
 }
@@ -38,36 +34,28 @@ static int num_segments(float r) {
     return segments;
 }
 
-/// <summary>
-/// Renders a line without converting units to logical pixels.
-/// </summary>
-/// <param name="rnd">The renderer to use.</param>
-/// <param name="x1">The x-value of the first point in actual pixels.</param>
-/// <param name="y1">The y-value of the first point in actual pixels.</param>
-/// <param name="x2">The x-value of the second point in actual pixels.</param>
-/// <param name="y2">The y-value of the second point in actual pixels.</param>
-/// <param name="t">The thickness of the line in actual pixels.</param>
-static void render_line_raw(gfx::renderer rnd, float x1, float y1, float x2, float y2,
-                            float t) {
+void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, float t) {
     assert(rnd.good());
-    clear_buffer();
 
     // Fetch color from renderer
     SDL_FColor color = { };
     SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
+
+    // Adjust for DPI
+    x1 = px_actual(rnd, x1);
+    y1 = px_actual(rnd, y1);
+    x2 = px_actual(rnd, x2);
+    y2 = px_actual(rnd, y2);
+    t = px_actual(rnd, t);
 
     // Find direction
     float theta_x = x2 - x1;
     float theta_y = y2 - y1;
     float length = std::hypot(theta_x, theta_y);
 
-    // Find perpendicular direction
-    float normal_x = -theta_y / length;
-    float normal_y = theta_x / length;
-
     // Create offset
-    float offset_x = normal_x * t / 2;
-    float offset_y = normal_y * t / 2;
+    float offset_x = (-theta_y / length) * t / 2;
+    float offset_y = (theta_x / length) * t / 2;
 
     // Populate buffers
     vertex_buffer.emplace_back(SDL_FPoint(x1 + offset_x, y1 + offset_y), color);
@@ -85,18 +73,6 @@ static void render_line_raw(gfx::renderer rnd, float x1, float y1, float x2, flo
     render_buffer_geometry(rnd);
 }
 
-void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, float t) {
-    // Adjust for DPI
-    x1 = px_actual(rnd, x1);
-    y1 = px_actual(rnd, y1);
-    x2 = px_actual(rnd, x2);
-    y2 = px_actual(rnd, y2);
-    t = px_actual(rnd, t);
-
-    // Forward rendering
-    render_line_raw(rnd, x1, y1, x2, y2, t);
-}
-
 void gfx::render_rect(renderer rnd, float x, float y, float w, float h, float t) {
     // Adjust for DPI
     x = px_actual(rnd, x);
@@ -106,18 +82,18 @@ void gfx::render_rect(renderer rnd, float x, float y, float w, float h, float t)
     t = px_actual(rnd, t);
 
     // Render top line
-    SDL_FRect buffer = { x - t / 2, y - t / 2, w + t, t };
-    SDL_FRect temp = buffer;
-    SDL_RenderFillRect(rnd.base, &buffer);
+    SDL_FRect rect = { x - t / 2, y - t / 2, w + t, t };
+    SDL_FRect temp = rect;
+    SDL_RenderFillRect(rnd.base, &rect);
 
     // Render left line
-    buffer.w = t;
-    buffer.h = h + t;
-    SDL_RenderFillRect(rnd.base, &buffer);
+    rect.w = t;
+    rect.h = h + t;
+    SDL_RenderFillRect(rnd.base, &rect);
 
     // Render right line
-    buffer.x += w;
-    SDL_RenderFillRect(rnd.base, &buffer);
+    rect.x += w;
+    SDL_RenderFillRect(rnd.base, &rect);
 
     // Render bottom line
     temp.y += h;
@@ -140,7 +116,6 @@ void gfx::render_fill_rect(renderer rnd, float x, float y, float w, float h) {
 
 void gfx::render_circle(gfx::renderer rnd, float cx, float cy, float r, float t) {
     assert(rnd.good());
-    clear_buffer();
 
     // Fetch color from renderer
     SDL_FColor color = { };
@@ -182,7 +157,6 @@ void gfx::render_circle(gfx::renderer rnd, float cx, float cy, float r, float t)
 
 void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
     assert(rnd.good());
-    clear_buffer();
 
     // Fetch color from renderer
     SDL_FColor color = { };
@@ -218,7 +192,6 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
 void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b,
                          float th, float t) {
     assert(rnd.good());
-    clear_buffer();
 
     // Fetch color from renderer
     SDL_FColor color = { };

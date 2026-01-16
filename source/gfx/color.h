@@ -2,10 +2,7 @@
 #define __GFX_COLOR_H
 
 // External headers
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
-#include <TGUI/Backend/SDL-Renderer.hpp>
 
 namespace gfx {
 
