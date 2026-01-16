@@ -135,7 +135,7 @@ struct rect {
             case TR: return { x + w, y + h };
             case BR: return { x + w, y };
             case BL: return { x, y };
-            default: CRASH;
+            default: util::abort("Unrecognized corner");
         }
     }
 };

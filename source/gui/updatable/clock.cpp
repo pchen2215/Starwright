@@ -140,7 +140,7 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
         case DATE_FORMAT_EXTENDED:
             date = std::to_string(d) + ' ' + sd::MONTH_TO_STRING[m] + ' ';
             break;
-        default: CRASH;
+        default: util::abort("Unrecognized date format");
     }
     date += std::to_string(y);
 

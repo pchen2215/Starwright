@@ -2,8 +2,8 @@
 #define __PCH_H
 
 // Primitives
-#include "utils/types/int.h"
-#include "utils/types/id.h"
+#include "util/types/int.h"
+#include "util/types/id.h"
 #include <cfloat>
 
 // Data Structures
@@ -29,9 +29,12 @@
 #include <numbers>
 #include <cassert>
 
-// Defines
-#include "utils/units.h"
-#define CRASH abort()
+// Utilities
+#include "util/util.h"
+
+// TEMP
+#include "util/units.h"
 constexpr int MOVE_INTERVAL = 5;
+// TEMP
 
 #endif
