@@ -134,7 +134,7 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
     _date_label->setText(date);
     if (!_ctl_tps->isFocused()) {
         bool max = game.get_tps() == -1;
-        _ctl_tps->setText(max ? "inf" : std::to_string(game.get_tps()));
+        _ctl_tps->setText(max ? "max" : std::to_string(game.get_tps()));
     }
 
     // Update buttons
