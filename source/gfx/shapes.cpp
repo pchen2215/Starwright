@@ -26,12 +26,8 @@ static void render_buffer_geometry(gfx::renderer rnd) {
 /// </summary>
 /// <param name="r">The radius of the ellipse in actual pixels.</param>
 /// <returns>The number of segments to use to draw the ellipse.</returns>
-static int num_segments(float r) {
-    constexpr int PX_PER_SEGMENT = 16;
-    constexpr int MIN_SEGMENTS = 8;
-    int segments = std::ceil(2 * std::numbers::pi / asin(PX_PER_SEGMENT / (2 * r)));
-    segments = std::clamp(segments, MIN_SEGMENTS, BUFFER_CAP);
-    return segments;
+static int compute_segments(float r) {
+    return std::max<int>(16, 2 * std::numbers::pi * std::sqrt(r));
 }
 
 void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, float t) {
@@ -152,7 +148,7 @@ void gfx::render_circle(renderer rnd, float cx, float cy, float r, float t) {
     t = px_actual(rnd, t);
 
     // Compute vertices
-    int segments = num_segments(r);
+    int segments = compute_segments(r);
     float d_theta = 2 * std::numbers::pi / segments;
     float r1 = r + t / 2;
     float r2 = r - t / 2;
@@ -192,7 +188,7 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
     r = px_actual(rnd, r);
 
     // Compute vertices
-    int segments = num_segments(r);
+    int segments = compute_segments(r);
     float d_theta = 2 * std::numbers::pi / segments;
     for (int i = 0; i < segments + 1; i++) {
         float theta = i * d_theta;
@@ -229,7 +225,7 @@ void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b,
     t = px_actual(rnd, t);
 
     // Compute vertices
-    int segments = num_segments(a);
+    int segments = compute_segments(a);
     float d_theta = 2 * std::numbers::pi / segments;
     float a1 = a + t / 2;
     float b1 = b + t / 2;
