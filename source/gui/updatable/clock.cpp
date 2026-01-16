@@ -156,10 +156,5 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
     _ctl_pause->setDown(game.is_paused());
 }
 
-void gui::Clock::set_date_format(date_format format) {
-    _date_format = format;
-}
-
-void gui::Clock::set_time_format(time_format format) {
-    _time_format = format;
-}
+void gui::Clock::set_date_format(date_format format) { _date_format = format; }
+void gui::Clock::set_time_format(time_format format) { _time_format = format; }
