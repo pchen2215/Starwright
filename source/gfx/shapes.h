@@ -106,7 +106,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="vertices">The vertices of the polygon in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    void render_poly(renderer rnd, const std::vector<vec2>& vertices, float t);
+    void render_poly(renderer rnd, std::vector<vec2> vertices, float t);
 
     /// <summary>
     /// Renders a filled polygon.
