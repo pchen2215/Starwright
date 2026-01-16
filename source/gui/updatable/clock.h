@@ -18,11 +18,6 @@ namespace gui {
         friend class binder;
     public:
         // Enums
-        enum date_format: uint8 {
-            DATE_FORMAT_DMY,
-            DATE_FORMAT_MDY,
-            DATE_FORMAT_EXTENDED,
-        };
         enum time_format: uint8 {
             TIME_FORMAT_12_HR,
             TIME_FORMAT_24_HR
@@ -54,19 +49,12 @@ namespace gui {
         void update(const Game& game, const Inspector& ins);
 
         /// <summary>
-        /// Sets the date format used by the clock.
-        /// </summary>
-        /// <param name="format">The format.</param>
-        void set_date_format(date_format format);
-
-        /// <summary>
         /// Sets the time format used by the clock.
         /// </summary>
         /// <param name="format">The format.</param>
         void set_time_format(time_format format);
 
     private:
-        date_format _date_format;
         time_format _time_format;
         tgui::Label::Ptr _time_label;
         tgui::Label::Ptr _date_label;

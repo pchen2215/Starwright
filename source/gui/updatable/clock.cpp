@@ -3,12 +3,9 @@
 #include "gui/theme.h"
 #include "inspector/inspector.h"
 
-gui::Clock::Clock():
-    _date_format(DATE_FORMAT_EXTENDED), _time_format(TIME_FORMAT_12_HR) { }
+gui::Clock::Clock(): _time_format(TIME_FORMAT_24_HR) { }
 
 void gui::Clock::create() {
-    set_date_format(_date_format);
-
     // Create wrapper
     wrapper = tgui::Panel::create(); {
         wrapper->setWidth(230);
@@ -129,19 +126,7 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
     } else time = std::format("{:02}", hr) + ':' + std::format("{:02}", min);
 
     // Convert date to string
-    std::string date;
-    switch (_date_format) {
-        case DATE_FORMAT_DMY:
-            date = std::to_string(d) + '/' + std::to_string(m) + '/';
-            break;
-        case DATE_FORMAT_MDY:
-            date = std::to_string(m) + '/' + std::to_string(d) + '/';
-            break;
-        case DATE_FORMAT_EXTENDED:
-            date = std::to_string(d) + ' ' + sd::MONTH_TO_STRING[m] + ' ';
-            break;
-        default: util::abort("Unrecognized date format");
-    }
+    std::string date = std::to_string(d) + ' ' + sd::MONTH_TO_STRING[m] + ' ';
     date += std::to_string(y);
 
     // Update labels
@@ -156,5 +141,4 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
     _ctl_pause->setDown(game.is_paused());
 }
 
-void gui::Clock::set_date_format(date_format format) { _date_format = format; }
 void gui::Clock::set_time_format(time_format format) { _time_format = format; }
