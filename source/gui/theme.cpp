@@ -60,6 +60,8 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
     ostr << "EditBox {\n";
     ostr << "   CaretWidth = 1;\n";
     ostr << "   CaretColor = &TextColor;\n";
+    ostr << "   SelectedTextColor = &TextColor;\n";
+    ostr << "   SelectedTextBackgroundColor = &BackgroundColorDownHover;\n";
     ostr << "}\n";
     ostr << "MenuBar {\n";
     ostr << "   BackgroundColor = &BackgroundColor;\n";

@@ -60,8 +60,7 @@ void gui::Clock::create() {
         _ctl_tps->getRenderer()->setTextSize(TEXT_SIZE);
         _ctl_tps->setTextWidthLimited(true);
         _ctl_tps->setInputValidator(tgui::EditBox::Validator::UInt);
-        _ctl_tps->setMouseCursor(tgui::Cursor::Type::Hand);
-        _ctl_tps->onClick(&tgui::EditBox::setText, _ctl_tps, "");
+        _ctl_tps->setMouseCursor(tgui::Cursor::Type::Text);
         _ctl_tps->onReturnKeyPress(&tgui::EditBox::setFocused, _ctl_tps, false);
         tps_widget->add(_ctl_tps);
 
