@@ -8,9 +8,7 @@ void Simulation::initialize() {
     _move_storage.initialize(rect(corner, corner * -1));
 
     // TEMP set date to 3714
-    uint64 leap_years = 0;
-    for (int i = 1; i < 3714; i++) if (sd::is_leap_year(i)) { leap_years++; }
-    uint64 JANUARY_1_3714 = (525600 * (3713 - leap_years)) + (527040 * leap_years);
+    constexpr uint32 JANUARY_1_3714 = 1952848800;
     _timestamp.step(JANUARY_1_3714);
     // TEMP
 }
