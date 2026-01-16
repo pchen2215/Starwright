@@ -5,6 +5,10 @@
 #include "inspector/inspector.h"
 #include <format>
 
+// TEMP
+#include "statedata/kepler_orbit.h"
+// TEMP
+
 // Defines
 #define SCALE_PX (base->getSize().x * 0.2) // px length of map scale
 #define MAX_CULL (_zoom > 265) // zoom level to switch to simple display
