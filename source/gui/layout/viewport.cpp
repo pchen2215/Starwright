@@ -14,9 +14,9 @@
 #define MAX_CULL (_zoom > 265) // zoom level to switch to simple display
 
 // Viewport display constants
-static constexpr float ENTITY_MIN_SIZE = 4;
-static constexpr float ENTITY_OUTLINE = 2;
-static constexpr float TRAJECTORY_OUTLINE = 2;
+static constexpr float ENTITY_MIN_SIZE = 3;
+static constexpr float ENTITY_OUTLINE = 1.25;
+static constexpr float TRAJECTORY_OUTLINE = 1.25;
 static constexpr float BOX_SELECT_OUTLINE = 1;
 
 // Drag constants
