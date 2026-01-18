@@ -18,7 +18,7 @@ namespace gui {
         friend class binder;
     public:
         // Enums
-        enum time_format: uint8 {
+        enum format: uint8 {
             TIME_FORMAT_12_HR,
             TIME_FORMAT_24_HR
         };
@@ -51,11 +51,11 @@ namespace gui {
         /// <summary>
         /// Sets the time format used by the clock.
         /// </summary>
-        /// <param name="format">The format.</param>
-        void set_time_format(time_format format);
+        /// <param name="f">The format.</param>
+        void set_time_format(format f);
 
     private:
-        time_format _time_format;
+        format _time_format;
         tgui::Label::Ptr _time_label;
         tgui::Label::Ptr _date_label;
 
