@@ -7,21 +7,18 @@
             "inheritEnvironments": [ "msvc_x64_x64" ],
             "buildRoot": "${projectDir}\\out\\build\\${name}",
             "installRoot": "${projectDir}\\out\\install\\${name}",
-            "cmakeCommandArgs": "",
-            "buildCommandArgs": "",
-            "ctestCommandArgs": ""
+            "variables": [ { "name": "CMAKE_CXX_STANDARD", "value": "23" },
+                           { "name": "CMAKE_CXX_STANDARD_REQUIRED", "value": "ON" } ]
         },
         {
             "name": "x64-Release",
             "generator": "Ninja",
             "configurationType": "RelWithDebInfo",
+            "inheritEnvironments": [ "msvc_x64_x64" ],
             "buildRoot": "${projectDir}\\out\\build\\${name}",
             "installRoot": "${projectDir}\\out\\install\\${name}",
-            "cmakeCommandArgs": "",
-            "buildCommandArgs": "",
-            "ctestCommandArgs": "",
-            "inheritEnvironments": [ "msvc_x64_x64" ],
-            "variables": []
+            "variables": [ { "name": "CMAKE_CXX_STANDARD", "value": "23" },
+                           { "name": "CMAKE_CXX_STANDARD_REQUIRED", "value": "ON" } ]
         }
     ]
 }

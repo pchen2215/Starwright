@@ -1,6 +1,7 @@
 #include "galaxy.h"
-#include "common/random/random.h"
+#include "common/data_structures/grid.h"
 #include "common/math/rect.h"
+#include "common/random/random.h"
 
 /// <summary>
 /// Geohash is a specialized utility class used by galaxy generation to efficiently
@@ -11,14 +12,17 @@
 class Geohash {
     static constexpr size_t NULL_IDX = -1;
 public:
-    Geohash(): _proximity(0), _cols(0), _rows(0) { }
+    Geohash() = delete;
 
     /// <summary>
     /// Value constructor.
     /// </summary>
     /// <param name="area">The area to be managed by the geohash.</param>
     /// <param name="proximity">The radius of proximity for contained points.</param>
-    Geohash(rect area, double proximity) { regenerate(area, proximity); }
+    Geohash(rect area, double proximity):
+        _area(area), _proximity(proximity), _buckets(1, 1) {
+        regenerate(_proximity);
+    }
 
     /// <summary>
     /// Adds a point to the geohash.
@@ -26,7 +30,8 @@ public:
     /// <param name="pt">The point.</param>
     void add(vec2 pt) {
         assert(_area.contains(pt));
-        _buckets[hash(pt)].items.emplace_back(pt);
+        auto [r, c] = hash(pt);
+        _buckets[r, c].items.emplace_back(pt);
     }
 
     /// <summary>
@@ -37,8 +42,8 @@ public:
         if (!_area.contains(pt)) { return; }
 
         // Search the central bucket
-        size_t b = hash(pt);
-        bucket& bucket = _buckets[b];
+        auto [r, c] = hash(pt);
+        bucket& bucket = _buckets[r, c];
         for (size_t i = 0; i < bucket.items.size(); i++) if (bucket.items[i] == pt) {
             bucket.items[i] = bucket.items.back();
             bucket.items.pop_back();
@@ -51,42 +56,22 @@ public:
     /// </summary>
     void clear() { for (bucket& b: _buckets) { b.items.clear(); } }
 
-    /// <summary>
-    /// Regenerates the geohash with new parameters.
-    /// </summary>
-    /// <param name="area">The area to be managed by the geohash.</param>
-    /// <param name="proximity">The radius of proximity for contained points.</param>
-    void regenerate(rect area, double proximity) {
-        clear();
-
-        // Populate parameters
-        _area = area;
+    void regenerate(double proximity) {
         _proximity = proximity;
-        _cols = 100;
-        _rows = 100;
-        
-        // Ensure buckets are large enough
-        double cell_w = _area.w / _cols;
-        double cell_h = _area.h / _rows;
-        if (cell_w < _proximity) {
-            _cols = _area.w / (_proximity * 1.5);
-            cell_w = _area.w / _cols;
-        }
-        if (cell_h < _proximity) {
-            _rows = _area.h / (_proximity * 1.5);
-            cell_h = _area.h / _rows;
-        }
 
         // Create buckets
+        _buckets = ds::grid<bucket>(100, 100);
+        double cell_h = _area.h / _buckets.rows();
+        double cell_w = _area.w / _buckets.cols();
+        assert(cell_h > proximity && cell_w > proximity);
         double cell_y = _area.y;
-        _buckets.reserve((size_t)_cols * _rows);
-        for (int i = 0; i < _rows; i++) {
-            if (i != 0) { cell_y += cell_h; }
-            double cell_x = area.x;
-            for (int j = 0; j < _cols; j++) {
-                if (j != 0) { cell_x += cell_w; }
-                rect area = { cell_x, cell_y, cell_w, cell_h };
-                _buckets.emplace_back(area);
+        for (uint32 r = 0; r < _buckets.rows(); r++) {
+            if (r != 0) { cell_y += cell_h; }
+            double cell_x = _area.x;
+            for (uint32 c = 0; c < _buckets.cols(); c++) {
+                if (c != 0) { cell_x += cell_w; }
+                rect cell_area = { cell_x, cell_y, cell_w, cell_h };
+                _buckets[r, c].area = cell_area;
             }
         }
     }
@@ -102,16 +87,27 @@ public:
         size_t count = 0;
 
         // Search the central bucket
-        size_t b = hash(pt);
-        for (const vec2& item: _buckets[b].items) {
+        auto [r, c] = hash(pt);
+        for (const vec2& item: _buckets[r, c].items) {
             if (vec2::distance(pt, item) < _proximity) { count++; }
         }
 
         // Search the neighboring buckets
-        std::array<size_t, 8> neighbors = get_neighbors(b);
-        for (size_t i: neighbors) if (i != NULL_IDX) {
-            for (const vec2& item: _buckets[i].items) {
-                if (vec2::distance(pt, item) < _proximity) { count++; }
+        for (int dr = -1; dr <= 1; dr++) {
+            // Check row bounds
+            if (r == 0 && dr == -1) { continue; }
+            if (r == _buckets.rows() - 1 && dr == 1) { continue; }
+
+            for (int dc = -1; dc <= 1; dc++) {
+                // Check column bounds
+                if (c == 0 && dc == -1) { continue; }
+                if (c == _buckets.cols() - 1 && dc == 1) { continue; }
+                if (dr == 0 && dc == 0) { continue; }
+
+                // Check items
+                for (const vec2& item: _buckets[r + dr, c + dc].items) {
+                    if (vec2::distance(pt, item) < _proximity) { count++; }
+                }
             }
         }
 
@@ -138,61 +134,24 @@ private:
     };
 
     // Data
-    std::vector<bucket> _buckets;
+    ds::grid<bucket> _buckets;
     rect _area;
     double _proximity;
-    uint32 _cols;
-    uint32 _rows;
 
     /// <summary>
     /// Hashes a point to the corresponding bucket.
     /// </summary>
     /// <param name="pt">The point.</param>
-    /// <returns>The index of the bucket.</returns>
-    size_t hash(vec2 pt) const {
-        double cell_w = _area.w / _cols;
-        double cell_h = _area.h / _rows;
+    /// <returns>The row and column of the bucket.</returns>
+    std::pair<uint32, uint32> hash(vec2 pt) const {
+        double cell_w = _area.w / _buckets.cols();
+        double cell_h = _area.h / _buckets.rows();
         pt = { pt.x - _area.x, pt.y - _area.y };
 
         // Compute index
-        size_t col = (size_t)(pt.x / cell_w);
-        size_t row = (size_t)(pt.y / cell_h);
-        return row * _cols + col;
-    }
-
-    /// <summary>
-    /// Finds the eight buckets neighboring a given bucket.
-    /// </summary>
-    /// <param name="idx">The index of the central bucket.</param>
-    /// <returns>An array containing the indexes of up to eight
-    /// neighboring buckets, if they exist.</returns>
-    std::array<size_t, 8> get_neighbors(size_t idx) const {
-        std::array<size_t, 8> neighbors = { };
-        neighbors.fill(NULL_IDX);
-
-        // Find row and column of central cell
-        size_t col = idx % _cols;
-        size_t row = idx / _cols;
-
-        // Iterate through surrounding rows
-        int count = 0;
-        for (int dr = -1; dr < 2; dr++) {
-            if (row == 0 && dr == -1) { continue; }
-            if (row == (size_t)(_rows - 1) && dr == 1) { continue; }
-
-            // Iterate through surrounding columns
-            for (int dc = -1; dc < 2; dc++) {
-                if (col == 0 && dc == -1) { continue; }
-                if (col == (size_t)(_cols - 1) && dc == 1) { continue; }
-                if (dr == 0 && dc == 0) { continue; }
-
-                // Add cell
-                neighbors[count++] = (row + dr) * _cols + (col + dc);
-            }
-        }
-
-        // Return
-        return neighbors;
+        uint32 col = (uint32)(pt.x / cell_w);
+        uint32 row = (uint32)(pt.y / cell_h);
+        return { row, col };
     }
 };
 
@@ -234,7 +193,6 @@ std::vector<vec2> gen::generate_stars_pos(random::engine& rng,
                                           const std::vector<vec2>& predefined) {
     vec2 corner = { settings.radius, settings.radius };
     rect area(corner * 1.1, corner * -1.1);
-    Geohash geohash;
 
     // Generate candidate coordinates using density wave method
     std::vector<vec2> candidates;
@@ -266,7 +224,7 @@ std::vector<vec2> gen::generate_stars_pos(random::engine& rng,
 
     // First round of handling isolated stars
     const double isolation_distance = settings.isolation_distance;
-    geohash.regenerate(area, isolation_distance);
+    Geohash geohash(area, isolation_distance);
     for (const vec2& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
@@ -337,7 +295,7 @@ std::vector<vec2> gen::generate_stars_pos(random::engine& rng,
     }
 
     // Prune candidates and return
-    geohash.regenerate(area, settings.exclusion_distance);
+    geohash.regenerate(settings.exclusion_distance);
     for (const vec2& pt: predefined) { geohash.add(pt); }
     for (const vec2& pt: candidates) {
         if (geohash.check(pt) == 0) { geohash.add(pt); }
