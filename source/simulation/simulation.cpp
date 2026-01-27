@@ -3,9 +3,9 @@
 
 void Simulation::initialize() {
     // Initialize move context
-    vec2 corner = { 6000, 6000 };
-    corner = units::ly_to_au(corner);
-    _move_storage.initialize(rect(corner, corner * -1));
+    double radius = units::ly_to_au(5500);
+    arcl::rectd area = { -radius, -radius, radius * 2, radius * 2 };
+    _move_storage.initialize(area);
 
     // TEMP set date to 3714
     constexpr uint32 JANUARY_1_3714 = 1952848800;

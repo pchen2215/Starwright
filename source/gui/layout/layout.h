@@ -1,19 +1,15 @@
 #ifndef __GUI_LAYOUT_H
 #define __GUI_LAYOUT_H
 
-// Lower-level headers
 #include "dockpanel.h"
 #include "menubar.h"
 #include "subwindow.h"
 #include "toolbar.h"
 #include "viewport.h"
 
-// Higher-level headers
-#include "common/math/vec2.h"
 #include "gfx/gfx.h"
 #include "gui/theme.h"
 
-// External headers
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -114,7 +110,7 @@ namespace gui {
 
         // Drag functionality
         bool _dragging;
-        vec2 _drag_down;
+        arcl::vec2f _drag_down;
 
         /// <summary>
         /// Displays or hides the border of the entire GUI layout.

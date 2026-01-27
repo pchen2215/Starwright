@@ -110,30 +110,6 @@ void gfx::render_fill_rect(renderer rnd, float x, float y, float w, float h) {
     SDL_RenderFillRect(rnd.base, &rect);
 }
 
-void gfx::render_poly(renderer rnd, const std::vector<vec2>& vertices, float t) {
-    assert(rnd.good());
-    assert(vertices.size() > 2);
-
-    // Fetch color from renderer
-    SDL_FColor color = { };
-    SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // TODO: implement this function
-    util::abort("gfx::render_poly() unimplemented");
-}
-
-void gfx::render_fill_poly(renderer rnd, const std::vector<vec2>& vertices) {
-    assert(rnd.good());
-    assert(vertices.size() > 2);
-
-    // Fetch color from renderer
-    SDL_FColor color = { };
-    SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // TODO: implement this function
-    util::abort("gfx::render_fill_poly() unimplemented");
-}
-
 void gfx::render_circle(renderer rnd, float cx, float cy, float r, float t) {
     assert(rnd.good());
 

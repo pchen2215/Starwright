@@ -1,7 +1,7 @@
 #include "renderer.h"
-#include "gfx.h" // For gfx::px_actual()
+#include "gfx.h"
 
-vec2 gfx::renderer::constrain(tgui::Panel::Ptr panel) {
+arcl::vec2f gfx::renderer::constrain(tgui::Panel::Ptr panel) {
     // Get panel positional data
     auto borders = panel->getRenderer()->getBorders();
     auto [x, y] = panel->getAbsolutePosition(borders.getOffset());

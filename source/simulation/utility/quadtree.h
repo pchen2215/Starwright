@@ -3,8 +3,8 @@
 
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
-#include "common/math/rect.h"
-#include "common/math/vec2.h"
+
+#include <arclib/rect.h>
 
 // External headers
 #include <functional>
@@ -26,7 +26,7 @@ public:
     /// </summary>
     /// <param name="storage">The owning move storage.</param>
     /// <param name="area">The area to be managed by the tree.</param>
-    void initialize(const ctx::MoveStorage& storage, rect area);
+    void initialize(const ctx::MoveStorage& storage, arcl::rectd area);
 
     /// <summary>
     /// Finds the ID of all move data instances in the tree within a given
@@ -35,7 +35,7 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A reference to a vector containing the ID of all move data
     /// within the provided bounding box.</returns>
-    const std::vector<uint32>& query(rect bbox) const;
+    const std::vector<uint32>& query(arcl::rectd bbox) const;
 
     /// <summary>
     /// Attaches a data instance to the tree. Its position will be fetched
@@ -58,7 +58,7 @@ public:
     void update();
 
 private:
-    std::function<vec2(uint32)> get_position;
+    std::function<arcl::vec2d(uint32)> get_position;
 
     // Internal structs
     struct item_node {
@@ -68,7 +68,7 @@ private:
         idx_t next = NULL_IDX;
     };
     struct tree_node {
-        rect bbox;
+        arcl::rectd bbox;
         idx_t parent = NULL_IDX;
         idx_t children = NULL_IDX;
         idx_t items = NULL_IDX;
@@ -137,7 +137,7 @@ private:
     /// <param name="pt">The point.</param>
     /// <param name="idx">The index of the node to begin searching from. </param>
     /// <returns>The index of the leaf node that contains the point.</returns>
-    idx_t find_leaf(vec2 pt, idx_t idx) const;
+    idx_t find_leaf(arcl::vec2d pt, idx_t idx) const;
 };
 
 #endif

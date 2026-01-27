@@ -1,13 +1,8 @@
 #ifndef __GFX_RENDERER_H
 #define __GFX_RENDERER_H
 
-// Lower-level headers
 #include "color.h"
 
-// Higher-level headers
-#include "common/math/vec2.h"
-
-// External headers
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -70,7 +65,7 @@ namespace gfx {
         /// <param name="panel">A pointer to the panel.</param>
         /// <returns>A vec2 whose x and y element represent the width and
         /// height of the constrained area in logical pixels.</returns>
-        vec2 constrain(tgui::Panel::Ptr panel);
+        arcl::vec2f constrain(tgui::Panel::Ptr panel);
 
         /// <summary>
         /// Unconstrains the renderer from its constraint.

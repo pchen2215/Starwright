@@ -1,11 +1,8 @@
 #ifndef __ELLIPSE_H
 #define __ELLIPSE_H
 
-// Lower-level headers
-#include "vec2.h"
-
 struct ellipse {
-    vec2 center;
+    arcl::vec2d center;
     double semi_major = 0;
     double semi_minor = 0;
     double theta = 0; // clockwise radians from positive x-axis

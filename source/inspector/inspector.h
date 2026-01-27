@@ -1,10 +1,9 @@
 #ifndef __INSPECTOR_H
 #define __INSPECTOR_H
 
-// Higher-level headers
-#include "common/math/rect.h"
-#include "common/math/vec2.h"
 #include "statedata/timestamp.h"
+
+#include <arclib/rect.h>
 
 // Forward declarations
 class Simulation;
@@ -42,7 +41,7 @@ public:
     /// </summary>
     /// <param name="bounds">The bounding box to query.</param>
     /// <returns>A vector of map objects within the bounding box.</returns>
-    const std::vector<uint32>& query_map(rect bounds) const;
+    const std::vector<uint32>& query_map(arcl::rectd bounds) const;
 
     /// <summary>
     /// Queries the position of a map object in the galaxy.
@@ -52,7 +51,7 @@ public:
     /// <param name="obj">The ID of the map object.</param>
     /// <returns>The current position of the object in
     /// the simulation.</returns>
-    vec2 query_position(uint32 obj) const;
+    arcl::vec2d query_position(uint32 obj) const;
 
     /// <summary>
     /// Queries for the type of a simulation object.

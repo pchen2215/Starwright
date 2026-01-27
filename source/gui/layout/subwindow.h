@@ -3,7 +3,6 @@
 
 // Higher-level headers
 #include "common/data_structures/slot_map.h"
-#include "common/math/vec2.h"
 #include "gfx/color.h"
 
 // External headers

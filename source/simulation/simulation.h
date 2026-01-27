@@ -37,11 +37,11 @@ public:
 
         random::engine rng;
         gen::galaxy_settings settings;
-        std::vector<vec2> predef;
+        std::vector<arcl::vec2d> predef;
         predef.emplace_back(0, 0);
         auto systems = gen::generate_stars_pos(rng, settings, predef);
-        for (const vec2& pt: predef) { _move_storage.test_generate_node(pt); }
-        for (const vec2& pt: systems) { _move_storage.test_generate_node(pt); }
+        for (const arcl::vec2d& pt: predef) { _move_storage.test_generate_node(pt); }
+        for (const arcl::vec2d& pt: systems) { _move_storage.test_generate_node(pt); }
         _move_storage.test_generate_node_finish();
     }
     // TEMP

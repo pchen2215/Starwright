@@ -22,8 +22,8 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
             ctx::kmove& planet_data = data[i];
 
             // Find distance
-            vec2 offset = planet_data.move.position - star_data.move.position;
-            double dist = offset.magnitude();
+            arcl::vec2d offset = planet_data.move.position - star_data.move.position;
+            double dist = arcl::magnitude(offset);
 
             // Calculate delta-v from gravity
             double grav = phys::gravity_em_au(star_data.mass, dist);
@@ -38,7 +38,7 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
 
                 // Find distance
                 offset = moon_data.move.position - planet_data.move.position;
-                dist = offset.magnitude();
+                dist = arcl::magnitude(offset);
 
                 // Calculate delta-v from gravity
                 grav = phys::gravity_em_au(planet_data.mass, dist);

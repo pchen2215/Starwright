@@ -1,13 +1,9 @@
 #ifndef __GFX_SHAPES_H
 #define __GFX_SHAPES_H
 
-// Lower-level headers
 #include "renderer.h"
-
-// Higher-level headers
 #include "common/math/ellipse.h"
-#include "common/math/rect.h"
-#include "common/math/vec2.h"
+#include <arclib/rect.h>
 
 namespace gfx {
 
@@ -29,7 +25,7 @@ namespace gfx {
     /// <param name="p1">The first point in logical pixels.</param>
     /// <param name="p2">The second point in logical pixels.</param>
     /// <param name="t">The thickness of the line in logical pixels.</param>
-    inline void render_line(renderer rnd, vec2 p1, vec2 p2, float t) {
+    inline void render_line(renderer rnd, arcl::vec2f p1, arcl::vec2f p2, float t) {
         render_line(rnd, p1.x, p1.y, p2.x, p2.y, t);
     }
 
@@ -51,7 +47,7 @@ namespace gfx {
     /// <param name="tl">The top-left corner in logical pixels.</param>
     /// <param name="br">The bottom-right corner in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_rect(renderer rnd, vec2 tl, vec2 br, float t) {
+    inline void render_rect(renderer rnd, arcl::vec2f tl, arcl::vec2f br, float t) {
         assert(tl.x <= br.x && tl.y >= br.y);
         render_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y, t);
     }
@@ -62,9 +58,9 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="rrect">The rectangle with values in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_rect(renderer rnd, rect rrect, float t) {
-        vec2 tl = rrect.get_corner(rect::TL);
-        vec2 br = rrect.get_corner(rect::BR);
+    inline void render_rect(renderer rnd, arcl::rectf rrect, float t) {
+        arcl::vec2f tl = arcl::rect_topleft(rrect);
+        arcl::vec2f br = arcl::rect_botright(rrect);
         render_rect(rnd, tl, br, t);
     }
 
@@ -84,7 +80,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="tl">The top-left corner in logical pixels.</param>
     /// <param name="br">The bottom-right corner in logical pixels.</param>
-    inline void render_fill_rect(renderer rnd, vec2 tl, vec2 br) {
+    inline void render_fill_rect(renderer rnd, arcl::vec2f tl, arcl::vec2f br) {
         assert(tl.x <= br.x && tl.y >= br.y);
         render_fill_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y);
     }
@@ -94,26 +90,11 @@ namespace gfx {
     /// </summary>
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="rrect">The rectangle with values in logical pixels.</param>
-    inline void render_fill_rect(renderer rnd, rect rrect) {
-        vec2 tl = rrect.get_corner(rect::TL);
-        vec2 br = rrect.get_corner(rect::BR);
+    inline void render_fill_rect(renderer rnd, arcl::rectf rrect) {
+        arcl::vec2f tl = arcl::rect_topleft(rrect);
+        arcl::vec2f br = arcl::rect_botright(rrect);
         render_fill_rect(rnd, tl, br);
     }
-
-    /// <summary>
-    /// Renders a polygon.
-    /// </summary>
-    /// <param name="rnd">The renderer to use.</param>
-    /// <param name="vertices">The vertices of the polygon in logical pixels.</param>
-    /// <param name="t">The thickness of the outline in logical pixels.</param>
-    void render_poly(renderer rnd, const std::vector<vec2>& vertices, float t);
-
-    /// <summary>
-    /// Renders a filled polygon.
-    /// </summary>
-    /// <param name="rnd">The renderer to use.</param>
-    /// <param name="vertices">The vertices of the polygon in logical pixels.</param>
-    void render_fill_poly(renderer rnd, const std::vector<vec2>& vertices);
 
     /// <summary>
     /// Renders a circle.
@@ -132,7 +113,7 @@ namespace gfx {
     /// <param name="c">The center of the circle in logical pixels.</param>
     /// <param name="r">The radius of the circle in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_circle(renderer rnd, vec2 c, float r, float t) {
+    inline void render_circle(renderer rnd, arcl::vec2f c, float r, float t) {
         render_circle(rnd, c.x, c.y, r, t);
     }
 
@@ -151,7 +132,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="c">The center of the circle in logical pixels.</param>
     /// <param name="r">The radius of the circle in logical pixels.</param>
-    inline void render_fill_circle(renderer rnd, vec2 c, float r) {
+    inline void render_fill_circle(renderer rnd, arcl::vec2f c, float r) {
         render_fill_circle(rnd, c.x, c.y, r);
     }
 
@@ -177,7 +158,7 @@ namespace gfx {
     /// <param name="b">The semi-minor axis in logical pixels.</param>
     /// <param name="th">The angle of the semi major axis in radians.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_ellipse(renderer rnd, vec2 c, float a, float b,
+    inline void render_ellipse(renderer rnd, arcl::vec2f c, float a, float b,
                                float th, float t) {
         render_ellipse(rnd, c.x, c.y, a, b, th, t);
     }
@@ -189,7 +170,8 @@ namespace gfx {
     /// <param name="e">The ellipse with values in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
     inline void render_ellipse(renderer rnd, ellipse e, float t) {
-        render_ellipse(rnd, e.center, e.semi_major, e.semi_minor, e.theta, t);
+        arcl::vec2f c = arcl::vec2_cast<float>(e.center);
+        render_ellipse(rnd, c, e.semi_major, e.semi_minor, e.theta, t);
     }
 
 }

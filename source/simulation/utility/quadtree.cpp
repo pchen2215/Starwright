@@ -3,13 +3,13 @@
 
 constexpr int NODE_LIMIT = 50;
 
-void Quadtree::initialize(const ctx::MoveStorage& storage, rect area) {
+void Quadtree::initialize(const ctx::MoveStorage& storage, arcl::rectd area) {
     assert(_nodes.size() == 0);
     get_position = [&storage](uint32 id) { return storage.get_data(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
-const std::vector<uint32>& Quadtree::query(rect bbox) const {
+const std::vector<uint32>& Quadtree::query(arcl::rectd bbox) const {
     _query_buffer.clear();
     _to_visit.clear();
 
@@ -21,14 +21,14 @@ const std::vector<uint32>& Quadtree::query(rect bbox) const {
 
         // Break traversal if node does not overlap the bounding box
         const tree_node& node = _nodes[idx];
-        if (!rect::overlaps(node.bbox, bbox)) { continue; }
+        if (!arcl::intersects(node.bbox, bbox)) { continue; }
 
         // Check all contained items on leaf nodes
         if (node.is_leaf()) {
             for (idx_t i = node.items; i != NULL_IDX; i = _items[i].next) {
                 const item_node& item = _items[i];
-                vec2 pos = get_position(item.id);
-                if (bbox.contains(pos)) { _query_buffer.push_back(item.id); }
+                arcl::vec2d pos = get_position(item.id);
+                if (arcl::contains(bbox, pos)) { _query_buffer.push_back(item.id); }
             }
         // Otherwise push child nodes onto stack
         } else for (int i = 0; i < 4; i++) {
@@ -62,12 +62,12 @@ void Quadtree::update() {
 
 void Quadtree::percolate(idx_t i) {
     item_node& item = _items[i];
-    vec2 pos = get_position(item.id);
+    arcl::vec2d pos = get_position(item.id);
 
     // Find appropriate leaf for the item
     if (item.node != NULL_IDX) {
         const tree_node& node = _nodes[item.node];
-        if (node.bbox.contains(pos) && node.is_leaf()) { return; }
+        if (arcl::contains(node.bbox, pos) && node.is_leaf()) { return; }
         remove_from_node(i);
         item.node = find_leaf(pos, item.node);
     } else item.node = find_leaf(pos, 0);
@@ -120,16 +120,10 @@ void Quadtree::make_children(idx_t n) {
     tree_node& node = _nodes[n];
 
     // Split bounding box
-    const rect bbox = node.bbox;
-    const vec2 center = bbox.get_center();
-    rect quadrant = rect(bbox.get_corner(rect::TL), center);
-    _nodes[node.children] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = rect(bbox.get_corner(rect::TR), center);
-    _nodes[node.children + 1] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = rect(bbox.get_corner(rect::BR), center);
-    _nodes[node.children + 2] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
-    quadrant = rect(bbox.get_corner(rect::BL), center);
-    _nodes[node.children + 3] = { quadrant, n, NULL_IDX, NULL_IDX, 0 };
+    std::array<arcl::rectd, 4> quadrants = arcl::rect_split4(node.bbox);
+    for (uint32 i = 0; i < 4; i++) {
+        _nodes[node.children + i] = { quadrants[i], n, NULL_IDX, NULL_IDX, 0 };
+    }
 }
 
 void Quadtree::destroy_children(idx_t n) {
@@ -150,13 +144,13 @@ void Quadtree::destroy_children(idx_t n) {
     }
 }
 
-Quadtree::idx_t Quadtree::find_leaf(vec2 pt, idx_t idx) const {
-    while (!_nodes[idx].bbox.contains(pt)) { idx = _nodes[idx].parent; }
+Quadtree::idx_t Quadtree::find_leaf(arcl::vec2d pt, idx_t idx) const {
+    while (!arcl::contains(_nodes[idx].bbox, pt)) { idx = _nodes[idx].parent; }
     while (!_nodes[idx].is_leaf()) {
         const tree_node& node = _nodes[idx];
         for (idx_t i = node.children; i < node.children + 4; i++) {
             const tree_node& child = _nodes[i];
-            if (child.bbox.contains(pt)) { idx = i; break; }
+            if (arcl::contains(child.bbox, pt)) { idx = i; break; }
         }
     }
     return idx;
