@@ -47,7 +47,7 @@ FetchContent_MakeAvailable(TGUI)
 
 # Add arclib
 FetchContent_Declare(arclib GIT_REPOSITORY https://github.com/pchen2215/arclib
-                            GIT_TAG 586a1cb528b19ea5284ef0d7a76803f8076f6a86
+                            GIT_TAG 32d1740bb0dfadc65749d46fc14a793021f39621
 						    GIT_SHALLOW ON
 						    EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(arclib)
