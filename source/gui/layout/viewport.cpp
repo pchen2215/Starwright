@@ -264,7 +264,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         // TEMP
 
         // Query for objects to display
-        for (id_t id: ins.query_map(rect(padded_tl, padded_br))) {
+        for (uint32 id: ins.query_map(rect(padded_tl, padded_br))) {
             // TEMP
             if (cull_moons && ins.query_object_type(id) == obj_type::MOON) { continue; }
             if (cull_planets && ins.query_object_type(id) == obj_type::PLANET) { continue; }
@@ -393,7 +393,7 @@ vec2 gui::lyt::Viewport::to_screen(vec2 pt) const {
 }
 
 bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
-void gui::lyt::Viewport::lock_on(id_t id) { _locked = id; }
+void gui::lyt::Viewport::lock_on(uint32 id) { _locked = id; }
 void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
 rect gui::lyt::Viewport::bounds() const { return _bounds; }
 

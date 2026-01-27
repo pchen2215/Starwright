@@ -9,28 +9,28 @@ void ctx::MoveStorage::initialize(rect area) {
     _kmove_chunks.push_back(0);
 }
 
-id_t ctx::MoveStorage::create_data(vec2 pos, vec2 vel) {
-    id_t id = KMOVE_MAX;
+uint32 ctx::MoveStorage::create_data(vec2 pos, vec2 vel) {
+    uint32 id = KMOVE_MAX;
     id += _move_data.emplace(pos, vel).idx();
     _tree.attach(id);
     return id;
 }
 
-sd::move& ctx::MoveStorage::get_data(id_t id) {
+sd::move& ctx::MoveStorage::get_data(uint32 id) {
     return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-const sd::move& ctx::MoveStorage::get_data(id_t id) const {
+const sd::move& ctx::MoveStorage::get_data(uint32 id) const {
     return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-void ctx::MoveStorage::destroy_component(id_t id) {
+void ctx::MoveStorage::destroy_component(uint32 id) {
     assert(id >= KMOVE_MAX);
     _tree.detach(id);
     _move_data.erase(id - KMOVE_MAX);
 }
 
-const std::vector<id_t>& ctx::MoveStorage::query(rect bbox) const {
+const std::vector<uint32>& ctx::MoveStorage::query(rect bbox) const {
     return _tree.query(bbox);
 }
 

@@ -21,7 +21,7 @@
 /// <param name="orders">The map of orders in the order context.</param>
 /// <param name="reqs">The request queue to enqueue to.</param>
 template <typename SameMap, typename OtherMap>
-void match(id_t curr_id, id_t asset_id, id_t order_id, SameMap& same_map, OtherMap& other_map,
+void match(uint32 curr_id, uint32 asset_id, uint32 order_id, SameMap& same_map, OtherMap& other_map,
            ds::slot_map<sd::order>& orders, rq::queue<rq::move_item>& reqs) {
     sd::order& order = orders[order_id];
 
@@ -82,8 +82,8 @@ rq::queue<rq::move_item> ctxproc::order_match_procedure(ctx::OrderStorage& stora
         // Create aliases
         ctx::order_book::ask_map& asks = book.asks;
         ctx::order_book::bid_map& bids = book.bids;
-        id_t& curr_id = book.currency;
-        id_t& asset_id = book.asset;
+        uint32& curr_id = book.currency;
+        uint32& asset_id = book.asset;
 
         // Process queue in random order for fairness
         random::shuffle(book.queue.begin(), book.queue.end());

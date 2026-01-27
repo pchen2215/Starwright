@@ -78,16 +78,16 @@ void db::AssetDatabase::save(const std::string& file) const {
 size_t db::AssetDatabase::asset_count() const { return _assets.size(); }
 size_t db::AssetDatabase::asset_tag_count() const { return _tags.size(); }
 
-id_t db::AssetDatabase::make_asset(const std::string& name, const std::string& description,
+uint32 db::AssetDatabase::make_asset(const std::string& name, const std::string& description,
                                    uint64 size) {
     asset& asset = _assets.emplace_back(name, description, size);
     std::fill(asset.tags.begin(), asset.tags.end(), ID_NULL);
     return _assets.size() - 1;
 }
 
-id_t db::AssetDatabase::make_asset(const std::string& name, const std::string& description,
+uint32 db::AssetDatabase::make_asset(const std::string& name, const std::string& description,
                                    uint64 size, const std::vector<std::string>& tags) {
-    id_t id = make_asset(name, description, size);
+    uint32 id = make_asset(name, description, size);
     asset& asset = _assets[id];
 
     // Generate asset tag array
@@ -102,10 +102,10 @@ id_t db::AssetDatabase::make_asset(const std::string& name, const std::string& d
     return id;
 }
 
-id_t db::AssetDatabase::make_asset_tag(const std::string& name) {
+uint32 db::AssetDatabase::make_asset_tag(const std::string& name) {
     _tags.push_back(name);
     return _tags.size() - 1;
 }
 
-const db::asset& db::AssetDatabase::get_asset(id_t id) const { return _assets[id]; }
-const std::string& db::AssetDatabase::get_tag(id_t id) const { return _tags[id]; }
+const db::asset& db::AssetDatabase::get_asset(uint32 id) const { return _assets[id]; }
+const std::string& db::AssetDatabase::get_tag(uint32 id) const { return _tags[id]; }

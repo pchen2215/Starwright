@@ -14,8 +14,8 @@ namespace sd {
     /// </summary>
     struct order {
         enum class type: bool { BUY, SELL };
-        id_t agent = ID_NULL;
-        id_t inventory = ID_NULL;
+        uint32 agent = ID_NULL;
+        uint32 inventory = ID_NULL;
         price_t price = 0;
         uint64 quantity = 0;
     };

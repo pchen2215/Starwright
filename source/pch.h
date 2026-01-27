@@ -1,11 +1,6 @@
 #ifndef __PCH_H
 #define __PCH_H
 
-// Primitives
-#include "util/types/int.h"
-#include "util/types/id.h"
-#include <cfloat>
-
 // Data Structures
 #include <string>
 #include <array>
@@ -31,6 +26,23 @@
 
 // Utilities
 #include "util/util.h"
+
+// arclib headers
+#include <arclib/int.h>
+#include <arclib/vec2.h>
+
+// Use arclib fixed-width integer types
+using arcl::int8;
+using arcl::int16;
+using arcl::int32;
+using arcl::int64;
+using arcl::uint8;
+using arcl::uint16;
+using arcl::uint32;
+using arcl::uint64;
+
+// Constants
+static constexpr uint32 ID_NULL = -1; // null id
 
 // TEMP
 #include "util/units.h"

@@ -13,7 +13,7 @@ namespace db {
         std::string name;
         std::string description;
         uint64 size = 0; // volume in m^3
-        std::array<id_t, MAX_ASSET_TAGS> tags;
+        std::array<uint32, MAX_ASSET_TAGS> tags;
     };
 
 }

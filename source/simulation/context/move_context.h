@@ -49,28 +49,28 @@ namespace ctx {
         /// <param name="pos">The position component of the move data.</param>
         /// <param name="vel">The velocity component of the move data.</param>
         /// <returns>The ID of the new move data instance.</returns>
-        id_t create_data(vec2 pos, vec2 vel);
+        uint32 create_data(vec2 pos, vec2 vel);
 
         /// <summary>
         /// Retrieves a move data instance from the module.
         /// </summary>
         /// <param name="id">The ID of the data instance.</param>
         /// <returns>The move data.</returns>
-        sd::move& get_data(id_t id);
+        sd::move& get_data(uint32 id);
 
         /// <summary>
         /// Retrieves a move data instance from the module.
         /// </summary>
         /// <param name="id">The ID of the data instance.</param>
         /// <returns>The move data.</returns>
-        const sd::move& get_data(id_t id) const;
+        const sd::move& get_data(uint32 id) const;
 
         /// <summary>
         /// Destroys a move data instance. Kepler move data cannot be deleted
         /// individually and must be deleted by terminating the entire move storage.
         /// </summary>
         /// <param name="id">The ID of the data instance to destroy.</param>
-        void destroy_component(id_t id);
+        void destroy_component(uint32 id);
 
         /// <summary>
         /// Retrieves a list of all move data within a given bounding box. The list
@@ -78,7 +78,7 @@ namespace ctx {
         /// <param name="bbox">The bounding box.</param>
         /// <returns>A reference to a vector containing the ID of all move data
         /// within the provided bounding box.</returns>
-        const std::vector<id_t>& query(rect bbox) const;
+        const std::vector<uint32>& query(rect bbox) const;
 
         // TEMP
         void test_generate_node(vec2 pos);

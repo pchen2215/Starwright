@@ -5,11 +5,11 @@ constexpr int NODE_LIMIT = 50;
 
 void Quadtree::initialize(const ctx::MoveStorage& storage, rect area) {
     assert(_nodes.size() == 0);
-    get_position = [&storage](id_t id) { return storage.get_data(id).position; };
+    get_position = [&storage](uint32 id) { return storage.get_data(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
-const std::vector<id_t>& Quadtree::query(rect bbox) const {
+const std::vector<uint32>& Quadtree::query(rect bbox) const {
     _query_buffer.clear();
     _to_visit.clear();
 
@@ -40,9 +40,9 @@ const std::vector<id_t>& Quadtree::query(rect bbox) const {
     return _query_buffer;
 }
 
-void Quadtree::attach(id_t id) { percolate(_items.emplace(id).idx()); }
+void Quadtree::attach(uint32 id) { percolate(_items.emplace(id).idx()); }
 
-void Quadtree::detach(id_t id) {
+void Quadtree::detach(uint32 id) {
     tree_node& node = _nodes[find_leaf(get_position(id), 0)];
     idx_t i = node.items;
     while (i != NULL_IDX) {

@@ -30,27 +30,27 @@ namespace db {
         /// </summary>
         /// <param name="capacity">The capacity of the inventory.</param>
         /// <returns>The ID of the new inventory.</returns>
-        id_t make_inventory(uint64 capacity);
+        uint32 make_inventory(uint64 capacity);
 
         /// <summary>
         /// Destroys an inventory and all its contained items.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
-        void destroy_inventory(id_t id);
+        void destroy_inventory(uint32 id);
 
         /// <summary>
         /// Retrieves an inventory from the database.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
         /// <returns>The inventory.</returns>
-        inventory& get_inventory(id_t id);
+        inventory& get_inventory(uint32 id);
 
         /// <summary>
         /// Retrieves an inventory from the database.
         /// </summary>
         /// <param name="id">The ID of the inventory.</param>
         /// <returns>The inventory.</returns>
-        const inventory& get_inventory(id_t id) const;
+        const inventory& get_inventory(uint32 id) const;
 
     private:
         ds::slot_map<inventory> _inventories;

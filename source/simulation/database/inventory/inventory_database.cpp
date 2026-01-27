@@ -13,18 +13,18 @@ void db::InventoryDatabase::load(const std::string& file) {
 
         // Read inventory data
         std::getline(istr, line);
-        id_t id = std::stoi(line);
+        uint32 id = std::stoi(line);
         std::getline(istr, line);
         uint64 capacity = std::stoi(line);
         std::getline(istr, line);
         uint64 occupied = std::stoi(line);
 
         // Read items
-        std::unordered_map<id_t, uint64> items;
+        std::unordered_map<uint32, uint64> items;
         std::getline(istr, line);
         std::stringstream sstr(line);
         while (std::getline(sstr, line, ' ')) {
-            id_t asset = std::stoi(line);
+            uint32 asset = std::stoi(line);
             std::getline(sstr, line, ' ');
             uint64 quantity = std::stoi(line);
             items[asset] = quantity;
@@ -67,18 +67,18 @@ void db::InventoryDatabase::save(const std::string& file) const {
     std::filesystem::rename(file + "~", file);
 }
 
-id_t db::InventoryDatabase::make_inventory(uint64 capacity) {
+uint32 db::InventoryDatabase::make_inventory(uint64 capacity) {
     return _inventories.emplace(capacity).idx();
 }
 
-void db::InventoryDatabase::destroy_inventory(id_t id) {
+void db::InventoryDatabase::destroy_inventory(uint32 id) {
     _inventories.erase(id);
 }
 
-db::inventory& db::InventoryDatabase::get_inventory(id_t id) {
+db::inventory& db::InventoryDatabase::get_inventory(uint32 id) {
     return _inventories[id];
 }
 
-const db::inventory& db::InventoryDatabase::get_inventory(id_t id) const {
+const db::inventory& db::InventoryDatabase::get_inventory(uint32 id) const {
     return _inventories[id];
 }

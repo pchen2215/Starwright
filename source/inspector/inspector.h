@@ -42,7 +42,7 @@ public:
     /// </summary>
     /// <param name="bounds">The bounding box to query.</param>
     /// <returns>A vector of map objects within the bounding box.</returns>
-    const std::vector<id_t>& query_map(rect bounds) const;
+    const std::vector<uint32>& query_map(rect bounds) const;
 
     /// <summary>
     /// Queries the position of a map object in the galaxy.
@@ -52,24 +52,24 @@ public:
     /// <param name="obj">The ID of the map object.</param>
     /// <returns>The current position of the object in
     /// the simulation.</returns>
-    vec2 query_position(id_t obj) const;
+    vec2 query_position(uint32 obj) const;
 
     /// <summary>
     /// Queries for the type of a simulation object.
     /// </summary>
     /// <param name="obj">The ID of the object.</param>
     /// <returns>The type of the object.</returns>
-    obj_type query_object_type(id_t obj) const;
+    obj_type query_object_type(uint32 obj) const;
 
     /// <summary>
     /// Queries for the name of a simulation object.
     /// </summary>
     /// <param name="obj">The ID of the object.</param>
     /// <returns>The type of the object.</returns>
-    std::string query_object_name(id_t obj) const;
+    std::string query_object_name(uint32 obj) const;
 
     // TEMP
-    double query_object_size(id_t obj) const;
+    double query_object_size(uint32 obj) const;
     // TEMP
 
     sd::Timestamp query_timestamp() const;

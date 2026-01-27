@@ -25,15 +25,15 @@ void Inspector::detach() {
     _simulation = nullptr;
 }
 
-const std::vector<id_t>& Inspector::query_map(rect bounds) const {
+const std::vector<uint32>& Inspector::query_map(rect bounds) const {
     return _simulation->_move_storage.query(bounds);
 }
 
-vec2 Inspector::query_position(id_t obj) const {
+vec2 Inspector::query_position(uint32 obj) const {
     return _simulation->_move_storage.get_data(obj).position;
 }
 
-obj_type Inspector::query_object_type(id_t obj) const {
+obj_type Inspector::query_object_type(uint32 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     obj %= 27;
     if (obj == 0) { return obj_type::STAR; }
@@ -44,7 +44,7 @@ obj_type Inspector::query_object_type(id_t obj) const {
     // TEMP
 }
 
-std::string Inspector::query_object_name(id_t obj) const {
+std::string Inspector::query_object_name(uint32 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     static std::vector<std::string> NAMES = {
         "Sol",
@@ -62,7 +62,7 @@ std::string Inspector::query_object_name(id_t obj) const {
 }
 
 // TEMP
-double Inspector::query_object_size(id_t obj) const {
+double Inspector::query_object_size(uint32 obj) const {
     static std::vector<double> SIZES = {
         // Sol
         695700,

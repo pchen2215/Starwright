@@ -35,20 +35,20 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A reference to a vector containing the ID of all move data
     /// within the provided bounding box.</returns>
-    const std::vector<id_t>& query(rect bbox) const;
+    const std::vector<uint32>& query(rect bbox) const;
 
     /// <summary>
     /// Attaches a data instance to the tree. Its position will be fetched
     /// for internal operations automatically using the provided ID.
     /// </summary>
     /// <param name="id">The ID of the data instance.</param>
-    void attach(id_t id);
+    void attach(uint32 id);
 
     /// <summary>
     /// Detaches a data instance from the tree.
     /// </summary>
     /// <param name="id">The ID of the data instance.</param>
-    void detach(id_t id);
+    void detach(uint32 id);
 
     /// <summary>
     /// Updates the tree. This function should be called after items have
@@ -58,11 +58,11 @@ public:
     void update();
 
 private:
-    std::function<vec2(id_t)> get_position;
+    std::function<vec2(uint32)> get_position;
 
     // Internal structs
     struct item_node {
-        id_t id = ID_NULL;
+        uint32 id = ID_NULL;
         idx_t node = NULL_IDX;
         idx_t prev = NULL_IDX;
         idx_t next = NULL_IDX;
@@ -86,7 +86,7 @@ private:
     ds::slot_map<item_node> _items;
 
     // Mutable buffers
-    mutable std::vector<id_t> _query_buffer;
+    mutable std::vector<uint32> _query_buffer;
     mutable std::vector<idx_t> _to_visit;
 
     /// <summary>

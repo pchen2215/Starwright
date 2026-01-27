@@ -89,7 +89,7 @@ namespace gui::lyt {
         /// Locks the the viewport to follow a simulation object.
         /// </summary>
         /// <param name="id">The ID of the object.</param>
-        void lock_on(id_t id);
+        void lock_on(uint32 id);
 
         /// <summary>
         /// Unlocks the viewport from a simulation object, if it is locked.
@@ -173,7 +173,7 @@ namespace gui::lyt {
         tgui::Label::Ptr _scale_label_bot;
 
         // Camera data
-        id_t _locked;
+        uint32 _locked;
         rect _bounds;
 
         // Zoom functionality
@@ -190,7 +190,7 @@ namespace gui::lyt {
         /// object and its associated label.
         /// </summary>
         struct dpkg {
-            id_t id = ID_NULL;
+            uint32 id = ID_NULL;
             float size = 0;
             std::string label; // REVISIT: possibly use std::string_view here instead
             vec2 pos;
