@@ -1,13 +1,11 @@
 #ifndef __SIMULATION_H
 #define __SIMULATION_H
 
-// Lower-level headers
 #include "context/all.h"
-
-// Higher-level headers
 #include "statedata/all.h"
 
 // TEMP
+#include <arclib/random.h>
 #include "generation/galaxy.h"
 // TEMP
 
@@ -35,7 +33,7 @@ public:
         if (generated) { return; }
         generated = true;
 
-        random::engine rng;
+        arcl::random_engine rng;
         gen::galaxy_settings settings;
         std::vector<arcl::vec2d> predef;
         predef.emplace_back(0, 0);

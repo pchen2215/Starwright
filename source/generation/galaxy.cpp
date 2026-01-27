@@ -1,7 +1,6 @@
 #include "galaxy.h"
 #include "common/data_structures/grid.h"
 #include "common/math/ellipse.h"
-#include "common/random/random.h"
 #include <arclib/rect.h>
 
 /// <summary>
@@ -189,7 +188,7 @@ static std::vector<ellipse> generate_density_waves() {
     return waves;
 }
 
-std::vector<arcl::vec2d> gen::generate_stars_pos(random::engine& rng,
+std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
                                                  const galaxy_settings& settings,
                                                  const std::vector<arcl::vec2d>& predef) {
     double area_radius = settings.radius * 1.25;
@@ -256,7 +255,7 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(random::engine& rng,
         const arcl::vec2d pt = candidates[i];
 
         // Generate close neighbor
-        if (random::chance(settings.neighbor_chance, rng)) {
+        if (arcl::chance(settings.neighbor_chance, rng)) {
             arcl::vec2d offset;
             offset.x = (rng.randf() - 0.5) * 2 * neighbor_distance;
             offset.y = (rng.randf() - 0.5) * 2 * neighbor_distance;
@@ -266,7 +265,7 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(random::engine& rng,
         }
 
         // Add secondary neighbor
-        if (random::chance(settings.neighbor_chance / 2, rng)) {
+        if (arcl::chance(settings.neighbor_chance / 2, rng)) {
             arcl::vec2d offset;
             offset.x = (rng.randf() - 0.5) * 4 * neighbor_distance;
             offset.y = (rng.randf() - 0.5) * 4 * neighbor_distance;
@@ -288,7 +287,7 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(random::engine& rng,
     for (const arcl::vec2d& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
-            if (random::chance(0.5)) {
+            if (arcl::chance(0.5, rng)) {
                 geohash.remove(candidates[i]);
                 candidates[i] = candidates.back();
                 candidates.pop_back();

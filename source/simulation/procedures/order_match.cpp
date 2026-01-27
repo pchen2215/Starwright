@@ -1,5 +1,5 @@
 #include "all_procedures.h"
-#include "common/random/random.h"
+#include <arclib/random.h>
 
 #if 0 // comment out file
 

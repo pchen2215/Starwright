@@ -1,7 +1,7 @@
 #ifndef __GENERATE_GALAXY_H
 #define __GENERATE_GALAXY_H
 
-#include "common/random/random.h"
+#include <arclib/random.h>
 
 namespace gen {
 
@@ -22,7 +22,7 @@ namespace gen {
     /// <param name="settings">The galaxy generation settings to use.</param>
     /// <param name="predefined">Positions to ensure star placement at.</param>
     /// <returns>The positions of all star systems in the galaxy.</returns>
-    std::vector<arcl::vec2d> generate_stars_pos(random::engine& rng,
+    std::vector<arcl::vec2d> generate_stars_pos(arcl::random_engine& rng,
                                                 const galaxy_settings& settings,
                                                 const std::vector<arcl::vec2d>& predef);
 
