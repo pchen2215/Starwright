@@ -45,18 +45,18 @@ FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
 						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
 
-# Add arclib
-FetchContent_Declare(arclib GIT_REPOSITORY https://github.com/pchen2215/arclib
-                            GIT_TAG 826d5e11611a0e03be3d8891acf52a7bfa65fb85
-						    GIT_SHALLOW ON
-						    EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(arclib)
+# Add ezlib
+FetchContent_Declare(ezlib GIT_REPOSITORY https://github.com/pchen2215/ezlib
+                           GIT_TAG dfe0a6c68f22482588397f72a34a5374009c26f0
+						   GIT_SHALLOW ON
+						   EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(ezlib)
 
 # =============================================================================
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
               TGUI::TGUI
-              arclib)
+              ezlib)
 
 # =============================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})

@@ -87,7 +87,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse button down
     dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
-        arcl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
+        ez::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Break drag if clicked outside viewport or non-drag button clicked
@@ -134,7 +134,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
-        arcl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
+        ez::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
@@ -158,7 +158,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse wheel scroll
     dispatcher.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
-        arcl::vec2f pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
+        ez::vec2f pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
@@ -261,7 +261,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         // Slightly expand bounds for smooth edge cutoff
         double x_padding = _bounds.w / 10;
         double y_padding = _bounds.h / 10;
-        arcl::rectd bounds = _bounds;
+        ez::rectd bounds = _bounds;
         bounds.x -= x_padding;
         bounds.y -= y_padding;
         bounds.w += x_padding * 2;
@@ -278,21 +278,21 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             float size = ins.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = ins.query_object_name(id);
-            arcl::vec2f pos = to_screen(ins.query_position(id));
+            ez::vec2f pos = to_screen(ins.query_position(id));
             _to_display.emplace_back(id, size, std::move(label), pos);
 
             // TEMP generate orbit path
             if (ins.query_object_type(id) == obj_type::PLANET) {
                 ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::STAR) { id--; }
-                e.center = arcl::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
+                e.center = ez::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
             } else if (ins.query_object_type(id) == obj_type::MOON) {
                 ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
-                e.center = arcl::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
+                e.center = ez::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
@@ -332,7 +332,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     assert(r.good());
 
     // Constrain renderer to screen area of viewport
-    arcl::vec2f area = r.constrain(base);
+    ez::vec2f area = r.constrain(base);
     r.set_color(_theme->vp_background);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
@@ -363,9 +363,9 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     // Draw box selection box
     if (_dragging == DRAG_BOX_SELECT) {
         // Build box selection area and normalize
-        arcl::vec2f pt1 = to_screen(_drag_down);
-        arcl::vec2f pt2 = to_screen(_drag_curr);
-        arcl::rectf area = arcl::rect_construct(pt1, pt2);
+        ez::vec2f pt1 = to_screen(_drag_down);
+        ez::vec2f pt2 = to_screen(_drag_curr);
+        ez::rectf area = ez::rect_construct(pt1, pt2);
 
         // Render box selection area
         if (_theme->vp_box_select.a != 0) {
@@ -384,26 +384,26 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     r.unconstrain();
 }
 
-arcl::vec2d gui::lyt::Viewport::to_map(arcl::vec2f pt) const {
-    arcl::vec2d offset = arcl::vec2_cast<double>(pt);
+ez::vec2d gui::lyt::Viewport::to_map(ez::vec2f pt) const {
+    ez::vec2d offset = ez::vec2_cast<double>(pt);
     offset *= zoom_scaling();
     offset.y *= -1;
-    return arcl::rect_topleft(_bounds) + offset;
+    return ez::rect_topleft(_bounds) + offset;
 }
 
-arcl::vec2f gui::lyt::Viewport::to_screen(arcl::vec2d pt) const {
-    pt -= arcl::rect_topleft(_bounds);
+ez::vec2f gui::lyt::Viewport::to_screen(ez::vec2d pt) const {
+    pt -= ez::rect_topleft(_bounds);
     pt /= zoom_scaling();
     pt.y *= -1;
-    return arcl::vec2_cast<float>(pt);
+    return ez::vec2_cast<float>(pt);
 }
 
 bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
 void gui::lyt::Viewport::lock_on(uint32 id) { _locked = id; }
 void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
-arcl::rectd gui::lyt::Viewport::bounds() const { return _bounds; }
+ez::rectd gui::lyt::Viewport::bounds() const { return _bounds; }
 
-void gui::lyt::Viewport::set_bounds(arcl::rectd bbox) {
+void gui::lyt::Viewport::set_bounds(ez::rectd bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
@@ -412,12 +412,12 @@ void gui::lyt::Viewport::set_bounds(arcl::rectd bbox) {
     set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h);
 
     // Move bounding box center and rebuild
-    set_center(arcl::rect_center(bbox));
+    set_center(ez::rect_center(bbox));
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::set_center(arcl::vec2d pt) {
-    arcl::vec2d center = arcl::rect_center(_bounds);
+void gui::lyt::Viewport::set_center(ez::vec2d pt) {
+    ez::vec2d center = ez::rect_center(_bounds);
     pt -= center;
     shift(pt.x, pt.y);
 }
@@ -427,7 +427,7 @@ void gui::lyt::Viewport::shift(double x, double y) {
     _bounds.y += y;
 }
 
-void gui::lyt::Viewport::shift(arcl::vec2d offset) { shift(offset.x, offset.y); }
+void gui::lyt::Viewport::shift(ez::vec2d offset) { shift(offset.x, offset.y); }
 double gui::lyt::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
 
 void gui::lyt::Viewport::set_zoom_scaling(double sc) {
@@ -461,8 +461,8 @@ void gui::lyt::Viewport::set_zoom(int32 z) {
 
 void gui::lyt::Viewport::zoom_in(int32 z) { set_zoom(_zoom + z); }
 
-void gui::lyt::Viewport::zoom_into(int32 z, arcl::vec2f pt) {
-    arcl::vec2d offset = to_map(pt);
+void gui::lyt::Viewport::zoom_into(int32 z, ez::vec2f pt) {
+    ez::vec2d offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);
     shift(offset.x, offset.y);
@@ -470,8 +470,8 @@ void gui::lyt::Viewport::zoom_into(int32 z, arcl::vec2f pt) {
 
 void gui::lyt::Viewport::rebuild_bounds() {
     auto [w, h] = base->getInnerSize();
-    arcl::vec2d offset = { w / 2, h / 2 };
-    arcl::vec2d center = arcl::rect_center(_bounds);
+    ez::vec2d offset = { w / 2, h / 2 };
+    ez::vec2d center = ez::rect_center(_bounds);
     offset *= zoom_scaling();
-    _bounds = arcl::rect_construct(center + offset, center - offset);
+    _bounds = ez::rect_construct(center + offset, center - offset);
 }

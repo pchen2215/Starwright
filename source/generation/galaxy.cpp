@@ -1,7 +1,7 @@
 #include "galaxy.h"
 #include "common/data_structures/grid.h"
 #include "common/math/ellipse.h"
-#include <arclib/rect.h>
+#include <ezlib/rect.h>
 
 /// <summary>
 /// Geohash is a specialized utility class used by galaxy generation to efficiently
@@ -19,7 +19,7 @@ public:
     /// </summary>
     /// <param name="area">The area to be managed by the geohash.</param>
     /// <param name="proximity">The radius of proximity for contained points.</param>
-    Geohash(arcl::rectd area, double proximity):
+    Geohash(ez::rectd area, double proximity):
         _area(area), _proximity(proximity), _buckets(1, 1) {
         regenerate(_proximity);
     }
@@ -28,8 +28,8 @@ public:
     /// Adds a point to the geohash.
     /// </summary>
     /// <param name="pt">The point.</param>
-    void add(arcl::vec2d pt) {
-        assert(arcl::contains(_area, pt));
+    void add(ez::vec2d pt) {
+        assert(ez::contains(_area, pt));
         auto [r, c] = hash(pt);
         _buckets[r, c].items.emplace_back(pt);
     }
@@ -38,8 +38,8 @@ public:
     /// Removes a point from the geohash.
     /// </summary>
     /// <param name="pt">The point.</param>
-    void remove(arcl::vec2d pt) {
-        if (!arcl::contains(_area, pt)) { return; }
+    void remove(ez::vec2d pt) {
+        if (!ez::contains(_area, pt)) { return; }
 
         // Search the central bucket
         auto [r, c] = hash(pt);
@@ -70,7 +70,7 @@ public:
             double cell_x = _area.x;
             for (uint32 c = 0; c < _buckets.cols(); c++) {
                 if (c != 0) { cell_x += cell_w; }
-                arcl::rectd cell_area = { cell_x, cell_y, cell_w, cell_h };
+                ez::rectd cell_area = { cell_x, cell_y, cell_w, cell_h };
                 _buckets[r, c].area = cell_area;
             }
         }
@@ -83,13 +83,13 @@ public:
     /// <param name="pt">The point.</param>
     /// <returns>The number of points in the geohash that are within the
     /// radius of proximity to the point.</returns>
-    size_t check(arcl::vec2d pt) const {
+    size_t check(ez::vec2d pt) const {
         size_t count = 0;
 
         // Search the central bucket
         auto [r, c] = hash(pt);
-        for (const arcl::vec2d& item: _buckets[r, c].items) {
-            if (arcl::distance(pt, item) < _proximity) { count++; }
+        for (const ez::vec2d& item: _buckets[r, c].items) {
+            if (ez::distance(pt, item) < _proximity) { count++; }
         }
 
         // Search the neighboring buckets
@@ -105,8 +105,8 @@ public:
                 if (dr == 0 && dc == 0) { continue; }
 
                 // Check items
-                for (const arcl::vec2d& item: _buckets[r + dr, c + dc].items) {
-                    if (arcl::distance(pt, item) < _proximity) { count++; }
+                for (const ez::vec2d& item: _buckets[r + dr, c + dc].items) {
+                    if (ez::distance(pt, item) < _proximity) { count++; }
                 }
             }
         }
@@ -119,9 +119,9 @@ public:
     /// Retrieves all points in the geohash.
     /// </summary>
     /// <returns>A vector containing all points in the geohash.</returns>
-    std::vector<arcl::vec2d> get_points() const {
-        std::vector<arcl::vec2d> pts;
-        for (const bucket& b: _buckets) for (const arcl::vec2d& item: b.items) {
+    std::vector<ez::vec2d> get_points() const {
+        std::vector<ez::vec2d> pts;
+        for (const bucket& b: _buckets) for (const ez::vec2d& item: b.items) {
             pts.push_back(item);
         }
         return pts;
@@ -129,13 +129,13 @@ public:
 
 private:
     struct bucket {
-        arcl::rectd area;
-        std::vector<arcl::vec2d> items;
+        ez::rectd area;
+        std::vector<ez::vec2d> items;
     };
 
     // Data
     ds::grid<bucket> _buckets;
-    arcl::rectd _area;
+    ez::rectd _area;
     double _proximity;
 
     /// <summary>
@@ -143,7 +143,7 @@ private:
     /// </summary>
     /// <param name="pt">The point.</param>
     /// <returns>The row and column of the bucket.</returns>
-    std::pair<uint32, uint32> hash(arcl::vec2d pt) const {
+    std::pair<uint32, uint32> hash(ez::vec2d pt) const {
         double cell_w = _area.w / _buckets.cols();
         double cell_h = _area.h / _buckets.rows();
         pt = { pt.x - _area.x, pt.y - _area.y };
@@ -168,7 +168,7 @@ static std::vector<ellipse> generate_density_waves() {
 
     // Create major spirals
     std::vector<ellipse> waves;
-    waves.emplace_back(arcl::vec2d(0, 0), 5, 4, std::numbers::pi / 2);
+    waves.emplace_back(ez::vec2d(0, 0), 5, 4, std::numbers::pi / 2);
     for (int i = 1; i < NUM_WAVES; i++) {
         ellipse new_wave = waves.back();
         new_wave.theta = i * PER_WAVE_ROTATION;
@@ -188,15 +188,15 @@ static std::vector<ellipse> generate_density_waves() {
     return waves;
 }
 
-std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
-                                                 const galaxy_settings& settings,
-                                                 const std::vector<arcl::vec2d>& predef) {
+std::vector<ez::vec2d> gen::generate_stars_pos(ez::random_engine& rng,
+                                               const galaxy_settings& settings,
+                                               const std::vector<ez::vec2d>& predef) {
     double area_radius = settings.radius * 1.25;
     double area_diameter = area_radius * 2;
-    arcl::rectd area = { -area_radius, -area_radius, area_diameter, area_diameter };
+    ez::rectd area = { -area_radius, -area_radius, area_diameter, area_diameter };
 
     // Generate candidate coordinates using density wave method
-    std::vector<arcl::vec2d> candidates;
+    std::vector<ez::vec2d> candidates;
     for (const ellipse& wave: generate_density_waves()) {
         // Generate points for each wave
         for (int i = 0; i < wave.semi_minor / 2; i++) {
@@ -212,13 +212,13 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
 
     // Blow up galaxy to desired radius
     double max_distance = 0.0;
-    for (const arcl::vec2d& pt: candidates) {
-        max_distance = std::max(max_distance, arcl::magnitude(pt));
+    for (const ez::vec2d& pt: candidates) {
+        max_distance = std::max(max_distance, ez::magnitude(pt));
     }
-    for (arcl::vec2d& pt: candidates) { pt *= settings.radius / max_distance; }
+    for (ez::vec2d& pt: candidates) { pt *= settings.radius / max_distance; }
 
     // Apply random offset to all stars
-    for (arcl::vec2d& pt: candidates) {
+    for (ez::vec2d& pt: candidates) {
         pt.x += (rng.randf() - 0.5) * 2 * settings.max_offset;
         pt.y += (rng.randf() - 0.5) * 2 * settings.max_offset;
     }
@@ -226,7 +226,7 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
     // First round of handling isolated stars
     const double isolation_distance = settings.isolation_distance;
     Geohash geohash(area, isolation_distance);
-    for (const arcl::vec2d& pt: candidates) { geohash.add(pt); }
+    for (const ez::vec2d& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
             double chance = rng.randf();
@@ -238,7 +238,7 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
                 candidates.pop_back();
             // 25% chance to generate neighbor
             } else if (chance < 0.75) {
-                arcl::vec2d offset;
+                ez::vec2d offset;
                 offset.x = (rng.randf() - 0.5) * 2 * isolation_distance;
                 offset.y = (rng.randf() - 0.5) * 2 * isolation_distance;
                 candidates.push_back(candidates[i] + offset);
@@ -252,24 +252,24 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
     size_t size = candidates.size();
     const double neighbor_distance = settings.neighbor_distance;
     for (size_t i = 0; i < size; i++) {
-        const arcl::vec2d pt = candidates[i];
+        const ez::vec2d pt = candidates[i];
 
         // Generate close neighbor
-        if (arcl::chance(settings.neighbor_chance, rng)) {
-            arcl::vec2d offset;
+        if (ez::chance(settings.neighbor_chance, rng)) {
+            ez::vec2d offset;
             offset.x = (rng.randf() - 0.5) * 2 * neighbor_distance;
             offset.y = (rng.randf() - 0.5) * 2 * neighbor_distance;
-            if (arcl::magnitude(offset) > settings.exclusion_distance) {
+            if (ez::magnitude(offset) > settings.exclusion_distance) {
                 candidates.push_back(pt + offset);
             }
         }
 
         // Add secondary neighbor
-        if (arcl::chance(settings.neighbor_chance / 2, rng)) {
-            arcl::vec2d offset;
+        if (ez::chance(settings.neighbor_chance / 2, rng)) {
+            ez::vec2d offset;
             offset.x = (rng.randf() - 0.5) * 4 * neighbor_distance;
             offset.y = (rng.randf() - 0.5) * 4 * neighbor_distance;
-            if (arcl::magnitude(offset) > settings.exclusion_distance) {
+            if (ez::magnitude(offset) > settings.exclusion_distance) {
                 candidates.push_back(pt + offset);
             }
         }
@@ -284,10 +284,10 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
 
     // Second round of handling isolated stars
     geohash.clear();
-    for (const arcl::vec2d& pt: candidates) { geohash.add(pt); }
+    for (const ez::vec2d& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
-            if (arcl::chance(0.5, rng)) {
+            if (ez::chance(0.5, rng)) {
                 geohash.remove(candidates[i]);
                 candidates[i] = candidates.back();
                 candidates.pop_back();
@@ -297,8 +297,8 @@ std::vector<arcl::vec2d> gen::generate_stars_pos(arcl::random_engine& rng,
 
     // Prune candidates and return
     geohash.regenerate(settings.exclusion_distance);
-    for (const arcl::vec2d& pt: predef) { geohash.add(pt); }
-    for (const arcl::vec2d& pt: candidates) {
+    for (const ez::vec2d& pt: predef) { geohash.add(pt); }
+    for (const ez::vec2d& pt: candidates) {
         if (geohash.check(pt) == 0) { geohash.add(pt); }
     }
     return geohash.get_points();

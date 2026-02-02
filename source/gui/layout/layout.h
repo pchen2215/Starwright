@@ -110,7 +110,7 @@ namespace gui {
 
         // Drag functionality
         bool _dragging;
-        arcl::vec2f _drag_down;
+        ez::vec2f _drag_down;
 
         /// <summary>
         /// Displays or hides the border of the entire GUI layout.

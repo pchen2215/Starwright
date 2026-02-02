@@ -5,7 +5,7 @@
 #include "statedata/all.h"
 
 // TEMP
-#include <arclib/random.h>
+#include <ezlib/random.h>
 #include "generation/galaxy.h"
 // TEMP
 
@@ -33,13 +33,13 @@ public:
         if (generated) { return; }
         generated = true;
 
-        arcl::random_engine rng;
+        ez::random_engine rng;
         gen::galaxy_settings settings;
-        std::vector<arcl::vec2d> predef;
+        std::vector<ez::vec2d> predef;
         predef.emplace_back(0, 0);
         auto systems = gen::generate_stars_pos(rng, settings, predef);
-        for (const arcl::vec2d& pt: predef) { _move_storage.test_generate_node(pt); }
-        for (const arcl::vec2d& pt: systems) { _move_storage.test_generate_node(pt); }
+        for (const ez::vec2d& pt: predef) { _move_storage.test_generate_node(pt); }
+        for (const ez::vec2d& pt: systems) { _move_storage.test_generate_node(pt); }
         _move_storage.test_generate_node_finish();
     }
     // TEMP

@@ -38,7 +38,7 @@ namespace sd {
         /// <param name="m">The mass of the central body.</param>
         /// <returns>The initial velocity vector at periapsis required to remain in
         /// stable orbit.</returns>
-        arcl::vec2d fit_init_velocity(double m) const {
+        ez::vec2d fit_init_velocity(double m) const {
             // Aliases
             const double& ra = r_apoapsis;
             const double& rp = r_periapsis;
@@ -57,7 +57,7 @@ namespace sd {
         /// Computes the point of periapsis relative to the central body.
         /// </summary>
         /// <returns>The point of periapsis in AU, relative to the central body.</returns>
-        arcl::vec2d periapsis() const {
+        ez::vec2d periapsis() const {
             return { r_periapsis * std::cos(argument), r_periapsis * std::sin(argument) };
         }
 
@@ -65,7 +65,7 @@ namespace sd {
         /// Computes the point of apoapsis relative to the central body.
         /// </summary>
         /// <returns>The point of apoapsis in AU, relative to the central body.</returns>
-        arcl::vec2d apoapsis() const {
+        ez::vec2d apoapsis() const {
             return { r_apoapsis * std::cos(-argument), r_periapsis * std::sin(-argument) };
         }
 

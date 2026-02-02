@@ -25,11 +25,11 @@ void Inspector::detach() {
     _simulation = nullptr;
 }
 
-const std::vector<uint32>& Inspector::query_map(arcl::rectd bounds) const {
+const std::vector<uint32>& Inspector::query_map(ez::rectd bounds) const {
     return _simulation->_move_storage.query(bounds);
 }
 
-arcl::vec2d Inspector::query_position(uint32 obj) const {
+ez::vec2d Inspector::query_position(uint32 obj) const {
     return _simulation->_move_storage.get_data(obj).position;
 }
 

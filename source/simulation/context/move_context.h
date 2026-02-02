@@ -5,7 +5,7 @@
 #include "simulation/utility/quadtree.h"
 #include "statedata/move.h"
 
-#include <arclib/rect.h>
+#include <ezlib/rect.h>
 
 // Forward declarations
 class ctxproc;
@@ -18,7 +18,7 @@ namespace ctx {
     /// </summary>
     struct kmove {
         sd::move move;
-        arcl::vec2d delta_v;
+        ez::vec2d delta_v;
         double mass = 0;
         uint32 num_satellites = 0;
     };
@@ -39,7 +39,7 @@ namespace ctx {
         /// Initializes the storage.
         /// </summary>
         /// <param name="area">The area to be managed by the storage.</param>
-        void initialize(arcl::rectd area);
+        void initialize(ez::rectd area);
 
         /// <summary>
         /// Creates a new move data instance. Kepler move data must be created
@@ -48,7 +48,7 @@ namespace ctx {
         /// <param name="pos">The position component of the move data.</param>
         /// <param name="vel">The velocity component of the move data.</param>
         /// <returns>The ID of the new move data instance.</returns>
-        uint32 create_data(arcl::vec2d pos, arcl::vec2d vel);
+        uint32 create_data(ez::vec2d pos, ez::vec2d vel);
 
         /// <summary>
         /// Retrieves a move data instance from the module.
@@ -77,10 +77,10 @@ namespace ctx {
         /// <param name="bbox">The bounding box.</param>
         /// <returns>A reference to a vector containing the ID of all move data
         /// within the provided bounding box.</returns>
-        const std::vector<uint32>& query(arcl::rectd bbox) const;
+        const std::vector<uint32>& query(ez::rectd bbox) const;
 
         // TEMP
-        void test_generate_node(arcl::vec2d pos);
+        void test_generate_node(ez::vec2d pos);
         void test_generate_node_finish() {
             for (int i = 0; i < _kmove_data.size(); i++) {
                 _tree.attach(i);

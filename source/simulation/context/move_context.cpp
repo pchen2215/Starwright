@@ -1,6 +1,6 @@
 #include "move_context.h"
 
-void ctx::MoveStorage::initialize(arcl::rectd area) {
+void ctx::MoveStorage::initialize(ez::rectd area) {
     // Initialize tree
     _tree.initialize(*this, area);
 
@@ -9,7 +9,7 @@ void ctx::MoveStorage::initialize(arcl::rectd area) {
     _kmove_chunks.push_back(0);
 }
 
-uint32 ctx::MoveStorage::create_data(arcl::vec2d pos, arcl::vec2d vel) {
+uint32 ctx::MoveStorage::create_data(ez::vec2d pos, ez::vec2d vel) {
     uint32 id = KMOVE_MAX;
     id += _move_data.emplace(pos, vel).idx();
     _tree.attach(id);
@@ -30,13 +30,13 @@ void ctx::MoveStorage::destroy_component(uint32 id) {
     _move_data.erase(id - KMOVE_MAX);
 }
 
-const std::vector<uint32>& ctx::MoveStorage::query(arcl::rectd bbox) const {
+const std::vector<uint32>& ctx::MoveStorage::query(ez::rectd bbox) const {
     return _tree.query(bbox);
 }
 
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
-void ctx::MoveStorage::test_generate_node(arcl::vec2d pos) {
+void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
     constexpr uint8 MERCURY = 0;
     constexpr uint8 VENUS = 1;
     constexpr uint8 EARTH = 2;
@@ -61,7 +61,7 @@ void ctx::MoveStorage::test_generate_node(arcl::vec2d pos) {
         sd::KEPLER_ORBIT_NEPTUNE.r_periapsis
     };
     constexpr std::array<double, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
-    std::array<arcl::vec2d, 8> planet_init_positions = {
+    std::array<ez::vec2d, 8> planet_init_positions = {
         pos + sd::KEPLER_ORBIT_MERCURY.periapsis(),
         pos + sd::KEPLER_ORBIT_VENUS.periapsis(),
         pos + sd::KEPLER_ORBIT_EARTH.periapsis(),
@@ -71,7 +71,7 @@ void ctx::MoveStorage::test_generate_node(arcl::vec2d pos) {
         pos + sd::KEPLER_ORBIT_URANUS.periapsis(),
         pos + sd::KEPLER_ORBIT_NEPTUNE.periapsis()
     };
-    std::array<arcl::vec2d, 8> planet_init_velocities = {
+    std::array<ez::vec2d, 8> planet_init_velocities = {
         sd::KEPLER_ORBIT_MERCURY.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
         sd::KEPLER_ORBIT_VENUS.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
         sd::KEPLER_ORBIT_EARTH.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
@@ -84,7 +84,7 @@ void ctx::MoveStorage::test_generate_node(arcl::vec2d pos) {
 
     // Preset data for moons
     constexpr std::array<uint8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
-    std::array<arcl::vec2d, 18> moon_init_velocities = {
+    std::array<ez::vec2d, 18> moon_init_velocities = {
         sd::PRESET_KEPLER_ORBITS[3].fit_init_velocity(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[6].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[7].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
@@ -104,7 +104,7 @@ void ctx::MoveStorage::test_generate_node(arcl::vec2d pos) {
         sd::PRESET_KEPLER_ORBITS[23].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[25].fit_init_velocity(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
     };
-    std::array<arcl::vec2d, 18> moon_init_positions = {
+    std::array<ez::vec2d, 18> moon_init_positions = {
         sd::PRESET_KEPLER_ORBITS[3].periapsis(),
         sd::PRESET_KEPLER_ORBITS[6].periapsis(),
         sd::PRESET_KEPLER_ORBITS[7].periapsis(),

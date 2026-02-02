@@ -75,7 +75,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
         float x = 0;
         float y = 0;
         SDL_GetGlobalMouseState(&x, &y);
-        arcl::vec2f pos = { x - _drag_down.x, y - _drag_down.y };
+        ez::vec2f pos = { x - _drag_down.x, y - _drag_down.y };
 
         // Ensure menubar stays in usable display area
         SDL_Rect area = { };

@@ -4,7 +4,7 @@
 void Simulation::initialize() {
     // Initialize move context
     double radius = units::ly_to_au(5500);
-    arcl::rectd area = { -radius, -radius, radius * 2, radius * 2 };
+    ez::rectd area = { -radius, -radius, radius * 2, radius * 2 };
     _move_storage.initialize(area);
 
     // TEMP set date to 3714
