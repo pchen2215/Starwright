@@ -1,7 +1,6 @@
 #include "all_procedures.h"
 #include "common/math/math.h"
 #include "common/math/physics.h"
-#include "common/thread_pool/thread_pool.h"
 
 /// <summary>
 /// Runs the orbit procedure on a range of the data vector.
@@ -22,8 +21,8 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
             ctx::kmove& planet_data = data[i];
 
             // Find distance
-            arcl::vec2d offset = planet_data.move.position - star_data.move.position;
-            double dist = arcl::magnitude(offset);
+            ez::vec2d offset = planet_data.move.position - star_data.move.position;
+            double dist = ez::magnitude(offset);
 
             // Calculate delta-v from gravity
             double grav = phys::gravity_em_au(star_data.mass, dist);
@@ -38,7 +37,7 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
 
                 // Find distance
                 offset = moon_data.move.position - planet_data.move.position;
-                dist = arcl::magnitude(offset);
+                dist = ez::magnitude(offset);
 
                 // Calculate delta-v from gravity
                 grav = phys::gravity_em_au(planet_data.mass, dist);
@@ -54,26 +53,31 @@ static void process_range(std::vector<ctx::kmove>& data, size_t begin, size_t en
     }
 }
 
-void ctxproc::orbit_procedure(ctx::MoveStorage& storage) {
-    // Load data
+void ctxproc::orbit_procedure(ctx::MoveStorage& storage, ez::thread_pool* tp) {
     std::vector<ctx::kmove>& data = storage._kmove_data;
-    const std::vector<size_t>& chunks = storage._kmove_chunks;
-    assert(data.size() == chunks.back());
+    if (tp == nullptr) {
+        process_range(data, 0, data.size());
+    } else {
 
-    // Determine job size
-    size_t num_jobs = thread_pool::worker_count() * 8;
-    size_t job_size = chunks.size() / num_jobs;
+        /* TODO: use ezlib parallelization */
 
-    // Assign jobs to worker threads
-    size_t begin = 0;
-    size_t end = 0;
-    if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
-        begin = end;
-        end = chunks[(i + 1) * job_size];
-        thread_pool::queue_job(process_range, std::ref(data), begin, end);
+        // Load data
+        const std::vector<size_t>& chunks = storage._kmove_chunks;
+        assert(data.size() == chunks.back());
+
+        // Determine job size
+        size_t num_jobs = tp->num_workers() * 8;
+        size_t job_size = chunks.size() / num_jobs;
+
+        // Assign jobs to thread pool
+        size_t begin = 0;
+        size_t end = 0;
+        if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
+            begin = end;
+            end = chunks[(i + 1) * job_size];
+            tp->enqueue_task(process_range, &data, begin, end);
+        }
+        tp->enqueue_task(process_range, &data, end, chunks.back());
+        tp->work_wait();
     }
-
-    // Process final job on main thread
-    process_range(data, end, chunks.back());
-    thread_pool::wait();
 }

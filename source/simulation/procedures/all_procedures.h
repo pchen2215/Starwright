@@ -1,10 +1,10 @@
 #ifndef __ALL_PROCEDURES_H
 #define __ALL_PROCEDURES_H
 
-// Higher-level headers
 #include "simulation/context/all.h"
 #include "simulation/requests/all_requests.h"
 #include "simulation/requests/request_queue.h"
+#include <ezlib/thread.h>
 
 /// <summary>
 /// ctxproc is a class wrapper around procedure functions. Context
@@ -21,7 +21,10 @@ public:
     /// for all move data instances in the provided storage.
     /// </summary>
     /// <param name="storage">The storage to operate on.</param>
-    static void move_procedure(ctx::MoveStorage& storage);
+    /// <param name="tp">A pointer to the thread pool to use, or nullptr
+    /// to run on single thread.</param>
+    static void move_procedure(ctx::MoveStorage& storage,
+                               ez::thread_pool* tp = nullptr);
 
     /// <summary>
     /// Runs the orbit procedure. The orbit procedure applies delta-v
@@ -29,7 +32,10 @@ public:
     /// orbit in the provided move storage.
     /// </summary>
     /// <param name="storage">The storage to operate on.</param>
-    static void orbit_procedure(ctx::MoveStorage& storage);
+    /// <param name="tp">A pointer to the thread pool to use, or nullptr
+    /// to run on single thread.</param>
+    static void orbit_procedure(ctx::MoveStorage& storage,
+                                ez::thread_pool* tp = nullptr);
 
     /*
 
