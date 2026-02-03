@@ -20,7 +20,7 @@ namespace ctx {
         sd::move move;
         ez::vec2d delta_v;
         double mass = 0;
-        uint32 num_satellites = 0;
+        u32 num_satellites = 0;
     };
 
     /// <summary>
@@ -29,7 +29,7 @@ namespace ctx {
     /// </summary>
     class MoveStorage {
         friend class ctxproc;
-        using idx_t = uint32;
+        using idx_t = u32;
         static constexpr idx_t NULL_IDX = UINT32_MAX;
         static constexpr idx_t KMOVE_MAX = 2000000;
     public:
@@ -48,28 +48,28 @@ namespace ctx {
         /// <param name="pos">The position component of the move data.</param>
         /// <param name="vel">The velocity component of the move data.</param>
         /// <returns>The ID of the new move data instance.</returns>
-        uint32 create_data(ez::vec2d pos, ez::vec2d vel);
+        u32 create_data(ez::vec2d pos, ez::vec2d vel);
 
         /// <summary>
         /// Retrieves a move data instance from the module.
         /// </summary>
         /// <param name="id">The ID of the data instance.</param>
         /// <returns>The move data.</returns>
-        sd::move& get_data(uint32 id);
+        sd::move& get_data(u32 id);
 
         /// <summary>
         /// Retrieves a move data instance from the module.
         /// </summary>
         /// <param name="id">The ID of the data instance.</param>
         /// <returns>The move data.</returns>
-        const sd::move& get_data(uint32 id) const;
+        const sd::move& get_data(u32 id) const;
 
         /// <summary>
         /// Destroys a move data instance. Kepler move data cannot be deleted
         /// individually and must be deleted by terminating the entire move storage.
         /// </summary>
         /// <param name="id">The ID of the data instance to destroy.</param>
-        void destroy_component(uint32 id);
+        void destroy_component(u32 id);
 
         /// <summary>
         /// Retrieves a list of all move data within a given bounding box. The list
@@ -77,7 +77,7 @@ namespace ctx {
         /// <param name="bbox">The bounding box.</param>
         /// <returns>A reference to a vector containing the ID of all move data
         /// within the provided bounding box.</returns>
-        const std::vector<uint32>& query(ez::rectd bbox) const;
+        const std::vector<u32>& query(ez::rectd bbox) const;
 
         // TEMP
         void test_generate_node(ez::vec2d pos);

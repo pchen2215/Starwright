@@ -8,7 +8,7 @@
 /// <param name="asset">The asset ID.</param>
 /// <param name="quantity">The quantity to add.</param>
 /// <param name="cap">The capacity taken up by the item.</param>
-static void inventory_add(db::inventory& inv, uint32 asset, uint64 quantity, uint64 cap);
+static void inventory_add(db::inventory& inv, u32 asset, u64 quantity, u64 cap);
 
 /// <summary>
 /// Removes an item from an inventory.
@@ -17,7 +17,7 @@ static void inventory_add(db::inventory& inv, uint32 asset, uint64 quantity, uin
 /// <param name="asset">The asset ID.</param>
 /// <param name="quantity">The quantity to remove.</param>
 /// <param name="cap">The capacity taken up by the item.</param>
-static void inventory_remove(db::inventory& inv, uint32 asset, uint64 quantity, uint64 cap);
+static void inventory_remove(db::inventory& inv, u32 asset, u64 quantity, u64 cap);
 
 void rq::dispatch(database& dbase, add_item req) {
     assert(req.where != ID_NULL && req.what != ID_NULL);
@@ -50,12 +50,12 @@ void rq::dispatch(database& dbase, move_item req) {
     const db::asset& asset = dbase.assets.get_asset(req.what);
 
     // Modify inventories
-    uint64 cap = req.quantity * asset.size;
+    u64 cap = req.quantity * asset.size;
     inventory_remove(inv_from, req.what, req.quantity, cap);
     inventory_add(inv_from, req.what, req.quantity, cap);
 }
 
-void inventory_add(db::inventory& inv, uint32 asset, uint64 quantity, uint64 cap) {
+void inventory_add(db::inventory& inv, u32 asset, u64 quantity, u64 cap) {
     // Update capacity
     inv.occupied += cap;
     assert(inv.occupied <= inv.capacity);
@@ -64,7 +64,7 @@ void inventory_add(db::inventory& inv, uint32 asset, uint64 quantity, uint64 cap
     inv.items[asset] += quantity;
 }
 
-void inventory_remove(db::inventory& inv, uint32 asset, uint64 quantity, uint64 cap) {
+void inventory_remove(db::inventory& inv, u32 asset, u64 quantity, u64 cap) {
     // Update capacity
     assert(cap <= inv.occupied);
     inv.occupied -= cap;

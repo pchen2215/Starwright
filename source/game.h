@@ -9,6 +9,7 @@
 #include "simulation/simulation.h"
 
 // External headers
+#include <ezlib/thread.h>
 #include <bitset>
 
 /// <summary>
@@ -31,7 +32,9 @@ public:
     /// <summary>
     /// Starts and runs the game.
     /// </summary>
-    void run();
+    /// <param name="tp">A pointer to the thread pool to use for processing, or
+    /// nullptr to run on single thread.</param>
+    void run(ez::thread_pool* tp = nullptr);
 
     /// <summary>
     /// Stops the game.
@@ -53,16 +56,16 @@ public:
     /// Retrieves the simulation speed in ticks per second.
     /// </summary>
     /// <returns>The simulation speed in ticks per second.</returns>
-    uint32 get_tps() const;
+    u32 get_tps() const;
 
     /// <summary>
     /// Setter for simulation speed in ticks per second.
     /// </summary>
     /// <param name="tps">The number of simulation ticks to run per second.</param>
-    void set_tps(uint32 tps);
+    void set_tps(u32 tps);
 
 private:
-    enum bitflag: uint8 {
+    enum bitflag: u8 {
         INITIALIZED,
         RUNNING,
         // Simulation flags
@@ -85,8 +88,8 @@ private:
     ev::Dispatcher _dispatcher;
 
     // Miscellanous
-    uint32 _fps;
-    uint32 _tps;
+    u32 _fps;
+    u32 _tps;
 
     /// <summary>
     /// Adds all subscribers to the event dispatcher.

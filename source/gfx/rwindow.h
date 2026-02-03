@@ -20,20 +20,20 @@ namespace gfx {
         /// Retrieves the width of the window in actual pixels.
         /// </summary>
         /// <returns>The width of the window in actual pixels.</returns>
-        uint16 width() const {
+        u16 width() const {
             int w = 0;
             SDL_GetWindowSizeInPixels(base, &w, nullptr);
-            return (uint16)w;
+            return (u16)w;
         }
 
         /// <summary>
         /// Retrieves the height of the window in actual pixels.
         /// </summary>
         /// <returns>The height of the window in actual pixels.</returns>
-        uint16 height() const {
+        u16 height() const {
             int h = 0;
             SDL_GetWindowSizeInPixels(base, nullptr, &h);
-            return (uint16)h;
+            return (u16)h;
         }
 
         /// <summary>
@@ -79,10 +79,10 @@ namespace gfx {
     /// <param name="w">The initial width of the window in actual pixels.</param>
     /// <param name="h">The initial height of the window in actual pixels.</param>
     /// <returns>A struct wrapper for the new main window.</returns>
-    inline rwindow create_rwindow(const std::string& title, uint16 w, uint16 h) {
+    inline rwindow create_rwindow(const std::string& title, u16 w, u16 h) {
         rwindow window;
-        constexpr uint64 FLAGS = SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE |
-                                 SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        constexpr u64 FLAGS = SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE |
+                              SDL_WINDOW_HIGH_PIXEL_DENSITY;
         window.base = SDL_CreateWindow(title.c_str(), w, h, FLAGS);
         return window;
     }

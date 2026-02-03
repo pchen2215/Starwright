@@ -11,9 +11,9 @@ namespace rq {
     /// to add an item to an inventory.
     /// </summary>
     struct add_item {
-        uint32 where = ID_NULL; // The ID of the inventory to add to
-        uint32 what = ID_NULL; // The ID of the asset to add
-        uint64 quantity = 0; // The quantity to add
+        u32 where = ID_NULL; // The ID of the inventory to add to
+        u32 what = ID_NULL; // The ID of the asset to add
+        u64 quantity = 0; // The quantity to add
     };
 
     /// <summary>
@@ -28,9 +28,9 @@ namespace rq {
     /// to remove an item from an inventory.
     /// </summary>
     struct remove_item {
-        uint32 where = ID_NULL; // The ID of the inventory to remove from
-        uint32 what = ID_NULL; // The ID of the asset to remove
-        uint64 quantity = 0; // The quantity to remove
+        u32 where = ID_NULL; // The ID of the inventory to remove from
+        u32 what = ID_NULL; // The ID of the asset to remove
+        u64 quantity = 0; // The quantity to remove
     };
 
     /// <summary>
@@ -45,10 +45,10 @@ namespace rq {
     /// to transfer an item from one inventory to another.
     /// </summary>
     struct move_item {
-        uint32 from = ID_NULL; // The ID of the inventory to remove from
-        uint32 to = ID_NULL; // The ID of the inventory to add to
-        uint32 what = ID_NULL; // The ID of the asset to move
-        uint64 quantity = 0; // The quantity to move
+        u32 from = ID_NULL; // The ID of the inventory to remove from
+        u32 to = ID_NULL; // The ID of the inventory to add to
+        u32 what = ID_NULL; // The ID of the asset to move
+        u64 quantity = 0; // The quantity to move
     };
 
     /// <summary>

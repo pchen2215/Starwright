@@ -55,8 +55,8 @@ void gui::lyt::SubwindowManager::initialize(tgui::Container::Ptr base) {
     _base->onSizeChange(&SubwindowManager::reposition_windows, this);
 }
 
-uint32 gui::lyt::SubwindowManager::add(Subwindow* sw) {
-    uint32 id = 0;
+u32 gui::lyt::SubwindowManager::add(Subwindow* sw) {
+    u32 id = 0;
 
     // Find available index
     while (id < _windows.size()) {
@@ -82,15 +82,15 @@ uint32 gui::lyt::SubwindowManager::add(Subwindow* sw) {
     return id;
 }
 
-gui::lyt::Subwindow* gui::lyt::SubwindowManager::get(uint32 id) {
+gui::lyt::Subwindow* gui::lyt::SubwindowManager::get(u32 id) {
     return id < _windows.size() ? _windows[id] : nullptr;
 }
 
-const gui::lyt::Subwindow* gui::lyt::SubwindowManager::get(uint32 id) const {
+const gui::lyt::Subwindow* gui::lyt::SubwindowManager::get(u32 id) const {
     return id < _windows.size() ? _windows[id] : nullptr;
 }
 
-void gui::lyt::SubwindowManager::remove(uint32 id) {
+void gui::lyt::SubwindowManager::remove(u32 id) {
     Subwindow* sw = get(id);
     if (sw != nullptr) {
         _base->remove(sw->base);

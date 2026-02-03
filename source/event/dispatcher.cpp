@@ -5,10 +5,10 @@ void ev::Dispatcher::process(const SDL_Event& e) {
     for (const efunc_t& func: _esubs[e.type]) { func(e); }
 }
 
-void ev::Dispatcher::subscribe(uint32 type, vfunc_t func) {
+void ev::Dispatcher::subscribe(u32 type, vfunc_t func) {
     _vsubs[type].push_back(std::move(func));
 }
 
-void ev::Dispatcher::subscribe(uint32 type, efunc_t func) {
+void ev::Dispatcher::subscribe(u32 type, efunc_t func) {
     _esubs[type].push_back(std::move(func));
 }

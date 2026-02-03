@@ -16,7 +16,7 @@ namespace ctx { class MoveStorage; }
 /// Quadtree sorts move data by position for logarithmic-time spatial querying.
 /// </summary>
 class Quadtree {
-    using idx_t = uint32;
+    using idx_t = u32;
     static constexpr idx_t NULL_IDX = UINT32_MAX;
 public:
     Quadtree() = default;
@@ -35,20 +35,20 @@ public:
     /// <param name="bbox">The bounding box.</param>
     /// <returns>A reference to a vector containing the ID of all move data
     /// within the provided bounding box.</returns>
-    const std::vector<uint32>& query(ez::rectd bbox) const;
+    const std::vector<u32>& query(ez::rectd bbox) const;
 
     /// <summary>
     /// Attaches a data instance to the tree. Its position will be fetched
     /// for internal operations automatically using the provided ID.
     /// </summary>
     /// <param name="id">The ID of the data instance.</param>
-    void attach(uint32 id);
+    void attach(u32 id);
 
     /// <summary>
     /// Detaches a data instance from the tree.
     /// </summary>
     /// <param name="id">The ID of the data instance.</param>
-    void detach(uint32 id);
+    void detach(u32 id);
 
     /// <summary>
     /// Updates the tree. This function should be called after items have
@@ -58,11 +58,11 @@ public:
     void update();
 
 private:
-    std::function<ez::vec2d(uint32)> get_position;
+    std::function<ez::vec2d(u32)> get_position;
 
     // Internal structs
     struct item_node {
-        uint32 id = ID_NULL;
+        u32 id = ID_NULL;
         idx_t node = NULL_IDX;
         idx_t prev = NULL_IDX;
         idx_t next = NULL_IDX;
@@ -86,7 +86,7 @@ private:
     ds::slot_map<item_node> _items;
 
     // Mutable buffers
-    mutable std::vector<uint32> _query_buffer;
+    mutable std::vector<u32> _query_buffer;
     mutable std::vector<idx_t> _to_visit;
 
     /// <summary>

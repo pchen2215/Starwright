@@ -27,7 +27,7 @@ namespace ds {
         /// Retrieves the index of the key.
         /// </summary>
         /// <returns>The index of the key.</returns>
-        constexpr uint32 idx() const { return _idx; }
+        constexpr u32 idx() const { return _idx; }
 
         /// <summary>
         /// Checks if the key is the null key.
@@ -48,9 +48,9 @@ namespace ds {
         constexpr bool operator!=(const slot_key& other) const = default;
 
     private:
-        constexpr slot_key(uint32 idx, uint32 ver): _idx(idx), _ver(ver) {}
-        uint32 _idx;
-        uint32 _ver;
+        constexpr slot_key(u32 idx, u32 ver): _idx(idx), _ver(ver) {}
+        u32 _idx;
+        u32 _ver;
     };
 
     /// <summary>
@@ -80,7 +80,7 @@ namespace ds {
         /// </summary>
         /// <returns>An iterator to the first element.</returns>
         constexpr iterator begin() {
-            for (uint32 i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
+            for (u32 i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
                 return iterator(this, i, _slots[i].version());
             }
             return end();
@@ -97,7 +97,7 @@ namespace ds {
         /// </summary>
         /// <returns>An iterator to the first element.</returns>
         constexpr const_iterator cbegin() const {
-            for (uint32 i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
+            for (u32 i = 0; i < _slots.size(); i++) if (_slots[i].has_value()) {
                 return const_iterator(this, i, _slots[i].version());
             }
             return end();
@@ -135,7 +135,7 @@ namespace ds {
         /// </summary>
         /// <param name="idx">The index of the slot.</param>
         /// <returns>true if the slot contains an element, else false.</returns>
-        constexpr bool check_slot(uint32 idx) const {
+        constexpr bool check_slot(u32 idx) const {
             return idx < _slots.size() && _slots[idx].has_value();
         }
 
@@ -149,7 +149,7 @@ namespace ds {
         /// Retrieves the number of elements of the slot_map.
         /// </summary>
         /// <returns>The number of elements in the slot_map.</returns>
-        constexpr uint32 size() const { return _size; }
+        constexpr u32 size() const { return _size; }
 
         /// <summary>
         /// Increases the capacity of the slot_map to specified number of slots. If the
@@ -157,9 +157,9 @@ namespace ds {
         /// the function will do nothing.
         /// </summary>
         /// <param name="cap">The desired capacity.</param>
-        constexpr void reserve(uint32 cap) {
+        constexpr void reserve(u32 cap) {
             if (cap <= _slots.size()) { return; }
-            for (uint32 i = capacity(); i < cap; i++) { _reuse.push_back(i); }
+            for (u32 i = capacity(); i < cap; i++) { _reuse.push_back(i); }
             _slots.resize(cap);
         }
 
@@ -168,7 +168,7 @@ namespace ds {
         /// </summary>
         /// <returns>The number of empty and non-empty slots currently
         /// allocated by the slot_map.</returns>
-        constexpr uint32 capacity() const { return _slots.size(); }
+        constexpr u32 capacity() const { return _slots.size(); }
 
         /// <summary>
         /// Clears all elements from the slot_map.
@@ -182,7 +182,7 @@ namespace ds {
         /// <returns>The key of the new element.</returns>
         constexpr slot_key insert(const T& val) {
             // Get index of avaliable slot
-            uint32 idx = next();
+            u32 idx = next();
 
             // If the slot already exists just copy the new element into it
             if (idx < _slots.size()) {
@@ -203,7 +203,7 @@ namespace ds {
         /// <returns>The key of the new element.</returns>
         constexpr slot_key insert(T&& val) {
             // Get index of avaliable slot
-            uint32 idx = next();
+            u32 idx = next();
 
             // If the slot already exists just move the new element into it
             if (idx < _slots.size()) {
@@ -224,7 +224,7 @@ namespace ds {
         /// <param name="idx">The index to insert the value at.</param>
         /// <param name="val">The value.</param>
         /// <returns>The key of the new element.</returns>
-        constexpr slot_key insert_at(uint32 idx, const T& val) {
+        constexpr slot_key insert_at(u32 idx, const T& val) {
             // Validate provided index
             reserve(idx + 1);
             if (clean_reuse_stack(idx)) { _size++; }
@@ -242,7 +242,7 @@ namespace ds {
         /// <param name="idx">The index to insert the value at.</param>
         /// <param name="val">The value.</param>
         /// <returns>The key of the new element.</returns>
-        constexpr slot_key insert_at(uint32 idx, T&& val) {
+        constexpr slot_key insert_at(u32 idx, T&& val) {
             // Validate provided index
             reserve(idx + 1);
             if (clean_reuse_stack(idx)) { _size++; }
@@ -261,7 +261,7 @@ namespace ds {
         template <typename... Args>
         constexpr slot_key emplace(Args&&... args) {
             // Get index of avaliable slot
-            uint32 idx = next();
+            u32 idx = next();
 
             // If the slot already exists just emplace the new element into it
             if (idx < _slots.size()) {
@@ -284,7 +284,7 @@ namespace ds {
         /// <param name="...args">The constructor arguments.</param>
         /// <returns>The key of the new element.</returns>
         template <typename... Args>
-        constexpr slot_key emplace_at(uint32 idx, Args&&... args) {
+        constexpr slot_key emplace_at(u32 idx, Args&&... args) {
             // Validate provided index
             reserve(idx + 1);
             if (clean_reuse_stack(idx)) { _size++; }
@@ -317,7 +317,7 @@ namespace ds {
         /// to the element will be invalidated.
         /// </summary>
         /// <param name="idx"></param>
-        constexpr void erase(uint32 idx) {
+        constexpr void erase(u32 idx) {
             slot& slot = _slots[idx];
             slot.reset();
             _reuse.push_back(idx);
@@ -343,16 +343,16 @@ namespace ds {
             assert(check_key(k) && "Invalid or stale key used for slot_map operation");
             return (*this)[k._idx];
         }
-        constexpr T& operator[](uint32 idx) { return _slots[idx].value(); }
-        constexpr const T& operator[](uint32 idx) const { return _slots[idx].value(); }
+        constexpr T& operator[](u32 idx) { return _slots[idx].value(); }
+        constexpr const T& operator[](u32 idx) const { return _slots[idx].value(); }
 
     private:
         struct slot;
 
         // Data
-        uint32 _size;
+        u32 _size;
         std::vector<slot> _slots;
-        std::vector<uint32> _reuse;
+        std::vector<u32> _reuse;
 
         /// <summary>
         /// Find the next avaliable slot at which a new element can be constructed
@@ -360,14 +360,14 @@ namespace ds {
         /// </summary>
         /// <returns>The index of the next avaliable slot at which a new element
         /// can be constructed without overwriting an existing element.</returns>
-        constexpr uint32 next() const { return _reuse.empty() ? _slots.size() : _reuse.back(); }
+        constexpr u32 next() const { return _reuse.empty() ? _slots.size() : _reuse.back(); }
 
         /// <summary>
         /// Checks if a slot is contained in the reuse stack and removes it if so.
         /// </summary>
         /// <param name="idx">The index of the slot whose reuse status to update.</param>
         /// <returns>true if the slot was cleaned from the stack, else false.</returns>
-        constexpr bool clean_reuse_stack(uint32 idx) {
+        constexpr bool clean_reuse_stack(u32 idx) {
             auto it = std::find(_reuse.rbegin(), _reuse.rend(), idx);
             if (it != _reuse.rend()) {
                 *it = _reuse.back();
@@ -405,7 +405,7 @@ namespace ds {
         /// Retrieves the current data version of the slot.
         /// </summary>
         /// <returns>The version.</returns>
-        constexpr uint32 version() const { return _ver; }
+        constexpr u32 version() const { return _ver; }
 
         /// <summary>
         /// Checks if the slot contains an element.
@@ -498,7 +498,7 @@ namespace ds {
 
     private:
         std::optional<T> _val;
-        uint32 _ver;
+        u32 _ver;
     };
 
     /// <summary>
@@ -589,7 +589,7 @@ namespace ds {
         }
 
     private:
-        constexpr iterator(slot_map* map, uint32 idx, uint32 ver):
+        constexpr iterator(slot_map* map, u32 idx, u32 ver):
             _map(map), _key(idx, ver) { }
         constexpr iterator(slot_map* map, slot_key key): _map(map), _key(key) { }
         slot_map* _map;
@@ -690,7 +690,7 @@ namespace ds {
         constexpr bool operator!=(const const_iterator& other) const = default;
 
     private:
-        constexpr const_iterator(const slot_map* map, uint32 idx, uint32 ver):
+        constexpr const_iterator(const slot_map* map, u32 idx, u32 ver):
             _map(map), _key(idx, ver) { }
         constexpr const_iterator(const slot_map* map, slot_key key): _map(map), _key(key) { }
         const slot_map* _map;

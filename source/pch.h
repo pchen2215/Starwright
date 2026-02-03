@@ -32,17 +32,17 @@
 #include <ezlib/vec2.h>
 
 // Use ezlib fixed-width integer types
-using ez::int8;
-using ez::int16;
-using ez::int32;
-using ez::int64;
-using ez::uint8;
-using ez::uint16;
-using ez::uint32;
-using ez::uint64;
+using ez::i8;
+using ez::i16;
+using ez::i32;
+using ez::i64;
+using ez::u8;
+using ez::u16;
+using ez::u32;
+using ez::u64;
 
 // Constants
-static constexpr uint32 ID_NULL = -1; // null id
+static constexpr u32 ID_NULL = -1; // null id
 
 // TEMP
 #include "util/units.h"

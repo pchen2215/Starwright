@@ -8,15 +8,15 @@
 namespace ctx {
 
     struct order_book {
-        using level_t = std::queue<uint32>;
+        using level_t = std::queue<u32>;
         using ask_map = std::map<price_t, level_t, std::less<price_t>>;
         using bid_map = std::map<price_t, level_t, std::greater<price_t>>;
 
-        uint32 currency;
-        uint32 asset;
+        u32 currency;
+        u32 asset;
         ask_map asks;
         bid_map bids;
-        std::vector<std::pair<uint32, sd::order::type>> queue;
+        std::vector<std::pair<u32, sd::order::type>> queue;
     };
 
     class OrderStorage {

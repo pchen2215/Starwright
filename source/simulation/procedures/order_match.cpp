@@ -1,5 +1,5 @@
 #include "all_procedures.h"
-#include <arclib/random.h>
+#include <ezlib/random.h>
 
 #if 0 // comment out file
 
@@ -21,7 +21,7 @@
 /// <param name="orders">The map of orders in the order context.</param>
 /// <param name="reqs">The request queue to enqueue to.</param>
 template <typename SameMap, typename OtherMap>
-void match(uint32 curr_id, uint32 asset_id, uint32 order_id, SameMap& same_map, OtherMap& other_map,
+void match(u32 curr_id, u32 asset_id, u32 order_id, SameMap& same_map, OtherMap& other_map,
            ds::slot_map<sd::order>& orders, rq::queue<rq::move_item>& reqs) {
     sd::order& order = orders[order_id];
 
@@ -40,7 +40,7 @@ void match(uint32 curr_id, uint32 asset_id, uint32 order_id, SameMap& same_map, 
             sd::order& match = orders[level.front()];
 
             // Reduce quantity demanded/offered on both orders
-            uint64 amount = std::min(order.quantity, match.quantity);
+            u64 amount = std::min(order.quantity, match.quantity);
             order.quantity -= amount;
             match.quantity -= amount;
             price_t payment = match.price * amount;
@@ -82,8 +82,8 @@ rq::queue<rq::move_item> ctxproc::order_match_procedure(ctx::OrderStorage& stora
         // Create aliases
         ctx::order_book::ask_map& asks = book.asks;
         ctx::order_book::bid_map& bids = book.bids;
-        uint32& curr_id = book.currency;
-        uint32& asset_id = book.asset;
+        u32& curr_id = book.currency;
+        u32& asset_id = book.asset;
 
         // Process queue in random order for fairness
         random::shuffle(book.queue.begin(), book.queue.end());

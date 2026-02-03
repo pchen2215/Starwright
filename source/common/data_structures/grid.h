@@ -17,7 +17,7 @@ namespace ds {
         grid() = delete;
 
         // Value constructor
-        grid(uint32 rows, uint32 cols):
+        grid(u32 rows, u32 cols):
             _data(new T[rows * cols]), _rows(rows), _cols(cols) { }
 
         // Copy constructor
@@ -42,19 +42,19 @@ namespace ds {
         /// Returns the number of elements in the container.
         /// </summary>
         /// <returns>The number of elements.</returns>
-        uint32 size() const { return _rows * _cols; }
+        u32 size() const { return _rows * _cols; }
 
         /// <summary>
         /// Returns the number of rows in the grid.
         /// </summary>
         /// <returns>The number of rows.</returns>
-        uint32 rows() const { return _rows; }
+        u32 rows() const { return _rows; }
 
         /// <summary>
         /// Returns the number of columns in the grid.
         /// </summary>
         /// <returns>The number of columns.</returns>
-        uint32 cols() const { return _cols; }
+        u32 cols() const { return _cols; }
 
         /// <summary>
         /// Returns an iterator to the beginning of the container.
@@ -97,20 +97,20 @@ namespace ds {
             delete[] _data;
             _rows = g._rows;
             _cols = g._cols;
-            uint32 size = _rows * _cols;
+            u32 size = _rows * _cols;
             _data = new T[size];
-            for (uint32 i = 0; i < size; i++) { _data[i] = g._data[i]; }
+            for (u32 i = 0; i < size; i++) { _data[i] = g._data[i]; }
             return *this;
         }
 
         // Subscript operator
-        T& operator[](uint32 r, uint32 c) { return _data[to_idx(r, c)]; }
-        const T& operator[](uint32 r, uint32 c) const { return _data[to_idx(r, c)]; }
+        T& operator[](u32 r, u32 c) { return _data[to_idx(r, c)]; }
+        const T& operator[](u32 r, u32 c) const { return _data[to_idx(r, c)]; }
 
     private:
         T* _data;
-        uint32 _rows;
-        uint32 _cols;
+        u32 _rows;
+        u32 _cols;
 
         /// <summary>
         /// Converts a cell location from its row and column to the
@@ -119,7 +119,7 @@ namespace ds {
         /// <param name="r">The row.</param>
         /// <param name="c">The column.</param>
         /// <returns>The index in the underlying data array.</returns>
-        uint32 to_idx(uint32 r, uint32 c) const { return r * _cols + c; }
+        u32 to_idx(u32 r, u32 c) const { return r * _cols + c; }
     };
 
 
@@ -143,13 +143,13 @@ namespace ds {
         iterator& operator=(const iterator&) = default;
 
         // Addition assignment operator
-        iterator& operator+=(uint32 val) {
+        iterator& operator+=(u32 val) {
             *this = *this + val;
             return *this;
         }
 
         // Subtraction assignment operator
-        iterator& operator-=(uint32 val) {
+        iterator& operator-=(u32 val) {
             *this = *this - val;
             return *this;
         }
@@ -179,13 +179,13 @@ namespace ds {
         }
 
         // Addition operator
-        iterator operator+(uint32 val) const {
+        iterator operator+(u32 val) const {
             assert(_idx + val < _grid->size());
             return iterator(_grid, _idx + val);
         }
 
         // Subtraction operator
-        iterator operator-(uint32 val) const {
+        iterator operator-(u32 val) const {
             assert(val <= _idx);
             return iterator(_grid, _idx + val);
         }
@@ -197,8 +197,8 @@ namespace ds {
         bool operator!=(const iterator&) const = default;
 
         // Subscript operator
-        T& operator[](uint32 r, uint32 c) { return (*_grid)[r, c]; }
-        const T& operator[](uint32 r, uint32 c) const { return (*_grid)[r, c]; }
+        T& operator[](u32 r, u32 c) { return (*_grid)[r, c]; }
+        const T& operator[](u32 r, u32 c) const { return (*_grid)[r, c]; }
 
         // Dereference operator
         T& operator*() { return _grid->_data[_idx]; }
@@ -210,10 +210,10 @@ namespace ds {
 
     private:
         grid* _grid;
-        uint32 _idx;
+        u32 _idx;
 
         // Value constructor
-        iterator(grid* grid, uint32 idx): _grid(grid), _idx(idx) { }
+        iterator(grid* grid, u32 idx): _grid(grid), _idx(idx) { }
     };
 
 
@@ -242,13 +242,13 @@ namespace ds {
         }
 
         // Addition assignment operator
-        const_iterator& operator+=(uint32 val) {
+        const_iterator& operator+=(u32 val) {
             *this = *this + val;
             return *this;
         }
 
         // Subtraction assignment operator
-        const_iterator& operator-=(uint32 val) {
+        const_iterator& operator-=(u32 val) {
             *this = *this - val;
             return *this;
         }
@@ -278,13 +278,13 @@ namespace ds {
         }
 
         // Addition operator
-        const_iterator operator+(uint32 val) const {
+        const_iterator operator+(u32 val) const {
             assert(_idx + val < _grid->size());
             return const_iterator(_grid, _idx + val);
         }
 
         // Subtraction operator
-        const_iterator operator-(uint32 val) const {
+        const_iterator operator-(u32 val) const {
             assert(val <= _idx);
             return const_iterator(_grid, _idx + val);
         }
@@ -300,7 +300,7 @@ namespace ds {
         bool operator!=(const iterator& it) const { return !(*this == it); }
 
         // Subscript operator
-        const T& operator[](uint32 r, uint32 c) const { return (*_grid)[r, c]; }
+        const T& operator[](u32 r, u32 c) const { return (*_grid)[r, c]; }
 
         // Dereference operator
         const T& operator*() const { return _grid->_data[_idx]; }
@@ -310,10 +310,10 @@ namespace ds {
 
     private:
         const grid* _grid;
-        uint32 _idx;
+        u32 _idx;
 
         // Value constructor
-        const_iterator(const grid* grid, uint32 idx): _grid(grid), _idx(idx) { }
+        const_iterator(const grid* grid, u32 idx): _grid(grid), _idx(idx) { }
     };
 
 }

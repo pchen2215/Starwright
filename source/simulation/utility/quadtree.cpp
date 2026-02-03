@@ -5,11 +5,11 @@ constexpr int NODE_LIMIT = 50;
 
 void Quadtree::initialize(const ctx::MoveStorage& storage, ez::rectd area) {
     assert(_nodes.size() == 0);
-    get_position = [&storage](uint32 id) { return storage.get_data(id).position; };
+    get_position = [&storage](u32 id) { return storage.get_data(id).position; };
     _nodes.emplace(area, NULL_IDX, NULL_IDX, NULL_IDX, 0);
 }
 
-const std::vector<uint32>& Quadtree::query(ez::rectd bbox) const {
+const std::vector<u32>& Quadtree::query(ez::rectd bbox) const {
     _query_buffer.clear();
     _to_visit.clear();
 
@@ -40,9 +40,9 @@ const std::vector<uint32>& Quadtree::query(ez::rectd bbox) const {
     return _query_buffer;
 }
 
-void Quadtree::attach(uint32 id) { percolate(_items.emplace(id).idx()); }
+void Quadtree::attach(u32 id) { percolate(_items.emplace(id).idx()); }
 
-void Quadtree::detach(uint32 id) {
+void Quadtree::detach(u32 id) {
     tree_node& node = _nodes[find_leaf(get_position(id), 0)];
     idx_t i = node.items;
     while (i != NULL_IDX) {
@@ -121,7 +121,7 @@ void Quadtree::make_children(idx_t n) {
 
     // Split bounding box
     std::array<ez::rectd, 4> quadrants = ez::rect_split4(node.bbox);
-    for (uint32 i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; i++) {
         _nodes[node.children + i] = { quadrants[i], n, NULL_IDX, NULL_IDX, 0 };
     }
 }

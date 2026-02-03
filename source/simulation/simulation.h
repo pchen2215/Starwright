@@ -3,6 +3,7 @@
 
 #include "context/all.h"
 #include "statedata/all.h"
+#include <ezlib/thread.h>
 
 // TEMP
 #include <ezlib/random.h>
@@ -25,7 +26,9 @@ public:
     /// <summary>
     /// Runs the simulation for one tick.
     /// </summary>
-    void tick();
+    /// <param name="tp">A pointer to the thread pool to use for processing, or
+    /// nullptr if all processing should be done on single thread.</param>
+    void tick(ez::thread_pool* tp);
 
     // TEMP
     void generate_galaxy() {

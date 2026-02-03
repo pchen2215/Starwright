@@ -20,9 +20,9 @@ static constexpr float TRAJECTORY_OUTLINE = 1.25;
 static constexpr float BOX_SELECT_OUTLINE = 1;
 
 // Drag constants
-static constexpr uint8 DRAG_NONE = -1;
-static constexpr uint8 DRAG_CAMERA_PAN = SDL_BUTTON_MIDDLE;
-static constexpr uint8 DRAG_BOX_SELECT = SDL_BUTTON_LEFT;
+static constexpr u8 DRAG_NONE = -1;
+static constexpr u8 DRAG_CAMERA_PAN = SDL_BUTTON_MIDDLE;
+static constexpr u8 DRAG_BOX_SELECT = SDL_BUTTON_LEFT;
 
 gui::lyt::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0),
@@ -92,7 +92,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
 
         // Break drag if clicked outside viewport or non-drag button clicked
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
-        uint8 button = e.button.button;
+        u8 button = e.button.button;
         bool valid_button = button == DRAG_BOX_SELECT || button == DRAG_CAMERA_PAN;
         if (!valid_pos || !valid_button) {
             _dragging = DRAG_NONE;
@@ -268,7 +268,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         bounds.h += y_padding * 2;
 
         // Query for objects to display
-        for (uint32 id: ins.query_map(bounds)) {
+        for (u32 id: ins.query_map(bounds)) {
             // TEMP
             if (cull_moons && ins.query_object_type(id) == obj_type::MOON) { continue; }
             if (cull_planets && ins.query_object_type(id) == obj_type::PLANET) { continue; }
@@ -399,7 +399,7 @@ ez::vec2f gui::lyt::Viewport::to_screen(ez::vec2d pt) const {
 }
 
 bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
-void gui::lyt::Viewport::lock_on(uint32 id) { _locked = id; }
+void gui::lyt::Viewport::lock_on(u32 id) { _locked = id; }
 void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
 ez::rectd gui::lyt::Viewport::bounds() const { return _bounds; }
 
@@ -454,14 +454,14 @@ void gui::lyt::Viewport::set_zoom_scaling(double sc) {
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::set_zoom(int32 z) {
-    _zoom = std::clamp<int32>(z, 0, _zoom_levels.size() - 1);
+void gui::lyt::Viewport::set_zoom(i32 z) {
+    _zoom = std::clamp<i32>(z, 0, _zoom_levels.size() - 1);
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::zoom_in(int32 z) { set_zoom(_zoom + z); }
+void gui::lyt::Viewport::zoom_in(i32 z) { set_zoom(_zoom + z); }
 
-void gui::lyt::Viewport::zoom_into(int32 z, ez::vec2f pt) {
+void gui::lyt::Viewport::zoom_into(i32 z, ez::vec2f pt) {
     ez::vec2d offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);

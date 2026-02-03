@@ -18,7 +18,7 @@ namespace gui {
         friend class binder;
     public:
         // Enums
-        enum format: uint8 {
+        enum format: u8 {
             TIME_FORMAT_12_HR,
             TIME_FORMAT_24_HR
         };

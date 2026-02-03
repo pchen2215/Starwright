@@ -24,7 +24,7 @@ public:
     /// <param name="tp">A pointer to the thread pool to use, or nullptr
     /// to run on single thread.</param>
     static void move_procedure(ctx::MoveStorage& storage,
-                               ez::thread_pool* tp = nullptr);
+                               ez::thread_pool* tp);
 
     /// <summary>
     /// Runs the orbit procedure. The orbit procedure applies delta-v
@@ -35,7 +35,7 @@ public:
     /// <param name="tp">A pointer to the thread pool to use, or nullptr
     /// to run on single thread.</param>
     static void orbit_procedure(ctx::MoveStorage& storage,
-                                ez::thread_pool* tp = nullptr);
+                                ez::thread_pool* tp);
 
     /*
 

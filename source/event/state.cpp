@@ -27,5 +27,5 @@ void ev::state::update(const SDL_Event& e) {
     }
 }
 
-bool ev::state::button_down(uint8 b) { return buttons[b]; }
+bool ev::state::button_down(u8 b) { return buttons[b]; }
 bool ev::state::key_down(SDL_Scancode k) { return keys[k]; }

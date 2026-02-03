@@ -58,15 +58,12 @@ void ctxproc::orbit_procedure(ctx::MoveStorage& storage, ez::thread_pool* tp) {
     if (tp == nullptr) {
         process_range(data, 0, data.size());
     } else {
-
-        /* TODO: use ezlib parallelization */
-
         // Load data
         const std::vector<size_t>& chunks = storage._kmove_chunks;
         assert(data.size() == chunks.back());
 
         // Determine job size
-        size_t num_jobs = tp->num_workers() * 8;
+        size_t num_jobs = tp->num_workers() * 2;
         size_t job_size = chunks.size() / num_jobs;
 
         // Assign jobs to thread pool
@@ -75,9 +72,9 @@ void ctxproc::orbit_procedure(ctx::MoveStorage& storage, ez::thread_pool* tp) {
         if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
             begin = end;
             end = chunks[(i + 1) * job_size];
-            tp->enqueue_task(process_range, &data, begin, end);
+            tp->enqueue_task(process_range, std::ref(data), begin, end);
         }
-        tp->enqueue_task(process_range, &data, end, chunks.back());
+        tp->enqueue_task(process_range, std::ref(data), end, chunks.back());
         tp->work_wait();
     }
 }

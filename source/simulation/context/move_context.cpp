@@ -9,42 +9,42 @@ void ctx::MoveStorage::initialize(ez::rectd area) {
     _kmove_chunks.push_back(0);
 }
 
-uint32 ctx::MoveStorage::create_data(ez::vec2d pos, ez::vec2d vel) {
-    uint32 id = KMOVE_MAX;
+u32 ctx::MoveStorage::create_data(ez::vec2d pos, ez::vec2d vel) {
+    u32 id = KMOVE_MAX;
     id += _move_data.emplace(pos, vel).idx();
     _tree.attach(id);
     return id;
 }
 
-sd::move& ctx::MoveStorage::get_data(uint32 id) {
+sd::move& ctx::MoveStorage::get_data(u32 id) {
     return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-const sd::move& ctx::MoveStorage::get_data(uint32 id) const {
+const sd::move& ctx::MoveStorage::get_data(u32 id) const {
     return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
 }
 
-void ctx::MoveStorage::destroy_component(uint32 id) {
+void ctx::MoveStorage::destroy_component(u32 id) {
     assert(id >= KMOVE_MAX);
     _tree.detach(id);
     _move_data.erase(id - KMOVE_MAX);
 }
 
-const std::vector<uint32>& ctx::MoveStorage::query(ez::rectd bbox) const {
+const std::vector<u32>& ctx::MoveStorage::query(ez::rectd bbox) const {
     return _tree.query(bbox);
 }
 
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
 void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
-    constexpr uint8 MERCURY = 0;
-    constexpr uint8 VENUS = 1;
-    constexpr uint8 EARTH = 2;
-    constexpr uint8 MARS = 3;
-    constexpr uint8 JUPITER = 4;
-    constexpr uint8 SATURN = 5;
-    constexpr uint8 URANUS = 6;
-    constexpr uint8 NEPTUNE = 7;
+    constexpr u8 MERCURY = 0;
+    constexpr u8 VENUS = 1;
+    constexpr u8 EARTH = 2;
+    constexpr u8 MARS = 3;
+    constexpr u8 JUPITER = 4;
+    constexpr u8 SATURN = 5;
+    constexpr u8 URANUS = 6;
+    constexpr u8 NEPTUNE = 7;
 
     // Preset data for star
     constexpr double STAR_MASS = 332946.0;
@@ -83,7 +83,7 @@ void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
     };
 
     // Preset data for moons
-    constexpr std::array<uint8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
+    constexpr std::array<u8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
     std::array<ez::vec2d, 18> moon_init_velocities = {
         sd::PRESET_KEPLER_ORBITS[3].fit_init_velocity(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[6].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,

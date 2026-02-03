@@ -3,7 +3,7 @@
 
 namespace sd {
 
-    constexpr std::array<uint8, 13> DAYS_PER_MONTH = {
+    constexpr std::array<u8, 13> DAYS_PER_MONTH = {
         /* Jan */ 31, /* Feb (non-leap year) */ 28, /* Feb (leap year) */ 29,
         /* Mar */ 31, /* Apr */ 30, /* May */ 31, /* Jun */ 30, /* Jul */ 31,
         /* Aug */ 31, /* Sep */ 30, /* Oct */ 31, /* Nov */ 30, /* Dec */ 31
@@ -20,13 +20,13 @@ namespace sd {
     /// </summary>
     /// <param name="year">The year to check.</param>
     /// <returns>true if the year is a leap year, else false.</returns>
-    constexpr bool is_leap_year(uint64 year) {
+    constexpr bool is_leap_year(u64 year) {
         return (year & 3) == 0 && ((year % 25) != 0 || (year & 15) == 0);
     }
 
     class Timestamp {
     public:
-        using unit_t = uint64;
+        using unit_t = u64;
         constexpr Timestamp(): _units(0), _year(1), _month(0), _day(0), _hour(0), _minute(0) { }
         constexpr Timestamp(const Timestamp& t) = default;
         constexpr Timestamp(unit_t t): Timestamp() { step(t); }

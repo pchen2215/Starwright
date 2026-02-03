@@ -39,7 +39,7 @@ bool Game::initialize() {
     return true;
 }
 
-void Game::run() {
+void Game::run(ez::thread_pool* tp) {
     assert(_bitflags[bitflag::INITIALIZED]);
 
     // Begin game loop
@@ -63,12 +63,12 @@ void Game::run() {
         if (!_bitflags[bitflag::PAUSED]) {
             // Max speed case
             if (_tps == -1) {
-                while (tempo::time_since(frame_begin) < frame_time) { _simulation.tick(); }
+                while (tempo::time_since(frame_begin) < frame_time) { _simulation.tick(tp); }
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                uint32 ticks = std::ceil((double)_tps / _fps);
-                for (uint32 tick = 0; tick < ticks; tick++) { _simulation.tick(); }
+                u32 ticks = std::ceil((double)_tps / _fps);
+                for (u32 tick = 0; tick < ticks; tick++) { _simulation.tick(tp); }
                 last_tick = std::chrono::steady_clock::now();
             }
         }
@@ -102,8 +102,8 @@ void Game::update_dpi() {
 }
 
 bool Game::is_paused() const { return _bitflags[bitflag::PAUSED]; }
-uint32 Game::get_tps() const { return _tps; }
-void Game::set_tps(uint32 tps) { _tps = std::max<uint32>(1, tps); }
+u32 Game::get_tps() const { return _tps; }
+void Game::set_tps(u32 tps) { _tps = std::max<u32>(1, tps); }
 
 void Game::subscribe_events() {
     // Quit event

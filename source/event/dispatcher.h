@@ -28,7 +28,7 @@ namespace ev {
         /// </summary>
         /// <param name="type">The SDL_Event type to subscribe to.</param>
         /// <param name="func">The function to subscribe.</param>
-        void subscribe(uint32 type, vfunc_t func);
+        void subscribe(u32 type, vfunc_t func);
 
         /// <summary>
         /// Subscribes a function to events of the given type. The subscribed
@@ -37,15 +37,15 @@ namespace ev {
         /// </summary>
         /// <param name="type">The SDL_Event type to subscribe to.</param>
         /// <param name="func">The function to subscribe.</param>
-        void subscribe(uint32 type, efunc_t func);
+        void subscribe(u32 type, efunc_t func);
 
         // Delete assignment operators
         Dispatcher& operator=(const Dispatcher&) = delete;
         Dispatcher&& operator=(Dispatcher&&) = delete;
 
     private:
-        std::unordered_map<uint32, std::vector<vfunc_t>> _vsubs;
-        std::unordered_map<uint32, std::vector<efunc_t>> _esubs;
+        std::unordered_map<u32, std::vector<vfunc_t>> _vsubs;
+        std::unordered_map<u32, std::vector<efunc_t>> _esubs;
     };
 
 }

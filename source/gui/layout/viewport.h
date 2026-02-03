@@ -86,7 +86,7 @@ namespace gui::lyt {
         /// Locks the the viewport to follow a simulation object.
         /// </summary>
         /// <param name="id">The ID of the object.</param>
-        void lock_on(uint32 id);
+        void lock_on(u32 id);
 
         /// <summary>
         /// Unlocks the viewport from a simulation object, if it is locked.
@@ -144,14 +144,14 @@ namespace gui::lyt {
         /// while preserving the center point on the map.
         /// </summary>
         /// <param name="zoom">The new zoom level.</param>
-        void set_zoom(int32 z);
+        void set_zoom(i32 z);
 
         /// <summary>
         /// Zooms the viewport by a certain percentage. The viewport bounds
         /// will be adjusted while preserving the center point on the map.
         /// </summary>
         /// <param name="z">The number of levels to zoom.</param>
-        void zoom_in(int32 z);
+        void zoom_in(i32 z);
 
         /// <summary>
         /// Zooms the viewport by a certain percentage. The viewport bounds
@@ -161,7 +161,7 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="z">The number of levels to zoom.</param>
         /// <param name="pt">The point on screen to preserve.</param>
-        void zoom_into(int32 z, ez::vec2f pt);
+        void zoom_into(i32 z, ez::vec2f pt);
 
     private:
         // GUI widgets
@@ -170,15 +170,15 @@ namespace gui::lyt {
         tgui::Label::Ptr _scale_label_bot;
 
         // Camera data
-        uint32 _locked;
+        u32 _locked;
         ez::rectd _bounds;
 
         // Zoom functionality
         std::vector<double> _zoom_levels;
-        int32 _zoom;
+        i32 _zoom;
 
         // Drag functionality
-        uint8 _dragging;
+        u8 _dragging;
         ez::vec2d _drag_down; // map coordinates of drag down
         ez::vec2d _drag_curr; // map coordinates of current cursor position
 
@@ -187,7 +187,7 @@ namespace gui::lyt {
         /// object and its associated label.
         /// </summary>
         struct dpkg {
-            uint32 id = ID_NULL;
+            u32 id = ID_NULL;
             float size = 0;
             std::string label; // REVISIT: possibly use std::string_view here instead
             ez::vec2f pos; // screen position of object

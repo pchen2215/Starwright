@@ -19,7 +19,7 @@ namespace ev {
         /// <param name="b">The button to check.</param>
         /// <returns>true if the mouse button is currently
         /// held down, else false.</returns>
-        bool button_down(uint8 b);
+        bool button_down(u8 b);
 
         /// <summary>
         /// Checks whether a given key is down.

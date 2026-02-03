@@ -26,7 +26,7 @@ namespace gfx {
         /// <param name="g">The green-value.</param>
         /// <param name="b">The blue-value.</param>
         /// <param name="a">The alpha-value.</param>
-        void set_color(uint8 r, uint8 g, uint8 b, uint8 a) {
+        void set_color(u8 r, u8 g, u8 b, u8 a) {
             SDL_SetRenderDrawColor(base, r, g, b, a);
         }
 
@@ -48,7 +48,7 @@ namespace gfx {
         /// <param name="g">The green-value.</param>
         /// <param name="b">The blue-value.</param>
         /// <param name="a">The alpha-value.</param>
-        void clear(uint8 r, uint8 g, uint8 b, uint8 a) {
+        void clear(u8 r, u8 g, u8 b, u8 a) {
             set_color(r, g, b, a);
             clear();
         }

@@ -4,9 +4,9 @@
 namespace db {
 
     struct inventory {
-        uint64 capacity = 0;
-        uint64 occupied = 0;
-        std::unordered_map<uint32, uint64> items; 
+        u64 capacity = 0;
+        u64 occupied = 0;
+        std::unordered_map<u32, u64> items; 
     };
 
 }

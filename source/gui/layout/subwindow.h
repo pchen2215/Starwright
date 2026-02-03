@@ -56,21 +56,21 @@ namespace gui {
             /// </summary>
             /// <param name="sw">The subwindow.</param>
             /// <returns>The ID of the subwindow.</returns>
-            uint32 add(Subwindow* sw);
+            u32 add(Subwindow* sw);
 
             /// <summary>
             /// Retrieves a subwindow from the manager.
             /// </summary>
             /// <param name="id">The ID of the subwindow.</param>
             /// <returns>A pointer to the subwindow.</returns>
-            Subwindow* get(uint32 id);
+            Subwindow* get(u32 id);
 
             /// <summary>
             /// Retrieves a subwindow from the manager.
             /// </summary>
             /// <param name="id">The ID of the subwindow.</param>
             /// <returns>A pointer to the subwindow.</returns>
-            const Subwindow* get(uint32 id) const;
+            const Subwindow* get(u32 id) const;
 
             /// <summary>
             /// Removes a subwindow from the GUI and deallocates
@@ -78,7 +78,7 @@ namespace gui {
             /// become available for future subwindows to use.
             /// </summary>
             /// <param name="id"></param>
-            void remove(uint32 id);
+            void remove(u32 id);
 
         private:
             tgui::Container::Ptr _base;

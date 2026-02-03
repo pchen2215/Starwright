@@ -41,8 +41,8 @@ namespace db {
         /// <param name="description">The description of the asset.</param>
         /// <param name="size">The unit size of the asset, in m^3.</param>
         /// <returns>The ID of the new asset.</returns>
-        uint32 make_asset(const std::string& name, const std::string& description,
-                        uint64 size);
+        u32 make_asset(const std::string& name, const std::string& description,
+                        u64 size);
 
         /// <summary>
         /// Creates a new asset.
@@ -52,29 +52,29 @@ namespace db {
         /// <param name="size">The unit size of the asset, in m^3.</param>
         /// <param name="tags">Any tags to associate with the asset.</param>
         /// <returns>The ID of the new asset.</returns>
-        uint32 make_asset(const std::string& name, const std::string& description,
-                        uint64 size, const std::vector<std::string>& tags);
+        u32 make_asset(const std::string& name, const std::string& description,
+                        u64 size, const std::vector<std::string>& tags);
 
         /// <summary>
         /// Creates a new asset tag.
         /// </summary>
         /// <param name="name">The name of the tag.</param>
         /// <returns>The ID of the new tag.</returns>
-        uint32 make_asset_tag(const std::string& name);
+        u32 make_asset_tag(const std::string& name);
 
         /// <summary>
         /// Retrieves the data for an asset class.
         /// </summary>
         /// <param name="id">The ID of the asset.</param>
         /// <returns>The asset.</returns>
-        const asset& get_asset(uint32 id) const;
+        const asset& get_asset(u32 id) const;
 
         /// <summary>
         /// Retrieves the name of an asset tag.
         /// </summary>
         /// <param name="id">The ID of the asset tag.</param>
         /// <returns>The name of the asset tag.</returns>
-        const std::string& get_tag(uint32 id) const;
+        const std::string& get_tag(u32 id) const;
 
     private:
         std::vector<asset> _assets;

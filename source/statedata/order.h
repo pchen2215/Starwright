@@ -2,7 +2,7 @@
 #define __STATEDATA_ORDER_H
 
 // TEMP
-using price_t = uint64;
+using price_t = u64;
 // TEMP
 
 namespace sd {
@@ -14,10 +14,10 @@ namespace sd {
     /// </summary>
     struct order {
         enum class type: bool { BUY, SELL };
-        uint32 agent = ID_NULL;
-        uint32 inventory = ID_NULL;
+        u32 agent = ID_NULL;
+        u32 inventory = ID_NULL;
         price_t price = 0;
-        uint64 quantity = 0;
+        u64 quantity = 0;
     };
 
 }

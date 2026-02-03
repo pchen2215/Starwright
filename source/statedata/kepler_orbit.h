@@ -12,7 +12,7 @@ namespace sd {
         double r_apoapsis = 0;
         double r_periapsis = 0;
         float argument = 0; // argument of periapsis
-        uint32 period = 0;
+        u32 period = 0;
 
         /// <summary>
         /// Constructs a kepler_orbit object.

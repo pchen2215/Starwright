@@ -33,7 +33,7 @@ void gui::binder::bind(Game& g, Layout& l) {
             g._bitflags.set(Game::bitflag::PAUSED, toggled);
         });
         clock._ctl_max->onToggle([&](bool toggled) {
-            static uint32 prev = 0;
+            static u32 prev = 0;
             clock._ctl_tps->setEnabled(!toggled);
             if (toggled) {
                 prev = g._tps;

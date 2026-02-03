@@ -65,10 +65,10 @@ public:
         double cell_w = _area.w / _buckets.cols();
         assert(cell_h > proximity && cell_w > proximity);
         double cell_y = _area.y;
-        for (uint32 r = 0; r < _buckets.rows(); r++) {
+        for (u32 r = 0; r < _buckets.rows(); r++) {
             if (r != 0) { cell_y += cell_h; }
             double cell_x = _area.x;
-            for (uint32 c = 0; c < _buckets.cols(); c++) {
+            for (u32 c = 0; c < _buckets.cols(); c++) {
                 if (c != 0) { cell_x += cell_w; }
                 ez::rectd cell_area = { cell_x, cell_y, cell_w, cell_h };
                 _buckets[r, c].area = cell_area;
@@ -143,14 +143,14 @@ private:
     /// </summary>
     /// <param name="pt">The point.</param>
     /// <returns>The row and column of the bucket.</returns>
-    std::pair<uint32, uint32> hash(ez::vec2d pt) const {
+    std::pair<u32, u32> hash(ez::vec2d pt) const {
         double cell_w = _area.w / _buckets.cols();
         double cell_h = _area.h / _buckets.rows();
         pt = { pt.x - _area.x, pt.y - _area.y };
 
         // Compute index
-        uint32 col = (uint32)(pt.x / cell_w);
-        uint32 row = (uint32)(pt.y / cell_h);
+        u32 col = (u32)(pt.x / cell_w);
+        u32 row = (u32)(pt.y / cell_h);
         return { row, col };
     }
 };
