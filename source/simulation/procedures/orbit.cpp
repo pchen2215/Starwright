@@ -62,14 +62,14 @@ void ctxproc::orbit_procedure(ctx::MoveStorage& storage, ez::thread_pool* tp) {
         const std::vector<size_t>& chunks = storage._kmove_chunks;
         assert(data.size() == chunks.back());
 
-        // Determine job size
-        size_t num_jobs = tp->num_workers() * 2;
-        size_t job_size = chunks.size() / num_jobs;
+        // Determine chunk size
+        size_t num_chunks = tp->num_workers() * 4;
+        size_t job_size = chunks.size() / num_chunks;
 
-        // Assign jobs to thread pool
+        // Assign chunks to thread pool
         size_t begin = 0;
         size_t end = 0;
-        if (job_size > 0) for (size_t i = 0; i < num_jobs - 1; i++) {
+        if (job_size > 0) for (size_t i = 0; i < num_chunks - 1; i++) {
             begin = end;
             end = chunks[(i + 1) * job_size];
             tp->enqueue_task(process_range, std::ref(data), begin, end);
