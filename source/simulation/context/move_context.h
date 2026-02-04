@@ -92,7 +92,7 @@ namespace ctx {
         Quadtree _tree;
         ds::slot_map<sd::move> _move_data;
         std::vector<kmove> _kmove_data;
-        std::vector<size_t> _kmove_chunks;
+        std::vector<u32> _kmove_chunks;
     };
 
 }

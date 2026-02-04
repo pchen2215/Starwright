@@ -6,7 +6,6 @@ void ctx::MoveStorage::initialize(ez::rectd area) {
 
     // Initialize kmove data storage
     _kmove_data.reserve(KMOVE_MAX);
-    _kmove_chunks.push_back(0);
 }
 
 u32 ctx::MoveStorage::create_data(ez::vec2d pos, ez::vec2d vel) {
@@ -37,6 +36,9 @@ const std::vector<u32>& ctx::MoveStorage::query(ez::rectd bbox) const {
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
 void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
+    // Register chunk for star system
+    _kmove_chunks.emplace_back(_kmove_data.size());
+
     constexpr u8 MERCURY = 0;
     constexpr u8 VENUS = 1;
     constexpr u8 EARTH = 2;
@@ -190,7 +192,4 @@ void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
         kmove& moon = _kmove_data.emplace_back();
         moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
-
-    // Register chunk for star system
-    _kmove_chunks.emplace_back(_kmove_data.size());
 }
