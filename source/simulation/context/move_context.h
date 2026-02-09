@@ -2,7 +2,7 @@
 #define __MOVE_CONTEXT_H
 
 #include "common/data_structures/slot_map.h"
-#include "simulation/utility/quadtree.h"
+#include "simulation/util/quadtree.h"
 #include "statedata/move.h"
 
 #include <ezlib/rect.h>
