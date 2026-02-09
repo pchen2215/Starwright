@@ -47,7 +47,7 @@ FetchContent_MakeAvailable(TGUI)
 
 # Add ezlib
 FetchContent_Declare(ezlib GIT_REPOSITORY https://github.com/pchen2215/ezlib
-                           GIT_TAG 55aab7f00120c7b5bdf442143819533e2c9f7695
+                           GIT_TAG d79bf9192b36d6fda8f145df0426b9e8201e6cb1
 						   GIT_SHALLOW ON
 						   EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(ezlib)
