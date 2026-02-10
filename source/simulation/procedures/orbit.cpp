@@ -3,17 +3,16 @@
 #include "common/math/physics.h"
 
 /// <summary>
-/// Processes a single star system in the kmove data vector.
+/// Processes a single chunk in the kmove data range.
 /// </summary>
-/// <param name="data">The data vector.</param>
-/// <param name="idx">The index of the star system in the vector.</param>
-static void process_star_system(std::vector<ctx::kmove>& data, u32 idx) {
-    const ctx::kmove& kmove_s = data[idx];
+/// <param name="pt">A pointer to the chunk to process.</param>
+static void process_star_system(ctx::kmove* pt) {
+    const ctx::kmove& kmove_s = *pt;
 
     // Process first-level kmove data (planets)
-    idx++;
+    pt++;
     for (u32 j = 0; j < kmove_s.num_satellites; j++) {
-        ctx::kmove& kmove_p = data[idx];
+        ctx::kmove& kmove_p = *pt;
 
         // Find distance
         ez::vec2d offset = kmove_p.move.position - kmove_s.move.position;
@@ -26,9 +25,9 @@ static void process_star_system(std::vector<ctx::kmove>& data, u32 idx) {
         kmove_p.move.velocity += kmove_p.delta_v;
 
         // Process second-level kmove data (moons)
-        idx++;
-        for (u32 k = 0; k < kmove_p.num_satellites; k++, idx++) {
-            ctx::kmove& kmove_m = data[idx];
+        pt++;
+        for (u32 k = 0; k < kmove_p.num_satellites; k++, pt++) {
+            ctx::kmove& kmove_m = *pt;
 
             // Find distance
             offset = kmove_m.move.position - kmove_p.move.position;
@@ -59,9 +58,9 @@ void ctxproc::orbit_procedure(ctx::MoveStorage& storage, ez::thread_pool* tp) {
         const u32 c_size = chunks.size() / c_count;
 
         // Process kmove data vector in parallel
-        auto task = [&data](const u32 idx) { process_star_system(data, idx); };
+        auto task = [&data](const u32 idx) { process_star_system(data.data() + idx); };
         ez::parallel_for_each(*tp, chunks.begin(), chunks.end(), c_size, task);
 
     // Process on single thread if no thread pool was provided
-    } else for (const u32 idx: chunks) { process_star_system(data, idx); }
+    } else for (const u32 idx: chunks) { process_star_system(data.data() + idx); }
 }
