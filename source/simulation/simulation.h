@@ -3,7 +3,7 @@
 
 #include "context/all.h"
 #include "statedata/all.h"
-#include <ezlib/thread.h>
+#include <ezlib/thread_pool.h>
 
 // TEMP
 #include <ezlib/random.h>

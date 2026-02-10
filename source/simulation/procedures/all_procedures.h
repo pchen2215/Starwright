@@ -4,7 +4,7 @@
 #include "simulation/context/all.h"
 #include "simulation/requests/all_requests.h"
 #include "simulation/requests/request_queue.h"
-#include <ezlib/thread.h>
+#include <ezlib/thread_pool.h>
 
 /// <summary>
 /// ctxproc is a class wrapper around procedure functions. Context

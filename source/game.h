@@ -1,15 +1,13 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-// Lower-level headers
 #include "event/dispatcher.h"
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "inspector/inspector.h"
 #include "simulation/simulation.h"
 
-// External headers
-#include <ezlib/thread.h>
+#include <ezlib/thread_pool.h>
 #include <bitset>
 
 /// <summary>

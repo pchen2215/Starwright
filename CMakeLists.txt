@@ -47,7 +47,7 @@ FetchContent_MakeAvailable(TGUI)
 
 # Add ezlib
 FetchContent_Declare(ezlib GIT_REPOSITORY https://github.com/pchen2215/ezlib
-                           GIT_TAG d79bf9192b36d6fda8f145df0426b9e8201e6cb1
+                           GIT_TAG e020f4c840ca47f7ee16c206bf02b01dd7b7494c
 						   GIT_SHALLOW ON
 						   EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(ezlib)
@@ -66,7 +66,7 @@ target_precompile_headers(${PROJECT_NAME} PRIVATE ${SOURCE_DIR}/pch.h)
 
 # Build as GUI application on Windows
 if (WIN32)
-    set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
+    # set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
 # Copy resources to executable directory
