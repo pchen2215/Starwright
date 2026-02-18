@@ -58,10 +58,12 @@ namespace ds {
         // TREE EDITING
 
         /// <summary>
-        /// Initializes the quadtree over the specified area.
+        /// Initializes the quadtree over the specified area. The quadtree should
+        /// be empty.
         /// </summary>
         /// <param name="area">The area.</param>
         void init(const ez::rectd area) {
+            assert(_nodes.size() == 1 && _size == 0);
             _area = area;
         }
 
@@ -132,17 +134,8 @@ namespace ds {
                 const ez::rectd bounds = _to_visit.back().second;
                 _to_visit.pop_back();
 
-                // Check leaf node item list linearly
-                if (node.children == ez::U32_MAX) {
-                    u32 i = node.items;
-                    while (i != ez::U32_MAX) {
-                        if (ez::contains(bbox, _list_pool[i].pos)) {
-                            _query_result.push_back(_list_pool[i].id);
-                        }
-                        i = _list_pool[i].next;
-                    }
-                // Descend tree until reaching leaf node
-                } else {
+                // Descend tree until reaching appropriate leaf node
+                if (node.children != ez::U32_MAX) {
                     const auto quads = ez::rect_split4(bounds);
                     for (u8 i = 0; i < 4; i++) {
                         if (ez::contains(quads[i], bbox) ||
@@ -150,6 +143,15 @@ namespace ds {
                             ez::intersects(bbox, quads[i])) {
                             _to_visit.emplace_back(node.children + i, quads[i]);
                         }
+                    }
+
+                } else { // Check leaf node item list linearly
+                    u32 i = node.items;
+                    while (i != ez::U32_MAX) {
+                        if (ez::contains(bbox, _list_pool[i].pos)) {
+                            _query_result.push_back(_list_pool[i].id);
+                        }
+                        i = _list_pool[i].next;
                     }
                 }
             }
