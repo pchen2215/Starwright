@@ -219,10 +219,6 @@ namespace ds {
                 const u32 next = _list_pool[i].next;
                 const quad q = choose_quad(c, _list_pool[i].pos);
                 treenode& child = _nodes[_nodes[n].children + q];
-                if (_list_pool[i].pos == ez::vec2d(0, 0)) {
-                    std::printf("splitting node %i with center (%f, %f)\n", n, c.x, c.y);
-                    std::printf("  (0, 0) inherited by node %i (child %i)\n", _nodes[n].children + q, q);
-                }
                 child.items = lp_prepend(child.items, i);
                 child.num_items++;
                 i = next;
