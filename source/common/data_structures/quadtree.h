@@ -20,7 +20,7 @@ namespace ds {
 
         struct listnode {
             ez::vec2d pos;
-            u32 id = ez::U32_MAX;
+            u64 id = ez::U32_MAX;
             u32 next = ez::U32_MAX;
         };
 
@@ -42,8 +42,15 @@ namespace ds {
         // Delete copy constructor
         quadtree(const quadtree&) = delete;
 
-        // Delete move constructor
-        quadtree(quadtree&&) = delete;
+        // Move constructor
+        quadtree(quadtree&& qt) noexcept:
+            _area(qt._area), _nodes(std::move(qt._nodes)),
+            _list_pool(qt._list_pool), _alloc(qt._alloc), _size(qt._size) {
+
+            // Reset other quadtree to empty state
+            qt._list_pool = nullptr;
+            qt._alloc = qt._size = 0;
+        }
 
         // Value constructor
         quadtree(const ez::rectd area):
@@ -117,14 +124,20 @@ namespace ds {
         // TREE QUERYING
 
         /// <summary>
+        /// Returns the area organized by the quadtree.
+        /// </summary>
+        /// <returns>The area.</returns>
+        ez::rectd area() const {
+            return _area;
+        }
+
+        /// <summary>
         /// Queries the quadtree for all contained items in the specified bounding
         /// box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <returns>A reference to a vector of all items contained in the
-        /// bounding box.</returns>
-        const std::vector<u64>& query(const ez::rectd bbox) const {
-            _query_result.clear();
+        /// <param name="result">A vector to store the results into.</param>
+        void query(const ez::rectd bbox, std::vector<u64>& result) const {
             _to_visit.clear();
 
             // Traverse tree
@@ -149,15 +162,12 @@ namespace ds {
                     u32 i = node.items;
                     while (i != ez::U32_MAX) {
                         if (ez::contains(bbox, _list_pool[i].pos)) {
-                            _query_result.push_back(_list_pool[i].id);
+                            result.push_back(_list_pool[i].id);
                         }
                         i = _list_pool[i].next;
                     }
                 }
             }
-
-            // Return
-            return _query_result;
         }
 
         // =======================================================================
@@ -181,8 +191,7 @@ namespace ds {
         u32 _alloc;
         u32 _size;
 
-        // Mutable buffers
-        mutable std::vector<u64> _query_result;
+        // Mutable buffer
         mutable std::vector<std::pair<u64, ez::rectd>> _to_visit;
 
         // =======================================================================
