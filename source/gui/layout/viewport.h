@@ -117,7 +117,7 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="x">The x-value of the shift.</param>
         /// <param name="y">The y-value of the shift.</param>
-        void shift(double x, double y);
+        void shift(f64 x, f64 y);
 
         /// <summary>
         /// Shifts the viewport through the map.
@@ -129,7 +129,7 @@ namespace gui::lyt {
         /// Retrieves the zoom scaling of the viewport in AU per pixel.
         /// </summary>
         /// <returns>The zoom scaling in AU per pixel.</returns>
-        double zoom_scaling() const;
+        f64 zoom_scaling() const;
 
         /// <summary>
         /// Attempts to set the zoom scaling factor. Since the scaling
@@ -137,7 +137,7 @@ namespace gui::lyt {
         /// to the requested scaling value.
         /// </summary>
         /// <param name="sc">The requested scaling factor.</param>
-        void set_zoom_scaling(double sc);
+        void set_zoom_scaling(f64 sc);
 
         /// <summary>
         /// Sets the zoom level. The viewport bounds will be adjusted
@@ -174,7 +174,7 @@ namespace gui::lyt {
         exl::rectd _bounds;
 
         // Zoom functionality
-        std::vector<double> _zoom_levels;
+        std::vector<f64> _zoom_levels;
         i32 _zoom;
 
         // Drag functionality
@@ -188,7 +188,7 @@ namespace gui::lyt {
         /// </summary>
         struct dpkg {
             u32 id = ID_NULL;
-            float size = 0;
+            f32 size = 0;
             std::string label; // REVISIT: possibly use std::string_view here instead
             exl::vec2f pos; // screen position of object
         };

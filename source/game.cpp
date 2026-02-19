@@ -67,7 +67,7 @@ void Game::run(exl::thread_pool* tp) {
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                u32 ticks = std::ceil((double)_tps / _fps);
+                u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) { _simulation.tick(tp); }
                 last_tick = std::chrono::steady_clock::now();
             }
@@ -96,7 +96,7 @@ void Game::run(exl::thread_pool* tp) {
 void Game::stop() { _bitflags.set(bitflag::RUNNING, false); }
 
 void Game::update_dpi() {
-    float dpi = SDL_GetWindowDisplayScale(_window.base);
+    f32 dpi = SDL_GetWindowDisplayScale(_window.base);
     _renderer.dpi = dpi;
     _gui.set_dpi(dpi);
 }

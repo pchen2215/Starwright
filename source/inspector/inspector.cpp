@@ -65,8 +65,8 @@ std::string Inspector::query_object_name(u64 obj) const {
 }
 
 // TEMP
-double Inspector::query_object_size(u64 obj) const {
-    static std::vector<double> SIZES = {
+f64 Inspector::query_object_size(u64 obj) const {
+    static std::vector<f64> SIZES = {
         // Sol
         695700,
         // Mercury
@@ -88,7 +88,7 @@ double Inspector::query_object_size(u64 obj) const {
     };
     static bool ADJUSTED = false;
     if (!ADJUSTED) {
-        for (double& size: SIZES) { size = units::km_to_au(size); }
+        for (f64& size: SIZES) { size = units::km_to_au(size); }
         ADJUSTED = true;
     }
     return SIZES[obj % 27];

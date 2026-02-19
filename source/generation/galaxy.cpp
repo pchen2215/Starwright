@@ -19,7 +19,7 @@ public:
     /// </summary>
     /// <param name="area">The area to be managed by the geohash.</param>
     /// <param name="proximity">The radius of proximity for contained points.</param>
-    Geohash(exl::rectd area, double proximity):
+    Geohash(exl::rectd area, f64 proximity):
         _area(area), _proximity(proximity), _buckets(1, 1) {
         regenerate(_proximity);
     }
@@ -56,18 +56,18 @@ public:
     /// </summary>
     void clear() { for (bucket& b: _buckets) { b.items.clear(); } }
 
-    void regenerate(double proximity) {
+    void regenerate(f64 proximity) {
         _proximity = proximity;
 
         // Create buckets
         _buckets = ds::grid<bucket>(100, 100);
-        double cell_h = _area.h / _buckets.rows();
-        double cell_w = _area.w / _buckets.cols();
+        f64 cell_h = _area.h / _buckets.rows();
+        f64 cell_w = _area.w / _buckets.cols();
         assert(cell_h > proximity && cell_w > proximity);
-        double cell_y = _area.y;
+        f64 cell_y = _area.y;
         for (u32 r = 0; r < _buckets.rows(); r++) {
             if (r != 0) { cell_y += cell_h; }
-            double cell_x = _area.x;
+            f64 cell_x = _area.x;
             for (u32 c = 0; c < _buckets.cols(); c++) {
                 if (c != 0) { cell_x += cell_w; }
                 exl::rectd cell_area = { cell_x, cell_y, cell_w, cell_h };
@@ -136,7 +136,7 @@ private:
     // Data
     ds::grid<bucket> _buckets;
     exl::rectd _area;
-    double _proximity;
+    f64 _proximity;
 
     /// <summary>
     /// Hashes a point to the corresponding bucket.
@@ -144,8 +144,8 @@ private:
     /// <param name="pt">The point.</param>
     /// <returns>The row and column of the bucket.</returns>
     std::pair<u32, u32> hash(exl::vec2d pt) const {
-        double cell_w = _area.w / _buckets.cols();
-        double cell_h = _area.h / _buckets.rows();
+        f64 cell_w = _area.w / _buckets.cols();
+        f64 cell_h = _area.h / _buckets.rows();
         pt = { pt.x - _area.x, pt.y - _area.y };
 
         // Compute index
@@ -162,9 +162,9 @@ private:
 static std::vector<ellipse> generate_density_waves() {
     // Settings
     constexpr int NUM_WAVES = 200;
-    constexpr double PER_WAVE_ROTATION = 0.1;
-    constexpr double PER_WAVE_EXPANSION = 1.025;
-    constexpr double MINOR_ARM_WAVES = NUM_WAVES * 0.985;
+    constexpr f64 PER_WAVE_ROTATION = 0.1;
+    constexpr f64 PER_WAVE_EXPANSION = 1.025;
+    constexpr f64 MINOR_ARM_WAVES = NUM_WAVES * 0.985;
 
     // Create major spirals
     std::vector<ellipse> waves;
@@ -191,8 +191,8 @@ static std::vector<ellipse> generate_density_waves() {
 std::vector<exl::vec2d> gen::generate_stars_pos(exl::random_engine& rng,
                                                const galaxy_settings& settings,
                                                const std::vector<exl::vec2d>& predef) {
-    double area_radius = settings.radius * 1.25;
-    double area_diameter = area_radius * 2;
+    f64 area_radius = settings.radius * 1.25;
+    f64 area_diameter = area_radius * 2;
     exl::rectd area = { -area_radius, -area_radius, area_diameter, area_diameter };
 
     // Generate candidate coordinates using density wave method
@@ -201,17 +201,17 @@ std::vector<exl::vec2d> gen::generate_stars_pos(exl::random_engine& rng,
         // Generate points for each wave
         for (int i = 0; i < wave.semi_minor / 2; i++) {
             // Choose random point along wave
-            double theta = rng.randf() * 2 * std::numbers::pi;
-            double x = wave.semi_major * std::cos(theta);
-            double y = wave.semi_minor * std::sin(theta);
-            double cos = std::cos(wave.theta);
-            double sin = std::sin(wave.theta);
+            f64 theta = rng.randf() * 2 * std::numbers::pi;
+            f64 x = wave.semi_major * std::cos(theta);
+            f64 y = wave.semi_minor * std::sin(theta);
+            f64 cos = std::cos(wave.theta);
+            f64 sin = std::sin(wave.theta);
             candidates.emplace_back(x * cos - y * sin, x * sin + y * cos);
         }
     }
 
     // Blow up galaxy to desired radius
-    double max_distance = 0.0;
+    f64 max_distance = 0.0;
     for (const exl::vec2d& pt: candidates) {
         max_distance = std::max(max_distance, exl::magnitude(pt));
     }
@@ -224,12 +224,12 @@ std::vector<exl::vec2d> gen::generate_stars_pos(exl::random_engine& rng,
     }
 
     // First round of handling isolated stars
-    const double isolation_distance = settings.isolation_distance;
+    const f64 isolation_distance = settings.isolation_distance;
     Geohash geohash(area, isolation_distance);
     for (const exl::vec2d& pt: candidates) { geohash.add(pt); }
     for (size_t i = 0; i < candidates.size();) {
         if (geohash.check(candidates[i]) == 1) {
-            double chance = rng.randf();
+            f64 chance = rng.randf();
 
             // 50% chance to prune
             if (chance < 0.5) {
@@ -250,7 +250,7 @@ std::vector<exl::vec2d> gen::generate_stars_pos(exl::random_engine& rng,
 
     // Add neighbors for every candidate
     size_t size = candidates.size();
-    const double neighbor_distance = settings.neighbor_distance;
+    const f64 neighbor_distance = settings.neighbor_distance;
     for (size_t i = 0; i < size; i++) {
         const exl::vec2d pt = candidates[i];
 
@@ -277,8 +277,8 @@ std::vector<exl::vec2d> gen::generate_stars_pos(exl::random_engine& rng,
 
     // Add extra stars
     for (int i = 0; i < settings.extra_stars; i++) {
-        double dist = rng.randf() * settings.radius * 1.05;
-        double theta = rng.randf() * 2 * std::numbers::pi;
+        f64 dist = rng.randf() * settings.radius * 1.05;
+        f64 theta = rng.randf() * 2 * std::numbers::pi;
         candidates.emplace_back(dist * std::cos(theta), dist * std::sin(theta));
     }
 

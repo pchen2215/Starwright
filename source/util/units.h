@@ -3,29 +3,15 @@
 
 namespace units {
 
-    /// <summary>
-    /// Converts an angle from radians to degrees.
-    /// </summary>
-    /// <param name="r">The angle in radians.</param>
-    /// <returns>The angle in degrees.</returns>
-    constexpr double rtod(double r) { return r * 180 / std::numbers::pi; }
-
-    /// <summary>
-    /// Converts an angle from degrees to radians.
-    /// </summary>
-    /// <param name="d">The angle in degrees.</param>
-    /// <returns>The angle in radians.</returns>
-    constexpr double dtor(double d) { return d * std::numbers::pi / 180; }
-
     // Conversion constants
-    constexpr double M_IN_LY = 9460730472580800.0;
-    constexpr double M_IN_AU = 149597870700.0;
-    constexpr double M_IN_KM = 1000.0;
+    constexpr f64 M_IN_LY = 9460730472580800.0;
+    constexpr f64 M_IN_AU = 149597870700.0;
+    constexpr f64 M_IN_KM = 1000.0;
 
-    constexpr double KM_IN_LY = M_IN_LY / M_IN_KM;
-    constexpr double KM_IN_AU = M_IN_AU / M_IN_KM;
+    constexpr f64 KM_IN_LY = M_IN_LY / M_IN_KM;
+    constexpr f64 KM_IN_AU = M_IN_AU / M_IN_KM;
 
-    constexpr double AU_IN_LY = M_IN_LY / M_IN_AU;
+    constexpr f64 AU_IN_LY = M_IN_LY / M_IN_AU;
 
     /// <summary>
     /// Converts a distance in light years to meters.
@@ -124,21 +110,21 @@ namespace units {
     constexpr T m_to_ly(T m) { return m / M_IN_LY; }
 
     // Mass
-    constexpr double SOLAR_MASS_TO_KG = 1.988416e30;
-    constexpr double SOLAR_MASS_TO_EARTH_MASS = 332945.313285;
-    constexpr double SOLAR_MASS_TO_JUPITER_MASS = 1047.52713097;
+    constexpr f64 SOLAR_MASS_TO_KG = 1.988416e30;
+    constexpr f64 SOLAR_MASS_TO_EARTH_MASS = 332945.313285;
+    constexpr f64 SOLAR_MASS_TO_JUPITER_MASS = 1047.52713097;
 
-    constexpr double JUPITER_MASS_TO_KG = 1.8982e27;
-    constexpr double JUPITER_MASS_TO_EARTH_MASS = 317.839322193;
-    constexpr double JUPITER_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_JUPITER_MASS;
+    constexpr f64 JUPITER_MASS_TO_KG = 1.8982e27;
+    constexpr f64 JUPITER_MASS_TO_EARTH_MASS = 317.839322193;
+    constexpr f64 JUPITER_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_JUPITER_MASS;
 
-    constexpr double EARTH_MASS_TO_KG = 5.9722e24;
-    constexpr double EARTH_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_EARTH_MASS;
-    constexpr double EARTH_MASS_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_EARTH_MASS;
+    constexpr f64 EARTH_MASS_TO_KG = 5.9722e24;
+    constexpr f64 EARTH_MASS_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_EARTH_MASS;
+    constexpr f64 EARTH_MASS_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_EARTH_MASS;
 
-    constexpr double KG_TO_EARTH_MASS = 1.0 / EARTH_MASS_TO_KG;
-    constexpr double KG_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_KG;
-    constexpr double KG_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_KG;
+    constexpr f64 KG_TO_EARTH_MASS = 1.0 / EARTH_MASS_TO_KG;
+    constexpr f64 KG_TO_JUPITER_MASS = 1.0 / JUPITER_MASS_TO_KG;
+    constexpr f64 KG_TO_SOLAR_MASS = 1.0 / SOLAR_MASS_TO_KG;
 
     // Time
     constexpr int MINUTES_PER_HOUR = 60;

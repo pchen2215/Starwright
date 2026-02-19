@@ -26,11 +26,11 @@ static void render_buffer_geometry(gfx::renderer rnd) {
 /// </summary>
 /// <param name="r">The radius of the ellipse in actual pixels.</param>
 /// <returns>The number of segments to use to draw the ellipse.</returns>
-static int compute_segments(float r) {
+static int compute_segments(f32 r) {
     return std::max<int>(16, 2 * std::numbers::pi * std::sqrt(r));
 }
 
-void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, float t) {
+void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     assert(rnd.good());
 
     // Fetch color from renderer
@@ -45,13 +45,13 @@ void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, floa
     t = px_actual(rnd, t);
 
     // Find direction
-    float theta_x = x2 - x1;
-    float theta_y = y2 - y1;
-    float length = std::hypot(theta_x, theta_y);
+    f32 theta_x = x2 - x1;
+    f32 theta_y = y2 - y1;
+    f32 length = std::hypot(theta_x, theta_y);
 
     // Create offset
-    float offset_x = (-theta_y / length) * t / 2;
-    float offset_y = (theta_x / length) * t / 2;
+    f32 offset_x = (-theta_y / length) * t / 2;
+    f32 offset_y = (theta_x / length) * t / 2;
 
     // Populate buffers
     vertex_buffer.emplace_back(SDL_FPoint(x1 + offset_x, y1 + offset_y), color);
@@ -69,7 +69,7 @@ void gfx::render_line(renderer rnd, float x1, float y1, float x2, float y2, floa
     render_buffer_geometry(rnd);
 }
 
-void gfx::render_rect(renderer rnd, float x, float y, float w, float h, float t) {
+void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
     // Adjust for DPI
     x = px_actual(rnd, x);
     y = px_actual(rnd, y);
@@ -96,7 +96,7 @@ void gfx::render_rect(renderer rnd, float x, float y, float w, float h, float t)
     SDL_RenderFillRect(rnd.base, &temp);
 }
 
-void gfx::render_fill_rect(renderer rnd, float x, float y, float w, float h) {
+void gfx::render_fill_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h) {
     assert(rnd.good());
 
     // Adjust for DPI
@@ -110,7 +110,7 @@ void gfx::render_fill_rect(renderer rnd, float x, float y, float w, float h) {
     SDL_RenderFillRect(rnd.base, &rect);
 }
 
-void gfx::render_circle(renderer rnd, float cx, float cy, float r, float t) {
+void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
     assert(rnd.good());
 
     // Fetch color from renderer
@@ -125,13 +125,13 @@ void gfx::render_circle(renderer rnd, float cx, float cy, float r, float t) {
 
     // Compute vertices
     int segments = compute_segments(r);
-    float d_theta = 2 * std::numbers::pi / segments;
-    float r1 = r + t / 2;
-    float r2 = r - t / 2;
+    f32 d_theta = 2 * std::numbers::pi / segments;
+    f32 r1 = r + t / 2;
+    f32 r2 = r - t / 2;
     for (int i = 0; i < segments + 1; i++) {
-        float theta = i * d_theta;
-        float cos = std::cosf(theta);
-        float sin = std::sinf(theta);
+        f32 theta = i * d_theta;
+        f32 cos = std::cosf(theta);
+        f32 sin = std::sinf(theta);
 
         // Use outer and inner ring of vertices for triangle mesh
         SDL_FPoint outer = { cx + r1 * cos, cy + r1 * sin };
@@ -151,7 +151,7 @@ void gfx::render_circle(renderer rnd, float cx, float cy, float r, float t) {
     render_buffer_geometry(rnd);
 }
 
-void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
+void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
     assert(rnd.good());
 
     // Fetch color from renderer
@@ -165,11 +165,11 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
 
     // Compute vertices
     int segments = compute_segments(r);
-    float d_theta = 2 * std::numbers::pi / segments;
+    f32 d_theta = 2 * std::numbers::pi / segments;
     for (int i = 0; i < segments + 1; i++) {
-        float theta = i * d_theta;
-        float cos = std::cosf(theta);
-        float sin = std::sinf(theta);
+        f32 theta = i * d_theta;
+        f32 cos = std::cosf(theta);
+        f32 sin = std::sinf(theta);
         vertex_buffer.emplace_back(SDL_FPoint(cx + r * cos, cy + r * sin), color);
     }
     vertex_buffer.emplace_back(SDL_FPoint(cx, cy), color);
@@ -185,8 +185,7 @@ void gfx::render_fill_circle(renderer rnd, float cx, float cy, float r) {
     render_buffer_geometry(rnd);
 }
 
-void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b,
-                         float th, float t) {
+void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32 t) {
     assert(rnd.good());
 
     // Fetch color from renderer
@@ -202,15 +201,15 @@ void gfx::render_ellipse(renderer rnd, float cx, float cy, float a, float b,
 
     // Compute vertices
     int segments = compute_segments(a);
-    float d_theta = 2 * std::numbers::pi / segments;
-    float a1 = a + t / 2;
-    float b1 = b + t / 2;
-    float a2 = a - t / 2;
-    float b2 = b - t / 2;
+    f32 d_theta = 2 * std::numbers::pi / segments;
+    f32 a1 = a + t / 2;
+    f32 b1 = b + t / 2;
+    f32 a2 = a - t / 2;
+    f32 b2 = b - t / 2;
     for (int i = 0; i < segments + 1; i++) {
-        float theta = i * d_theta;
-        float cos = std::cosf(theta);
-        float sin = std::sinf(theta);
+        f32 theta = i * d_theta;
+        f32 cos = std::cosf(theta);
+        f32 sin = std::sinf(theta);
 
         // Use outer and inner ring of vertices for triangle mesh
         SDL_FPoint outer = { a1 * cos, b1 * sin };

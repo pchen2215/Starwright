@@ -8,10 +8,10 @@
 namespace sd {
 
     struct kepler_orbit {
-        double eccentricity = 0;
-        double r_apoapsis = 0;
-        double r_periapsis = 0;
-        float argument = 0; // argument of periapsis
+        f64 eccentricity = 0;
+        f64 r_apoapsis = 0;
+        f64 r_periapsis = 0;
+        f32 argument = 0; // argument of periapsis
         u32 period = 0;
 
         /// <summary>
@@ -22,7 +22,7 @@ namespace sd {
         /// <param name="a">The argument of periapsis in AU.</param>
         /// <param name="m">The mass of the central body in Earth-masses.</param>
         /// <returns>The constructed kepler_orbit object.</returns>
-        static kepler_orbit create(double ra, double rp, float a, double m) {
+        static kepler_orbit create(f64 ra, f64 rp, f32 a, f64 m) {
             kepler_orbit k;
             k.eccentricity = (ra - rp) / (ra + rp);
             k.r_apoapsis = ra;
@@ -38,18 +38,18 @@ namespace sd {
         /// <param name="m">The mass of the central body.</param>
         /// <returns>The initial velocity vector at periapsis required to remain in
         /// stable orbit.</returns>
-        exl::vec2d fit_init_velocity(double m) const {
+        exl::vec2d fit_init_velocity(f64 m) const {
             // Aliases
-            const double& ra = r_apoapsis;
-            const double& rp = r_periapsis;
+            const f64& ra = r_apoapsis;
+            const f64& rp = r_periapsis;
 
             // Find magnitude of velocity
-            const double semi_major = (ra + rp) / 2;
-            const double mu = m * phys::G_ALT;
-            const double magnitude = std::sqrt(mu * ((2 / rp) - (1 / semi_major)));
+            const f64 semi_major = (ra + rp) / 2;
+            const f64 mu = m * phys::G_ALT;
+            const f64 magnitude = std::sqrt(mu * ((2 / rp) - (1 / semi_major)));
 
             // Create velocity vector in tangential direction to periapsis
-            const double theta = argument + std::numbers::pi / 2;
+            const f64 theta = argument + std::numbers::pi / 2;
             return { magnitude * std::cos(theta), magnitude * std::sin(theta) };
         }
 
@@ -82,7 +82,7 @@ namespace sd {
             e.theta = argument;
 
             // Find center
-            double c = e.semi_major - r_periapsis;
+            f64 c = e.semi_major - r_periapsis;
             e.center = { -c * std::cos(e.theta), -c * std::sin(e.theta) };
 
             // Return

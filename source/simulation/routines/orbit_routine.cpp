@@ -21,10 +21,10 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
         // Find distance
         exl::vec2d offset = kmove_p.move.position - kmove_s.move.position;
-        double dist = exl::magnitude(offset);
+        f64 dist = exl::magnitude(offset);
 
         // Calculate delta-v from gravity
-        double grav = phys::gravity_em_au(kmove_s.mass, dist);
+        f64 grav = phys::gravity_em_au(kmove_s.mass, dist);
         grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
         kmove_p.delta_v = offset * grav;
         kmove_p.move.velocity += kmove_p.delta_v;

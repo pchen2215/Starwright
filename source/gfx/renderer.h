@@ -17,7 +17,7 @@ namespace gfx {
     /// </summary>
     struct renderer {
         SDL_Renderer* base = nullptr;
-        float dpi = 1;
+        f32 dpi = 1;
 
         /// <summary>
         /// Sets the color for the renderer.

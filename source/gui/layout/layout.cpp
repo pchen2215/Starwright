@@ -72,8 +72,8 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
     // Mouse motion
     dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&]() {
         if (!_dragging) { return; }
-        float x = 0;
-        float y = 0;
+        f32 x = 0;
+        f32 y = 0;
         SDL_GetGlobalMouseState(&x, &y);
         exl::vec2f pos = { x - _drag_down.x, y - _drag_down.y };
 
@@ -82,7 +82,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
         SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &area);
         auto [w, h] = _menubar.base->getFullSize();
         h += _wrapper->getRenderer()->getBorders().getTop();
-        float y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
+        f32 y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
         pos.y = std::clamp(pos.y, 0.0f, y_max);
         SDL_SetWindowPosition(_base.getWindow(), pos.x, pos.y);
     });
@@ -115,7 +115,7 @@ void gui::Layout::display(gfx::renderer r) {
 const gui::theme& gui::Layout::get_theme() const { return _theme; }
 void gui::Layout::set_theme(const theme& th) { _theme = th; }
 
-void gui::Layout::set_dpi(float dpi) {
+void gui::Layout::set_dpi(f32 dpi) {
     _base.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });
     tgui::getBackend()->setFontScale(dpi);
 }

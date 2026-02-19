@@ -45,7 +45,7 @@ namespace sim {
         /// </summary>
         void init() {
             // Initialize move context
-            constexpr double radius = units::ly_to_au(5500);
+            constexpr f64 radius = units::ly_to_au(5500);
             exl::rectd area = { -radius, -radius, radius * 2, radius * 2 };
             _loc_tree.init(area);
 

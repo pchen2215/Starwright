@@ -18,10 +18,10 @@ void sim::move_packet::test_generate_node(exl::vec2d pos) {
     constexpr u8 NEPTUNE = 7;
 
     // Preset data for star
-    constexpr double STAR_MASS = 332946.0;
+    constexpr f64 STAR_MASS = 332946.0;
 
     // Preset data for planets
-    std::array<double, 8> PLANET_DISTANCES = {
+    std::array<f64, 8> PLANET_DISTANCES = {
         sd::KEPLER_ORBIT_MERCURY.r_periapsis,
         sd::KEPLER_ORBIT_VENUS.r_periapsis,
         sd::KEPLER_ORBIT_EARTH.r_periapsis,
@@ -31,7 +31,7 @@ void sim::move_packet::test_generate_node(exl::vec2d pos) {
         sd::KEPLER_ORBIT_URANUS.r_periapsis,
         sd::KEPLER_ORBIT_NEPTUNE.r_periapsis
     };
-    constexpr std::array<double, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
+    constexpr std::array<f64, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
     std::array<exl::vec2d, 8> planet_init_positions = {
         pos + sd::KEPLER_ORBIT_MERCURY.periapsis(),
         pos + sd::KEPLER_ORBIT_VENUS.periapsis(),

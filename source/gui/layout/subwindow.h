@@ -30,7 +30,7 @@ namespace gui {
             void set_pos(tgui::Vector2f pos);
 
             // Collapse management
-            float _h; // nonzero value is uncollapsed height, zero when uncollapsed
+            f32 _h; // nonzero value is uncollapsed height, zero when uncollapsed
             void toggle_collapse();
 
             // Background color

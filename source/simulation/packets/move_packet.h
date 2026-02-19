@@ -19,7 +19,7 @@ namespace sim {
     struct kmove {
         sd::move move;
         exl::vec2d delta_v;
-        double mass = 0;
+        f64 mass = 0;
         u32 num_satellites = 0;
     };
 

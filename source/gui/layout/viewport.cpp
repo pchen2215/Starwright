@@ -14,10 +14,10 @@
 #define MAX_CULL (_zoom > 265) // when to switch to simple display
 
 // Viewport display constants
-static constexpr float ENTITY_MIN_SIZE = 3;
-static constexpr float ENTITY_OUTLINE = 1.25;
-static constexpr float TRAJECTORY_OUTLINE = 1.25;
-static constexpr float BOX_SELECT_OUTLINE = 1;
+static constexpr f32 ENTITY_MIN_SIZE = 3;
+static constexpr f32 ENTITY_OUTLINE = 1.25;
+static constexpr f32 TRAJECTORY_OUTLINE = 1.25;
+static constexpr f32 BOX_SELECT_OUTLINE = 1;
 
 // Drag constants
 static constexpr u8 DRAG_NONE = -1;
@@ -73,8 +73,8 @@ void gui::lyt::Viewport::create(const theme& th) {
     // Create zoom levels
 
     // TEMP this should be configurable
-    constexpr double MIN_ZOOM = units::km_to_au(100000.0) / 1920;
-    constexpr double MAX_ZOOM = units::ly_to_au(12500.0) / 1920;
+    constexpr f64 MIN_ZOOM = units::km_to_au(100000.0) / 1920;
+    constexpr f64 MAX_ZOOM = units::ly_to_au(12500.0) / 1920;
     // TEMP
 
     _zoom_levels.push_back(MIN_ZOOM);
@@ -239,8 +239,8 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     if (locked()) { set_center(ins.query_position(_locked)); }
 
     // Update map scale labels
-    double scale_au = SCALE_PX * zoom_scaling();
-    double scale_ly = units::au_to_ly(scale_au);
+    f64 scale_au = SCALE_PX * zoom_scaling();
+    f64 scale_ly = units::au_to_ly(scale_au);
     std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
     std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
     _scale_label_top->setText(scale_label_AU);
@@ -251,16 +251,16 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
     _to_display_orbits.clear(); {
 
         // TEMP
-        constexpr double CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
+        constexpr f64 CULL_LEVEL_EX_MOONS = units::km_to_au(3000000.0);
         bool cull_moons = zoom_scaling() > CULL_LEVEL_EX_MOONS;
 
-        constexpr double CULL_LEVEL_EX_PLANETS = 15;
+        constexpr f64 CULL_LEVEL_EX_PLANETS = 15;
         bool cull_planets = zoom_scaling() > CULL_LEVEL_EX_PLANETS;
         // TEMP
         
         // Slightly expand bounds for smooth edge cutoff
-        double x_padding = _bounds.w / 10;
-        double y_padding = _bounds.h / 10;
+        f64 x_padding = _bounds.w / 10;
+        f64 y_padding = _bounds.h / 10;
         exl::rectd bounds = _bounds;
         bounds.x -= x_padding;
         bounds.y -= y_padding;
@@ -275,7 +275,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             // TEMP
 
             // Generate display package
-            float size = ins.query_object_size(id) / zoom_scaling();
+            f32 size = ins.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = ins.query_object_name(id);
             exl::vec2f pos = to_screen(ins.query_position(id));
@@ -285,14 +285,14 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             if (ins.query_object_type(id) == obj_type::PLANET) {
                 ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::STAR) { id--; }
-                e.center = exl::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
             } else if (ins.query_object_type(id) == obj_type::MOON) {
                 ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
-                e.center = exl::vec2_cast<double>(to_screen(e.center + ins.query_position(id)));
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
@@ -385,7 +385,7 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 }
 
 exl::vec2d gui::lyt::Viewport::to_map(exl::vec2f pt) const {
-    exl::vec2d offset = exl::vec2_cast<double>(pt);
+    exl::vec2d offset = exl::vec2_cast<f64>(pt);
     offset *= zoom_scaling();
     offset.y *= -1;
     return exl::rect_topleft(_bounds) + offset;
@@ -395,7 +395,7 @@ exl::vec2f gui::lyt::Viewport::to_screen(exl::vec2d pt) const {
     pt -= exl::rect_topleft(_bounds);
     pt /= zoom_scaling();
     pt.y *= -1;
-    return exl::vec2_cast<float>(pt);
+    return exl::vec2_cast<f32>(pt);
 }
 
 bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
@@ -407,8 +407,8 @@ void gui::lyt::Viewport::set_bounds(exl::rectd bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
-    double bbox_aspect_ratio = bbox.w / bbox.h;
-    double screen_aspect_ratio = w / h;
+    f64 bbox_aspect_ratio = bbox.w / bbox.h;
+    f64 screen_aspect_ratio = w / h;
     set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h);
 
     // Move bounding box center and rebuild
@@ -422,15 +422,15 @@ void gui::lyt::Viewport::set_center(exl::vec2d pt) {
     shift(pt.x, pt.y);
 }
 
-void gui::lyt::Viewport::shift(double x, double y) {
+void gui::lyt::Viewport::shift(f64 x, f64 y) {
     _bounds.x += x;
     _bounds.y += y;
 }
 
 void gui::lyt::Viewport::shift(exl::vec2d offset) { shift(offset.x, offset.y); }
-double gui::lyt::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
+f64 gui::lyt::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
 
-void gui::lyt::Viewport::set_zoom_scaling(double sc) {
+void gui::lyt::Viewport::set_zoom_scaling(f64 sc) {
     // Find the closest zoom level to the requested scaling
     auto it = std::lower_bound(_zoom_levels.begin(), _zoom_levels.end(), sc);
 
@@ -443,8 +443,8 @@ void gui::lyt::Viewport::set_zoom_scaling(double sc) {
     // General case
     } else {
         size_t idx = std::distance(_zoom_levels.begin(), it);
-        double diff_upper = *it - sc;
-        double diff_lower = sc - *std::prev(it);
+        f64 diff_upper = *it - sc;
+        f64 diff_lower = sc - *std::prev(it);
         if (diff_upper < diff_lower) {
             _zoom = idx;
         } else _zoom = --idx;

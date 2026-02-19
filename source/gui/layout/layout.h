@@ -81,7 +81,7 @@ namespace gui {
         /// Sets the DPI factor for the GUI.
         /// </summary>
         /// <param name="dpi">The DPI factor.</param>
-        void set_dpi(float dpi);
+        void set_dpi(f32 dpi);
 
         /// <summary>
         /// Sets the font for the GUI.

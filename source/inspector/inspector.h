@@ -68,7 +68,7 @@ public:
     std::string query_object_name(u64 obj) const;
 
     // TEMP
-    double query_object_size(u64 obj) const;
+    f64 query_object_size(u64 obj) const;
     // TEMP
 
     sd::Timestamp query_timestamp() const;
