@@ -1,9 +1,9 @@
 #ifndef __STATEDATA_KEPLER_ORBIT_H
 #define __STATEDATA_KEPLER_ORBIT_H
 
-// Higher-directory headers
 #include "common/math/ellipse.h"
 #include "common/math/physics.h"
+#include <exl/math.h>
 
 namespace sd {
 
@@ -95,39 +95,39 @@ namespace sd {
 
     // TEMP
     inline std::array<kepler_orbit, 26> PRESET_KEPLER_ORBITS = {
-        kepler_orbit::create(0.466697, 0.307499, units::dtor(29.124), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(0.466697, 0.307499, exl::dtor(29.124), units::SOLAR_MASS_TO_EARTH_MASS),
 
-        kepler_orbit::create(0.728213, 0.718440, units::dtor(54.884), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(0.728213, 0.718440, exl::dtor(54.884), units::SOLAR_MASS_TO_EARTH_MASS),
 
-        kepler_orbit::create(units::km_to_au(152097597.0), units::km_to_au(147098450.0), units::dtor(114.20783), units::SOLAR_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(362600.0), units::km_to_au(405400.0), units::dtor(0), 1.0),
+        kepler_orbit::create(units::km_to_au(152097597.0), units::km_to_au(147098450.0), exl::dtor(114.20783), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(362600.0), units::km_to_au(405400.0), exl::dtor(0), 1.0),
 
-        kepler_orbit::create(1.66621, 1.3814, units::dtor(286.5), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(1.66621, 1.3814, exl::dtor(286.5), units::SOLAR_MASS_TO_EARTH_MASS),
 
-        kepler_orbit::create(5.4570, 4.9506, units::dtor(273.867), units::SOLAR_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(0.002830, 0.002808, units::dtor(2.213), units::JUPITER_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(664862.0), units::km_to_au(676938.0), units::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(1071600.0), units::km_to_au(1069200.0), units::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(1897000.0), units::km_to_au(1869000.0), units::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(5.4570, 4.9506, exl::dtor(273.867), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(0.002830, 0.002808, exl::dtor(2.213), units::JUPITER_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(664862.0), units::km_to_au(676938.0), exl::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(1071600.0), units::km_to_au(1069200.0), exl::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(1897000.0), units::km_to_au(1869000.0), exl::dtor(0), units::JUPITER_MASS_TO_EARTH_MASS),
 
-        kepler_orbit::create(10.1238, 9.0412, units::dtor(339.392), units::SOLAR_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(189176.0), units::km_to_au(181902.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(239180.0), units::km_to_au(236895.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(294649.0), units::km_to_au(294590.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(378226.0), units::km_to_au(376565.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(527567.0), units::km_to_au(526512.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(1257060.0), units::km_to_au(1186680.0), units::dtor(0), 95.159),
-        kepler_orbit::create(units::km_to_au(3659387.0), units::km_to_au(3462252.0), units::dtor(0), 95.159),
+        kepler_orbit::create(10.1238, 9.0412, exl::dtor(339.392), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(189176.0), units::km_to_au(181902.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(239180.0), units::km_to_au(236895.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(294649.0), units::km_to_au(294590.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(378226.0), units::km_to_au(376565.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(527567.0), units::km_to_au(526512.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(1257060.0), units::km_to_au(1186680.0), exl::dtor(0), 95.159),
+        kepler_orbit::create(units::km_to_au(3659387.0), units::km_to_au(3462252.0), exl::dtor(0), 95.159),
 
-        kepler_orbit::create(20.0965, 18.2861, units::dtor(96.998857), units::SOLAR_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(129558.0), units::km_to_au(129221.0), units::dtor(0), 14.536),
-        kepler_orbit::create(units::km_to_au(191129.0), units::km_to_au(190670.0), units::dtor(0), 14.536),
-        kepler_orbit::create(units::km_to_au(267037.0), units::km_to_au(264962.0), units::dtor(0), 14.536),
-        kepler_orbit::create(units::km_to_au(436300.0), units::km_to_au(435435.0), units::dtor(0), 14.536),
-        kepler_orbit::create(units::km_to_au(584336.0), units::km_to_au(582702.0), units::dtor(0), 14.536),
+        kepler_orbit::create(20.0965, 18.2861, exl::dtor(96.998857), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(129558.0), units::km_to_au(129221.0), exl::dtor(0), 14.536),
+        kepler_orbit::create(units::km_to_au(191129.0), units::km_to_au(190670.0), exl::dtor(0), 14.536),
+        kepler_orbit::create(units::km_to_au(267037.0), units::km_to_au(264962.0), exl::dtor(0), 14.536),
+        kepler_orbit::create(units::km_to_au(436300.0), units::km_to_au(435435.0), exl::dtor(0), 14.536),
+        kepler_orbit::create(units::km_to_au(584336.0), units::km_to_au(582702.0), exl::dtor(0), 14.536),
 
-        kepler_orbit::create(30.33, 29.81, units::dtor(273.187), units::SOLAR_MASS_TO_EARTH_MASS),
-        kepler_orbit::create(units::km_to_au(354800.0), units::km_to_au(354800.0), units::dtor(0), 17.147),
+        kepler_orbit::create(30.33, 29.81, exl::dtor(273.187), units::SOLAR_MASS_TO_EARTH_MASS),
+        kepler_orbit::create(units::km_to_au(354800.0), units::km_to_au(354800.0), exl::dtor(0), 17.147),
     };
 
     inline kepler_orbit& KEPLER_ORBIT_MERCURY = PRESET_KEPLER_ORBITS[0];
