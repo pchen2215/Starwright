@@ -40,18 +40,6 @@ namespace sim::util {
         };
 
         // =======================================================================
-        // CONSTRUCTORS
-
-        // Default constructor
-        locator() = default;
-
-        // Delete copy constructor
-        locator(const locator&) = delete;
-
-        // Delete move constructor
-        locator(locator&&) = delete;
-
-        // =======================================================================
         // INITIALIZATION
 
         /// <summary>
@@ -203,15 +191,6 @@ namespace sim::util {
         void query_shallow(const ez::rectd bbox, std::vector<u64>& buffer) const {
             _node_tree.query(bbox, buffer);
         }
-
-        // =======================================================================
-        // ASSIGNMENT OPERATORS
-
-        // Delete copy assignment operator
-        locator& operator=(const locator&) = delete;
-
-        // Delete move assignment operator
-        locator& operator=(locator&&) = delete;
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
