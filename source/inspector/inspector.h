@@ -43,6 +43,10 @@ public:
     /// <returns>A vector of map objects within the bounding box.</returns>
     const std::vector<u64>& query_map(exl::rectd bounds) const;
 
+    // TEMP
+    const std::vector<u64>& query_map_shallow(exl::rectd bounds) const;
+    // TEMP
+
     /// <summary>
     /// Queries the position of a map object in the galaxy.
     /// Results in undefined behavior if the provided ID does not

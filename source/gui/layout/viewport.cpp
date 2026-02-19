@@ -3,6 +3,7 @@
 #include "event/state.h"
 #include "gui/utility.h"
 #include "inspector/inspector.h"
+#include "common/constants/space_constants.h"
 #include <format>
 
 // TEMP
@@ -258,17 +259,19 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         bool cull_planets = zoom_scaling() > CULL_LEVEL_EX_PLANETS;
         // TEMP
         
-        // Slightly expand bounds for smooth edge cutoff
-        f64 x_padding = _bounds.w / 10;
-        f64 y_padding = _bounds.h / 10;
+        // Expand camera bounds by system radius for smooth edge cutoff
         exl::rectd bounds = _bounds;
-        bounds.x -= x_padding;
-        bounds.y -= y_padding;
-        bounds.w += x_padding * 2;
-        bounds.h += y_padding * 2;
+        {
+            bounds.x -= SYSTEM_RADIUS;
+            bounds.y -= SYSTEM_RADIUS;
+            bounds.w += 2 * SYSTEM_RADIUS;
+            bounds.h += 2 * SYSTEM_RADIUS;
+        }
 
         // Query for objects to display
-        for (u32 id: ins.query_map(bounds)) {
+        const std::vector<u64>& viewable = MAX_CULL ? ins.query_map_shallow(bounds)
+                                                    : ins.query_map(bounds);
+        for (u32 id: viewable) {
             // TEMP
             if (cull_moons && ins.query_object_type(id) == obj_type::MOON) { continue; }
             if (cull_planets && ins.query_object_type(id) == obj_type::PLANET) { continue; }

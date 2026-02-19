@@ -32,6 +32,13 @@ const std::vector<u64>& Inspector::query_map(exl::rectd bounds) const {
     return buffer;
 }
 
+const std::vector<u64>& Inspector::query_map_shallow(exl::rectd bounds) const {
+    static std::vector<u64> buffer;
+    buffer.clear();
+    _simulation->_loc_tree.query_shallow(bounds, buffer);
+    return buffer;
+}
+
 exl::vec2d Inspector::query_position(u64 obj) const {
     return _simulation->_pkt_move[obj].position;
 }
