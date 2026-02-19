@@ -16,13 +16,13 @@ bool Game::initialize() {
     _renderer = _window.create_renderer();
 
     // Load GUI color theme
-    gui::theme theme = gui::load_theme("resources/themes/theme.txt");
+    gui::theme theme = gui::load_theme("themes/theme.txt");
     gui::apply_theme(theme);
     _gui.set_theme(theme);
 
     // Create GUI
     _gui.create(_window, _renderer);
-    _gui.set_font("resources/fonts/AtkinsonHyperlegibleMono-Regular.ttf");
+    _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     gui::binder::bind(*this, _gui);
     update_dpi();
 

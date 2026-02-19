@@ -107,7 +107,7 @@ gui::theme gui::load_theme(const std::string& file) {
 
 void gui::apply_theme(const theme& th) {
     // Create temporary TGUI theme file
-    std::string filepath = "resources/themes/~backendtheme";
+    std::string filepath = "~$themefile.tmp";
     write_theme_file(filepath, th);
 
     // Load theme into TGUI
