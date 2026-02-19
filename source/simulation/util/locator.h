@@ -73,17 +73,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
-        void init_node(const u64 id, const ez::vec2d pos) {
-            assert(!_id_to_node.contains(id));
-
-            // Register ID-node association
-            _id_to_node[id] = _nodes.size();
-
-            // Create node
-            const ez::rectd area = { pos.x - 100, pos.y - 100, 200, 200 };
-            _nodes.emplace_back();
-            _nodes.back().qtree.init(area);
-        }
+        void init_node(const u64 id, const ez::vec2d pos);
 
         // =======================================================================
         // UPDATE FUNCTIONALITY
@@ -123,30 +113,24 @@ namespace sim::util {
 
         /// <summary>
         /// Notifies the locator about an entity that left or entered a system
-        /// since the last update cycle.
+        /// since the last update cycle. The entity and system must already be
+        /// added and initialized in the locator.
         /// </summary>
         /// <param name="a">The alert.</param>
         void notify(const alert a) {
-            assert(_entity_to_node.contains(a.id));
-            assert(_id_to_node.contains(a.sys_id));
-            node& indicated = _nodes[_entity_to_node[a.id]];
+            const u32 n = _id_to_node[a.sys_id];
 
-            // Leaving system
-            if (indicated.entities.contains(a.id)) {
-                indicated.entities.erase(a.id);
-                _nodes[0].entities.insert(a.id);
-
-            // Entering system
-            } else {
-                assert(_nodes[0].entities.contains(a.id));
-                indicated.entities.insert(a.id);
-                _nodes[0].entities.erase(a.id);
-            }
+            // Update internals
+            const u32 n_old = _entity_to_node[a.id];
+            const u32 n_new = n_old == n ? 0 : n;
+            _nodes[n_old].entities.erase(a.id);
+            _nodes[n_new].entities.insert(a.id);
+            _entity_to_node[a.id] = n_new;
         }
 
         /// <summary>
-        /// Updates the internal state of the locator to the current simulation
-        /// state.
+        /// Updates the internal state of the locator to match the current
+        /// simulation state.
         /// </summary>
         /// <param name="pkt">The move packet to use.</param>
         /// <param name="tp">A pointer to the thread pool to use for processing,

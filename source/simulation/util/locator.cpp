@@ -1,5 +1,6 @@
 #include "locator.h"
 #include "common/constants/async_constants.h"
+#include "common/constants/space_constants.h"
 #include "simulation/packets/move_packet.h"
 
 // =======================================================================================
@@ -9,6 +10,21 @@ void sim::util::locator::node::reconstruct(const move_packet& pkt) {
     for (const u64 e: entities) {
         qtree.insert(e, pkt[e].position);
     }
+}
+
+// =======================================================================================
+
+void sim::util::locator::init_node(const u64 id, const ez::vec2d pos) {
+    assert(!_id_to_node.contains(id));
+
+    // Register ID-node association
+    _id_to_node[id] = _nodes.size();
+
+    // Create node
+    _nodes.emplace_back();
+    const ez::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
+                             SYSTEM_RADIUS * 2, SYSTEM_RADIUS * 2 };
+    _nodes.back().qtree.init(area);
 }
 
 // =======================================================================================
