@@ -1,4 +1,5 @@
 #include "move_routine.h"
+#include "common/constants/async_constants.h"
 #include "simulation/packets/move_packet.h"
 
 using move_iterator = sim::move_packet::move_iterator;
@@ -13,7 +14,7 @@ void sim::move_routine(move_packet& pkt, ez::thread_pool* const tp) {
     // Process on thread pool if one was provided
     if (tp) {
         // Determine chunk size (# of move data instances to process per chunk)
-        const u32 c_count = tp->num_workers() * 4;
+        const u32 c_count = tp->num_workers() * TH_FACTOR_MOVE_ROUTINE;
         const u32 c_size = std::distance(from, to) / c_count;
 
         // Process move data range in parallel

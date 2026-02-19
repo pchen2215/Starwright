@@ -1,4 +1,5 @@
 #include "orbit_routine.h"
+#include "common/constants/async_constants.h"
 #include "common/math/physics.h"
 #include "simulation/packets/move_packet.h"
 
@@ -63,7 +64,7 @@ void sim::orbit_routine(move_packet& pkt, ez::thread_pool* const tp) {
     // Process all kmove data
     if (tp) {
         // Determine chunk size (# of star systems to process per chunk)
-        const u32 c_count = tp->num_workers() * 4;
+        const u32 c_count = tp->num_workers() * TH_FACTOR_ORBIT_ROUTINE;
         const u32 c_size = chunks.size() / c_count;
 
         // Process kmove data range in parallel
