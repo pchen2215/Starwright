@@ -1,11 +1,11 @@
-#include "locator.h"
+#include "locate_tree.h"
 #include "common/constants/async_constants.h"
 #include "common/constants/space_constants.h"
 #include "simulation/packets/move_packet.h"
 
 // =======================================================================================
 
-void sim::util::locator::node::reconstruct(const move_packet& pkt) {
+void sim::util::locate_tree::node::reconstruct(const move_packet& pkt) {
     qtree.clear();
     for (const u64 e: entities) {
         qtree.insert(e, pkt[e].position);
@@ -14,7 +14,7 @@ void sim::util::locator::node::reconstruct(const move_packet& pkt) {
 
 // =======================================================================================
 
-void sim::util::locator::init_node(const u64 id, const ez::vec2d pos) {
+void sim::util::locate_tree::init_node(const u64 id, const ez::vec2d pos) {
     assert(!_id_to_node.contains(id));
 
     // Register ID-node association
@@ -29,12 +29,12 @@ void sim::util::locator::init_node(const u64 id, const ez::vec2d pos) {
 
 // =======================================================================================
 
-void sim::util::locator::update(const move_packet& pkt, ez::thread_pool* const tp) {
+void sim::util::locate_tree::update(const move_packet& pkt, ez::thread_pool* const tp) {
     if (_nodes.empty()) { return; }
 
     // Process on thread pool if one was provided
     if (tp) {
-        const u32 c_count = tp->num_workers() * TH_FACTOR_LOCATOR_UPDATE;
+        const u32 c_count = tp->num_workers() * TH_FACTOR_LOCATE_TREE_UPDATE;
         const u32 c_size = _nodes.size() / c_count;
         ez::parallel_for_each(*tp, _nodes, c_size, [&pkt](node& n) {
             n.reconstruct(pkt);

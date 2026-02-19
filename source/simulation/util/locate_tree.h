@@ -1,5 +1,5 @@
-#ifndef __LOCATOR_H
-#define __LOCATOR_H
+#ifndef __LOCATE_TREE_H
+#define __LOCATE_TREE_H
 
 // =======================================================================================
 
@@ -12,10 +12,10 @@ namespace sim { class move_packet; }
 namespace sim::util {
 
 // =======================================================================================
-// locator CLASS DEFINITION
+// locate_tree CLASS DEFINITION
 // =======================================================================================
 
-    class locator {
+    class locate_tree {
     private: // ==================================================================
         // PRIVATE MEMBER TYPES
 
@@ -24,7 +24,7 @@ namespace sim::util {
             std::unordered_set<u64> entities;
 
             /// <summary>
-            /// Reconstructs the locator node.
+            /// Reconstructs the locate_tree node.
             /// </summary>
             /// <param name="pkt">The move packet to use.</param>
             void reconstruct(const move_packet& pkt);
@@ -33,7 +33,7 @@ namespace sim::util {
     public: // ===================================================================
         // PUBLIC MEMBER TYPES
 
-        // An alert used by the locator to move entities in and out of nodes.
+        // An alert used by the locate_tree to move entities in and out of nodes.
         struct alert {
             u64 id; // the ID of the entity moving in/out of the system
             u64 sys_id; // the ID of the system the entity entered/exited
@@ -43,7 +43,7 @@ namespace sim::util {
         // INITIALIZATION
 
         /// <summary>
-        /// Initializes the locator system on the specified area.
+        /// Initializes the locate_tree system on the specified area.
         /// </summary>
         /// <param name="area">The area.</param>
         void init(const ez::rectd area) {
@@ -56,9 +56,9 @@ namespace sim::util {
         // NODE INITIALIZATION
 
         /// <summary>
-        /// Adds a node to the locator. Each node organizes entities in a single
-        /// star system. Nodes must be initialized before attempting to use them
-        /// to organize entities.
+        /// Adds a node to the locate_tree. Each node organizes entities in a
+        /// single star system. Nodes must be initialized before attempting to use
+        /// them to organize entities.
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
@@ -69,7 +69,8 @@ namespace sim::util {
         /// <summary>
         /// Initializes a node. Nodes must be initialized before attempting to use
         /// them to organize entities. The node should have already been added to
-        /// the locator, or else querying the locator will not function correctly.
+        /// the locate_tree, or else querying the locate_tree will not function
+        /// correctly.
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
@@ -79,8 +80,8 @@ namespace sim::util {
         // UPDATE FUNCTIONALITY
 
         /// <summary>
-        /// Adds an entity to the locator. If no system is provided, the locator
-        /// will consider the entity as being located in deep space.
+        /// Adds an entity to the locate_tree. If no system is provided, the
+        /// locate_tree will consider the entity as being located in deep space.
         /// </summary>
         /// <param name="id">The ID of the entity.</param>
         void add_entity(const u64 id) {
@@ -89,8 +90,8 @@ namespace sim::util {
         }
 
         /// <summary>
-        /// Adds an entity to the locator. If no system is provided, the locator
-        /// will consider the entity as being located in deep space.
+        /// Adds an entity to the locate_tree. If no system is provided, the
+        /// locate_tree will consider the entity as being located in deep space.
         /// </summary>
         /// <param name="id">The ID of the entity.</param>
         /// <param name="sys">The ID of the system that the entity is currently
@@ -103,7 +104,7 @@ namespace sim::util {
         }
 
         /// <summary>
-        /// Removes an entity from the locator.
+        /// Removes an entity from the locate_tree.
         /// </summary>
         /// <param name="id">The ID of the entity.</param>
         void remove_entity(const u64 id) {
@@ -112,9 +113,9 @@ namespace sim::util {
         }
 
         /// <summary>
-        /// Notifies the locator about an entity that left or entered a system
+        /// Notifies the locate_tree about an entity that left or entered a system
         /// since the last update cycle. The entity and system must already be
-        /// added and initialized in the locator.
+        /// added and initialized in the locate_tree.
         /// </summary>
         /// <param name="a">The alert.</param>
         void notify(const alert a) {
@@ -129,7 +130,7 @@ namespace sim::util {
         }
 
         /// <summary>
-        /// Updates the internal state of the locator to match the current
+        /// Updates the internal state of the locate_tree to match the current
         /// simulation state.
         /// </summary>
         /// <param name="pkt">The move packet to use.</param>
@@ -141,7 +142,7 @@ namespace sim::util {
         // QUERY FUNCTIONALITY
 
         /// <summary>
-        /// Queries the locator for all entities within the specified box.
+        /// Queries the locate_tree for all entities within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buffer">A buffer to store the results into. The buffer
@@ -168,7 +169,7 @@ namespace sim::util {
         }
 
         /// <summary>
-        /// Queries the locator for all systems within the specified box.
+        /// Queries the locate_tree for all systems within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buffer">A buffer to store the results into.</param>

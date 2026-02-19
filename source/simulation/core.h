@@ -3,9 +3,9 @@
 
 // =======================================================================================
 
-#include "util/locator.h"
 #include "packets/all.h"
 #include "routines/all.h"
+#include "util/locate_tree.h"
 #include <ezlib/thread_pool.h>
 
 #include "generation/galaxy.h"
@@ -47,7 +47,7 @@ namespace sim {
             // Initialize move context
             constexpr double radius = units::ly_to_au(5500);
             ez::rectd area = { -radius, -radius, radius * 2, radius * 2 };
-            _locator.init(area);
+            _loc_tree.init(area);
 
             // TEMP set date to 3714
             constexpr u32 JANUARY_1_3714 = 1952848800;
@@ -76,8 +76,8 @@ namespace sim {
                 // Apply velocity to position on all move instances
                 move_routine(_pkt_move, tp);
 
-                // Update the locator
-                _locator.update(_pkt_move, tp);
+                // Update the locate tree
+                _loc_tree.update(_pkt_move, tp);
             }
         }
 
@@ -97,13 +97,13 @@ namespace sim {
 
             for (u64 i = 0; i < systems.size(); i++) {
                 const u64 system_id = i * 27;
-                _locator.add_node(system_id, _pkt_move[system_id].position);
-                _locator.init_node(system_id, _pkt_move[system_id].position);
+                _loc_tree.add_node(system_id, _pkt_move[system_id].position);
+                _loc_tree.init_node(system_id, _pkt_move[system_id].position);
                 for (u64 j = 0; j < 27; j++) {
-                    _locator.add_entity(system_id + j, system_id);
+                    _loc_tree.add_entity(system_id + j, system_id);
                 }
             }
-            _locator.update(_pkt_move, nullptr);
+            _loc_tree.update(_pkt_move, nullptr);
         }
         // TEMP
 
@@ -126,7 +126,7 @@ namespace sim {
         move_packet _pkt_move;
 
         // Utility
-        util::locator _locator;
+        util::locate_tree _loc_tree;
 
     };
 

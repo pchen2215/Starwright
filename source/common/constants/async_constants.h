@@ -5,7 +5,7 @@
 
 inline constexpr i32 TH_FACTOR_MOVE_ROUTINE = 4;
 inline constexpr i32 TH_FACTOR_ORBIT_ROUTINE = 4;
-inline constexpr i32 TH_FACTOR_LOCATOR_UPDATE = 8;
+inline constexpr i32 TH_FACTOR_LOCATE_TREE_UPDATE = 8;
 
 // =======================================================================================
 #endif
