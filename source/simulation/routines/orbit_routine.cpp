@@ -52,20 +52,20 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 // =======================================================================================
 
 void sim::orbit_routine(move_packet& pkt, ez::thread_pool* const tp) {
-    const std::vector<u32>& chunks = pkt.kmove_chunks();
     kmove_iterator from = pkt.kmove_begin();
     const kmove_iterator to = pkt.kmove_end();
     if (from == to) { return; }
 
     // Process all kmove data
     if (tp) {
+        const std::vector<u32>& chunks = pkt.kmove_chunks();
+
         // Determine chunk size (# of star systems to process per chunk)
         const u32 c_count = tp->num_workers() * TH_FACTOR_ORBIT_ROUTINE;
         const u32 c_size = chunks.size() / c_count;
 
         // Process kmove data range in parallel
-        std::ranges::subrange range = { chunks.begin(), chunks.end() };
-        ez::parallel_for_each(*tp, range, c_size, [from](const u32 c) {
+        ez::parallel_for_each(*tp, chunks, c_size, [from](const u32 c) {
             process_kmove_chunk(from + c);
         });
 

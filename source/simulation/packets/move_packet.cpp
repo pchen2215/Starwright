@@ -1,41 +1,10 @@
-#include "move_context.h"
-
-void ctx::MoveStorage::initialize(ez::rectd area) {
-    // Initialize tree
-    _tree.initialize(*this, area);
-
-    // Initialize kmove data storage
-    _kmove_data.reserve(KMOVE_MAX);
-}
-
-u32 ctx::MoveStorage::create_data(ez::vec2d pos, ez::vec2d vel) {
-    u32 id = KMOVE_MAX;
-    id += _move_data.emplace(pos, vel).idx();
-    _tree.attach(id);
-    return id;
-}
-
-sd::move& ctx::MoveStorage::get_data(u32 id) {
-    return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
-}
-
-const sd::move& ctx::MoveStorage::get_data(u32 id) const {
-    return id < KMOVE_MAX ? _kmove_data[id].move : _move_data[id - KMOVE_MAX];
-}
-
-void ctx::MoveStorage::destroy_component(u32 id) {
-    assert(id >= KMOVE_MAX);
-    _tree.detach(id);
-    _move_data.erase(id - KMOVE_MAX);
-}
-
-const std::vector<u32>& ctx::MoveStorage::query(ez::rectd bbox) const {
-    return _tree.query(bbox);
-}
-
+#include "move_packet.h"
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
-void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
+
+// =======================================================================================
+
+void sim::move_packet::test_generate_node(ez::vec2d pos) {
     // Register chunk for star system
     _kmove_chunks.emplace_back(_kmove_data.size());
 
@@ -188,8 +157,9 @@ void ctx::MoveStorage::test_generate_node(ez::vec2d pos) {
             neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
             neptune.num_satellites = 1;
         }
-
         kmove& moon = _kmove_data.emplace_back();
         moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
 }
+
+// =======================================================================================
