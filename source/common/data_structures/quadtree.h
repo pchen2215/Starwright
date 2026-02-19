@@ -136,8 +136,8 @@ namespace ds {
         /// box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <param name="result">A vector to store the results into.</param>
-        void query(const ez::rectd bbox, std::vector<u64>& result) const {
+        /// <param name="buffer">A buffer to store the results into.</param>
+        void query(const ez::rectd bbox, std::vector<u64>& buffer) const {
             _to_visit.clear();
 
             // Traverse tree
@@ -162,7 +162,7 @@ namespace ds {
                     u32 i = node.items;
                     while (i != ez::U32_MAX) {
                         if (ez::contains(bbox, _list_pool[i].pos)) {
-                            result.push_back(_list_pool[i].id);
+                            buffer.push_back(_list_pool[i].id);
                         }
                         i = _list_pool[i].next;
                     }

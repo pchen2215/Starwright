@@ -172,40 +172,36 @@ namespace sim::util {
         /// Queries the locator for all entities within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <returns>A reference to a vector containing the ID of all systems
-        /// inside the bounding box. The contents are not guarantee to remain
-        /// stable after the locator is queried again.</returns>
-        const std::vector<u64>& query(const ez::rectd bbox) const {
-            static std::vector<u64> buffer;
-            buffer.clear();
+        /// <param name="buffer">A buffer to store the results into. The buffer
+        /// must be empty upon calling this function.</param>
+        void query(const ez::rectd bbox, std::vector<u64>& buffer) const {
+            assert(buffer.empty());
+
+            // Collect entities in nodes
+            query_shallow(bbox, buffer);
+            {
+                const u64 size = buffer.size();
+                for (u64 i = 0; i < size; i++) {
+                    auto it = _id_to_node.find(buffer[i]);
+                    if (it != _id_to_node.cend()) {
+                        _nodes[it->second].qtree.query(bbox, buffer);
+                        buffer[i] = buffer.back();
+                        buffer.pop_back();
+                    }
+                }
+            }
 
             // Collect entities in deep space
             _nodes[0].qtree.query(bbox, buffer);
-
-            // Collect entities in nodes
-            for (const u64 id: query_shallow(bbox)) {
-                const auto it = _id_to_node.find(id);
-                if (it != _id_to_node.cend()) {
-                    _nodes[it->second].qtree.query(bbox, buffer);
-                } else buffer.push_back(id);
-            }
-
-            // Return
-            return buffer;
         }
 
         /// <summary>
         /// Queries the locator for all systems within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <returns>A reference to a vector containing the ID of all systems
-        /// inside the bounding box. The contents are not guarantee to remain
-        /// stable after the locator is queried again.</returns>
-        const std::vector<u64>& query_shallow(const ez::rectd bbox) const {
-            static std::vector<u64> buffer;
-            buffer.clear();
+        /// <param name="buffer">A buffer to store the results into.</param>
+        void query_shallow(const ez::rectd bbox, std::vector<u64>& buffer) const {
             _node_tree.query(bbox, buffer);
-            return buffer;
         }
 
         // =======================================================================

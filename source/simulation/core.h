@@ -103,6 +103,7 @@ namespace sim {
                     _locator.add_entity(system_id + j, system_id);
                 }
             }
+            _locator.update(_pkt_move, nullptr);
         }
         // TEMP
 

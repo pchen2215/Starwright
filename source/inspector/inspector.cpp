@@ -26,7 +26,10 @@ void Inspector::detach() {
 }
 
 const std::vector<u64>& Inspector::query_map(ez::rectd bounds) const {
-    return _simulation->_locator.query(bounds);
+    static std::vector<u64> buffer;
+    buffer.clear();
+    _simulation->_locator.query(bounds, buffer);
+    return buffer;
 }
 
 ez::vec2d Inspector::query_position(u64 obj) const {
