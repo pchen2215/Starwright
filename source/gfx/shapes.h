@@ -3,7 +3,7 @@
 
 #include "renderer.h"
 #include "common/math/ellipse.h"
-#include <ezlib/rect.h>
+#include <exl/rect.h>
 
 namespace gfx {
 
@@ -25,7 +25,7 @@ namespace gfx {
     /// <param name="p1">The first point in logical pixels.</param>
     /// <param name="p2">The second point in logical pixels.</param>
     /// <param name="t">The thickness of the line in logical pixels.</param>
-    inline void render_line(renderer rnd, ez::vec2f p1, ez::vec2f p2, float t) {
+    inline void render_line(renderer rnd, exl::vec2f p1, exl::vec2f p2, float t) {
         render_line(rnd, p1.x, p1.y, p2.x, p2.y, t);
     }
 
@@ -47,7 +47,7 @@ namespace gfx {
     /// <param name="tl">The top-left corner in logical pixels.</param>
     /// <param name="br">The bottom-right corner in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_rect(renderer rnd, ez::vec2f tl, ez::vec2f br, float t) {
+    inline void render_rect(renderer rnd, exl::vec2f tl, exl::vec2f br, float t) {
         assert(tl.x <= br.x && tl.y >= br.y);
         render_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y, t);
     }
@@ -58,9 +58,9 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="rrect">The rectangle with values in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_rect(renderer rnd, ez::rectf rrect, float t) {
-        ez::vec2f tl = ez::rect_topleft(rrect);
-        ez::vec2f br = ez::rect_botright(rrect);
+    inline void render_rect(renderer rnd, exl::rectf rrect, float t) {
+        exl::vec2f tl = exl::rect_topleft(rrect);
+        exl::vec2f br = exl::rect_botright(rrect);
         render_rect(rnd, tl, br, t);
     }
 
@@ -80,7 +80,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="tl">The top-left corner in logical pixels.</param>
     /// <param name="br">The bottom-right corner in logical pixels.</param>
-    inline void render_fill_rect(renderer rnd, ez::vec2f tl, ez::vec2f br) {
+    inline void render_fill_rect(renderer rnd, exl::vec2f tl, exl::vec2f br) {
         assert(tl.x <= br.x && tl.y >= br.y);
         render_fill_rect(rnd, tl.x, tl.y, br.x - tl.x, br.y - tl.y);
     }
@@ -90,9 +90,9 @@ namespace gfx {
     /// </summary>
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="rrect">The rectangle with values in logical pixels.</param>
-    inline void render_fill_rect(renderer rnd, ez::rectf rrect) {
-        ez::vec2f tl = ez::rect_topleft(rrect);
-        ez::vec2f br = ez::rect_botright(rrect);
+    inline void render_fill_rect(renderer rnd, exl::rectf rrect) {
+        exl::vec2f tl = exl::rect_topleft(rrect);
+        exl::vec2f br = exl::rect_botright(rrect);
         render_fill_rect(rnd, tl, br);
     }
 
@@ -113,7 +113,7 @@ namespace gfx {
     /// <param name="c">The center of the circle in logical pixels.</param>
     /// <param name="r">The radius of the circle in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_circle(renderer rnd, ez::vec2f c, float r, float t) {
+    inline void render_circle(renderer rnd, exl::vec2f c, float r, float t) {
         render_circle(rnd, c.x, c.y, r, t);
     }
 
@@ -132,7 +132,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="c">The center of the circle in logical pixels.</param>
     /// <param name="r">The radius of the circle in logical pixels.</param>
-    inline void render_fill_circle(renderer rnd, ez::vec2f c, float r) {
+    inline void render_fill_circle(renderer rnd, exl::vec2f c, float r) {
         render_fill_circle(rnd, c.x, c.y, r);
     }
 
@@ -158,7 +158,7 @@ namespace gfx {
     /// <param name="b">The semi-minor axis in logical pixels.</param>
     /// <param name="th">The angle of the semi major axis in radians.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
-    inline void render_ellipse(renderer rnd, ez::vec2f c, float a, float b,
+    inline void render_ellipse(renderer rnd, exl::vec2f c, float a, float b,
                                float th, float t) {
         render_ellipse(rnd, c.x, c.y, a, b, th, t);
     }
@@ -170,7 +170,7 @@ namespace gfx {
     /// <param name="e">The ellipse with values in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
     inline void render_ellipse(renderer rnd, ellipse e, float t) {
-        ez::vec2f c = ez::vec2_cast<float>(e.center);
+        exl::vec2f c = exl::vec2_cast<float>(e.center);
         render_ellipse(rnd, c, e.semi_major, e.semi_minor, e.theta, t);
     }
 

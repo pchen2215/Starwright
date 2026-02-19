@@ -27,19 +27,23 @@
 // Utilities
 #include "util/util.h"
 
-// ezlib headers
-#include <ezlib/int.h>
-#include <ezlib/vec2.h>
+// extendlib headers
+#include <exl/int.h>
+#include <exl/float.h>
+#include <exl/vec2.h>
 
-// Use ezlib fixed-width integer types
-using ez::i8;
-using ez::i16;
-using ez::i32;
-using ez::i64;
-using ez::u8;
-using ez::u16;
-using ez::u32;
-using ez::u64;
+// Use extendlib type aliases
+using exl::i8;
+using exl::i16;
+using exl::i32;
+using exl::i64;
+using exl::u8;
+using exl::u16;
+using exl::u32;
+using exl::u64;
+
+using exl::f32;
+using exl::f64;
 
 // Constants
 static constexpr u32 ID_NULL = -1; // null id

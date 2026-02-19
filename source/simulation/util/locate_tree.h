@@ -4,8 +4,8 @@
 // =======================================================================================
 
 #include "common/data_structures/quadtree.h"
-#include <ezlib/rect.h>
-#include <ezlib/thread_pool.h>
+#include <exl/rect.h>
+#include <exl/thread_pool.h>
 
 namespace sim { class move_packet; }
 
@@ -46,7 +46,7 @@ namespace sim::util {
         /// Initializes the locate_tree system on the specified area.
         /// </summary>
         /// <param name="area">The area.</param>
-        void init(const ez::rectd area) {
+        void init(const exl::rectd area) {
             _node_tree.init(area);
             _nodes.emplace_back();
             _nodes.back().qtree.init(area);
@@ -62,7 +62,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
-        void add_node(const u64 id, const ez::vec2d pos) {
+        void add_node(const u64 id, const exl::vec2d pos) {
             _node_tree.insert(id, pos);
         }
 
@@ -74,7 +74,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
-        void init_node(const u64 id, const ez::vec2d pos);
+        void init_node(const u64 id, const exl::vec2d pos);
 
         // =======================================================================
         // UPDATE FUNCTIONALITY
@@ -136,7 +136,7 @@ namespace sim::util {
         /// <param name="pkt">The move packet to use.</param>
         /// <param name="tp">A pointer to the thread pool to use for processing,
         /// or nullptr if all processing should be single-threaded.</param>
-        void update(const move_packet& pkt, ez::thread_pool* const tp);
+        void update(const move_packet& pkt, exl::thread_pool* const tp);
 
         // =======================================================================
         // QUERY FUNCTIONALITY
@@ -147,7 +147,7 @@ namespace sim::util {
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buffer">A buffer to store the results into. The buffer
         /// must be empty upon calling this function.</param>
-        void query(const ez::rectd bbox, std::vector<u64>& buffer) const {
+        void query(const exl::rectd bbox, std::vector<u64>& buffer) const {
             assert(buffer.empty());
 
             // Collect entities in nodes
@@ -173,7 +173,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buffer">A buffer to store the results into.</param>
-        void query_shallow(const ez::rectd bbox, std::vector<u64>& buffer) const {
+        void query_shallow(const exl::rectd bbox, std::vector<u64>& buffer) const {
             _node_tree.query(bbox, buffer);
         }
 

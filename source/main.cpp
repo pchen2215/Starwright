@@ -1,12 +1,12 @@
 #include "game.h"
 #include "gfx/gfx.h"
-#include <ezlib/thread_pool.h>
+#include <exl/thread_pool.h>
 #include <SDL3/SDL_main.h>
 
 int main(int, char**) {
     // Initialization
     gfx::initialize();
-    ez::thread_pool tp;
+    exl::thread_pool tp;
     tp.start(std::thread::hardware_concurrency());
 
     int exit_code = EXIT_SUCCESS;

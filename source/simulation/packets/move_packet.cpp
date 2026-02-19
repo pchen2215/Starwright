@@ -4,7 +4,7 @@
 
 // =======================================================================================
 
-void sim::move_packet::test_generate_node(ez::vec2d pos) {
+void sim::move_packet::test_generate_node(exl::vec2d pos) {
     // Register chunk for star system
     _kmove_chunks.emplace_back(_kmove_data.size());
 
@@ -32,7 +32,7 @@ void sim::move_packet::test_generate_node(ez::vec2d pos) {
         sd::KEPLER_ORBIT_NEPTUNE.r_periapsis
     };
     constexpr std::array<double, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
-    std::array<ez::vec2d, 8> planet_init_positions = {
+    std::array<exl::vec2d, 8> planet_init_positions = {
         pos + sd::KEPLER_ORBIT_MERCURY.periapsis(),
         pos + sd::KEPLER_ORBIT_VENUS.periapsis(),
         pos + sd::KEPLER_ORBIT_EARTH.periapsis(),
@@ -42,7 +42,7 @@ void sim::move_packet::test_generate_node(ez::vec2d pos) {
         pos + sd::KEPLER_ORBIT_URANUS.periapsis(),
         pos + sd::KEPLER_ORBIT_NEPTUNE.periapsis()
     };
-    std::array<ez::vec2d, 8> planet_init_velocities = {
+    std::array<exl::vec2d, 8> planet_init_velocities = {
         sd::KEPLER_ORBIT_MERCURY.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
         sd::KEPLER_ORBIT_VENUS.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
         sd::KEPLER_ORBIT_EARTH.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
@@ -55,7 +55,7 @@ void sim::move_packet::test_generate_node(ez::vec2d pos) {
 
     // Preset data for moons
     constexpr std::array<u8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
-    std::array<ez::vec2d, 18> moon_init_velocities = {
+    std::array<exl::vec2d, 18> moon_init_velocities = {
         sd::PRESET_KEPLER_ORBITS[3].fit_init_velocity(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[6].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[7].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
@@ -75,7 +75,7 @@ void sim::move_packet::test_generate_node(ez::vec2d pos) {
         sd::PRESET_KEPLER_ORBITS[23].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
         sd::PRESET_KEPLER_ORBITS[25].fit_init_velocity(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
     };
-    std::array<ez::vec2d, 18> moon_init_positions = {
+    std::array<exl::vec2d, 18> moon_init_positions = {
         sd::PRESET_KEPLER_ORBITS[3].periapsis(),
         sd::PRESET_KEPLER_ORBITS[6].periapsis(),
         sd::PRESET_KEPLER_ORBITS[7].periapsis(),

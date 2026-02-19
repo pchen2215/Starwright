@@ -7,7 +7,7 @@
 #include "inspector/inspector.h"
 #include "simulation/core.h"
 
-#include <ezlib/thread_pool.h>
+#include <exl/thread_pool.h>
 #include <bitset>
 
 /// <summary>
@@ -32,7 +32,7 @@ public:
     /// </summary>
     /// <param name="tp">A pointer to the thread pool to use for processing, or
     /// nullptr to run on single thread.</param>
-    void run(ez::thread_pool* tp = nullptr);
+    void run(exl::thread_pool* tp = nullptr);
 
     /// <summary>
     /// Stops the game.

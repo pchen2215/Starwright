@@ -39,7 +39,7 @@ bool Game::initialize() {
     return true;
 }
 
-void Game::run(ez::thread_pool* tp) {
+void Game::run(exl::thread_pool* tp) {
     assert(_bitflags[bitflag::INITIALIZED]);
 
     // Begin game loop

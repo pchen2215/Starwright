@@ -2,7 +2,7 @@
 #define __ELLIPSE_H
 
 struct ellipse {
-    ez::vec2d center;
+    exl::vec2d center;
     double semi_major = 0;
     double semi_minor = 0;
     double theta = 0; // clockwise radians from positive x-axis

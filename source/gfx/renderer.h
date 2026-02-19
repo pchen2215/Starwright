@@ -65,7 +65,7 @@ namespace gfx {
         /// <param name="panel">A pointer to the panel.</param>
         /// <returns>A vec2 whose x and y element represent the width and
         /// height of the constrained area in logical pixels.</returns>
-        ez::vec2f constrain(tgui::Panel::Ptr panel);
+        exl::vec2f constrain(tgui::Panel::Ptr panel);
 
         /// <summary>
         /// Unconstrains the renderer from its constraint.

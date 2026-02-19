@@ -14,7 +14,7 @@ void sim::util::locate_tree::node::reconstruct(const move_packet& pkt) {
 
 // =======================================================================================
 
-void sim::util::locate_tree::init_node(const u64 id, const ez::vec2d pos) {
+void sim::util::locate_tree::init_node(const u64 id, const exl::vec2d pos) {
     assert(!_id_to_node.contains(id));
 
     // Register ID-node association
@@ -22,21 +22,21 @@ void sim::util::locate_tree::init_node(const u64 id, const ez::vec2d pos) {
 
     // Create node
     _nodes.emplace_back();
-    const ez::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
+    const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
                              SYSTEM_RADIUS * 2, SYSTEM_RADIUS * 2 };
     _nodes.back().qtree.init(area);
 }
 
 // =======================================================================================
 
-void sim::util::locate_tree::update(const move_packet& pkt, ez::thread_pool* const tp) {
+void sim::util::locate_tree::update(const move_packet& pkt, exl::thread_pool* const tp) {
     if (_nodes.empty()) { return; }
 
     // Process on thread pool if one was provided
     if (tp) {
         const u32 c_count = tp->num_workers() * TH_FACTOR_LOCATE_TREE_UPDATE;
         const u32 c_size = _nodes.size() / c_count;
-        ez::parallel_for_each(*tp, _nodes, c_size, [&pkt](node& n) {
+        exl::parallel_for_each(*tp, _nodes, c_size, [&pkt](node& n) {
             n.reconstruct(pkt);
         });
 

@@ -1,4 +1,4 @@
-# =============================================================================
+# ========================================================================================
 cmake_minimum_required(VERSION 3.30)
 project(Starwright)
 include(FetchContent)
@@ -18,11 +18,11 @@ endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
-# =============================================================================
+# ========================================================================================
 set(SOURCE_DIR source)
 file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
-# =============================================================================
+# ========================================================================================
 # Add SDL
 FetchContent_Declare(SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL
                           GIT_TAG release-3.4.0
@@ -45,20 +45,20 @@ FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
 						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
 
-# Add ezlib
-FetchContent_Declare(ezlib GIT_REPOSITORY https://github.com/pchen2215/ezlib
-                           GIT_TAG e020f4c840ca47f7ee16c206bf02b01dd7b7494c
-						   GIT_SHALLOW ON
-						   EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(ezlib)
+# Add extendlib
+FetchContent_Declare(extendlib GIT_REPOSITORY https://github.com/pchen2215/extendlib
+                               GIT_TAG 7680527bc79a5c7831fe6fab703ecff7f1d5e508
+						       GIT_SHALLOW ON
+						       EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(extendlib)
 
-# =============================================================================
+# ========================================================================================
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
               TGUI::TGUI
-              ezlib)
-
-# =============================================================================
+              extendlib)
+              
+# ========================================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBRARIES})
@@ -71,3 +71,5 @@ endif()
 
 # Copy resources to executable directory
 file(COPY resources/ DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+# ========================================================================================

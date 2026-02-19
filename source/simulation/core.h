@@ -6,7 +6,7 @@
 #include "packets/all.h"
 #include "routines/all.h"
 #include "util/locate_tree.h"
-#include <ezlib/thread_pool.h>
+#include <exl/thread_pool.h>
 
 #include "generation/galaxy.h"
 
@@ -46,7 +46,7 @@ namespace sim {
         void init() {
             // Initialize move context
             constexpr double radius = units::ly_to_au(5500);
-            ez::rectd area = { -radius, -radius, radius * 2, radius * 2 };
+            exl::rectd area = { -radius, -radius, radius * 2, radius * 2 };
             _loc_tree.init(area);
 
             // TEMP set date to 3714
@@ -65,7 +65,7 @@ namespace sim {
         /// </summary>
         /// <param name="tp">A pointer to the thread pool to use for processing,
         /// or nullptr if all processing should be single-threaded.</param>
-        void tick(ez::thread_pool* const tp) {
+        void tick(exl::thread_pool* const tp) {
             _ticks++;
 
             // Check for update cycles
@@ -87,13 +87,13 @@ namespace sim {
             if (generated) { return; }
             generated = true;
 
-            ez::random_engine rng;
+            exl::random_engine rng;
             gen::galaxy_settings settings;
-            std::vector<ez::vec2d> predef;
+            std::vector<exl::vec2d> predef;
             predef.emplace_back(0, 0);
             auto systems = gen::generate_stars_pos(rng, settings, predef);
-            for (const ez::vec2d& pt: predef) { _pkt_move.test_generate_node(pt); }
-            for (const ez::vec2d& pt: systems) { _pkt_move.test_generate_node(pt); }
+            for (const exl::vec2d& pt: predef) { _pkt_move.test_generate_node(pt); }
+            for (const exl::vec2d& pt: systems) { _pkt_move.test_generate_node(pt); }
 
             for (u64 i = 0; i < systems.size(); i++) {
                 const u64 system_id = i * 27;

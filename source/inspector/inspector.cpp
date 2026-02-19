@@ -25,14 +25,14 @@ void Inspector::detach() {
     _simulation = nullptr;
 }
 
-const std::vector<u64>& Inspector::query_map(ez::rectd bounds) const {
+const std::vector<u64>& Inspector::query_map(exl::rectd bounds) const {
     static std::vector<u64> buffer;
     buffer.clear();
     _simulation->_loc_tree.query(bounds, buffer);
     return buffer;
 }
 
-ez::vec2d Inspector::query_position(u64 obj) const {
+exl::vec2d Inspector::query_position(u64 obj) const {
     return _simulation->_pkt_move[obj].position;
 }
 

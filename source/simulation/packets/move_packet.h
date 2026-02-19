@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "statedata/move.h"
-#include <ezlib/slot_map.h>
+#include <exl/slot_map.h>
 
 namespace sim {
 
@@ -18,7 +18,7 @@ namespace sim {
     /// </summary>
     struct kmove {
         sd::move move;
-        ez::vec2d delta_v;
+        exl::vec2d delta_v;
         double mass = 0;
         u32 num_satellites = 0;
     };
@@ -31,22 +31,22 @@ namespace sim {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
-        using key_t = ez::slot_map<sd::move>::key;
+        using key_t = exl::slot_map<sd::move>::key;
 
         // The max # of kmove data instances the packet can store
         static constexpr u64 KMOVE_MAX = 2000000;
 
         // The max # of move data instances the packet can store
-        static constexpr u64 MOVE_MAX = ez::U32_MAX - KMOVE_MAX;
+        static constexpr u64 MOVE_MAX = exl::U32_MAX - KMOVE_MAX;
 
     public: // ===================================================================
         // PUBLIC MEMBER TYPES
 
         // An iterator over move data instances
-        using move_iterator = ez::slot_map<sd::move>::iterator;
+        using move_iterator = exl::slot_map<sd::move>::iterator;
 
         // An iterator over const move data instances
-        using const_move_iterator = ez::slot_map<sd::move>::const_iterator;
+        using const_move_iterator = exl::slot_map<sd::move>::const_iterator;
 
         // An iterator over kmove data instances
         using kmove_iterator = kmove*;
@@ -172,7 +172,7 @@ namespace sim {
         /// <param name="pos">The initial position component.</param>
         /// <param name="vel">The initial velocity component.</param>
         /// <returns>The ID of the added instance.</returns>
-        u64 add_data(const ez::vec2d pos, const ez::vec2d vel) {
+        u64 add_data(const exl::vec2d pos, const exl::vec2d vel) {
             assert(_move_data.size() < MOVE_MAX);
             const u64 id = to_id(_move_data.emplace(pos, vel));
             return id;
@@ -249,13 +249,13 @@ namespace sim {
         }
 
         // TEMP
-        void test_generate_node(ez::vec2d pos);
+        void test_generate_node(exl::vec2d pos);
         // TEMP
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        ez::slot_map<sd::move> _move_data;
+        exl::slot_map<sd::move> _move_data;
         std::vector<kmove> _kmove_data;
         std::vector<u32> _kmove_chunks;
 

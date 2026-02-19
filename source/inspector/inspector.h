@@ -3,7 +3,7 @@
 
 #include "statedata/timestamp.h"
 
-#include <ezlib/rect.h>
+#include <exl/rect.h>
 
 // Forward declarations
 namespace sim { class instance; }
@@ -41,7 +41,7 @@ public:
     /// </summary>
     /// <param name="bounds">The bounding box to query.</param>
     /// <returns>A vector of map objects within the bounding box.</returns>
-    const std::vector<u64>& query_map(ez::rectd bounds) const;
+    const std::vector<u64>& query_map(exl::rectd bounds) const;
 
     /// <summary>
     /// Queries the position of a map object in the galaxy.
@@ -51,7 +51,7 @@ public:
     /// <param name="obj">The ID of the map object.</param>
     /// <returns>The current position of the object in
     /// the simulation.</returns>
-    ez::vec2d query_position(u64 obj) const;
+    exl::vec2d query_position(u64 obj) const;
 
     /// <summary>
     /// Queries for the type of a simulation object.

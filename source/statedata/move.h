@@ -7,8 +7,8 @@ namespace sd {
     /// sd::move holds basic kinematic data for world objects.
     /// </summary>
     struct move {
-        ez::vec2d position;
-        ez::vec2d velocity;
+        exl::vec2d position;
+        exl::vec2d velocity;
 
         /// <summary>
         /// Applies the velocity to position.

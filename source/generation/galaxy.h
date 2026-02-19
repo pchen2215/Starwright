@@ -1,7 +1,7 @@
 #ifndef __GENERATE_GALAXY_H
 #define __GENERATE_GALAXY_H
 
-#include <ezlib/random.h>
+#include <exl/random.h>
 
 namespace gen {
 
@@ -22,9 +22,9 @@ namespace gen {
     /// <param name="settings">The galaxy generation settings to use.</param>
     /// <param name="predefined">Positions to ensure star placement at.</param>
     /// <returns>The positions of all star systems in the galaxy.</returns>
-    std::vector<ez::vec2d> generate_stars_pos(ez::random_engine& rng,
+    std::vector<exl::vec2d> generate_stars_pos(exl::random_engine& rng,
                                               const galaxy_settings& settings,
-                                              const std::vector<ez::vec2d>& predef);
+                                              const std::vector<exl::vec2d>& predef);
 
 }
 

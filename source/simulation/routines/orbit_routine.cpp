@@ -20,8 +20,8 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
         sim::kmove& kmove_p = *it++;
 
         // Find distance
-        ez::vec2d offset = kmove_p.move.position - kmove_s.move.position;
-        double dist = ez::magnitude(offset);
+        exl::vec2d offset = kmove_p.move.position - kmove_s.move.position;
+        double dist = exl::magnitude(offset);
 
         // Calculate delta-v from gravity
         double grav = phys::gravity_em_au(kmove_s.mass, dist);
@@ -35,7 +35,7 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
             // Find distance
             offset = kmove_m.move.position - kmove_p.move.position;
-            dist = ez::magnitude(offset);
+            dist = exl::magnitude(offset);
 
             // Calculate delta-v from gravity
             grav = phys::gravity_em_au(kmove_p.mass, dist);
@@ -51,7 +51,7 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
 // =======================================================================================
 
-void sim::orbit_routine(move_packet& pkt, ez::thread_pool* const tp) {
+void sim::orbit_routine(move_packet& pkt, exl::thread_pool* const tp) {
     kmove_iterator from = pkt.kmove_begin();
     const kmove_iterator to = pkt.kmove_end();
     if (from == to) { return; }
@@ -65,7 +65,7 @@ void sim::orbit_routine(move_packet& pkt, ez::thread_pool* const tp) {
         const u32 c_size = chunks.size() / c_count;
 
         // Process kmove data range in parallel
-        ez::parallel_for_each(*tp, chunks, c_size, [from](const u32 c) {
+        exl::parallel_for_each(*tp, chunks, c_size, [from](const u32 c) {
             process_kmove_chunk(from + c);
         });
 

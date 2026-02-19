@@ -7,7 +7,7 @@ using kmove_iterator = sim::move_packet::kmove_iterator;
 
 // =======================================================================================
 
-void sim::move_routine(move_packet& pkt, ez::thread_pool* const tp) {
+void sim::move_routine(move_packet& pkt, exl::thread_pool* const tp) {
     // Process on thread pool if one was provided
     if (tp) {
         const u32 c_count = tp->num_workers() * TH_FACTOR_MOVE_ROUTINE;
@@ -17,7 +17,7 @@ void sim::move_routine(move_packet& pkt, ez::thread_pool* const tp) {
             const move_iterator to = pkt.move_end();
             if (from != to) {
                 const u32 c_size = std::distance(from, to) / c_count;
-                ez::parallel_for_each(*tp, from, to, c_size, [](sd::move& m) {
+                exl::parallel_for_each(*tp, from, to, c_size, [](sd::move& m) {
                     m.apply();
                 }, false);
             }
@@ -28,7 +28,7 @@ void sim::move_routine(move_packet& pkt, ez::thread_pool* const tp) {
             const kmove_iterator to = pkt.kmove_end();
             if (from != to) {
                 const u32 c_size = std::distance(from, to) / c_count;
-                ez::parallel_for_each(*tp, from, to, c_size, [](sim::kmove& km) {
+                exl::parallel_for_each(*tp, from, to, c_size, [](sim::kmove& km) {
                     km.move.apply();
                 });
             }
