@@ -1,14 +1,14 @@
 #include "inspector.h"
-#include "simulation/simulation.h"
+#include "simulation/core.h"
 
 Inspector::Inspector(): _simulation(nullptr) { }
 
-Inspector::Inspector(const Simulation& simulation):
+Inspector::Inspector(const sim::instance& simulation):
     _simulation(nullptr) {
     attach(simulation);
 }
 
-void Inspector::attach(const Simulation& simulation) {
+void Inspector::attach(const sim::instance& simulation) {
     if (_simulation == &simulation) { return; }
     if (_simulation != nullptr) { detach(); }
     _simulation = &simulation;
@@ -25,15 +25,15 @@ void Inspector::detach() {
     _simulation = nullptr;
 }
 
-const std::vector<u32>& Inspector::query_map(ez::rectd bounds) const {
-    return _simulation->_move_storage.query(bounds);
+const std::vector<u64>& Inspector::query_map(ez::rectd bounds) const {
+    return _simulation->_locator.query(bounds);
 }
 
-ez::vec2d Inspector::query_position(u32 obj) const {
-    return _simulation->_move_storage.get_data(obj).position;
+ez::vec2d Inspector::query_position(u64 obj) const {
+    return _simulation->_pkt_move[obj].position;
 }
 
-obj_type Inspector::query_object_type(u32 obj) const {
+obj_type Inspector::query_object_type(u64 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     obj %= 27;
     if (obj == 0) { return obj_type::STAR; }
@@ -44,7 +44,7 @@ obj_type Inspector::query_object_type(u32 obj) const {
     // TEMP
 }
 
-std::string Inspector::query_object_name(u32 obj) const {
+std::string Inspector::query_object_name(u64 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     static std::vector<std::string> NAMES = {
         "Sol",
@@ -62,7 +62,7 @@ std::string Inspector::query_object_name(u32 obj) const {
 }
 
 // TEMP
-double Inspector::query_object_size(u32 obj) const {
+double Inspector::query_object_size(u64 obj) const {
     static std::vector<double> SIZES = {
         // Sol
         695700,
@@ -92,4 +92,4 @@ double Inspector::query_object_size(u32 obj) const {
 }
 // TEMP
 
-sd::Timestamp Inspector::query_timestamp() const { return _simulation->_timestamp; }
+sd::Timestamp Inspector::query_timestamp() const { return sd::Timestamp(_simulation->_ticks); }

@@ -5,7 +5,7 @@
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "inspector/inspector.h"
-#include "simulation/simulation.h"
+#include "simulation/core.h"
 
 #include <ezlib/thread_pool.h>
 #include <bitset>
@@ -79,7 +79,7 @@ private:
     gui::Layout _gui;
 
     // Simulation
-    Simulation _simulation;
+    sim::instance _simulation;
     Inspector _inspector;
 
     // Event handling

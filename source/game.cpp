@@ -27,7 +27,7 @@ bool Game::initialize() {
     update_dpi();
 
     // Initialize simulation
-    _simulation.initialize();
+    _simulation.init();
     _inspector.attach(_simulation);
 
     // Subscribe events

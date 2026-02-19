@@ -16,7 +16,7 @@ void gui::binder::bind(Game& g, Layout& l) {
         mb.exit_button->onPress(&Game::stop, &g);
 
         // TEMP
-        mb.menus->connectMenuItem("Game", "New Game", &Simulation::generate_galaxy, &g._simulation);
+        mb.menus->connectMenuItem("Game", "New Game", &sim::instance::generate_galaxy, &g._simulation);
         // TEMP
     }
 
