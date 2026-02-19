@@ -42,11 +42,7 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
             grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
             kmove_m.delta_v = kmove_p.delta_v + offset * grav;
             kmove_m.move.velocity += kmove_m.delta_v;
-            kmove_m.move.apply();
         }
-
-        // Finalize planet position
-        kmove_p.move.apply();
     }
 
     // Return
