@@ -1,5 +1,5 @@
-#ifndef __MOVE_PACKET_H
-#define __MOVE_PACKET_H
+#ifndef __MOVE_PACKAGE_H
+#define __MOVE_PACKAGE_H
 
 // =======================================================================================
 
@@ -24,19 +24,19 @@ namespace sim {
     };
 
 // =======================================================================================
-// move_packet CLASS DECLARATION
+// move_package CLASS DECLARATION
 // =======================================================================================
 
-    class move_packet {
+    class move_package {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
         using key_t = exl::slot_map<sd::move>::key;
 
-        // The max # of kmove data instances the packet can store
+        // The max # of kmove data instances the package can store
         static constexpr u64 KMOVE_MAX = 2000000;
 
-        // The max # of move data instances the packet can store
+        // The max # of move data instances the package can store
         static constexpr u64 MOVE_MAX = exl::U32_MAX - KMOVE_MAX;
 
     public: // ===================================================================
@@ -167,7 +167,7 @@ namespace sim {
         // DATA CREATION AND REMOVAL
 
         /// <summary>
-        /// Adds a move data instance to the packet.
+        /// Adds a move data instance to the package.
         /// </summary>
         /// <param name="pos">The initial position component.</param>
         /// <param name="vel">The initial velocity component.</param>
@@ -179,7 +179,7 @@ namespace sim {
         }
 
         /// <summary>
-        /// Adds a move data instance to the packet.
+        /// Adds a move data instance to the package.
         /// </summary>
         /// <param name="m">The move data.</param>
         /// <returns>The ID of the added instance.</returns>
@@ -190,11 +190,11 @@ namespace sim {
         }
 
         /// <summary>
-        /// Erases the specified move data from the packet. Since kmove data
-        /// cannot be removed from the packet once added, this function should
+        /// Erases the specified move data from the package. Since kmove data
+        /// cannot be removed from the package once added, this function should
         /// never be used to attempt to remove a kmove data instance. This
         /// function should only be used to erase data that is known to exist in
-        /// the packet.
+        /// the package.
         /// </summary>
         /// <param name="id"></param>
         void erase_data(const u64 id) {
@@ -206,12 +206,12 @@ namespace sim {
         // DATA LOOKUP
 
         /// <summary>
-        /// Accesses the specified move data instance from the packet with ID
+        /// Accesses the specified move data instance from the package with ID
         /// validity checking.
         /// </summary>
         /// <param name="id">The ID of the move data instance.</param>
         /// <returns>A pointer to the move data instance, or nullptr if the ID
-        /// does not refer to valid data in the packet.</returns>
+        /// does not refer to valid data in the package.</returns>
         sd::move* find_data(const u64 id) {
             if (is_kmove(id)) {
                 const u32 k = (u32)id;
@@ -220,12 +220,12 @@ namespace sim {
         }
 
         /// <summary>
-        /// Accesses the specified move data instance from the packet with ID
+        /// Accesses the specified move data instance from the package with ID
         /// validity checking.
         /// </summary>
         /// <param name="id">The ID of the move data instance.</param>
         /// <returns>A pointer to the move data instance, or nullptr if the ID
-        /// does not refer to valid data in the packet.</returns>
+        /// does not refer to valid data in the package.</returns>
         const sd::move* find_data(const u64 id) const {
             if (is_kmove(id)) {
                 const u32 k = (u32)id;
@@ -260,20 +260,20 @@ namespace sim {
         std::vector<u32> _kmove_chunks;
 
         // =======================================================================
-        // PACKET ID RESOLUTION FUNCTIONS
+        // PACKAGE ID RESOLUTION FUNCTIONS
 
         /// <summary>
-        /// Checks if the specified packet ID refers to a kmove data instance.
+        /// Checks if the specified package ID refers to a kmove data instance.
         /// </summary>
         /// <param name="id">The ID.</param>
         /// <returns>true if the ID refers to a kmove data instance stored by the
-        /// packet, else false.</returns>
+        /// package, else false.</returns>
         static constexpr bool is_kmove(const u64 id) {
             return id < KMOVE_MAX;
         }
 
         /// <summary>
-        /// Converts a key of the underling slot_map to a packet ID.
+        /// Converts a key of the underling slot_map to a package ID.
         /// </summary>
         /// <param name="key"></param>
         /// <returns></returns>
@@ -283,9 +283,9 @@ namespace sim {
         }
 
         /// <summary>
-        /// Converts a packet ID to a key of the underling slot_map. The ID must
+        /// Converts a package ID to a key of the underling slot_map. The ID must
         /// not refer to a special kmove data instance that is also managed by the
-        /// packet.
+        /// package.
         /// </summary>
         /// <param name="id">The ID.</param>
         /// <returns>The key.</returns>

@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include "packets/all.h"
+#include "packages/all.h"
 #include "routines/all.h"
 #include "util/locate_tree.h"
 #include <exl/thread_pool.h>
@@ -19,7 +19,7 @@ namespace sim {
 // =======================================================================================
 
     /// <summary>
-    /// sim::instance is an encapsulating class wrapper around all data packets and
+    /// sim::instance is an encapsulating class wrapper around all data packages and
     /// auxillary information necessary to run an instance of the simulation.
     /// </summary>
     class instance {
@@ -71,13 +71,13 @@ namespace sim {
             // Check for update cycles
             if (_ticks % MOVE_INTERVAL == 0) {
                 // Simulate delta-v events
-                orbit_routine(_pkt_move, tp);
+                orbit_routine(_move_pkg, tp);
 
                 // Apply velocity to position on all move instances
-                move_routine(_pkt_move, tp);
+                move_routine(_move_pkg, tp);
 
                 // Update the locate tree
-                _loc_tree.update(_pkt_move, tp);
+                _loc_tree.update(_move_pkg, tp);
             }
         }
 
@@ -92,18 +92,18 @@ namespace sim {
             std::vector<exl::vec2d> predef;
             predef.emplace_back(0, 0);
             auto systems = gen::generate_stars_pos(rng, settings, predef);
-            for (const exl::vec2d& pt: predef) { _pkt_move.test_generate_node(pt); }
-            for (const exl::vec2d& pt: systems) { _pkt_move.test_generate_node(pt); }
+            for (const exl::vec2d& pt: predef) { _move_pkg.test_generate_node(pt); }
+            for (const exl::vec2d& pt: systems) { _move_pkg.test_generate_node(pt); }
 
             for (u64 i = 0; i < systems.size(); i++) {
                 const u64 system_id = i * 27;
-                _loc_tree.add_node(system_id, _pkt_move[system_id].position);
-                _loc_tree.init_node(system_id, _pkt_move[system_id].position);
+                _loc_tree.add_node(system_id, _move_pkg[system_id].position);
+                _loc_tree.init_node(system_id, _move_pkg[system_id].position);
                 for (u64 j = 0; j < 27; j++) {
                     _loc_tree.add_entity(system_id + j, system_id);
                 }
             }
-            _loc_tree.update(_pkt_move, nullptr);
+            _loc_tree.update(_move_pkg, nullptr);
         }
         // TEMP
 
@@ -122,8 +122,8 @@ namespace sim {
         // Simulation data
         u64 _ticks; // the # of ticks (minutes) that have elapsed since the epoch
 
-        // Data packets
-        move_packet _pkt_move;
+        // Data packages
+        move_package _move_pkg;
 
         // Utility
         util::locate_tree _loc_tree;

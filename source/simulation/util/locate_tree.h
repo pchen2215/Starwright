@@ -7,7 +7,7 @@
 #include <exl/rect.h>
 #include <exl/thread_pool.h>
 
-namespace sim { class move_packet; }
+namespace sim { class move_package; }
 
 namespace sim::util {
 
@@ -26,8 +26,8 @@ namespace sim::util {
             /// <summary>
             /// Reconstructs the locate_tree node.
             /// </summary>
-            /// <param name="pkt">The move packet to use.</param>
-            void reconstruct(const move_packet& pkt);
+            /// <param name="pkg">The move package to use.</param>
+            void reconstruct(const move_package& pkg);
         };
 
     public: // ===================================================================
@@ -133,10 +133,10 @@ namespace sim::util {
         /// Updates the internal state of the locate_tree to match the current
         /// simulation state.
         /// </summary>
-        /// <param name="pkt">The move packet to use.</param>
+        /// <param name="pkg">The move package to use.</param>
         /// <param name="tp">A pointer to the thread pool to use for processing,
         /// or nullptr if all processing should be single-threaded.</param>
-        void update(const move_packet& pkt, exl::thread_pool* const tp);
+        void update(const move_package& pkg, exl::thread_pool* const tp);
 
         // =======================================================================
         // QUERY FUNCTIONALITY

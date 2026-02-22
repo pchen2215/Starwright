@@ -5,7 +5,7 @@
 
 #include <exl/thread_pool.h>
 
-namespace sim { class move_packet; }
+namespace sim { class move_package; }
 
 namespace sim {
 
@@ -14,12 +14,12 @@ namespace sim {
 // =======================================================================================
 
     /// <summary>
-    /// Runs the orbit routine on kmove data contained in the specified packet.
+    /// Runs the orbit routine on kmove data contained in the specified package.
     /// </summary>
-    /// <param name="pkt">The packet.</param>
+    /// <param name="pkg">The package.</param>
     /// <param name="tp">A pointer to the thread pool to use for processing, or nullptr if
     /// all processing should be single-threaded.</param>
-    void orbit_routine(move_packet& pkt, exl::thread_pool* const tp);
+    void orbit_routine(move_package& pkg, exl::thread_pool* const tp);
 
 }
 

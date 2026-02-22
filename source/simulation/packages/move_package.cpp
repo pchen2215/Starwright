@@ -1,10 +1,10 @@
-#include "move_packet.h"
+#include "move_package.h"
 #include "common/math/physics.h"
 #include "statedata/kepler_orbit.h"
 
 // =======================================================================================
 
-void sim::move_packet::test_generate_node(exl::vec2d pos) {
+void sim::move_package::test_generate_node(exl::vec2d pos) {
     // Register chunk for star system
     _kmove_chunks.emplace_back(_kmove_data.size());
 
