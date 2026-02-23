@@ -3,25 +3,11 @@
 
 // =======================================================================================
 
-#include "statedata/move.h"
+#include "data/sdat/move.h"
+#include "data/sdat/kmove.h"
 #include <exl/slot_map.h>
 
 namespace sim {
-
-// =======================================================================================
-// kmove STRUCT DECLARATION
-// =======================================================================================
-    
-    /// <summary>
-    /// sim::kmove wraps a sd::move instance with data required by the orbit
-    /// procedure to update move data for objects undertaking a kepler orbit.
-    /// </summary>
-    struct kmove {
-        sd::move move;
-        exl::vec2d delta_v;
-        f64 mass = 0;
-        u32 num_satellites = 0;
-    };
 
 // =======================================================================================
 // move_package CLASS DECLARATION
@@ -31,7 +17,7 @@ namespace sim {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
-        using key_t = exl::slot_map<sd::move>::key;
+        using key_t = exl::slot_map<sdat::move>::key;
 
         // The max # of kmove data instances the package can store
         static constexpr u64 KMOVE_MAX = 2000000;
@@ -43,16 +29,16 @@ namespace sim {
         // PUBLIC MEMBER TYPES
 
         // An iterator over move data instances
-        using move_iterator = exl::slot_map<sd::move>::iterator;
+        using move_iterator = exl::slot_map<sdat::move>::iterator;
 
         // An iterator over const move data instances
-        using const_move_iterator = exl::slot_map<sd::move>::const_iterator;
+        using const_move_iterator = exl::slot_map<sdat::move>::const_iterator;
 
         // An iterator over kmove data instances
-        using kmove_iterator = kmove*;
+        using kmove_iterator = sdat::kmove*;
 
         // An iterator over const kmove data instances
-        using const_kmove_iterator = const kmove*;
+        using const_kmove_iterator = const sdat::kmove*;
 
         // =======================================================================
         // ITERATORS
@@ -183,7 +169,7 @@ namespace sim {
         /// </summary>
         /// <param name="m">The move data.</param>
         /// <returns>The ID of the added instance.</returns>
-        u64 add_data(const sd::move m) {
+        u64 add_data(const sdat::move m) {
             assert(_move_data.size() < MOVE_MAX);
             const u64 id = to_id(_move_data.insert(m));
             return id;
@@ -212,11 +198,11 @@ namespace sim {
         /// <param name="id">The ID of the move data instance.</param>
         /// <returns>A pointer to the move data instance, or nullptr if the ID
         /// does not refer to valid data in the package.</returns>
-        sd::move* find_data(const u64 id) {
+        sdat::move* find_data(const u64 id) {
             if (is_kmove(id)) {
                 const u32 k = (u32)id;
                 return k <= _kmove_data.size() ? &_kmove_data[k].move : nullptr;
-            } else return (sd::move*)_move_data.find(to_key(id));
+            } else return (sdat::move*)_move_data.find(to_key(id));
         }
 
         /// <summary>
@@ -226,24 +212,24 @@ namespace sim {
         /// <param name="id">The ID of the move data instance.</param>
         /// <returns>A pointer to the move data instance, or nullptr if the ID
         /// does not refer to valid data in the package.</returns>
-        const sd::move* find_data(const u64 id) const {
+        const sdat::move* find_data(const u64 id) const {
             if (is_kmove(id)) {
                 const u32 k = (u32)id;
                 return k <= _kmove_data.size() ? &_kmove_data[k].move : nullptr;
-            } else return (const sd::move*)_move_data.find(to_key(id));
+            } else return (const sdat::move*)_move_data.find(to_key(id));
         }
 
         // =======================================================================
         // ACCESS OPERATORS
 
         // Subscript operator
-        sd::move& operator[](const u64 id) {
+        sdat::move& operator[](const u64 id) {
             const u32 k = (u32)id;
             return is_kmove(id) ? _kmove_data[k].move : _move_data[to_key(id)];
         }
 
         // Subscript operator
-        const sd::move& operator[](const u64 id) const {
+        const sdat::move& operator[](const u64 id) const {
             const u32 k = (u32)id;
             return is_kmove(id) ? _kmove_data[k].move : _move_data[to_key(id)];
         }
@@ -255,8 +241,8 @@ namespace sim {
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        exl::slot_map<sd::move> _move_data;
-        std::vector<kmove> _kmove_data;
+        exl::slot_map<sdat::move> _move_data;
+        std::vector<sdat::kmove> _kmove_data;
         std::vector<u32> _kmove_chunks;
 
         // =======================================================================

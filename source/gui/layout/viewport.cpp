@@ -7,7 +7,7 @@
 #include <format>
 
 // TEMP
-#include "statedata/kepler_orbit.h"
+#include "data/rdat/orbit.h"
 // TEMP
 
 // Defines
@@ -286,14 +286,14 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
 
             // TEMP generate orbit path
             if (ins.query_object_type(id) == obj_type::PLANET) {
-                ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
+                ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::STAR) { id--; }
                 e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
             } else if (ins.query_object_type(id) == obj_type::MOON) {
-                ellipse e = sd::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
+                ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
                 e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
                 e.semi_major /= zoom_scaling();

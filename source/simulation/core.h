@@ -97,8 +97,8 @@ namespace sim {
 
             for (u64 i = 0; i < systems.size(); i++) {
                 const u64 system_id = i * 27;
-                _loc_tree.add_node(system_id, _move_pkg[system_id].position);
-                _loc_tree.init_node(system_id, _move_pkg[system_id].position);
+                _loc_tree.add_node(system_id, _move_pkg[system_id].pos);
+                _loc_tree.init_node(system_id, _move_pkg[system_id].pos);
                 for (u64 j = 0; j < 27; j++) {
                     _loc_tree.add_entity(system_id + j, system_id);
                 }

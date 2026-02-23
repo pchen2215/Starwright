@@ -17,7 +17,7 @@ void sim::move_routine(move_package& pkg, exl::thread_pool* const tp) {
             const move_iterator to = pkg.move_end();
             if (from != to) {
                 const u32 c_size = std::distance(from, to) / c_count;
-                exl::parallel_for_each(*tp, from, to, c_size, [](sd::move& m) {
+                exl::parallel_for_each(*tp, from, to, c_size, [](sdat::move& m) {
                     m.apply();
                 }, false);
             }
@@ -28,7 +28,7 @@ void sim::move_routine(move_package& pkg, exl::thread_pool* const tp) {
             const kmove_iterator to = pkg.kmove_end();
             if (from != to) {
                 const u32 c_size = std::distance(from, to) / c_count;
-                exl::parallel_for_each(*tp, from, to, c_size, [](sim::kmove& km) {
+                exl::parallel_for_each(*tp, from, to, c_size, [](sdat::kmove& km) {
                     km.move.apply();
                 });
             }

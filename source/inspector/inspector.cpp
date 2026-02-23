@@ -40,7 +40,7 @@ const std::vector<u64>& Inspector::query_map_shallow(exl::rectd bounds) const {
 }
 
 exl::vec2d Inspector::query_position(u64 obj) const {
-    return _simulation->_move_pkg[obj].position;
+    return _simulation->_move_pkg[obj].pos;
 }
 
 obj_type Inspector::query_object_type(u64 obj) const {

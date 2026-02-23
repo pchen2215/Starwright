@@ -1,6 +1,6 @@
 #include "move_package.h"
 #include "common/math/physics.h"
-#include "statedata/kepler_orbit.h"
+#include "data/rdat/orbit.h"
 
 // =======================================================================================
 
@@ -22,78 +22,78 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
 
     // Preset data for planets
     std::array<f64, 8> PLANET_DISTANCES = {
-        sd::KEPLER_ORBIT_MERCURY.r_periapsis,
-        sd::KEPLER_ORBIT_VENUS.r_periapsis,
-        sd::KEPLER_ORBIT_EARTH.r_periapsis,
-        sd::KEPLER_ORBIT_MARS.r_periapsis,
-        sd::KEPLER_ORBIT_JUPITER.r_periapsis,
-        sd::KEPLER_ORBIT_SATURN.r_periapsis,
-        sd::KEPLER_ORBIT_URANUS.r_periapsis,
-        sd::KEPLER_ORBIT_NEPTUNE.r_periapsis
+        rdat::KEPLER_ORBIT_MERCURY.rp,
+        rdat::KEPLER_ORBIT_VENUS.rp,
+        rdat::KEPLER_ORBIT_EARTH.rp,
+        rdat::KEPLER_ORBIT_MARS.rp,
+        rdat::KEPLER_ORBIT_JUPITER.rp,
+        rdat::KEPLER_ORBIT_SATURN.rp,
+        rdat::KEPLER_ORBIT_URANUS.rp,
+        rdat::KEPLER_ORBIT_NEPTUNE.rp
     };
     constexpr std::array<f64, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
     std::array<exl::vec2d, 8> planet_init_positions = {
-        pos + sd::KEPLER_ORBIT_MERCURY.periapsis(),
-        pos + sd::KEPLER_ORBIT_VENUS.periapsis(),
-        pos + sd::KEPLER_ORBIT_EARTH.periapsis(),
-        pos + sd::KEPLER_ORBIT_MARS.periapsis(),
-        pos + sd::KEPLER_ORBIT_JUPITER.periapsis(),
-        pos + sd::KEPLER_ORBIT_SATURN.periapsis(),
-        pos + sd::KEPLER_ORBIT_URANUS.periapsis(),
-        pos + sd::KEPLER_ORBIT_NEPTUNE.periapsis()
+        pos + rdat::KEPLER_ORBIT_MERCURY.periapsis(),
+        pos + rdat::KEPLER_ORBIT_VENUS.periapsis(),
+        pos + rdat::KEPLER_ORBIT_EARTH.periapsis(),
+        pos + rdat::KEPLER_ORBIT_MARS.periapsis(),
+        pos + rdat::KEPLER_ORBIT_JUPITER.periapsis(),
+        pos + rdat::KEPLER_ORBIT_SATURN.periapsis(),
+        pos + rdat::KEPLER_ORBIT_URANUS.periapsis(),
+        pos + rdat::KEPLER_ORBIT_NEPTUNE.periapsis()
     };
     std::array<exl::vec2d, 8> planet_init_velocities = {
-        sd::KEPLER_ORBIT_MERCURY.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_VENUS.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_EARTH.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_MARS.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_JUPITER.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_SATURN.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_URANUS.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL,
-        sd::KEPLER_ORBIT_NEPTUNE.fit_init_velocity(STAR_MASS) * MOVE_INTERVAL
+        rdat::KEPLER_ORBIT_MERCURY.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_VENUS.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_EARTH.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_MARS.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_JUPITER.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_SATURN.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_URANUS.vel_p(STAR_MASS) * MOVE_INTERVAL,
+        rdat::KEPLER_ORBIT_NEPTUNE.vel_p(STAR_MASS) * MOVE_INTERVAL
     };
 
     // Preset data for moons
     constexpr std::array<u8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
     std::array<exl::vec2d, 18> moon_init_velocities = {
-        sd::PRESET_KEPLER_ORBITS[3].fit_init_velocity(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[6].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[7].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[8].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[9].fit_init_velocity(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[11].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[12].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[13].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[14].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[15].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[16].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[17].fit_init_velocity(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[19].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[20].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[21].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[22].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[23].fit_init_velocity(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
-        sd::PRESET_KEPLER_ORBITS[25].fit_init_velocity(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
+        rdat::PRESET_KEPLER_ORBITS[3].vel_p(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[6].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[7].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[8].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[9].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[11].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[12].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[13].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[14].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[15].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[16].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[17].vel_p(PLANET_MASSES[SATURN]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[19].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[20].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[21].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[22].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[23].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
+        rdat::PRESET_KEPLER_ORBITS[25].vel_p(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
     };
     std::array<exl::vec2d, 18> moon_init_positions = {
-        sd::PRESET_KEPLER_ORBITS[3].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[6].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[7].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[8].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[9].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[11].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[12].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[13].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[14].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[15].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[16].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[17].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[19].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[20].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[21].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[22].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[23].periapsis(),
-        sd::PRESET_KEPLER_ORBITS[25].periapsis()
+        rdat::PRESET_KEPLER_ORBITS[3].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[6].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[7].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[8].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[9].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[11].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[12].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[13].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[14].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[15].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[16].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[17].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[19].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[20].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[21].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[22].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[23].periapsis(),
+        rdat::PRESET_KEPLER_ORBITS[25].periapsis()
     };
     for (int i = 0; i < 18; i++) {
         moon_init_positions[i] += planet_init_positions[MOON_PLANETS[i]];
@@ -101,23 +101,23 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
     }
 
     // Add star
-    kmove& sun = _kmove_data.emplace_back();
+    sdat::kmove& sun = _kmove_data.emplace_back();
     sun.mass = STAR_MASS;
     sun.move = { pos };
     sun.num_satellites = 8;
 
     // Add mercury
-    kmove& mercury = _kmove_data.emplace_back();
+    sdat::kmove& mercury = _kmove_data.emplace_back();
     mercury.mass = PLANET_MASSES[MERCURY];
     mercury.move = { planet_init_positions[MERCURY], planet_init_velocities[MERCURY] };
 
     // Add venus
-    kmove& venus = _kmove_data.emplace_back();
+    sdat::kmove& venus = _kmove_data.emplace_back();
     venus.mass = PLANET_MASSES[VENUS];
     venus.move = { planet_init_positions[VENUS], planet_init_velocities[VENUS] };
 
     // Add earth
-    kmove& earth = _kmove_data.emplace_back();
+    sdat::kmove& earth = _kmove_data.emplace_back();
     earth.mass = PLANET_MASSES[EARTH];
     earth.move = { planet_init_positions[EARTH], planet_init_velocities[EARTH] };
     earth.num_satellites = 1;
@@ -126,38 +126,38 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
     for (int i = 0; i < 18; i++) {
         if (i == 1) {
             // add mars
-            kmove& mars = _kmove_data.emplace_back();
+            sdat::kmove& mars = _kmove_data.emplace_back();
             mars.mass = PLANET_MASSES[MARS];
             mars.move = { planet_init_positions[MARS], planet_init_velocities[MARS] };
 
             // add jupiter
-            kmove& jupiter = _kmove_data.emplace_back();
+            sdat::kmove& jupiter = _kmove_data.emplace_back();
             jupiter.mass = PLANET_MASSES[JUPITER];
             jupiter.move = { planet_init_positions[JUPITER], planet_init_velocities[JUPITER] };
             jupiter.num_satellites = 4;
         }
         if (i == 5) {
             // add saturn
-            kmove& saturn = _kmove_data.emplace_back();
+            sdat::kmove& saturn = _kmove_data.emplace_back();
             saturn.mass = PLANET_MASSES[SATURN];
             saturn.move = { planet_init_positions[SATURN], planet_init_velocities[SATURN] };
             saturn.num_satellites = 7;
         }
         if (i == 12) {
             // add uranus
-            kmove& uranus = _kmove_data.emplace_back();
+            sdat::kmove& uranus = _kmove_data.emplace_back();
             uranus.mass = PLANET_MASSES[URANUS];
             uranus.move = { planet_init_positions[URANUS], planet_init_velocities[URANUS] };
             uranus.num_satellites = 5;
         }
         if (i == 17) {
             // add neptune
-            kmove& neptune = _kmove_data.emplace_back();
+            sdat::kmove& neptune = _kmove_data.emplace_back();
             neptune.mass = PLANET_MASSES[NEPTUNE];
             neptune.move = { planet_init_positions[NEPTUNE], planet_init_velocities[NEPTUNE] };
             neptune.num_satellites = 1;
         }
-        kmove& moon = _kmove_data.emplace_back();
+        sdat::kmove& moon = _kmove_data.emplace_back();
         moon = { moon_init_positions[i], moon_init_velocities[i] };
     }
 }
