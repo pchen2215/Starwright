@@ -2,9 +2,13 @@
 #include "common/math/math.h"
 #include "gfx.h"
 
-static constexpr int BUFFER_CAP = math::pow(2, 12);
+// =======================================================================================
+
+static constexpr i32 BUFFER_CAP = math::pow(2, 12);
 static std::vector<SDL_Vertex> vertex_buffer;
-static std::vector<int> index_buffer;
+static std::vector<i32> index_buffer;
+
+// =======================================================================================
 
 /// <summary>
 /// Renders the current geometry stored by the buffer.
@@ -12,7 +16,7 @@ static std::vector<int> index_buffer;
 /// <param name="rnd">The renderer to use.</param>
 static void render_buffer_geometry(gfx::renderer rnd) {
     SDL_Vertex* vertices = vertex_buffer.data();
-    int* indices = index_buffer.empty() ? nullptr : index_buffer.data();
+    i32* indices = index_buffer.empty() ? nullptr : index_buffer.data();
     SDL_RenderGeometry(rnd.base, nullptr, vertices, vertex_buffer.size(),
                        indices, index_buffer.size());
 
@@ -21,14 +25,18 @@ static void render_buffer_geometry(gfx::renderer rnd) {
     index_buffer.clear();
 }
 
+// =======================================================================================
+
 /// <summary>
 /// Finds the appropriate number of segments to use for rendering an ellipse.
 /// </summary>
 /// <param name="r">The radius of the ellipse in actual pixels.</param>
 /// <returns>The number of segments to use to draw the ellipse.</returns>
-static int compute_segments(f32 r) {
-    return std::max<int>(16, 2 * std::numbers::pi * std::sqrt(r));
+static i32 compute_segments(const f32 r) {
+    return std::clamp<i32>(2 * std::numbers::pi * std::sqrt(r), 16, 128);
 }
+
+// =======================================================================================
 
 void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     assert(rnd.good());
@@ -45,13 +53,13 @@ void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     t = px_actual(rnd, t);
 
     // Find direction
-    f32 theta_x = x2 - x1;
-    f32 theta_y = y2 - y1;
-    f32 length = std::hypot(theta_x, theta_y);
+    const f32 theta_x = x2 - x1;
+    const f32 theta_y = y2 - y1;
+    const f32 length = std::hypot(theta_x, theta_y);
 
     // Create offset
-    f32 offset_x = (-theta_y / length) * t / 2;
-    f32 offset_y = (theta_x / length) * t / 2;
+    const f32 offset_x = (-theta_y / length) * t / 2;
+    const f32 offset_y = (theta_x / length) * t / 2;
 
     // Populate buffers
     vertex_buffer.emplace_back(SDL_FPoint(x1 + offset_x, y1 + offset_y), color);
@@ -68,6 +76,8 @@ void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     // Render
     render_buffer_geometry(rnd);
 }
+
+// =======================================================================================
 
 void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
     // Adjust for DPI
@@ -96,6 +106,8 @@ void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
     SDL_RenderFillRect(rnd.base, &temp);
 }
 
+// =======================================================================================
+
 void gfx::render_fill_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h) {
     assert(rnd.good());
 
@@ -106,9 +118,11 @@ void gfx::render_fill_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h) {
     h = px_actual(rnd, h);
 
     // Create rectangle and render
-    SDL_FRect rect = { x, y, w, h };
+    const SDL_FRect rect = { x, y, w, h };
     SDL_RenderFillRect(rnd.base, &rect);
 }
+
+// =======================================================================================
 
 void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
     assert(rnd.good());
@@ -124,24 +138,24 @@ void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
     t = px_actual(rnd, t);
 
     // Compute vertices
-    int segments = compute_segments(r);
-    f32 d_theta = 2 * std::numbers::pi / segments;
-    f32 r1 = r + t / 2;
-    f32 r2 = r - t / 2;
-    for (int i = 0; i < segments + 1; i++) {
-        f32 theta = i * d_theta;
-        f32 cos = std::cosf(theta);
-        f32 sin = std::sinf(theta);
+    const i32 segments = compute_segments(r);
+    const f32 d_theta = 2 * std::numbers::pi / segments;
+    const f32 r1 = r + t / 2;
+    const f32 r2 = r - t / 2;
+    for (i32 i = 0; i < segments + 1; i++) {
+        const f32 theta = i * d_theta;
+        const f32 cos = std::cosf(theta);
+        const f32 sin = std::sinf(theta);
 
         // Use outer and inner ring of vertices for triangle mesh
-        SDL_FPoint outer = { cx + r1 * cos, cy + r1 * sin };
-        SDL_FPoint inner = { cx + r2 * cos, cy + r2 * sin };
+        const SDL_FPoint outer = { cx + r1 * cos, cy + r1 * sin };
+        const SDL_FPoint inner = { cx + r2 * cos, cy + r2 * sin };
         vertex_buffer.emplace_back(outer, color);
         vertex_buffer.emplace_back(inner, color);
     }
 
     // Compute indices
-    for (int i = 0; i < segments * 2; ++i) {
+    for (i32 i = 0; i < segments * 2; ++i) {
         index_buffer.push_back(i);
         index_buffer.push_back(i + 1);
         index_buffer.push_back(i + 2);
@@ -150,6 +164,8 @@ void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
     // Render
     render_buffer_geometry(rnd);
 }
+
+// =======================================================================================
 
 void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
     assert(rnd.good());
@@ -164,18 +180,18 @@ void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
     r = px_actual(rnd, r);
 
     // Compute vertices
-    int segments = compute_segments(r);
-    f32 d_theta = 2 * std::numbers::pi / segments;
-    for (int i = 0; i < segments + 1; i++) {
-        f32 theta = i * d_theta;
-        f32 cos = std::cosf(theta);
-        f32 sin = std::sinf(theta);
+    const i32 segments = compute_segments(r);
+    const f32 d_theta = 2 * std::numbers::pi / segments;
+    for (i32 i = 0; i < segments + 1; i++) {
+        const f32 theta = i * d_theta;
+        const f32 cos = std::cosf(theta);
+        const f32 sin = std::sinf(theta);
         vertex_buffer.emplace_back(SDL_FPoint(cx + r * cos, cy + r * sin), color);
     }
     vertex_buffer.emplace_back(SDL_FPoint(cx, cy), color);
 
     // Compute indices
-    for (int i = 0; i < segments; ++i) {
+    for (i32 i = 0; i < segments; ++i) {
         index_buffer.push_back(vertex_buffer.size() - 1);
         index_buffer.push_back(i);
         index_buffer.push_back(i + 1);
@@ -184,6 +200,8 @@ void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
     // Render
     render_buffer_geometry(rnd);
 }
+
+// =======================================================================================
 
 void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32 t) {
     assert(rnd.good());
@@ -200,14 +218,14 @@ void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32
     t = px_actual(rnd, t);
 
     // Compute vertices
-    int segments = compute_segments(a);
-    f32 d_theta = 2 * std::numbers::pi / segments;
-    f32 a1 = a + t / 2;
-    f32 b1 = b + t / 2;
-    f32 a2 = a - t / 2;
-    f32 b2 = b - t / 2;
-    for (int i = 0; i < segments + 1; i++) {
-        f32 theta = i * d_theta;
+    const i32 segments = compute_segments(a);
+    const f32 d_theta = 2 * std::numbers::pi / segments;
+    const f32 a1 = a + t / 2;
+    const f32 b1 = b + t / 2;
+    const f32 a2 = a - t / 2;
+    const f32 b2 = b - t / 2;
+    for (i32 i = 0; i < segments + 1; i++) {
+        const f32 theta = i * d_theta;
         f32 cos = std::cosf(theta);
         f32 sin = std::sinf(theta);
 
@@ -227,7 +245,7 @@ void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32
     }
 
     // Compute indices
-    for (int i = 0; i < segments * 2; ++i) {
+    for (i32 i = 0; i < segments * 2; ++i) {
         index_buffer.push_back(i);
         index_buffer.push_back(i + 1);
         index_buffer.push_back(i + 2);
@@ -236,3 +254,5 @@ void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32
     // Render
     render_buffer_geometry(rnd);
 }
+
+// =======================================================================================
