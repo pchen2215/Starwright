@@ -23,7 +23,7 @@ void sim::util::locate_tree::init_node(const u64 id, const exl::vec2d pos) {
     // Create node
     _nodes.emplace_back();
     const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
-                              SYSTEM_RADIUS * 2, SYSTEM_RADIUS * 2 };
+                              SYSTEM_DIAMETER, SYSTEM_DIAMETER };
     _nodes.back().qtree.init(area);
 }
 

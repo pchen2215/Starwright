@@ -6,5 +6,8 @@
 // Radius of influence of a star system in AU
 inline constexpr f64 SYSTEM_RADIUS = 100;
 
+// Diameter of influence of a star system in AU
+inline constexpr f64 SYSTEM_DIAMETER = SYSTEM_RADIUS * 2;
+
 // =======================================================================================
 #endif
