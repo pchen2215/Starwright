@@ -46,17 +46,17 @@ FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
 FetchContent_MakeAvailable(TGUI)
 
 # Add extendlib
-FetchContent_Declare(extendlib GIT_REPOSITORY https://github.com/pchen2215/extendlib
-                               GIT_TAG 7680527bc79a5c7831fe6fab703ecff7f1d5e508
-						       GIT_SHALLOW ON
-						       EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(extendlib)
+FetchContent_Declare(exl GIT_REPOSITORY https://github.com/pchen2215/extendlib
+                         GIT_TAG 0afeeee387e3dbccb84eba72ccf07006d9a776d7
+						 GIT_SHALLOW ON
+						 EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(exl)
 
 # ========================================================================================
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
               TGUI::TGUI
-              extendlib)
+              exl)
               
 # ========================================================================================
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
