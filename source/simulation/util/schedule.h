@@ -58,7 +58,7 @@ namespace sim::util {
             std::construct_at(_data + i, item);
 
             // Prepend item to queue
-            auto it = _map.try_emplace(tick, exl::U32_MAX).first;
+            const auto it = _map.try_emplace(tick, exl::U32_MAX).first;
             it->second = lp_prepend(it->second, i);
         }
 
@@ -75,7 +75,7 @@ namespace sim::util {
             std::construct_at(_data + i, std::forward<Args>(args)...);
 
             // Prepend item to queue
-            auto it = _map.try_emplace(tick, exl::U32_MAX).first;
+            const auto it = _map.try_emplace(tick, exl::U32_MAX).first;
             it->second = lp_prepend(it->second, i);
         }
 
@@ -89,7 +89,7 @@ namespace sim::util {
         /// false if the queue for the specified tick is empty.</returns>
         bool get_item(const u64 tick, T* const buf) {
             assert(buf != nullptr);
-            auto it = _map.find(tick);
+            const auto it = _map.find(tick);
             if (it == _map.end() || it->second == exl::U32_MAX) {
                 return false;
             }
@@ -107,7 +107,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="tick">The tick.</param>
         void deinit_tick(const u64 tick) {
-            auto it = _map.find(tick);
+            const auto it = _map.find(tick);
             if (it != _map.end()) {
                 assert(it->second == exl::U32_MAX);
                 _map.erase(it);
@@ -147,8 +147,8 @@ namespace sim::util {
 
             // Allocate and copy data
             static_assert(std::is_trivially_copyable_v<T>);
-            T* new_data = exl::tyalloc<T>(cap);
-            u32* new_list_pool = exl::tyalloc<u32>(cap);
+            T* const new_data = exl::tyalloc<T>(cap);
+            u32* const new_list_pool = exl::tyalloc<u32>(cap);
             exl::tycopy(new_data, _data, _alloc);
             exl::tycopy(new_list_pool, _list_pool, _alloc);
 
