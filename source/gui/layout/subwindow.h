@@ -2,7 +2,6 @@
 #define __GUI_SUBWINDOW_H
 
 // Higher-level headers
-#include "common/data_structures/slot_map.h"
 #include "gfx/color.h"
 
 // External headers
