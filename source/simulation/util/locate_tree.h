@@ -21,7 +21,7 @@ namespace sim::util {
 
         struct node {
             ds::quadtree qtree;
-            std::unordered_set<u64> entities;
+            std::vector<u64> entities;
 
             /// <summary>
             /// Reconstructs the locate_tree node.
@@ -85,7 +85,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the entity.</param>
         void add_entity(const u64 id) {
-            _nodes[0].entities.insert(id);
+            _nodes[0].entities.push_back(id);
             _entity_to_node[id] = 0;
         }
 
@@ -99,7 +99,7 @@ namespace sim::util {
         void add_entity(const u64 id, const u64 sys) {
             assert(_id_to_node.contains(sys));
             const u32 n = _id_to_node[sys];
-            _nodes[n].entities.insert(id);
+            _nodes[n].entities.push_back(id);
             _entity_to_node[id] = n;
         }
 
@@ -108,7 +108,14 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the entity.</param>
         void remove_entity(const u64 id) {
-            _nodes[_id_to_node[id]].entities.erase(id);
+            std::vector<u64>& entities = _nodes[_id_to_node[id]].entities;
+            for (u32 i = 0; i < entities.size(); i++) {
+                if (entities[i] == id) {
+                    entities[i] = entities.back();
+                    entities.pop_back();
+                    break;
+                }
+            }
             _id_to_node.erase(id);
         }
 
@@ -124,8 +131,17 @@ namespace sim::util {
             // Update internals
             const u32 n_old = _entity_to_node[a.id];
             const u32 n_new = n_old == n ? 0 : n;
-            _nodes[n_old].entities.erase(a.id);
-            _nodes[n_new].entities.insert(a.id);
+            {
+                std::vector<u64>& entities = _nodes[n_old].entities;
+                for (u32 i = 0; i < entities.size(); i++) {
+                    if (entities[i] == a.id) {
+                        entities[i] = entities.back();
+                        entities.pop_back();
+                        break;
+                    }
+                }
+            }
+            _nodes[n_new].entities.push_back(a.id);
             _entity_to_node[a.id] = n_new;
         }
 
