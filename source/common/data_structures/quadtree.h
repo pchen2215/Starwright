@@ -254,6 +254,7 @@ namespace ds {
         /// </summary>
         /// <param name="list">The list.</param>
         /// <param name="n">The index of the node to prepend.</param>
+        /// <returns>The new head of the list.</returns>
         u32 lp_prepend(const u32 list, const u32 n) {
             _list_pool[n].next = list;
             return n;
