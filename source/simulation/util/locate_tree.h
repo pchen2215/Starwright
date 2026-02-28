@@ -20,6 +20,7 @@ namespace sim::util {
         // PRIVATE MEMBER TYPES
 
         struct node {
+            u64 id;
             ds::quadtree qtree;
             std::vector<u64> entities;
 
@@ -31,15 +32,6 @@ namespace sim::util {
         };
 
     public: // ===================================================================
-        // PUBLIC MEMBER TYPES
-
-        // An alert used by the locate_tree to move entities in and out of nodes.
-        struct alert {
-            u64 id; // the ID of the entity moving in/out of the system
-            u64 sys_id; // the ID of the system the entity entered/exited
-        };
-
-        // =======================================================================
         // INITIALIZATION
 
         /// <summary>
@@ -109,40 +101,47 @@ namespace sim::util {
         /// <param name="id">The ID of the entity.</param>
         void remove_entity(const u64 id) {
             std::vector<u64>& entities = _nodes[_id_to_node[id]].entities;
-            for (u32 i = 0; i < entities.size(); i++) {
-                if (entities[i] == id) {
-                    entities[i] = entities.back();
-                    entities.pop_back();
-                    break;
-                }
-            }
+            auto it = std::find(entities.begin(), entities.end(), id);
+            *it = entities.back();
+            entities.pop_back();
             _id_to_node.erase(id);
         }
 
         /// <summary>
-        /// Notifies the locate_tree about an entity that left or entered a system
-        /// since the last update cycle. The entity and system must already be
-        /// added and initialized in the locate_tree.
+        /// Notifies the locate_tree about an entity starting a FTL jump from the
+        /// specified system.
         /// </summary>
-        /// <param name="a">The alert.</param>
-        void notify(const alert a) {
-            const u32 n = _id_to_node[a.sys_id];
-
-            // Update internals
-            const u32 n_old = _entity_to_node[a.id];
-            const u32 n_new = n_old == n ? 0 : n;
+        /// <param name="id">The move package ID of the entity.</param>
+        void notify_ftl_depart(const u64 id) {
+            assert(_entity_to_node.contains(id) && _entity_to_node[id] != 0);
+            const u32 n = _entity_to_node[id];
             {
-                std::vector<u64>& entities = _nodes[n_old].entities;
-                for (u32 i = 0; i < entities.size(); i++) {
-                    if (entities[i] == a.id) {
-                        entities[i] = entities.back();
-                        entities.pop_back();
-                        break;
-                    }
-                }
+                std::vector<u64>& entities = _nodes[n].entities;
+                auto it = std::find(entities.begin(), entities.end(), id);
+                *it = entities.back();
+                entities.pop_back();
             }
-            _nodes[n_new].entities.push_back(a.id);
-            _entity_to_node[a.id] = n_new;
+            _nodes[0].entities.push_back(id);
+            _entity_to_node[id] = 0;
+        }
+
+        /// <summary>
+        /// Notifies the locate_tree about an entity exiting a FTL jump to the
+        /// specified system.
+        /// </summary>
+        /// <param name="id">The move package ID of the entity.</param>
+        /// <param name="sys">The move package ID of the system.</param>
+        void notify_ftl_arrive(const u64 id, const u64 sys) {
+            assert(_entity_to_node.contains(id) && _entity_to_node[id] == 0);
+            {
+                std::vector<u64>& entities = _nodes[0].entities;
+                auto it = std::find(entities.begin(), entities.end(), id);
+                *it = entities.back();
+                entities.pop_back();
+            }
+            const u32 n = _id_to_node[sys];
+            _nodes[n].entities.push_back(id);
+            _entity_to_node[id] = n;
         }
 
         /// <summary>
@@ -158,39 +157,71 @@ namespace sim::util {
         // QUERY FUNCTIONALITY
 
         /// <summary>
+        /// Returns the system that contains the given position, or exl::U64_MAX
+        /// if the position is in deep space.
+        /// </summary>
+        /// <param name="pos">The position.</param>
+        /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
+        u64 locate(const exl::vec2d pos) const;
+
+        /// <summary>
+        /// Returns the system that contains the given entity, or exl::U64_MAX if
+        /// the entity is in deep space.
+        /// </summary>
+        /// <param name="id">The move package ID of the entity.</param>
+        /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
+        u64 locate(const u64 id) const {
+            const u64 n = _entity_to_node.at(id);
+            return n == 0 ? exl::U64_MAX : _nodes[n].id;
+        }
+
+        /// <summary>
         /// Queries the locate_tree for all entities within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <param name="buffer">A buffer to store the results into. The buffer
+        /// <param name="buf">A buffer to store the results into. The buffer
         /// must be empty upon calling this function.</param>
-        void query(const exl::rectd bbox, std::vector<u64>& buffer) const {
-            assert(buffer.empty());
+        void query(const exl::rectd bbox, std::vector<u64>& buf) const {
+            assert(buf.empty());
 
             // Collect entities in nodes
-            query_shallow(bbox, buffer);
+            query_shallow(bbox, buf);
             {
-                const u64 size = buffer.size();
+                const u64 size = buf.size();
                 for (u64 i = 0; i < size; i++) {
-                    auto it = _id_to_node.find(buffer[i]);
+                    auto it = _id_to_node.find(buf[i]);
                     if (it != _id_to_node.cend()) {
-                        _nodes[it->second].qtree.query(bbox, buffer);
-                        buffer[i] = buffer.back();
-                        buffer.pop_back();
+                        _nodes[it->second].qtree.query(bbox, buf);
+                        buf[i] = buf.back();
+                        buf.pop_back();
                     }
                 }
             }
 
             // Collect entities in deep space
-            _nodes[0].qtree.query(bbox, buffer);
+            _nodes[0].qtree.query(bbox, buf);
         }
 
         /// <summary>
         /// Queries the locate_tree for all systems within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <param name="buffer">A buffer to store the results into.</param>
-        void query_shallow(const exl::rectd bbox, std::vector<u64>& buffer) const {
-            _node_tree.query(bbox, buffer);
+        /// <param name="buf">A buffer to store the results into.</param>
+        void query_shallow(const exl::rectd bbox, std::vector<u64>& buf) const {
+            _node_tree.query(bbox, buf);
+        }
+
+        /// <summary>
+        /// Queries for all entities in the specified system.
+        /// </summary>
+        /// <param name="sys">The move package ID of the system, or exl::U64_MAX
+        /// to query for entities in deep space.</param>
+        /// <param name="buf"></param>
+        void query_system(const u64 sys, std::vector<u64>& buf) const {
+            const u64 n = sys == exl::U64_MAX ? 0 : _id_to_node.at(sys);
+            for (const u64 id: _nodes[n].entities) {
+                buf.push_back(id);
+            }
         }
 
     private: // ==================================================================

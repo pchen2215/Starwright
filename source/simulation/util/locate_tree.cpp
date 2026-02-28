@@ -21,7 +21,7 @@ void sim::util::locate_tree::init_node(const u64 id, const exl::vec2d pos) {
     _id_to_node[id] = _nodes.size();
 
     // Create node
-    _nodes.emplace_back();
+    _nodes.emplace_back(id);
     const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
                               SYSTEM_DIAMETER, SYSTEM_DIAMETER };
     _nodes.back().qtree.init(area);
@@ -44,6 +44,18 @@ void sim::util::locate_tree::update(const move_package& pkg, exl::thread_pool* c
     } else for (node& n: _nodes) {
         n.reconstruct(pkg);
     }
+}
+
+// =======================================================================================
+
+u64 sim::util::locate_tree::locate(const exl::vec2d pos) const {
+    thread_local std::vector<u64> buf;
+    buf.clear();
+    const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
+                              SYSTEM_DIAMETER, SYSTEM_DIAMETER };
+    query_shallow(area, buf);
+    assert(buf.size() < 2);
+    return buf.empty() ? exl::U64_MAX : buf[0];
 }
 
 // =======================================================================================
