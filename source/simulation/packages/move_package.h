@@ -41,7 +41,7 @@ namespace sim {
         using const_kmove_iterator = const sdat::kmove*;
 
         // =======================================================================
-        // ITERATORS
+        // ITERATORS AND RANGES
 
         /// <summary>
         /// Returns an iterator to the beginning of the move data range.
@@ -161,6 +161,7 @@ namespace sim {
         u64 add_data(const exl::vec2d pos, const exl::vec2d vel) {
             assert(_move_data.size() < MOVE_MAX);
             const u64 id = to_id(_move_data.emplace(pos, vel));
+            _move_ids.insert(id);
             return id;
         }
 
@@ -172,6 +173,7 @@ namespace sim {
         u64 add_data(const sdat::move m) {
             assert(_move_data.size() < MOVE_MAX);
             const u64 id = to_id(_move_data.insert(m));
+            _move_ids.insert(id);
             return id;
         }
 
@@ -186,6 +188,7 @@ namespace sim {
         void erase_data(const u64 id) {
             assert(!is_kmove(id));
             _move_data.erase(to_key(id));
+            _move_ids.erase(id);
         }
 
         // =======================================================================
@@ -219,6 +222,15 @@ namespace sim {
             } else return (const sdat::move*)_move_data.find(to_key(id));
         }
 
+        /// <summary>
+        /// Returns an unordered set containing the ID of all active non-kbody
+        /// data instances in the package.
+        /// </summary>
+        /// <returns></returns>
+        const std::unordered_set<u64>& move_ids() const {
+            return _move_ids;
+        }
+
         // =======================================================================
         // ACCESS OPERATORS
 
@@ -241,6 +253,7 @@ namespace sim {
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
+        std::unordered_set<u64> _move_ids;
         exl::slot_map<sdat::move> _move_data;
         std::vector<sdat::kmove> _kmove_data;
         std::vector<u32> _kmove_chunks;
