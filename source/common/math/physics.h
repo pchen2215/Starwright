@@ -73,7 +73,9 @@ namespace phys {
 
     /// <summary>
     /// Calculates the acceleration vector due to gravity exerted by a body onto another
-    /// body. Only the mass of the larger body is considered.
+    /// body. Only the mass of the larger body is considered. Note that the returned value
+    /// should always be multiplied by a constant MOVE_INTERVAL2 to ensure unit alignment
+    /// in the simulation.
     /// </summary>
     /// <param name="m">The mass of the more massive body in Earth-masses.</param>
     /// <param name="offset">The offset vector between the bodies in AU.</param>

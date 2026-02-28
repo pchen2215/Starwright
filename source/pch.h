@@ -50,7 +50,8 @@ static constexpr u32 ID_NULL = -1; // null id
 
 // TEMP
 #include "util/units.h"
-constexpr int MOVE_INTERVAL = 5;
+inline constexpr i32 MOVE_INTERVAL = 5;
+inline constexpr i32 MOVE_INTERVAL2 = MOVE_INTERVAL * MOVE_INTERVAL;
 // TEMP
 
 #endif

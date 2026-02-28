@@ -21,8 +21,8 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
         // Calculate delta-v from gravity
         exl::vec2d offset = kmove_p.move.pos - kmove_s.move.pos;
-        exl::vec2d grav = phys::grav_accel(kmove_s.mass, offset);
-        kmove_p.dv = grav * math::pow(MOVE_INTERVAL, 2);
+        exl::vec2d grav = MOVE_INTERVAL2 * phys::grav_accel(kmove_s.mass, offset);
+        kmove_p.dv = grav;
         kmove_p.move.vel += kmove_p.dv;
 
         // Process second-level kmove data (moons)
@@ -31,8 +31,8 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
             // Calculate delta-v from gravity
             offset = kmove_m.move.pos - kmove_p.move.pos;
-            grav = phys::grav_accel(kmove_p.mass, offset);
-            kmove_m.dv = kmove_p.dv + grav * math::pow(MOVE_INTERVAL, 2);
+            grav = MOVE_INTERVAL2 * phys::grav_accel(kmove_p.mass, offset);
+            kmove_m.dv = kmove_p.dv + grav;
             kmove_m.move.vel += kmove_m.dv;
         }
     }
