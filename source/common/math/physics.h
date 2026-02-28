@@ -44,7 +44,7 @@ namespace phys {
     /// <returns>The radius of influence of the smaller body in AU.</returns>
     inline f64 laplace_rsoi(const f64 r, const f64 m, const f64 M) {
         assert(r > 0 && m > 0 && M > 0);
-        return std::pow(r * (m / M), 0.4);
+        return r * std::pow(m / M, 0.4);
     }
 
     /// <summary>
