@@ -103,6 +103,7 @@ void gfx::render_fill_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
 }
 
 // =======================================================================================
+
 void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
     assert(rnd.good());
     apply_dpi(rnd, x, y, w, h, t);
@@ -156,10 +157,10 @@ void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
         const f32 sin = std::sinf(theta);
 
         // Use outer and inner ring of vertices for triangle mesh
-        const SDL_FPoint outer = { cx + r1 * cos, cy + r1 * sin };
-        const SDL_FPoint inner = { cx + r2 * cos, cy + r2 * sin };
-        vertex_buffer.emplace_back(outer, color);
-        vertex_buffer.emplace_back(inner, color);
+        const SDL_FPoint out = { cx + r1 * cos, cy + r1 * sin };
+        const SDL_FPoint in = { cx + r2 * cos, cy + r2 * sin };
+        vertex_buffer.emplace_back(out, color);
+        vertex_buffer.emplace_back(in, color);
     }
 
     // Compute indices
@@ -228,18 +229,18 @@ void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32
         f32 sin = std::sinf(theta);
 
         // Use outer and inner ring of vertices for triangle mesh
-        SDL_FPoint outer = { a1 * cos, b1 * sin };
-        SDL_FPoint inner = { a2 * cos, b2 * sin };
+        SDL_FPoint out = { a1 * cos, b1 * sin };
+        SDL_FPoint in = { a2 * cos, b2 * sin };
 
         // Center and rotate by given theta
         cos = std::cosf(-th);
         sin = std::sinf(-th);
-        outer = { cx + outer.x * cos + outer.y * sin, cy + outer.x * sin - outer.y * cos };
-        inner = { cx + inner.x * cos + inner.y * sin, cy + inner.x * sin - inner.y * cos };
+        out = { cx + out.x * cos + out.y * sin, cy + out.x * sin - out.y * cos };
+        in = { cx + in.x * cos + in.y * sin, cy + in.x * sin - in.y * cos };
 
         // Add vertices to buffer
-        vertex_buffer.emplace_back(outer, color);
-        vertex_buffer.emplace_back(inner, color);
+        vertex_buffer.emplace_back(out, color);
+        vertex_buffer.emplace_back(in, color);
     }
 
     // Compute indices
