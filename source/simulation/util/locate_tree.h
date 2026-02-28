@@ -20,7 +20,7 @@ namespace sim::util {
         // PRIVATE MEMBER TYPES
 
         struct node {
-            u64 id;
+            u64 id = exl::U64_MAX;
             ds::quadtree qtree;
             std::vector<u64> entities;
 
