@@ -20,7 +20,7 @@ namespace sim {
         using key_t = exl::slot_map<sdat::move>::key;
 
         // The max # of kmove data instances the package can store
-        static constexpr u64 KMOVE_MAX = 2000000;
+        static constexpr u64 KMOVE_MAX = 2'000'000;
 
         // The max # of move data instances the package can store
         static constexpr u64 MOVE_MAX = exl::U32_MAX - KMOVE_MAX;

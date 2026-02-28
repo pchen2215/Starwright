@@ -72,6 +72,15 @@ namespace sim::util {
         // UPDATE FUNCTIONALITY
 
         /// <summary>
+        /// Updates the internal state of the locate_tree to match the current
+        /// simulation state.
+        /// </summary>
+        /// <param name="pkg">The move package to use.</param>
+        /// <param name="tp">A pointer to the thread pool to use for processing,
+        /// or nullptr if all processing should be single-threaded.</param>
+        void update(const move_package& pkg, exl::thread_pool* const tp);
+
+        /// <summary>
         /// Adds an entity to the locate_tree. If no system is provided, the
         /// locate_tree will consider the entity as being located in deep space.
         /// </summary>
@@ -143,15 +152,6 @@ namespace sim::util {
             _nodes[n].entities.push_back(id);
             _entity_to_node[id] = n;
         }
-
-        /// <summary>
-        /// Updates the internal state of the locate_tree to match the current
-        /// simulation state.
-        /// </summary>
-        /// <param name="pkg">The move package to use.</param>
-        /// <param name="tp">A pointer to the thread pool to use for processing,
-        /// or nullptr if all processing should be single-threaded.</param>
-        void update(const move_package& pkg, exl::thread_pool* const tp);
 
         // =======================================================================
         // QUERY FUNCTIONALITY

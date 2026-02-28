@@ -87,7 +87,7 @@ namespace sim::util {
         /// <param name="buf">A pointer to a buffer to write the item to.</param>
         /// <returns>true if an item was retrieved from the schedule queue, or
         /// false if the queue for the specified tick is empty.</returns>
-        bool get_item(const u64 tick, T* const buf) {
+        bool pop_item(const u64 tick, T* const buf) {
             assert(buf != nullptr);
             const auto it = _map.find(tick);
             if (it == _map.end() || it->second == exl::U32_MAX) {

@@ -6,7 +6,6 @@
 #include "packages/all.h"
 #include "routines/all.h"
 #include "util/locate_tree.h"
-#include "util/schedule.h"
 #include <exl/thread_pool.h>
 
 #include "generation/galaxy.h"
