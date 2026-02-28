@@ -41,6 +41,32 @@ namespace gfx {
 // =======================================================================================
 
     /// <summary>
+    /// Renders a triangle.
+    /// </summary>
+    /// <param name="rnd">The renderer to use.</param>
+    /// <param name="x1">The x-value of the first point in logical pixels.</param>
+    /// <param name="y1">The y-value of the first point in logical pixels.</param>
+    /// <param name="x2">The x-value of the second point in logical pixels.</param>
+    /// <param name="y2">The y-value of the second point in logical pixels.</param>
+    /// <param name="x3">The x-value of the third point in logical pixels.</param>
+    /// <param name="y3">The y-value of the third point in logical pixels.</param>
+    /// <param name="t">The thickness of the outline in logical pixels.</param>
+    void render_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 t);
+
+    /// <summary>
+    /// Renders a triangle.
+    /// </summary>
+    /// <param name="rnd">The renderer to use.</param>
+    /// <param name="p1">The first point in logical pixels.</param>
+    /// <param name="p2">The second point in logical pixels.</param>
+    /// <param name="p3">The third point in logical pixels.</param>
+    /// <param name="t">The thickness of the outline in logical pixels.</param>
+    inline void render_tri(renderer rnd, const exl::vec2f p1, const exl::vec2f p2,
+                           const exl::vec2f p3, const f32 t) {
+        render_tri(rnd, p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, t);
+    }
+
+    /// <summary>
     /// Renders a filled triangle.
     /// </summary>
     /// <param name="rnd">The renderer to use.</param>

@@ -67,20 +67,66 @@ void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     const f32 offset_x = (-theta_y / length) * t / 2;
     const f32 offset_y = (theta_x / length) * t / 2;
 
-    // Populate buffers
-    vertex_buffer.emplace_back(SDL_FPoint(x1 + offset_x, y1 + offset_y), color);
-    vertex_buffer.emplace_back(SDL_FPoint(x1 - offset_x, y1 - offset_y), color);
-    vertex_buffer.emplace_back(SDL_FPoint(x2 + offset_x, y2 + offset_y), color);
-    vertex_buffer.emplace_back(SDL_FPoint(x2 - offset_x, y2 - offset_y), color);
-    index_buffer.push_back(0);
-    index_buffer.push_back(1);
-    index_buffer.push_back(2);
-    index_buffer.push_back(1);
-    index_buffer.push_back(2);
-    index_buffer.push_back(3);
+    // Compute vertices
+    const SDL_Vertex vertices[4] = {
+        { { x1 + offset_x, y1 + offset_y }, color },
+        { { x1 - offset_x, y1 - offset_y }, color },
+        { { x2 + offset_x, y2 + offset_y }, color },
+        { { x2 - offset_x, y2 - offset_y }, color }
+    };
 
     // Render
-    render_buffer_geometry(rnd);
+    static constexpr i32 indices[6] = {
+        0, 1, 2, 1, 2, 3
+    };
+    SDL_RenderGeometry(rnd.base, nullptr, vertices, 4, indices, 6);
+}
+
+// =======================================================================================
+
+void gfx::render_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3,
+                     f32 t) {
+    assert(rnd.good());
+    apply_dpi(rnd, x1, y1, x2, y2, x3, y3, t);
+
+    // Fetch color from renderer
+    SDL_FColor color = { };
+    SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
+
+    // Compute vertices
+    SDL_Vertex vertices[6] = { };
+    {
+        const f32 x[3] = { x1, x2, x3 };
+        const f32 y[3] = { y1, y2, y3 };
+        for (i32 i = 0; i < 3; i++) {
+            const i32 prev = (i + 2) % 3;
+            const i32 next = (i + 1) % 3;
+            exl::vec2f d1 = { x[i] - x[prev], y[i] - y[prev] };
+            exl::vec2f d2 = { x[next] - x[i], y[next] - y[i] };
+
+            // Normalize
+            d1 = exl::normalize(d1);
+            d2 = exl::normalize(d2);
+            d1 = { -d1.y, d1.x };
+            d2 = { -d2.y, d2.x };
+
+            // Find normal of bisector
+            exl::vec2f nb = exl::normalize(d1 + d2);
+            nb *= (t / 2.0f) / exl::dot(d1, nb);
+
+            // Add outer and inner vertices
+            vertices[i * 2] = { SDL_FPoint(x[i] + nb.x, y[i] + nb.y), color};
+            vertices[i * 2 + 1] = { SDL_FPoint(x[i] - nb.x, y[i] - nb.y), color };
+        }
+    }
+
+    // Render
+    static constexpr i32 indices[18] = {
+        0, 1, 2, 1, 2, 3,
+        2, 3, 4, 3, 4, 5,
+        4, 5, 0, 5, 0, 1
+    };
+    SDL_RenderGeometry(rnd.base, nullptr, vertices, 6, indices, 18);
 }
 
 // =======================================================================================
