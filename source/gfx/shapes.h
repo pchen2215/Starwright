@@ -30,6 +30,18 @@ namespace gfx {
     }
 
     /// <summary>
+    /// Renders a filled triangle.
+    /// </summary>
+    /// <param name="rnd">The renderer to use.</param>
+    /// <param name="x1">The x-value of the first point in logical pixels.</param>
+    /// <param name="y1">The y-value of the first point in logical pixels.</param>
+    /// <param name="x2">The x-value of the second point in logical pixels.</param>
+    /// <param name="y2">The y-value of the second point in logical pixels.</param>
+    /// <param name="x3">The x-value of the third point in logical pixels.</param>
+    /// <param name="y3">The y-value of the third point in logical pixels.</param>
+    void render_fill_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3);
+
+    /// <summary>
     /// Renders a rectangle.
     /// </summary>
     /// <param name="rnd">The renderer to use.</param>

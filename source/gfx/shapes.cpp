@@ -85,6 +85,24 @@ void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
 
 // =======================================================================================
 
+void gfx::render_fill_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3) {
+    assert(rnd.good());
+    apply_dpi(rnd, x1, y1, x2, y2, x3, y3);
+
+    // Fetch color from renderer
+    SDL_FColor color = { };
+    SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
+
+    // Render triangle
+    const SDL_Vertex tri[3] = {
+        { { x1, y1 }, color },
+        { { x2, y2 }, color },
+        { { x3, y3 }, color }
+    };
+    SDL_RenderGeometry(rnd.base, nullptr, tri, 3, nullptr, 0);
+}
+
+// =======================================================================================
 void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
     assert(rnd.good());
     apply_dpi(rnd, x, y, w, h, t);
