@@ -19,28 +19,20 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
     for (u32 i = 0; i < kmove_s.num_satellites; i++) {
         sdat::kmove& kmove_p = *it++;
 
-        // Find distance
-        exl::vec2d offset = kmove_p.move.pos - kmove_s.move.pos;
-        f64 dist = exl::magnitude(offset);
-
         // Calculate delta-v from gravity
-        f64 grav = phys::gravity_em_au(kmove_s.mass, dist);
-        grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
-        kmove_p.dv = offset * grav;
+        exl::vec2d offset = kmove_p.move.pos - kmove_s.move.pos;
+        exl::vec2d grav = phys::grav_accel(kmove_s.mass, offset);
+        kmove_p.dv = grav * math::pow(MOVE_INTERVAL, 2);
         kmove_p.move.vel += kmove_p.dv;
 
         // Process second-level kmove data (moons)
         for (u32 j = 0; j < kmove_p.num_satellites; j++) {
             sdat::kmove& kmove_m = *it++;
 
-            // Find distance
-            offset = kmove_m.move.pos - kmove_p.move.pos;
-            dist = exl::magnitude(offset);
-
             // Calculate delta-v from gravity
-            grav = phys::gravity_em_au(kmove_p.mass, dist);
-            grav *= -math::pow(MOVE_INTERVAL, 2) / dist;
-            kmove_m.dv = kmove_p.dv + offset * grav;
+            offset = kmove_m.move.pos - kmove_p.move.pos;
+            grav = phys::grav_accel(kmove_p.mass, offset);
+            kmove_m.dv = kmove_p.dv + grav * math::pow(MOVE_INTERVAL, 2);
             kmove_m.move.vel += kmove_m.dv;
         }
     }

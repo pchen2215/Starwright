@@ -66,21 +66,22 @@ namespace phys {
     /// <param name="m">The mass of the more massive body in kg.</param>
     /// <param name="d">The distance between the two bodies in m.</param>
     /// <returns>The magnitude of gravitational acceleration in m/s^2.</returns>
-    inline f64 gravity_kg_m(const f64 m, const f64 d) {
+    inline f64 grav(const f64 m, const f64 d) {
         assert(m > 0 && d > 0);
         return m * G / std::pow(d, 2);
     }
 
     /// <summary>
-    /// Computes the magnitude of gravitational acceleration exerted by a mass. Only the
-    /// mass of the more massive body is considered.
+    /// Calculates the acceleration vector due to gravity exerted by a body onto another
+    /// body. Only the mass of the larger body is considered.
     /// </summary>
     /// <param name="m">The mass of the more massive body in Earth-masses.</param>
-    /// <param name="d">The distance between the two bodies in AU.</param>
-    /// <returns>The magnitude of gravitational acceleration in AU/minutes^2.</returns>
-    inline f64 gravity_em_au(const f64 m, const f64 d) {
-        assert(m > 0 && d > 0);
-        return m * G_ALT / std::pow(d, 2);
+    /// <param name="offset">The offset vector between the bodies in AU.</param>
+    /// <returns>The acceleration vector in AU/minutes^2.</returns>
+    inline exl::vec2d grav_accel(const f64 m, exl::vec2d offset) {
+        assert(m > 0 && exl::magnitude2(offset) > 0);
+        offset *= m * G_ALT / std::pow(exl::magnitude(offset), 3);
+        return -offset;
     }
 
 }
