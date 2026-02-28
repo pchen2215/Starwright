@@ -3,17 +3,21 @@
 #include <exl/thread_pool.h>
 #include <SDL3/SDL_main.h>
 
-int main(int, char**) {
+i32 main(i32, char**) {
     // Initialization
     gfx::initialize();
     exl::thread_pool tp;
-    tp.start(std::thread::hardware_concurrency());
 
-    int exit_code = EXIT_SUCCESS;
+    { // Launch thread pool
+        const u32 p = std::thread::hardware_concurrency();
+        if (p > 3) { tp.start(p - 3); }
+    }
+
+    i32 exit_code = EXIT_SUCCESS;
     { // Run game
         Game game;
         if (game.initialize()) {
-            game.run(&tp);
+            game.run(tp.num_workers() == 0 ? nullptr : &tp);
         } else exit_code = EXIT_FAILURE;
     }
 
