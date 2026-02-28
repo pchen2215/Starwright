@@ -15,10 +15,11 @@ bool game::init() {
     _window.maximize();
     _renderer = _window.create_renderer();
 
-    // Load GUI color theme
-    gui::theme theme = gui::load_theme("themes/theme.txt");
-    gui::apply_theme(theme);
-    _gui.set_theme(theme);
+    { // Load GUI color theme
+        gui::theme theme = gui::load_theme("themes/theme.txt");
+        gui::apply_theme(theme);
+        _gui.set_theme(theme);
+    }
 
     // Create GUI
     _gui.create(_window, _renderer);
@@ -52,12 +53,13 @@ void game::run(exl::thread_pool* const tp) {
         std::chrono::nanoseconds frame_time(1000000000 / _fps);
         std::chrono::nanoseconds tick_time(1000000000 / _tps);
 
-        // Handle events
-        SDL_Event e;
-        while (SDL_PollEvent(&e)) {
-            ev::state::update(e);
-            _gui.handle_event(e);
-            _dispatcher.process(e);
+        { // Handle events
+            SDL_Event e;
+            while (SDL_PollEvent(&e)) {
+                ev::state::update(e);
+                _gui.handle_event(e);
+                _dispatcher.process(e);
+            }
         }
         if (!_bitflags[bflag::RUNNING]) { break; }
 
