@@ -11,6 +11,18 @@ static std::vector<i32> index_buffer;
 // =======================================================================================
 
 /// <summary>
+/// Applies the DPI factor to an arbitrary number of values.
+/// </summary>
+/// <param name="rnd">The renderer to use.</param>
+/// <param name="vals">The values.</param>
+template <typename... T>
+static void apply_dpi(gfx::renderer rnd, T&... vals) {
+    ((vals = gfx::px_actual(rnd, vals)), ...);
+}
+
+// =======================================================================================
+
+/// <summary>
 /// Renders the current geometry stored by the buffer.
 /// </summary>
 /// <param name="rnd">The renderer to use.</param>
@@ -40,17 +52,11 @@ static i32 compute_segments(const f32 r) {
 
 void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
     assert(rnd.good());
+    apply_dpi(rnd, x1, y1, x2, y2, t);
 
     // Fetch color from renderer
     SDL_FColor color = { };
     SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // Adjust for DPI
-    x1 = px_actual(rnd, x1);
-    y1 = px_actual(rnd, y1);
-    x2 = px_actual(rnd, x2);
-    y2 = px_actual(rnd, y2);
-    t = px_actual(rnd, t);
 
     // Find direction
     const f32 theta_x = x2 - x1;
@@ -80,12 +86,8 @@ void gfx::render_line(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 t) {
 // =======================================================================================
 
 void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
-    // Adjust for DPI
-    x = px_actual(rnd, x);
-    y = px_actual(rnd, y);
-    w = px_actual(rnd, w);
-    h = px_actual(rnd, h);
-    t = px_actual(rnd, t);
+    assert(rnd.good());
+    apply_dpi(rnd, x, y, w, h, t);
 
     // Render top line
     SDL_FRect rect = { x - t / 2, y - t / 2, w + t, t };
@@ -110,14 +112,7 @@ void gfx::render_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h, f32 t) {
 
 void gfx::render_fill_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h) {
     assert(rnd.good());
-
-    // Adjust for DPI
-    x = px_actual(rnd, x);
-    y = px_actual(rnd, y);
-    w = px_actual(rnd, w);
-    h = px_actual(rnd, h);
-
-    // Create rectangle and render
+    apply_dpi(rnd, x, y, w, h);
     const SDL_FRect rect = { x, y, w, h };
     SDL_RenderFillRect(rnd.base, &rect);
 }
@@ -126,16 +121,11 @@ void gfx::render_fill_rect(renderer rnd, f32 x, f32 y, f32 w, f32 h) {
 
 void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
     assert(rnd.good());
+    apply_dpi(rnd, cx, cy, r, t);
 
     // Fetch color from renderer
     SDL_FColor color = { };
     SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // Adjust for DPI
-    cx = px_actual(rnd, cx);
-    cy = px_actual(rnd, cy);
-    r = px_actual(rnd, r);
-    t = px_actual(rnd, t);
 
     // Compute vertices
     const i32 segments = compute_segments(r);
@@ -169,15 +159,11 @@ void gfx::render_circle(renderer rnd, f32 cx, f32 cy, f32 r, f32 t) {
 
 void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
     assert(rnd.good());
+    apply_dpi(rnd, cx, cy, r);
 
     // Fetch color from renderer
     SDL_FColor color = { };
     SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // Adjust for DPI
-    cx = px_actual(rnd, cx);
-    cy = px_actual(rnd, cy);
-    r = px_actual(rnd, r);
 
     // Compute vertices
     const i32 segments = compute_segments(r);
@@ -205,17 +191,11 @@ void gfx::render_fill_circle(renderer rnd, f32 cx, f32 cy, f32 r) {
 
 void gfx::render_ellipse(renderer rnd, f32 cx, f32 cy, f32 a, f32 b, f32 th, f32 t) {
     assert(rnd.good());
+    apply_dpi(rnd, cx, cy, a, b, t);
 
     // Fetch color from renderer
     SDL_FColor color = { };
     SDL_GetRenderDrawColorFloat(rnd.base, &color.r, &color.g, &color.b, &color.a);
-
-    // Adjust for DPI
-    cx = px_actual(rnd, cx);
-    cy = px_actual(rnd, cy);
-    a = px_actual(rnd, a);
-    b = px_actual(rnd, b);
-    t = px_actual(rnd, t);
 
     // Compute vertices
     const i32 segments = compute_segments(a);
