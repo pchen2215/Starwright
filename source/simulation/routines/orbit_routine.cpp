@@ -10,7 +10,7 @@ using kmove_iterator = sim::move_package::kmove_iterator;
 /// <summary>
 /// Processes a sim::kmove data chunk.
 /// </summary>
-/// <param name="it">An iterator to the beginning of the chunk</param>
+/// <param name="it">An iterator to the beginning of the chunk.</param>
 /// <returns>An iterator to the chunk after the processed chunk.</returns>
 static kmove_iterator process_kmove_chunk(kmove_iterator it) {
     const sdat::kmove& kmove_s = *it++;
