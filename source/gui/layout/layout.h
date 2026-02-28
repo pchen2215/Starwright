@@ -18,7 +18,7 @@
 // Forward declarations
 namespace ev { class Dispatcher; }
 namespace gui { class binder; }
-class Game;
+class game;
 class Inspector;
 
 namespace gui {
@@ -53,10 +53,10 @@ namespace gui {
         /// Updates the GUI state to reflect the current game and
         /// simulation state.
         /// </summary>
-        /// <param name="game">The game.</param>
+        /// <param name="g">The game.</param>
         /// <param name="ins">The inspector to use for querying data
         /// from the simulation.</param>
-        void update(const Game& game, const Inspector& ins);
+        void update(const game& g, const Inspector& ins);
 
         /// <summary>
         /// Displays all GUI elements in the layout.

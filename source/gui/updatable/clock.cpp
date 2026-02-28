@@ -107,7 +107,7 @@ void gui::Clock::create() {
     wrapper->add(layout_v);
 }
 
-void gui::Clock::update(const Game& game, const Inspector& ins) {
+void gui::Clock::update(const game& g, const Inspector& ins) {
     // Load timestamp
     sd::Timestamp ts = ins.query_timestamp();
     int min = ts.minute();
@@ -133,12 +133,12 @@ void gui::Clock::update(const Game& game, const Inspector& ins) {
     _time_label->setText(time);
     _date_label->setText(date);
     if (!_ctl_tps->isFocused()) {
-        bool max = game.get_tps() == -1;
-        _ctl_tps->setText(max ? "max" : std::to_string(game.get_tps()));
+        bool max = g.get_tps() == -1;
+        _ctl_tps->setText(max ? "max" : std::to_string(g.get_tps()));
     }
 
     // Update buttons
-    _ctl_pause->setDown(game.is_paused());
+    _ctl_pause->setDown(g.is_paused());
 }
 
 void gui::Clock::set_time_format(format f) { _time_format = f; }

@@ -2,18 +2,18 @@
 #include "game.h"
 #include "layout/layout.h"
 
-void gui::binder::bind(Game& g, Layout& l) {
+void gui::binder::bind(game& g, Layout& l) {
     // Bind menubar callbacks
     lyt::menubar& mb = l._menubar; {
         // Bind callbacks
-        mb.menus->connectMenuItem("Game", "Exit", &Game::stop, &g);
+        mb.menus->connectMenuItem("Game", "Exit", &game::stop, &g);
         mb.minimize_button->onPress(&gfx::rwindow::minimize, &g._window);
         mb.maximize_button->onPress([&]() {
             bool maximized = g._window.is_maximized();
             l.toggle_window_border(maximized);
             maximized ? g._window.restore() : g._window.maximize();
         });
-        mb.exit_button->onPress(&Game::stop, &g);
+        mb.exit_button->onPress(&game::stop, &g);
 
         // TEMP
         mb.menus->connectMenuItem("Game", "New Game", &sim::instance::generate_galaxy, &g._simulation);
@@ -30,7 +30,7 @@ void gui::binder::bind(Game& g, Layout& l) {
             } else g.set_tps(st.toUInt());
         });
         clock._ctl_pause->onToggle([&](bool toggled) {
-            g._bitflags.set(Game::bitflag::PAUSED, toggled);
+            g._bitflags.set(game::bflag::PAUSED, toggled);
         });
         clock._ctl_max->onToggle([&](bool toggled) {
             static u32 prev = 0;

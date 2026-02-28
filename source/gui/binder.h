@@ -3,7 +3,7 @@
 
 // Forward declarations
 namespace gui { class Layout; }
-class Game;
+class game;
 
 namespace gui {
 
@@ -19,9 +19,9 @@ namespace gui {
         /// <summary>
         /// Binds all callbacks for static GUI widgets.
         /// </summary>
-        /// <param name="game">The game.</param>
+        /// <param name="g">The game.</param>
         /// <param name="gui">The GUI.</param>
-        static void bind(Game& game, Layout& gui);
+        static void bind(game& g, Layout& gui);
     };
 
 }

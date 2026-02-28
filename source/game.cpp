@@ -2,13 +2,13 @@
 #include "common/tempo.h"
 #include "event/state.h"
 
-Game::Game(): _fps(60), _tps(1) { }
+// =======================================================================================
 
-bool Game::initialize() {
+bool game::init() {
     // Set default metaflags
-    _bitflags.set(bitflag::INITIALIZED, false);
-    _bitflags.set(bitflag::RUNNING, true);
-    _bitflags.set(bitflag::PAUSED, true);
+    _bitflags.set(bflag::INITIALIZED, false);
+    _bitflags.set(bflag::RUNNING, true);
+    _bitflags.set(bflag::PAUSED, true);
 
     // Create window
     _window = gfx::create_rwindow("Starwright", 1760, 990);
@@ -35,16 +35,18 @@ bool Game::initialize() {
     _gui.subscribe_events(_dispatcher);
 
     // Mark game as initialized
-    _bitflags.set(bitflag::INITIALIZED, true);
+    _bitflags.set(bflag::INITIALIZED, true);
     return true;
 }
 
-void Game::run(exl::thread_pool* tp) {
-    assert(_bitflags[bitflag::INITIALIZED]);
+// =======================================================================================
+
+void game::run(exl::thread_pool* const tp) {
+    assert(_bitflags[bflag::INITIALIZED]);
 
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
-    while (_bitflags[bitflag::RUNNING]) {
+    while (_bitflags[bflag::RUNNING]) {
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
         std::chrono::nanoseconds frame_time(1000000000 / _fps);
@@ -57,10 +59,10 @@ void Game::run(exl::thread_pool* tp) {
             _gui.handle_event(e);
             _dispatcher.process(e);
         }
-        if (!_bitflags[bitflag::RUNNING]) { break; }
+        if (!_bitflags[bflag::RUNNING]) { break; }
 
         // Run simulation
-        if (!_bitflags[bitflag::PAUSED]) {
+        if (!_bitflags[bflag::PAUSED]) {
             // Max speed case
             if (_tps == -1) {
                 while (tempo::time_since(frame_begin) < frame_time) { _simulation.tick(tp); }
@@ -93,19 +95,9 @@ void Game::run(exl::thread_pool* tp) {
     gfx::destroy_rwindow(_window);
 }
 
-void Game::stop() { _bitflags.set(bitflag::RUNNING, false); }
+// =======================================================================================
 
-void Game::update_dpi() {
-    f32 dpi = SDL_GetWindowDisplayScale(_window.base);
-    _renderer.dpi = dpi;
-    _gui.set_dpi(dpi);
-}
-
-bool Game::is_paused() const { return _bitflags[bitflag::PAUSED]; }
-u32 Game::get_tps() const { return _tps; }
-void Game::set_tps(u32 tps) { _tps = std::max<u32>(1, tps); }
-
-void Game::subscribe_events() {
+void game::subscribe_events() {
     // Quit event
     _dispatcher.subscribe(SDL_EVENT_QUIT, [&]() { stop(); });
 
@@ -117,7 +109,9 @@ void Game::subscribe_events() {
     // Pause event
     _dispatcher.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
-            _bitflags.flip(bitflag::PAUSED);
+            _bitflags.flip(bflag::PAUSED);
         }
     });
 }
+
+// =======================================================================================

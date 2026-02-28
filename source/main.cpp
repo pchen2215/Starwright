@@ -15,9 +15,9 @@ i32 main(i32, char**) {
 
     i32 exit_code = EXIT_SUCCESS;
     { // Run game
-        Game game;
-        if (game.initialize()) {
-            game.run(tp.num_workers() == 0 ? nullptr : &tp);
+        game g;
+        if (g.init()) {
+            g.run(tp.num_workers() == 0 ? nullptr : &tp);
         } else exit_code = EXIT_FAILURE;
     }
 

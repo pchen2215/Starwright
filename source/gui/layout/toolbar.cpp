@@ -22,6 +22,6 @@ void gui::lyt::Toolbar::create() {
     layout_r->add(_clock.wrapper);
 }
 
-void gui::lyt::Toolbar::update(const Game& game, const Inspector& ins) {
-    _clock.update(game, ins);
+void gui::lyt::Toolbar::update(const game& g, const Inspector& ins) {
+    _clock.update(g, ins);
 }

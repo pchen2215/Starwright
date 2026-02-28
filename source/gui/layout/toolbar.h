@@ -12,7 +12,7 @@
 
 // Forward declarations
 namespace gui { class binder; }
-class Game;
+class game;
 
 namespace gui::lyt {
 
@@ -34,10 +34,10 @@ namespace gui::lyt {
         /// Updates the toolbar state to reflect the current game and
         /// simulation state.
         /// </summary>
-        /// <param name="game">The game.</param>
+        /// <param name="g">The game.</param>
         /// <param name="ins">The inspector to use for querying data
         /// from the simulation.</param>
-        void update(const Game& game, const Inspector& ins);
+        void update(const game& g, const Inspector& ins);
 
     private:
         Clock _clock;
