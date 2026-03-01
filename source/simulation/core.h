@@ -65,21 +65,7 @@ namespace sim {
         /// </summary>
         /// <param name="tp">A pointer to the thread pool to use for processing,
         /// or nullptr if all processing should be single-threaded.</param>
-        void tick(exl::thread_pool* const tp) {
-            _ticks++;
-
-            // Check for update cycles
-            if (_ticks % MOVE_INTERVAL == 0) {
-                // Simulate delta-v events
-                orbit_routine(_move_pkg, tp);
-
-                // Apply velocity to position on all move instances
-                move_routine(_move_pkg, tp);
-
-                // Update the locate tree
-                _loc_tree.update(_move_pkg, tp);
-            }
-        }
+        void tick(exl::thread_pool* const tp);
 
         // TEMP
         void generate_galaxy() {
