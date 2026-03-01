@@ -179,23 +179,21 @@ namespace sim::util {
         /// Queries the locate_tree for all entities within the specified box.
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
-        /// <param name="buf">A buffer to store the results into. The buffer
-        /// must be empty upon calling this function.</param>
+        /// <param name="buf">A buffer to store the results into.</param>
         void query(const exl::rectd bbox, std::vector<u64>& buf) const {
-            assert(buf.empty());
+            u64 i = buf.size();
 
             // Collect entities in nodes
-            query_shallow(bbox, buf);
-            {
-                const u64 size = buf.size();
-                for (u64 i = 0; i < size; i++) {
-                    auto it = _id_to_node.find(buf[i]);
-                    if (it != _id_to_node.cend()) {
-                        _nodes[it->second].qtree.query(bbox, buf);
-                        buf[i] = buf.back();
-                        buf.pop_back();
-                    }
+            query_nodes(bbox, buf);
+            const u64 size = buf.size();
+            while (i < size) {
+                auto it = _id_to_node.find(buf[i]);
+                if (it != _id_to_node.cend()) {
+                    _nodes[it->second].qtree.query(bbox, buf);
+                    buf[i] = buf.back();
+                    buf.pop_back();
                 }
+                i++;
             }
 
             // Collect entities in deep space
@@ -207,21 +205,33 @@ namespace sim::util {
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buf">A buffer to store the results into.</param>
-        void query_shallow(const exl::rectd bbox, std::vector<u64>& buf) const {
-            _node_tree.query(bbox, buf);
-        }
+        void query_nodes(const exl::rectd bbox, std::vector<u64>& buf) const;
 
         /// <summary>
         /// Queries for all entities in the specified system.
         /// </summary>
         /// <param name="sys">The move package ID of the system, or exl::U64_MAX
         /// to query for entities in deep space.</param>
-        /// <param name="buf"></param>
-        void query_system(const u64 sys, std::vector<u64>& buf) const {
+        /// <param name="buf">A buffer to store the results into.</param>
+        void query_node(const u64 sys, std::vector<u64>& buf) const {
             const u64 n = sys == exl::U64_MAX ? 0 : _id_to_node.at(sys);
             for (const u64 id: _nodes[n].entities) {
                 buf.push_back(id);
             }
+        }
+
+        /// <summary>
+        /// Queries for all entities in the specified system within the specified
+        /// box.
+        /// </summary>
+        /// <param name="sys">The move package ID of the system, or exl::U64_MAX
+        /// to query for entities in deep space.</param>
+        /// <param name="bbox">The bounding box.</param>
+        /// <param name="buf">A buffer to store the results into.</param>
+        void query_node(const u64 sys, const exl::rectd bbox,
+                        std::vector<u64>& buf) const {
+            const u64 n = sys == exl::U64_MAX ? 0 : _id_to_node.at(sys);
+            _nodes[n].qtree.query(bbox, buf);
         }
 
     private: // ==================================================================
