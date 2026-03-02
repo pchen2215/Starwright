@@ -27,7 +27,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     }
 
     // Set up window elements
-    _menubar = lyt::menubar::create(_theme);
+    _menubar.init(_theme);
     _toolbar.create();
     _dockpanel.init(tgui::AutoLayout::Left);
     _viewport.create(_theme);
@@ -43,7 +43,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     }
 
     // Attach widgets to GUI
-    _wrap_group->add(_menubar.base);
+    _wrap_group->add(_menubar);
     _wrap_group->add(_lower_wrapper);
 }
 
@@ -56,7 +56,7 @@ void gui::Layout::subscribe_to_router(sys::evt::router& rt) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         auto [x, y] = to_window_pos(_base, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = _base.getWidgetAtPos(tgui::Vector2f(x, y), true);
-        if (pt == _menubar.menus) {
+        if (pt == _menubar._menus) {
             _dragging = true;
             _drag_down = { e.button.x, e.button.y };
         }
@@ -79,7 +79,7 @@ void gui::Layout::subscribe_to_router(sys::evt::router& rt) {
         // Ensure menubar stays in usable display area
         SDL_Rect area = { };
         SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &area);
-        auto [w, h] = _menubar.base->getFullSize();
+        auto [w, h] = _menubar->getFullSize();
         h += _wrapper->getRenderer()->getBorders().getTop();
         f32 y_max = area.h - _base.mapCoordsToPixel({ w, h }).y;
         pos.y = std::clamp(pos.y, 0.0f, y_max);
