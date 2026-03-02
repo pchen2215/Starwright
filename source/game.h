@@ -3,11 +3,11 @@
 
 // =======================================================================================
 
-#include "event/dispatcher.h"
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "inspector/inspector.h"
 #include "simulation/core.h"
+#include "sys/event_router.h"
 
 #include <exl/thread_pool.h>
 #include <bitset>
@@ -129,7 +129,7 @@ private: // ====================================================================
     Inspector _inspector;
 
     // Event handling
-    ev::Dispatcher _dispatcher;
+    sys::event_router _ev_router;
 
     // Miscellanous
     u32 _fps;

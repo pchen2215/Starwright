@@ -16,7 +16,7 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 // Forward declarations
-namespace ev { class Dispatcher; }
+namespace sys { class event_router; }
 namespace gui { class binder; }
 class game;
 class Inspector;
@@ -36,10 +36,10 @@ namespace gui {
         void create(gfx::rwindow window, gfx::renderer renderer);
 
         /// <summary>
-        /// Adds all subscribers to the event dispatcher.
+        /// Adds all subscribers to the event router.
         /// </summary>
-        /// <param name="dispatcher">The dispatcher.</param>
-        void subscribe_events(ev::Dispatcher& dispatcher);
+        /// <param name="router">The router.</param>
+        void subscribe_events(sys::event_router& router);
 
         /// <summary>
         /// Passes an SDL event to the GUI layout.

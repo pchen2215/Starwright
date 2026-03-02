@@ -1,7 +1,7 @@
 #include "layout.h"
-#include "event/dispatcher.h"
 #include "gui/utility.h"
 #include "inspector/inspector.h"
+#include "sys/event_router.h"
 
 gui::Layout::Layout(): _dragging(false) { }
 
@@ -47,12 +47,12 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
     _wrap_group->add(_lower_wrapper);
 }
 
-void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
+void gui::Layout::subscribe_events(sys::event_router& router) {
     // Subscribe all child widgets
-    _viewport.subscribe_events(dispatcher);
+    _viewport.subscribe_events(router);
 
     // Mouse button down
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         auto [x, y] = to_window_pos(_base, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = _base.getWidgetAtPos(tgui::Vector2f(x, y), true);
@@ -63,13 +63,13 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
     });
 
     // Mouse button up
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         if (_dragging) { _dragging = false; }
     });
 
     // Mouse motion
-    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&]() {
+    router.subscribe(SDL_EVENT_MOUSE_MOTION, [&]() {
         if (!_dragging) { return; }
         f32 x = 0;
         f32 y = 0;

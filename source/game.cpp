@@ -33,7 +33,7 @@ bool game::init() {
 
     // Subscribe events
     subscribe_events();
-    _gui.subscribe_events(_dispatcher);
+    _gui.subscribe_events(_ev_router);
 
     // Mark game as initialized
     _bitflags.set(bflag::INITIALIZED, true);
@@ -58,7 +58,7 @@ void game::run(exl::thread_pool* const tp) {
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
                 _gui.handle_event(e);
-                _dispatcher.process(e);
+                _ev_router.dispatch(e);
             }
         }
         if (!_bitflags[bflag::RUNNING]) { break; }
@@ -105,15 +105,17 @@ void game::run(exl::thread_pool* const tp) {
 
 void game::subscribe_events() {
     // Quit event
-    _dispatcher.subscribe(SDL_EVENT_QUIT, [&]() { stop(); });
+    _ev_router.subscribe(SDL_EVENT_QUIT, [&]() {
+        stop();
+    });
 
     // DPI change event
-    _dispatcher.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
+    _ev_router.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
         update_dpi();
     });
 
     // Pause event
-    _dispatcher.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
+    _ev_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
             _bitflags.flip(bflag::PAUSED);
         }

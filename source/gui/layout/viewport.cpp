@@ -1,9 +1,10 @@
 #include "viewport.h"
 #include "common/constants/space_constants.h"
-#include "event/dispatcher.h"
 #include "gui/utility.h"
 #include "inspector/inspector.h"
+#include "sys/event_router.h"
 #include "sys/in.h"
+
 #include <format>
 
 // TEMP
@@ -84,9 +85,9 @@ void gui::lyt::Viewport::create(const theme& th) {
     }
 }
 
-void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
+void gui::lyt::Viewport::subscribe_events(sys::event_router& router) {
     // Mouse button down
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
         exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
@@ -113,7 +114,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     });
 
     // Mouse button up
-    dispatcher.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
 
         // Reset cursor if camera panning
@@ -132,7 +133,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     });
 
     // Mouse motion
-    dispatcher.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
         exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
@@ -157,7 +158,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     });
 
     // Mouse wheel scroll
-    dispatcher.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
+    router.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         exl::vec2f pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
