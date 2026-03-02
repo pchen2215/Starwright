@@ -98,7 +98,7 @@ namespace gui {
 
         // Widgets
         lyt::menubar _menubar;
-        lyt::Toolbar _toolbar;
+        lyt::toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
 

@@ -21,7 +21,7 @@ void gui::binder::bind(game& g, Layout& l) {
     }
 
     // Bind toolbar callbacks
-    lyt::Toolbar& tb = l._toolbar; {
+    lyt::toolbar& tb = l._toolbar; {
         // Bind clock callbacks
         Clock& clock = tb._clock;
         clock._ctl_tps->onReturnOrUnfocus([&](const tgui::String& st) {

@@ -28,14 +28,14 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
 
     // Set up window elements
     _menubar.init(_theme);
-    _toolbar.create();
+    _toolbar.init();
     _dockpanel.init(tgui::AutoLayout::Left);
     _viewport.create(_theme);
 
     // Set up wrapper for lower elements
     _lower_wrapper = tgui::Group::create(); {
         _lower_wrapper->setAutoLayout(tgui::AutoLayout::Fill);
-        _lower_wrapper->add(_toolbar.base);
+        _lower_wrapper->add(_toolbar);
         _lower_wrapper->add(_dockpanel);
         _lower_wrapper->add(_viewport.base);
         auto r = _lower_wrapper->getRenderer();
