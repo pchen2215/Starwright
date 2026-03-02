@@ -30,6 +30,26 @@ namespace sys::in {
     bool mouse_down(const u8 b);
 
     /// <summary>
+    /// Checks whether one of the specified mouse buttons are down.
+    /// </summary>
+    /// <param name="...b">The buttons.</param>
+    /// <returns>true if at least one of b is down, else false.</returns>
+    template <typename... B>
+    bool mouse_down_one(const B... b) {
+        return (mouse_down(b) || ...);
+    }
+
+    /// <summary>
+    /// Checks whether all of the specified keys are down.
+    /// </summary>
+    /// <param name="...b">The buttons.</param>
+    /// <returns>true if all of b are down, else false.</returns>
+    template <typename... B>
+    bool mouse_down_all(const B... b) {
+        return (mouse_down(b) && ...);
+    }
+
+    /// <summary>
     /// Checks whether a given key is down.
     /// </summary>
     /// <param name="k">The key to check.</param>
