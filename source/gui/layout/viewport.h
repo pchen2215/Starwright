@@ -39,14 +39,6 @@ namespace gui::lyt {
         void subscribe_events(ev::Dispatcher& dispatcher);
 
         /// <summary>
-        /// Passes an SDL event to the viewport.
-        /// </summary>
-        /// <param name="e">The SDL event.</param>
-        /// <returns>true if the event was completely consumed by the
-        /// viewport, else false.</returns>
-        bool handle_event(const SDL_Event& e);
-
-        /// <summary>
         /// Updates the viewport internal state to reflect the current
         /// simulation state.
         /// </summary>
@@ -205,6 +197,13 @@ namespace gui::lyt {
         /// viewport size changes.
         /// </summary>
         void rebuild_bounds();
+
+        /// <summary>
+        /// Checks if the cursor currently lies on the viewport.
+        /// </summary>
+        /// <returns>true if the cursor currently lies on the viewport, else
+        /// false.</returns>
+        bool has_cursor() const;
     };
 
 }

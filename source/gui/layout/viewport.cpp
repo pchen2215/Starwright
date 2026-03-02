@@ -12,7 +12,7 @@
 
 // Defines
 #define SCALE_PX (base->getSize().x * 0.2) // px length of map scale
-#define MAX_CULL (_zoom > 265) // when to switch to simple display
+#define MAX_CULL (_zoom > 530) // when to switch to simple display
 
 // Viewport display constants
 static constexpr f32 ENTITY_MIN_SIZE = 3;
@@ -80,7 +80,7 @@ void gui::lyt::Viewport::create(const theme& th) {
 
     _zoom_levels.push_back(MIN_ZOOM);
     while (_zoom_levels.back() < MAX_ZOOM) {
-        _zoom_levels.push_back(_zoom_levels.back() * 1.1);
+        _zoom_levels.push_back(_zoom_levels.back() * 1.05);
     }
 }
 
@@ -174,78 +174,51 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
     });
 }
 
-bool gui::lyt::Viewport::handle_event(const SDL_Event& e) {
-    const tgui::BackendGui& gui = *base->getParentGui();
-
-    // Check if cursor is on viewport
-    tgui::Vector2f cursor = gui.mapPixelToCoords(gui.getLastMousePosition());
-    tgui::Widget::Ptr below_cursor = gui.getWidgetAtPos(cursor, true);
-    if (below_cursor == nullptr) { return false; }
-    bool on_label = below_cursor->getParent() == base.get();
-    bool on_viewport = on_label || below_cursor == base;
-
-    // Quit if cursor is not on viewport
-    if (!on_viewport) { return false; }
-
-    // Read event
-    bool shift_down = ev::state::key_down(SDL_SCANCODE_LSHIFT);
-    if (e.type == SDL_EVENT_KEY_DOWN) switch (e.key.scancode) {
-        // Keybind to zoom out
-        case SDL_SCANCODE_MINUS:
-            if (shift_down) {
-                zoom_in(3);
-            } else zoom_in(1);
-            return true;
-        // Keybind to zoom in
-        case SDL_SCANCODE_EQUALS:
-            if (shift_down) {
-                zoom_in(-3);
-            } else zoom_in(-1);
-            return true;
-        // Keybind to pan up
-        case SDL_SCANCODE_W:
-        case SDL_SCANCODE_UP:
-            if (shift_down) {
-                shift(0, 30 * zoom_scaling());
-            } else shift(0, 10 * zoom_scaling());
-            return true;
-        // Keybind to pan left
-        case SDL_SCANCODE_A:
-        case SDL_SCANCODE_LEFT:
-            if (shift_down) {
-                shift(-30 * zoom_scaling(), 0);
-            } else shift(-10 * zoom_scaling(), 0);
-            return true;
-        // Keybind to pan down
-        case SDL_SCANCODE_S:
-        case SDL_SCANCODE_DOWN:
-            if (shift_down) {
-                shift(0, -30 * zoom_scaling());
-            } else shift(0, -10 * zoom_scaling());
-            return true;
-        // Keybind to pan right
-        case SDL_SCANCODE_D:
-        case SDL_SCANCODE_RIGHT:
-            if (shift_down) {
-                shift(30 * zoom_scaling(), 0);
-            } else shift(10 * zoom_scaling(), 0);
-            return true;
-        // Unhandled key
-        default: return false;
-    }
-    return false;
-}
-
 void gui::lyt::Viewport::update(const Inspector& ins) {
-    if (locked()) { set_center(ins.query_position(_locked)); }
+    // Handle input
+    if (has_cursor()) {
+        const bool sh = sys::in::key_down(SDL_SCANCODE_LSHIFT);
 
-    // Update map scale labels
-    f64 scale_au = SCALE_PX * zoom_scaling();
-    f64 scale_ly = units::au_to_ly(scale_au);
-    std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
-    std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
-    _scale_label_top->setText(scale_label_AU);
-    _scale_label_bot->setText(scale_label_LY);
+        // Camera panning
+        if (!locked()) {
+            const f64 offset = sh ? 30 * zoom_scaling() : 10 * zoom_scaling();
+            if (sys::in::key_down_one(SDL_SCANCODE_UP, SDL_SCANCODE_W)) {
+                shift(0, offset);
+            }
+            if (sys::in::key_down_one(SDL_SCANCODE_DOWN, SDL_SCANCODE_S)) {
+                shift(0, -offset);
+            }
+            if (sys::in::key_down_one(SDL_SCANCODE_LEFT, SDL_SCANCODE_A)) {
+                shift(-offset, 0);
+            }
+            if (sys::in::key_down_one(SDL_SCANCODE_RIGHT, SDL_SCANCODE_D)) {
+                shift(offset, 0);
+            }
+        }
+
+        // Camera zooming
+        const f64 z = sh ? 3 : 1;
+        if (sys::in::key_down(SDL_SCANCODE_MINUS)) {
+            zoom_in(z);
+        }
+        if (sys::in::key_down(SDL_SCANCODE_EQUALS)) {
+            zoom_in(-z);
+        }
+    }
+
+    // Camera lock
+    if (locked()) {
+        set_center(ins.query_position(_locked));
+    }
+
+    { // Update map scale labels
+        const f64 scale_au = SCALE_PX * zoom_scaling();
+        const f64 scale_ly = units::au_to_ly(scale_au);
+        const std::string scale_label_AU = std::format("{:.{}f}", scale_au, 3) + " AU";
+        const std::string scale_label_LY = std::format("{:.{}f}", scale_ly, 3) + " LY";
+        _scale_label_top->setText(scale_label_AU);
+        _scale_label_bot->setText(scale_label_LY);
+    }
 
     // Find objects to display
     _to_display.clear();
@@ -477,4 +450,13 @@ void gui::lyt::Viewport::rebuild_bounds() {
     exl::vec2d center = exl::rect_center(_bounds);
     offset *= zoom_scaling();
     _bounds = exl::rect_construct(center + offset, center - offset);
+}
+
+bool gui::lyt::Viewport::has_cursor() const {
+    const tgui::BackendGui& gui = *base->getParentGui();
+    tgui::Vector2f cursor = gui.mapPixelToCoords(gui.getLastMousePosition());
+    tgui::Widget::Ptr below_cursor = gui.getWidgetAtPos(cursor, true);
+    if (below_cursor == nullptr) { return false; }
+    bool on_label = below_cursor->getParent() == base.get();
+    return on_label || below_cursor == base;
 }
