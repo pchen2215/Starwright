@@ -16,8 +16,8 @@ bool game::init() {
     _renderer = _window.create_renderer();
 
     { // Load GUI color theme
-        gui::theme theme = gui::load_theme("themes/theme.txt");
-        gui::apply_theme(theme);
+        gui::theme::data theme = gui::theme::load("themes/theme.txt");
+        gui::theme::apply(theme);
         _gui.set_theme(theme);
     }
 
@@ -84,7 +84,7 @@ void game::run(exl::thread_pool* const tp) {
         _gui.update(*this, _inspector);
 
         // Rendering
-        _renderer.clear(_gui.get_theme().base_1);
+        _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);
         _gui.display(_renderer);
         _renderer.display();
 

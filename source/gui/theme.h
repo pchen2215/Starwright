@@ -1,63 +1,102 @@
 #ifndef __GUI_THEME_H
 #define __GUI_THEME_H
 
-// Higher-level headers
+// =======================================================================================
+
 #include "gfx/color.h"
 
-namespace gui {
+namespace gui::theme {
 
-    /// <summary>
-    /// gui::theme stores a set of named color values that are
-    /// used to color GUI elements.
-    /// </summary>
-    struct theme {
-        // Base colors
-        gfx::rgba base_1;
-        gfx::rgba base_2;
-        gfx::rgba base_heavy;
-        gfx::rgba base_superheavy;
+// =======================================================================================
+// THEME COMPONENTS
+// =======================================================================================
 
-        // Border color
-        gfx::rgba border;
-        gfx::rgba border_heavy;
-        gfx::rgba border_superheavy;
+    enum component: u32 {
+        CMP_BASE_1 = 0,
+        CMP_BASE_2,
+        CMP_BASE_HEAVY,
+        CMP_BASE_SUPERHEAVY,
 
-        // Text colors
-        gfx::rgba text;
-        gfx::rgba text_heavy;
-        gfx::rgba text_superheavy;
+        CMP_BORDER,
+        CMP_BORDER_HEAVY,
+        CMP_BORDER_SUPERHEAVY,
 
-        // Exit button colors
-        gfx::rgba exit_button;
-        gfx::rgba exit_button_heavy;
+        CMP_TEXT,
+        CMP_TEXT_HEAVY,
+        CMP_TEXT_SUPERHEAVY,
 
-        // Viewport colors
-        gfx::rgba vp_background;
-        gfx::rgba vp_trajectory_1;
-        gfx::rgba vp_trajectory_2;
-        gfx::rgba vp_entity_neutral;
-        gfx::rgba vp_entity_self;
-        gfx::rgba vp_entity_ally;
-        gfx::rgba vp_entity_enemy;
-        gfx::rgba vp_entity_outline;
-        gfx::rgba vp_box_select;
-        gfx::rgba vp_box_select_outline;
+        CMP_EXIT_BUTTON,
+        CMP_EXIT_BUTTON_HEAVY,
+
+        CMP_VP_BACKGROUND,
+        CMP_VP_TRAJECTORY_1,
+        CMP_VP_TRAJECTORY_2,
+        CMP_VP_ENTITY_NEUTRAL,
+        CMP_VP_ENTITY_SELF,
+        CMP_VP_ENTITY_ALLY,
+        CMP_VP_ENTITY_ENEMY,
+        CMP_VP_ENTITY_OUTLINE,
+        CMP_VP_BOX_SELECT,
+        CMP_VP_BOX_SELECT_OUTLINE,
+
+        __CMP_COUNT
     };
+
+
+// =======================================================================================
+// data CLASS DEFINITION
+// =======================================================================================
+
+    class data {
+    public: // ===================================================================
+        // ACCESS OPERATORS
+
+        // Subscript operator
+        constexpr gfx::rgba& operator[](const u32 c) {
+            return _components[c];
+        }
+
+        // Subscript operator
+        constexpr const gfx::rgba& operator[](const u32 c) const {
+            return _components[c];
+        }
+
+        // Subscript operator
+        constexpr gfx::rgba& operator[](const component c) {
+            return _components[c];
+        }
+
+        // Subscript operator
+        constexpr const gfx::rgba& operator[](const component c) const {
+            return _components[c];
+        }
+
+    private: // ==================================================================
+        // UNDERLYING ARRAY
+
+        gfx::rgba _components[__CMP_COUNT];
+
+    };
+
+// =======================================================================================
+// THEME FUNCTIONS
+// =======================================================================================
 
     /// <summary>
     /// Loads a GUI theme from the provided file.
     /// </summary>
     /// <param name="file">The file containing the theme.</param>
     /// <returns>The loaded theme.</returns>
-    theme load_theme(const std::string& file);
+    data load(const std::string& file);
 
     /// <summary>
     /// Applies a theme for the GUI. This function should only be
     /// called once over the lifetime of the program.
     /// </summary>
     /// <param name="th">The theme.</param>
-    void apply_theme(const theme& th);
+    void apply(const data& th);
 
 }
 
+// =======================================================================================
 #endif

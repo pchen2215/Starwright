@@ -1,6 +1,7 @@
 #include "viewport.h"
 #include "common/constants/space_constants.h"
 #include "gui/utility.h"
+#include "gui/theme.h"
 #include "inspector/inspector.h"
 #include "sys/event_router.h"
 #include "sys/in.h"
@@ -30,7 +31,7 @@ gui::lyt::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0),
     _dragging(DRAG_NONE), _prev_labels(0) { }
 
-void gui::lyt::Viewport::create(const theme& th) {
+void gui::lyt::Viewport::create(const theme::data& th) {
     _theme = &th;
 
     // Create base
@@ -295,7 +296,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         // Display label
         label->setText(pkg.label);
         label->setPosition(pkg.pos.x, pkg.pos.y + pkg.size + ENTITY_OUTLINE);
-        label->getRenderer()->setTextColor(_theme->vp_entity_neutral); // TODO: label color should be chosen dynamically
+        label->getRenderer()->setTextColor((*_theme)[theme::CMP_VP_ENTITY_NEUTRAL]); // TODO: label color should be chosen dynamically
         if (idx >= _prev_labels) { base->add(label); }
         idx++;
     }
@@ -310,11 +311,11 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
     // Constrain renderer to screen area of viewport
     exl::vec2f area = r.constrain(base);
-    r.set_color(_theme->vp_background);
+    r.set_color((*_theme)[theme::CMP_VP_BACKGROUND]);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
     // Render orbital trajectories
-    r.set_color(_theme->vp_trajectory_1);
+    r.set_color((*_theme)[theme::CMP_VP_TRAJECTORY_1]);
     for (const ellipse& e: _to_display_orbits) {
         gfx::render_ellipse(r, e, TRAJECTORY_OUTLINE);
     }
@@ -324,16 +325,16 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
 
         // TEMP just render tiny dots when zoomed out far enough
         if (MAX_CULL) {
-            r.set_color(_theme->vp_entity_outline);
+            r.set_color((*_theme)[theme::CMP_VP_ENTITY_OUTLINE]);
             gfx::render_fill_rect(r, pkg.pos.x - 0.5, pkg.pos.y - 0.5, 1, 1);
             continue;
         }
         // TEMP
 
         // Render entity
-        r.set_color(_theme->vp_entity_neutral); // TODO: the color of the entity should be picked dynamically
+        r.set_color((*_theme)[theme::CMP_VP_ENTITY_NEUTRAL]); // TODO: the color of the entity should be picked dynamically
         gfx::render_fill_circle(r, pkg.pos, pkg.size);
-        r.set_color(_theme->vp_entity_outline);
+        r.set_color((*_theme)[theme::CMP_VP_ENTITY_OUTLINE]);
         gfx::render_circle(r, pkg.pos, pkg.size, ENTITY_OUTLINE);
     }
 
@@ -345,16 +346,17 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
         exl::rectf area = exl::rect_construct(pt1, pt2);
 
         // Render box selection area
-        if (_theme->vp_box_select.a != 0) {
-            r.set_color(_theme->vp_box_select);
+        const gfx::rgba vp_box_color = (*_theme)[theme::CMP_VP_BOX_SELECT];
+        if (vp_box_color.a != 0) {
+            r.set_color(vp_box_color);
             gfx::render_fill_rect(r, area);
         }
-        r.set_color(_theme->vp_box_select_outline);
+        r.set_color((*_theme)[theme::CMP_VP_BOX_SELECT_OUTLINE]);
         gfx::render_rect(r, area, BOX_SELECT_OUTLINE);
     }
 
     // Draw map scale
-    r.set_color(_theme->text);
+    r.set_color((*_theme)[theme::CMP_TEXT]);
     gfx::render_fill_rect(r, 6, base->getSize().y - 21, SCALE_PX, 1); // TODO: try not to have magic numbers here
 
     // Restore renderer to full screen area

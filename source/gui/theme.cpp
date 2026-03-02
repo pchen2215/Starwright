@@ -6,27 +6,32 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+// =======================================================================================
+
 /// <summary>
 /// Writes a theme file for TGUI usage using the provided GUI color theme.
 /// </summary>
 /// <param name="file">The file to write.</param>
 /// <param name="th">The theme.</param>
-static void write_theme_file(const std::string& file, const gui::theme& th) {
+static void write_theme_file(const std::string& file, const gui::theme::data& th) {
     std::ofstream ostr;
     ostr.open(file);
 
     // Write colors
-    ostr << "BackgroundColor = " + th.base_1.to_string() + ";\n";
-    ostr << "BackgroundColorDown = " + th.base_heavy.to_string() + ";\n";
-    ostr << "BackgroundColorHover = " + th.base_heavy.to_string() + ";\n";
-    ostr << "BackgroundColorDownHover = " + th.base_superheavy.to_string() + ";\n";
-    ostr << "BorderColor = " + th.border.to_string() + ";\n";
-    ostr << "BorderColorFocused = " + th.border_heavy.to_string() + ";\n";
-    ostr << "TextColor = " + th.text.to_string() + ";\n";
-    ostr << "TextColorHover = " + th.text_heavy.to_string() + ";\n";
-    ostr << "TextColorDownHover = " + th.text_superheavy.to_string() + ";\n";
-    ostr << "CloseButtonBackgroundColorHover = " + th.exit_button.to_string() + ";\n";
-    ostr << "CloseButtonBackgroundColorDownHover = " + th.exit_button_heavy.to_string() + ";\n";
+    const auto write_color = [&ostr](const std::string& label, const gfx::rgba color) {
+        ostr << label + " = " + color.to_string() + ";\n";
+    };
+    write_color("BackgroundColor", th[gui::theme::CMP_BASE_1]);
+    write_color("BackgroundColorDown", th[gui::theme::CMP_BASE_2]);
+    write_color("BackgroundColorHover", th[gui::theme::CMP_BASE_HEAVY]);
+    write_color("BackgroundColorDownHover", th[gui::theme::CMP_BASE_SUPERHEAVY]);
+    write_color("BorderColor", th[gui::theme::CMP_BORDER]);
+    write_color("BorderColorFocused", th[gui::theme::CMP_BORDER_HEAVY]);
+    write_color("TextColor", th[gui::theme::CMP_TEXT]);
+    write_color("TextColorHover", th[gui::theme::CMP_TEXT_HEAVY]);
+    write_color("TextColorDownHover", th[gui::theme::CMP_TEXT_SUPERHEAVY]);
+    write_color("CloseButtonBackgroundColorHover", th[gui::theme::CMP_EXIT_BUTTON]);
+    write_color("CloseButtonBackgroundColorDownHover", th[gui::theme::CMP_TEXT_HEAVY]);
 
     // Write widget settings
     ostr << "Button {\n";
@@ -72,47 +77,33 @@ static void write_theme_file(const std::string& file, const gui::theme& th) {
     ostr.close();
 }
 
-gui::theme gui::load_theme(const std::string& file) {
-    std::ifstream istr;
-    istr.open(file);
+// =======================================================================================
+
+gui::theme::data gui::theme::load(const std::string& file) {
+    data th;
 
     // Parse file
-    std::vector<gfx::rgba> colors;
-    std::string buffer;
-    while (istr >> buffer) if (buffer == "=") {
-        int r, g, b, a;
+    std::ifstream istr;
+    istr.open(file);
+    for (u32 i = 0; i < __CMP_COUNT; i++) {
+        istr.ignore(std::numeric_limits<std::streamsize>::max(), '=');
+        i32 r, g, b, a;
         istr >> r >> g >> b >> a;
-        colors.emplace_back(r, g, b, a);
+        th[i] = { (u8)r, (u8)g, (u8)b, (u8)a };
     }
-
-    // Build theme
-    theme th = {
-        // Base colors
-        colors[0], colors[1], colors[2], colors[3],
-        // Border color
-        colors[4], colors[5], colors[6],
-        // Text colors
-        colors[7], colors[8], colors[9],
-        // Exit button colors
-        colors[10], colors[11],
-        // Viewport colors
-        colors[12], colors[13], colors[14], colors[15],
-        colors[16], colors[17], colors[18], colors[19],
-        colors[20], colors[21],
-    };
+    istr.close();
 
     // Return
     return th;
 }
 
-void gui::apply_theme(const theme& th) {
-    // Create temporary TGUI theme file
-    std::string filepath = "~$themefile.tmp";
+// =======================================================================================
+
+void gui::theme::apply(const data& th) {
+    const std::string filepath = "~$themefile.tmp"; // TODO: make compile-time constant
     write_theme_file(filepath, th);
-
-    // Load theme into TGUI
     tgui::Theme::setDefault(filepath);
-
-    // Clean up temporary file
     std::filesystem::remove(filepath);
 }
+
+// =======================================================================================

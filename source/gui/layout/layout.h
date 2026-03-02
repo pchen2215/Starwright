@@ -68,14 +68,14 @@ namespace gui {
         /// Retrieves the color theme used by the GUI layout.
         /// </summary>
         /// <returns>The theme.</returns>
-        const theme& get_theme() const;
+        const theme::data& get_theme() const;
 
         /// <summary>
         /// Sets the color theme for the GUI. This function should be called
         /// before attempting to create() the GUI layout.
         /// </summary>
         /// <param name="th">The color theme to use.</param>
-        void set_theme(const theme& th);
+        void set_theme(const theme::data& th);
 
         /// <summary>
         /// Sets the DPI factor for the GUI.
@@ -106,7 +106,7 @@ namespace gui {
         lyt::SubwindowManager _subwindows;
 
         // Theme
-        theme _theme;
+        theme::data _theme;
 
         // Drag functionality
         bool _dragging;

@@ -1,14 +1,12 @@
 #ifndef __GUI_LAYOUT_MENUBAR_H
 #define __GUI_LAYOUT_MENUBAR_H
 
-// Higher-level headers
-#include "gui/theme.h"
-
-// External headers
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
+
+namespace gui::theme { class data; }
 
 namespace gui::lyt {
 
@@ -26,7 +24,7 @@ namespace gui::lyt {
         /// </summary>
         /// <param name="th">The theme to use.</param>
         /// <returns>The created menubar.</returns>
-        static menubar create(const theme& th);
+        static menubar create(const theme::data& th);
     };
 
 }

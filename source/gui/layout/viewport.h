@@ -2,7 +2,6 @@
 #define __GUI_VIEWPORT_H
 
 #include "gfx/gfx.h"
-#include "gui/theme.h"
 
 #include <exl/rect.h>
 #include <functional>
@@ -13,6 +12,7 @@
 
 // Forward declarations
 namespace gui { class binder; }
+namespace gui::theme { class data; }
 namespace sys::evt { class router; }
 class Inspector;
 
@@ -30,7 +30,7 @@ namespace gui::lyt {
         /// Creates the viewport.
         /// </summary>
         /// <param name="th">The theme to use.</param>
-        void create(const theme& th);
+        void create(const theme::data& th);
 
         /// <summary>
         /// Makes all necessary subscriptions to the event router.
@@ -157,7 +157,7 @@ namespace gui::lyt {
 
     private:
         // GUI widgets
-        const theme* _theme;
+        const theme::data* _theme;
         tgui::Label::Ptr _scale_label_top;
         tgui::Label::Ptr _scale_label_bot;
 

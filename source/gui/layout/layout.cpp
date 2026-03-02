@@ -21,7 +21,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
         _base.add(_wrapper);
         _subwindows.initialize(_wrapper);
         auto r = _wrapper->getRenderer();
-        r->setBorderColor(_theme.base_heavy);
+        r->setBorderColor(_theme[theme::CMP_BASE_HEAVY]);
         r->setBackgroundColor(tgui::Color::Transparent);
         toggle_window_border(!window.is_maximized());
     }
@@ -106,8 +106,8 @@ void gui::Layout::display(gfx::renderer r) {
     _base.draw();
 }
 
-const gui::theme& gui::Layout::get_theme() const { return _theme; }
-void gui::Layout::set_theme(const theme& th) { _theme = th; }
+const gui::theme::data& gui::Layout::get_theme() const { return _theme; }
+void gui::Layout::set_theme(const theme::data& th) { _theme = th; }
 
 void gui::Layout::set_dpi(f32 dpi) {
     _base.setRelativeView({ 0, 0, 1 / dpi, 1 / dpi });

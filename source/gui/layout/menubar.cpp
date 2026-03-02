@@ -1,6 +1,7 @@
 #include "menubar.h"
+#include "gui/theme.h"
 
-gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
+gui::lyt::menubar gui::lyt::menubar::create(const theme::data& th) {
     menubar mb;
 
     // Create base
@@ -67,8 +68,8 @@ gui::lyt::menubar gui::lyt::menubar::create(const theme& th) {
         mb.exit_button->setWidth(50);
         mb.exit_button->getRenderer()->setBorders(0);
         auto r = mb.exit_button->getRenderer();
-        r->setBackgroundColorHover(th.exit_button);
-        r->setBackgroundColorDownHover(th.exit_button_heavy);
+        r->setBackgroundColorHover(th[theme::CMP_EXIT_BUTTON]);
+        r->setBackgroundColorDownHover(th[theme::CMP_EXIT_BUTTON_HEAVY]);
         button_wrapper->add(mb.exit_button);
     }
 
