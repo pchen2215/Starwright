@@ -1,6 +1,6 @@
 #include "game.h"
 #include "common/tempo.h"
-#include "event/state.h"
+#include "sys/in.h"
 
 // =======================================================================================
 
@@ -56,7 +56,7 @@ void game::run(exl::thread_pool* const tp) {
         { // Handle events
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
-                ev::state::update(e);
+                sys::in::update_state(e);
                 _gui.handle_event(e);
                 _dispatcher.process(e);
             }

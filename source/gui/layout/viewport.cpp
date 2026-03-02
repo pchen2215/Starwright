@@ -1,9 +1,9 @@
 #include "viewport.h"
+#include "common/constants/space_constants.h"
 #include "event/dispatcher.h"
-#include "event/state.h"
 #include "gui/utility.h"
 #include "inspector/inspector.h"
-#include "common/constants/space_constants.h"
+#include "sys/in.h"
 #include <format>
 
 // TEMP
@@ -168,7 +168,7 @@ void gui::lyt::Viewport::subscribe_events(ev::Dispatcher& dispatcher) {
 
         // Zoom logic
         pos = to_relative_pos(base, e.wheel.mouse_x, e.wheel.mouse_y);
-        if (ev::state::key_down(SDL_SCANCODE_LSHIFT)) {
+        if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) {
             zoom_into(-3 * e.wheel.integer_y, pos);
         } else zoom_into(-e.wheel.integer_y, pos);
     });

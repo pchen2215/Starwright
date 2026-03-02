@@ -1,6 +1,5 @@
 #include "layout.h"
 #include "event/dispatcher.h"
-#include "event/state.h"
 #include "gui/utility.h"
 #include "inspector/inspector.h"
 
@@ -91,12 +90,7 @@ void gui::Layout::subscribe_events(ev::Dispatcher& dispatcher) {
 bool gui::Layout::handle_event(const SDL_Event& e) {
     _base.handleEvent(e);
 
-    // Forward event to viewport
-    if (_viewport.handle_event(e)) { return true; }
-
-
     /* TODO: implement all event handling related to the GUI... */
-
 
     return false;
 }
