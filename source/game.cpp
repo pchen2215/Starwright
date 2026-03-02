@@ -31,9 +31,8 @@ bool game::init() {
     _simulation.init();
     _inspector.attach(_simulation);
 
-    // Subscribe events
-    subscribe_events();
-    _gui.subscribe_events(_ev_router);
+    // Make event subscriptions
+    subscribe_to_router();
 
     // Mark game as initialized
     _bitflags.set(bflag::INITIALIZED, true);
@@ -58,7 +57,7 @@ void game::run(exl::thread_pool* const tp) {
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
                 _gui.handle_event(e);
-                _ev_router.dispatch(e);
+                _evt_router.dispatch(e);
             }
         }
         if (!_bitflags[bflag::RUNNING]) { break; }
@@ -103,19 +102,22 @@ void game::run(exl::thread_pool* const tp) {
 
 // =======================================================================================
 
-void game::subscribe_events() {
+void game::subscribe_to_router() {
+    // Make GUI subscriptions
+    _gui.subscribe_to_router(_evt_router);
+
     // Quit event
-    _ev_router.subscribe(SDL_EVENT_QUIT, [&]() {
+    _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {
         stop();
     });
 
     // DPI change event
-    _ev_router.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
+    _evt_router.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
         update_dpi();
     });
 
     // Pause event
-    _ev_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
+    _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
             _bitflags.flip(bflag::PAUSED);
         }

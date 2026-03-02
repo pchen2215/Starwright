@@ -129,16 +129,20 @@ private: // ====================================================================
     Inspector _inspector;
 
     // Event handling
-    sys::event_router _ev_router;
+    sys::evt::router _evt_router;
 
     // Miscellanous
     u32 _fps;
     u32 _tps;
 
+    // ===========================================================================
+    // EVENT SUBSCRIPTION
+
     /// <summary>
-    /// Adds all subscribers to the event dispatcher.
+    /// Makes all necessary subscriptions to the event router.
     /// </summary>
-    void subscribe_events();
+    void subscribe_to_router();
+
 };
 
 // =======================================================================================

@@ -1,18 +1,18 @@
-#ifndef __SYS_EVENT_ROUTER_H
-#define __SYS_EVENT_ROUTER_H
+#ifndef __SYSTEM_EVENT_ROUTER_H
+#define __SYSTEM_EVENT_ROUTER_H
 
 // =======================================================================================
 
 #include <functional>
 #include <SDL3/SDL.h>
 
-namespace sys {
+namespace sys::evt {
 
 // =======================================================================================
-// event_router CLASS DEFINITION
+// router CLASS DEFINITION
 // =======================================================================================
 
-    class event_router {
+    class router {
     public: // ===================================================================
         // PUBLIC MEMBER TYPES
 
@@ -36,6 +36,14 @@ namespace sys {
 
         // =======================================================================
         // EVENT SUBSCRIPTION
+
+        /// <summary>
+        /// Clears all subscribers from the router.
+        /// </summary>
+        void unsubscribe_all() {
+            _sub_v.clear();
+            _sub_e.clear();
+        }
 
         /// <summary>
         /// Subscribes a function to recieve all events of the specified type.

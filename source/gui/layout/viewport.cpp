@@ -85,9 +85,9 @@ void gui::lyt::Viewport::create(const theme& th) {
     }
 }
 
-void gui::lyt::Viewport::subscribe_events(sys::event_router& router) {
+void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse button down
-    router.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
+    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
         exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
@@ -114,7 +114,7 @@ void gui::lyt::Viewport::subscribe_events(sys::event_router& router) {
     });
 
     // Mouse button up
-    router.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
+    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
 
         // Reset cursor if camera panning
@@ -133,7 +133,7 @@ void gui::lyt::Viewport::subscribe_events(sys::event_router& router) {
     });
 
     // Mouse motion
-    router.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
+    rt.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
         exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
@@ -158,7 +158,7 @@ void gui::lyt::Viewport::subscribe_events(sys::event_router& router) {
     });
 
     // Mouse wheel scroll
-    router.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
+    rt.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         exl::vec2f pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);

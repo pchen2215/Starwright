@@ -12,8 +12,8 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 // Forward declarations
-namespace sys { class event_router; }
 namespace gui { class binder; }
+namespace sys::evt { class router; }
 class Inspector;
 
 namespace gui::lyt {
@@ -33,10 +33,10 @@ namespace gui::lyt {
         void create(const theme& th);
 
         /// <summary>
-        /// Adds all subscribers to the event router.
+        /// Makes all necessary subscriptions to the event router.
         /// </summary>
-        /// <param name="router">The router.</param>
-        void subscribe_events(sys::event_router& router);
+        /// <param name="rt">The router.</param>
+        void subscribe_to_router(sys::evt::router& rt);
 
         /// <summary>
         /// Updates the viewport internal state to reflect the current
