@@ -25,13 +25,13 @@ class game {
 private: // ======================================================================
     // PRIVATE MEMBERS
 
-    enum bflag: u8 {
-        INITIALIZED,
-        RUNNING,
+    enum bitflag: u8 {
+        FLAG_INITIALIZED,
+        FLAG_RUNNING,
         // Simulation flags
-        PAUSED,
+        FLAG_PAUSED,
         // Total number of bitflags in enum
-        __COUNT
+        __FLAG_COUNT
     };
 
     friend class gui::binder;
@@ -64,7 +64,7 @@ public: // =====================================================================
     /// Stops the game.
     /// </summary>
     constexpr void stop() {
-        _bitflags.set(bflag::RUNNING, false);
+        _bitflags.set(FLAG_RUNNING, false);
     }
 
     // ===========================================================================
@@ -75,7 +75,7 @@ public: // =====================================================================
     /// </summary>
     /// <returns>true if the simulation is currently paused, else false.</returns>
     constexpr bool is_paused() const {
-        return _bitflags[bflag::PAUSED];
+        return _bitflags[FLAG_PAUSED];
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ public: // =====================================================================
 private: // ======================================================================
     // PRIVATE MEMBER DATA
 
-    std::bitset<bflag::__COUNT> _bitflags;
+    std::bitset<__FLAG_COUNT> _bitflags;
 
     // Graphics
     gfx::rwindow _window;

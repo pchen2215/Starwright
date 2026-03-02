@@ -6,9 +6,9 @@
 
 bool game::init() {
     // Set default metaflags
-    _bitflags.set(bflag::INITIALIZED, false);
-    _bitflags.set(bflag::RUNNING, true);
-    _bitflags.set(bflag::PAUSED, true);
+    _bitflags.set(FLAG_INITIALIZED, false);
+    _bitflags.set(FLAG_RUNNING, true);
+    _bitflags.set(FLAG_PAUSED, true);
 
     // Create window
     _window = gfx::create_rwindow("Starwright", 1760, 990);
@@ -35,18 +35,18 @@ bool game::init() {
     subscribe_to_router();
 
     // Mark game as initialized
-    _bitflags.set(bflag::INITIALIZED, true);
+    _bitflags.set(FLAG_INITIALIZED, true);
     return true;
 }
 
 // =======================================================================================
 
 void game::run(exl::thread_pool* const tp) {
-    assert(_bitflags[bflag::INITIALIZED]);
+    assert(_bitflags[FLAG_INITIALIZED]);
 
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
-    while (_bitflags[bflag::RUNNING]) {
+    while (_bitflags[FLAG_RUNNING]) {
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
         std::chrono::nanoseconds frame_time(1000000000 / _fps);
@@ -60,10 +60,10 @@ void game::run(exl::thread_pool* const tp) {
                 _evt_router.dispatch(e);
             }
         }
-        if (!_bitflags[bflag::RUNNING]) { break; }
+        if (!_bitflags[FLAG_RUNNING]) { break; }
 
         // Run simulation
-        if (!_bitflags[bflag::PAUSED]) {
+        if (!_bitflags[FLAG_PAUSED]) {
             // Max speed case
             if (_tps == -1) {
                 while (tempo::time_since(frame_begin) < frame_time) {
@@ -119,7 +119,7 @@ void game::subscribe_to_router() {
     // Pause event
     _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
-            _bitflags.flip(bflag::PAUSED);
+            _bitflags.flip(FLAG_PAUSED);
         }
     });
 }
