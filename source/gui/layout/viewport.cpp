@@ -14,7 +14,7 @@
 
 // Defines
 #define SCALE_PX (base->getSize().x * 0.2) // px length of map scale
-#define MAX_CULL (_zoom > 530) // when to switch to simple display
+#define MAX_CULL (_zoom > 510) // when to switch to simple display
 
 // Viewport display constants
 static constexpr f32 ENTITY_MIN_SIZE = 3;
