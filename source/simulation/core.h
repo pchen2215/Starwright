@@ -9,6 +9,7 @@
 #include <exl/thread_pool.h>
 
 #include "generation/galaxy.h"
+#include "util/calendar_time.h"
 
 namespace sim { class view; }
 
@@ -54,7 +55,7 @@ namespace sim {
             _loc_tree.init(area);
 
             // TEMP set date to 3714
-            constexpr u32 JANUARY_1_3714 = 1952848800;
+            constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
             _ticks = JANUARY_1_3714;
             // TEMP
         }

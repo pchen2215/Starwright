@@ -9,7 +9,6 @@
 namespace sim { class instance; }
 
 // TEMP
-#include "statedata/timestamp.h"
 enum class obj_type {
     STAR, PLANET, MOON
 };
@@ -54,7 +53,7 @@ namespace sim {
         obj_type query_object_type(u64 obj) const;
         std::string query_object_name(u64 obj) const;
         f64 query_object_size(u64 obj) const;
-        sd::Timestamp query_timestamp() const;
+        u64 query_tick() const;
         // TEMP
 
     private: // ==================================================================

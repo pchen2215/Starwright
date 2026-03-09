@@ -85,4 +85,4 @@ f64 sim::view::query_object_size(u64 obj) const {
 }
 // TEMP
 
-sd::Timestamp sim::view::query_timestamp() const { return sd::Timestamp(_inst._ticks); }
+u64 sim::view::query_tick() const { return _inst._ticks; }

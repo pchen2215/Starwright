@@ -2,6 +2,7 @@
 #include "game.h"
 #include "gui/theme.h"
 #include "simulation/view.h"
+#include "util/calendar_time.h"
 
 gui::Clock::Clock(): _time_format(TIME_FORMAT_24_HR) { }
 
@@ -108,26 +109,21 @@ void gui::Clock::create() {
 }
 
 void gui::Clock::update(const game& g, const sim::view& v) {
-    // Load timestamp
-    sd::Timestamp ts = v.query_timestamp();
-    int min = ts.minute();
-    int hr = ts.hour();
-    int d = ts.day();
-    int m = ts.month();
-    int y = ts.year();
+    // Load calendar time
+    util::timestamp ts = util::to_timestamp(v.query_tick());
 
     // Convert time to string
     std::string time;
     if (_time_format == TIME_FORMAT_12_HR) {
-        bool pm = hr > 11;
-        hr = (hr + 11) % 12 + 1;
-        time = std::format("{:02}", hr) + ':' + std::format("{:02}", min);
+        bool pm = ts.hr > 11;
+        ts.hr = (ts.hr + 11) % 12 + 1;
+        time = std::format("{:02}", ts.hr) + ':' + std::format("{:02}", ts.min);
         time += pm ? " PM" : " AM";
-    } else time = std::format("{:02}", hr) + ':' + std::format("{:02}", min);
+    } else time = std::format("{:02}", ts.hr) + ':' + std::format("{:02}", ts.min);
 
     // Convert date to string
-    std::string date = std::to_string(d) + ' ' + sd::MONTH_TO_STRING[m] + ' ';
-    date += std::to_string(y);
+    std::string date = std::to_string(ts.d) + ' ' + util::month_to_string(ts.m) + ' ';
+    date += std::to_string(ts.y);
 
     // Update labels
     _time_label->setText(time);
