@@ -95,10 +95,10 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     return false;
 }
 
-void gui::Layout::update(const game& g, const Inspector& ins) {
+void gui::Layout::update(const game& g, const sim::instance& inst, const Inspector& ins) {
     // Update static GUI elements
     _toolbar.update(g, ins);
-    _viewport.update(ins);
+    _viewport.update(inst, ins);
 }
 
 void gui::Layout::display(gfx::renderer r) {

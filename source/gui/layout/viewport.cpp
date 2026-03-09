@@ -3,6 +3,7 @@
 #include "gui/utility.h"
 #include "gui/theme.h"
 #include "inspector/inspector.h"
+#include "simulation/core.h"
 #include "sys/event_router.h"
 #include "sys/in.h"
 
@@ -28,7 +29,7 @@ static constexpr u8 DRAG_CAMERA_PAN = SDL_BUTTON_MIDDLE;
 static constexpr u8 DRAG_BOX_SELECT = SDL_BUTTON_LEFT;
 
 gui::lyt::Viewport::Viewport():
-    _theme(nullptr), _locked(ID_NULL), _zoom(0),
+    _theme(nullptr), _locked(exl::U64_MAX), _zoom(0),
     _dragging(DRAG_NONE), _prev_labels(0) { }
 
 void gui::lyt::Viewport::create(const theme::data& th) {
@@ -176,7 +177,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     });
 }
 
-void gui::lyt::Viewport::update(const Inspector& ins) {
+void gui::lyt::Viewport::update(const sim::instance& inst, const Inspector& ins) {
     // Handle input
     if (has_cursor()) {
         const bool sh = sys::in::key_down(SDL_SCANCODE_LSHIFT);
@@ -210,7 +211,10 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
 
     // Camera lock
     if (locked()) {
-        set_center(ins.query_position(_locked));
+        const sdat::move* const move = inst.move_pkg().find_data(_locked);
+        if (move == nullptr) {
+            _locked = exl::U64_MAX;
+        } else set_center(move->pos);
     }
 
     { // Update map scale labels
@@ -256,21 +260,21 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
             f32 size = ins.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = ins.query_object_name(id);
-            exl::vec2f pos = to_screen(ins.query_position(id));
+            exl::vec2f pos = to_screen(inst.move_pkg()[id].pos);
             _to_display.emplace_back(id, size, std::move(label), pos);
 
             // TEMP generate orbit path
             if (ins.query_object_type(id) == obj_type::PLANET) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::STAR) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + inst.move_pkg()[id].pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
             } else if (ins.query_object_type(id) == obj_type::MOON) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + inst.move_pkg()[id].pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
@@ -377,9 +381,9 @@ exl::vec2f gui::lyt::Viewport::to_screen(exl::vec2d pt) const {
     return exl::vec2_cast<f32>(pt);
 }
 
-bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
+bool gui::lyt::Viewport::locked() const { return _locked != exl::U64_MAX; }
 void gui::lyt::Viewport::lock_on(u32 id) { _locked = id; }
-void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
+void gui::lyt::Viewport::lock_off() { _locked = exl::U64_MAX; }
 exl::rectd gui::lyt::Viewport::bounds() const { return _bounds; }
 
 void gui::lyt::Viewport::set_bounds(exl::rectd bbox) {

@@ -19,6 +19,7 @@
 class game;
 class Inspector;
 namespace gui { class binder; }
+namespace sim { class instance; }
 namespace sys::evt { class router; }
 
 namespace gui {
@@ -54,9 +55,8 @@ namespace gui {
         /// simulation state.
         /// </summary>
         /// <param name="g">The game.</param>
-        /// <param name="ins">The inspector to use for querying data
-        /// from the simulation.</param>
-        void update(const game& g, const Inspector& ins);
+        /// <param name="inst">The simulation instance.</param>
+        void update(const game& g, const sim::instance& inst, const Inspector& ins);
 
         /// <summary>
         /// Displays all GUI elements in the layout.

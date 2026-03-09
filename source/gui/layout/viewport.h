@@ -14,6 +14,7 @@
 namespace gui { class binder; }
 namespace gui::theme { class data; }
 namespace sys::evt { class router; }
+namespace sim { class instance; }
 class Inspector;
 
 namespace gui::lyt {
@@ -42,9 +43,8 @@ namespace gui::lyt {
         /// Updates the viewport internal state to reflect the current
         /// simulation state.
         /// </summary>
-        /// <param name="ins">The inspector to use for querying data
-        /// from the simulation.</param>
-        void update(const Inspector& ins);
+        /// <param name="inst">The simulation instance.</param>
+        void update(const sim::instance& inst, const Inspector& ins);
 
         /// <summary>
         /// Displays the map through the viewport.
@@ -162,7 +162,7 @@ namespace gui::lyt {
         tgui::Label::Ptr _scale_label_bot;
 
         // Camera data
-        u32 _locked;
+        u64 _locked; // exl::U64_MAX indicates unlocked
         exl::rectd _bounds;
 
         // Zoom functionality

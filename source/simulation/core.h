@@ -94,6 +94,33 @@ namespace sim {
         // TEMP
 
         // =======================================================================
+        // OBSERVERS
+
+        /// <summary>
+        /// Accesses the corresponding private data member.
+        /// </summary>
+        /// <returns>A read-only instance of the data member.</returns>
+        constexpr u64 ticks() const {
+            return _ticks;
+        }
+
+        /// <summary>
+        /// Accesses the corresponding private data member.
+        /// </summary>
+        /// <returns>A read-only instance of the data member.</returns>
+        constexpr const move_package& move_pkg() const {
+            return _move_pkg;
+        }
+
+        /// <summary>
+        /// Accesses the corresponding private data member.
+        /// </summary>
+        /// <returns>A read-only instance of the data member.</returns>
+        constexpr const util::locate_tree& loc_tree() const {
+            return _loc_tree;
+        }
+
+        // =======================================================================
         // OPERATORS
 
         // Delete copy assignment operator
