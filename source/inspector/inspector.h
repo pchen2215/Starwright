@@ -48,6 +48,16 @@ public:
     // TEMP
 
     /// <summary>
+    /// Queries the position of a map object in the galaxy.
+    /// Results in undefined behavior if the provided ID does not
+    /// refer to a map object.
+    /// </summary>
+    /// <param name="obj">The ID of the map object.</param>
+    /// <returns>The current position of the object in
+    /// the simulation.</returns>
+    exl::vec2d query_position(u64 obj) const;
+
+    /// <summary>
     /// Queries for the type of a simulation object.
     /// </summary>
     /// <param name="obj">The ID of the object.</param>

@@ -81,7 +81,7 @@ void game::run(exl::thread_pool* const tp) {
         }
 
         // Update GUI
-        _gui.update(*this, _simulation, _inspector);
+        _gui.update(*this, _inspector);
 
         // Rendering
         _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);
