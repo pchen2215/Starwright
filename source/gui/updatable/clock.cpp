@@ -122,7 +122,7 @@ void gui::Clock::update(const game& g, const sim::view& v) {
     } else time = std::format("{:02}", ts.hr) + ':' + std::format("{:02}", ts.min);
 
     // Convert date to string
-    std::string date = std::to_string(ts.d) + ' ' + util::month_to_string(ts.m) + ' ';
+    std::string date = std::to_string(ts.d) + ' ' + MONTH_TO_STRING[ts.m] + ' ';
     date += std::to_string(ts.y);
 
     // Update labels

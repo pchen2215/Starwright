@@ -34,6 +34,13 @@ inline constexpr i32 MINUTES_IN_DAY = 24 * 60;
 
 inline constexpr i32 MINUTES_IN_HOUR = 60;
 
+inline constexpr const char* MONTH_TO_STRING[] = {
+    "INVALID",
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "October", "September", "November", "December"
+};
+
 namespace util {
 
 // =======================================================================================
@@ -97,21 +104,6 @@ namespace util {
         sum += ts.hr * MINUTES_IN_HOUR;
         sum += ts.min;
         return sum;
-    }
-
-    /// <summary>
-    /// Converts a month from int to string representation. The provided int must be in
-    /// the range [1, 12].
-    /// </summary>
-    /// <param name="m">The in int representation.</param>
-    /// <returns>The string name of the month.</returns>
-    constexpr const char* month_to_string(const u8 m) {
-        static constexpr std::array<const char*, 12> strings = {
-            "January", "February", "March", "April",
-            "May", "June", "July", "August",
-            "October", "September", "November", "December"
-        };
-        return strings[m - 1];
     }
 
 }
