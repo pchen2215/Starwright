@@ -1,11 +1,10 @@
 #include "in.h"
-#include <bitset>
 
 // =======================================================================================
 
 struct state {
-    std::bitset<exl::U8_MAX> mouse;
-    std::bitset<SDL_SCANCODE_COUNT> keyboard;
+    std::array<bool, exl::U8_MAX> mouse;
+    std::array<bool, SDL_SCANCODE_COUNT> keyboard;
 };
 
 // Global input state
