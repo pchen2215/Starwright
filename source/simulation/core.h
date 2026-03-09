@@ -10,7 +10,7 @@
 
 #include "generation/galaxy.h"
 
-class Inspector;
+namespace sim { class view; }
 
 namespace sim {
 
@@ -23,8 +23,12 @@ namespace sim {
     /// auxillary information necessary to run an instance of the simulation.
     /// </summary>
     class instance {
-        friend class Inspector;
     public: // ===================================================================
+        // FRIEND DECLARATIONS
+
+        friend class view;
+
+        // =======================================================================
         // CONSTRUCTORS
 
         // Default constructor

@@ -1,6 +1,6 @@
 #include "layout.h"
 #include "gui/utility.h"
-#include "inspector/inspector.h"
+#include "simulation/view.h"
 #include "sys/event_router.h"
 
 gui::Layout::Layout(): _dragging(false) { }
@@ -95,10 +95,10 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
     return false;
 }
 
-void gui::Layout::update(const game& g, const Inspector& ins) {
+void gui::Layout::update(const game& g, const sim::view& v) {
     // Update static GUI elements
-    _toolbar.update(g, ins);
-    _viewport.update(ins);
+    _toolbar.update(g, v);
+    _viewport.update(v);
 }
 
 void gui::Layout::display(gfx::renderer r) {

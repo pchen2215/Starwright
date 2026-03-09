@@ -1,50 +1,32 @@
-#include "inspector.h"
-#include "simulation/core.h"
+#include "view.h"
+#include "core.h"
 
-Inspector::Inspector(): _simulation(nullptr) { }
+// =======================================================================================
 
-Inspector::Inspector(const sim::instance& simulation):
-    _simulation(nullptr) {
-    attach(simulation);
+const sdat::move& sim::view::query_move(const u64 id) const {
+    return _inst._move_pkg[id];
 }
 
-void Inspector::attach(const sim::instance& simulation) {
-    if (_simulation == &simulation) { return; }
-    if (_simulation != nullptr) { detach(); }
-    _simulation = &simulation;
+// =======================================================================================
 
-    /* TODO: implement inspector-side state changes from attaching */
-
-}
-
-void Inspector::detach() {
-    if (_simulation == nullptr) { return; }
-
-    /* TODO: implement inspector-side state changes from detaching */
-
-    _simulation = nullptr;
-}
-
-const std::vector<u64>& Inspector::query_map(exl::rectd bounds) const {
-    static std::vector<u64> buffer;
-    buffer.clear();
-    _simulation->_loc_tree.query(bounds, buffer);
-    return buffer;
-}
-
-const std::vector<u64>& Inspector::query_map_shallow(exl::rectd bounds) const {
+const std::vector<u64>& sim::view::query_map(const exl::rectd area) const {
     static std::vector<u64> buf;
     buf.clear();
-    _simulation->_loc_tree.query_nodes(bounds, buf);
-    _simulation->_loc_tree.query_node(exl::U64_MAX, bounds, buf);
+    _inst._loc_tree.query(area, buf);
     return buf;
 }
 
-exl::vec2d Inspector::query_position(u64 obj) const {
-    return _simulation->_move_pkg[obj].pos;
+// =======================================================================================
+
+const std::vector<u64>& sim::view::query_map_shallow(exl::rectd bounds) const {
+    static std::vector<u64> buf;
+    buf.clear();
+    _inst._loc_tree.query_nodes(bounds, buf);
+    _inst._loc_tree.query_node(exl::U64_MAX, bounds, buf);
+    return buf;
 }
 
-obj_type Inspector::query_object_type(u64 obj) const {
+obj_type sim::view::query_object_type(u64 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     obj %= 27;
     if (obj == 0) { return obj_type::STAR; }
@@ -55,7 +37,7 @@ obj_type Inspector::query_object_type(u64 obj) const {
     // TEMP
 }
 
-std::string Inspector::query_object_name(u64 obj) const {
+std::string sim::view::query_object_name(u64 obj) const {
     // TEMP this entire logic is hardcoded for the demo galaxy
     static std::vector<std::string> NAMES = {
         "Sol",
@@ -73,7 +55,7 @@ std::string Inspector::query_object_name(u64 obj) const {
 }
 
 // TEMP
-f64 Inspector::query_object_size(u64 obj) const {
+f64 sim::view::query_object_size(u64 obj) const {
     static std::vector<f64> SIZES = {
         // Sol
         695700,
@@ -103,4 +85,4 @@ f64 Inspector::query_object_size(u64 obj) const {
 }
 // TEMP
 
-sd::Timestamp Inspector::query_timestamp() const { return sd::Timestamp(_simulation->_ticks); }
+sd::Timestamp sim::view::query_timestamp() const { return sd::Timestamp(_inst._ticks); }

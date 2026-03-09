@@ -29,7 +29,6 @@ bool game::init() {
 
     // Initialize simulation
     _simulation.init();
-    _inspector.attach(_simulation);
 
     // Make event subscriptions
     subscribe_to_router();
@@ -81,7 +80,7 @@ void game::run(exl::thread_pool* const tp) {
         }
 
         // Update GUI
-        _gui.update(*this, _inspector);
+        _gui.update(*this, _view);
 
         // Rendering
         _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);

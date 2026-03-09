@@ -2,7 +2,7 @@
 #include "common/constants/space_constants.h"
 #include "gui/utility.h"
 #include "gui/theme.h"
-#include "inspector/inspector.h"
+#include "simulation/view.h"
 #include "sys/event_router.h"
 #include "sys/in.h"
 
@@ -176,7 +176,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     });
 }
 
-void gui::lyt::Viewport::update(const Inspector& ins) {
+void gui::lyt::Viewport::update(const sim::view& v) {
     // Handle input
     if (has_cursor()) {
         const bool sh = sys::in::key_down(SDL_SCANCODE_LSHIFT);
@@ -210,7 +210,7 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
 
     // Camera lock
     if (locked()) {
-        set_center(ins.query_position(_locked));
+        set_center(v.query_move(_locked).pos);
     }
 
     { // Update map scale labels
@@ -244,33 +244,33 @@ void gui::lyt::Viewport::update(const Inspector& ins) {
         }
 
         // Query for objects to display
-        const std::vector<u64>& viewable = MAX_CULL ? ins.query_map_shallow(bounds)
-                                                    : ins.query_map(bounds);
+        const std::vector<u64>& viewable = MAX_CULL ? v.query_map_shallow(bounds)
+                                                    : v.query_map(bounds);
         for (u32 id: viewable) {
             // TEMP
-            if (cull_moons && ins.query_object_type(id) == obj_type::MOON) { continue; }
-            if (cull_planets && ins.query_object_type(id) == obj_type::PLANET) { continue; }
+            if (cull_moons && v.query_object_type(id) == obj_type::MOON) { continue; }
+            if (cull_planets && v.query_object_type(id) == obj_type::PLANET) { continue; }
             // TEMP
 
             // Generate display package
-            f32 size = ins.query_object_size(id) / zoom_scaling();
+            f32 size = v.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
-            std::string label = ins.query_object_name(id);
-            exl::vec2f pos = to_screen(ins.query_position(id));
+            std::string label = v.query_object_name(id);
+            exl::vec2f pos = to_screen(v.query_move(id).pos);
             _to_display.emplace_back(id, size, std::move(label), pos);
 
             // TEMP generate orbit path
-            if (ins.query_object_type(id) == obj_type::PLANET) {
+            if (v.query_object_type(id) == obj_type::PLANET) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
-                while (ins.query_object_type(id) != obj_type::STAR) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
+                while (v.query_object_type(id) != obj_type::STAR) { id--; }
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
-            } else if (ins.query_object_type(id) == obj_type::MOON) {
+            } else if (v.query_object_type(id) == obj_type::MOON) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
-                while (ins.query_object_type(id) != obj_type::PLANET) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + ins.query_position(id)));
+                while (v.query_object_type(id) != obj_type::PLANET) { id--; }
+                e.center = exl::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);

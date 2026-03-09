@@ -1,7 +1,7 @@
 #include "clock.h"
 #include "game.h"
 #include "gui/theme.h"
-#include "inspector/inspector.h"
+#include "simulation/view.h"
 
 gui::Clock::Clock(): _time_format(TIME_FORMAT_24_HR) { }
 
@@ -107,9 +107,9 @@ void gui::Clock::create() {
     wrapper->add(layout_v);
 }
 
-void gui::Clock::update(const game& g, const Inspector& ins) {
+void gui::Clock::update(const game& g, const sim::view& v) {
     // Load timestamp
-    sd::Timestamp ts = ins.query_timestamp();
+    sd::Timestamp ts = v.query_timestamp();
     int min = ts.minute();
     int hr = ts.hour();
     int d = ts.day();

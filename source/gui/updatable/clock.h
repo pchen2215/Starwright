@@ -7,10 +7,9 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-// Forward declarations
-namespace gui { class binder; }
 class game;
-class Inspector;
+namespace gui { class binder; }
+namespace sim { class view; }
 
 namespace gui {
 
@@ -44,9 +43,8 @@ namespace gui {
         /// simulation state.
         /// </summary>
         /// <param name="g">The game.</param>
-        /// <param name="ins">The inspector to use for querying data
-        /// from the simulation.</param>
-        void update(const game& g, const Inspector& ins);
+        /// <param name="v">The simulation data view.</param>
+        void update(const game& g, const sim::view& v);
 
         /// <summary>
         /// Sets the time format used by the clock.

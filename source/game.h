@@ -5,8 +5,8 @@
 
 #include "gfx/gfx.h"
 #include "gui/gui.h"
-#include "inspector/inspector.h"
 #include "simulation/core.h"
+#include "simulation/view.h"
 #include "sys/event_router.h"
 
 #include <exl/thread_pool.h>
@@ -41,7 +41,7 @@ public: // =====================================================================
 
     // Default constructor
     game():
-        _fps(60), _tps(1) { };
+        _view(_simulation), _fps(60), _tps(1) { };
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -126,7 +126,7 @@ private: // ====================================================================
 
     // Simulation
     sim::instance _simulation;
-    Inspector _inspector;
+    sim::view _view;
 
     // Event handling
     sys::evt::router _evt_router;

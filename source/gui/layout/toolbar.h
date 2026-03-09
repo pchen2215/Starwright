@@ -60,14 +60,13 @@ namespace gui::lyt {
         // STATE MANAGEMENT
 
         /// <summary>
-        /// Updates the toolbar state to reflect the current game and
-        /// simulation state.
+        /// Updates the toolbar state to reflect the current game and simulation
+        /// state.
         /// </summary>
         /// <param name="g">The game.</param>
-        /// <param name="ins">The inspector to use for querying data from the
-        /// simulation.</param>
-        void update(const game& g, const Inspector& ins) {
-            _clock.update(g, ins);
+        /// <param name="v">The simulation data view.</param>
+        void update(const game& g, const sim::view& v) {
+            _clock.update(g, v);
         }
 
         // =======================================================================

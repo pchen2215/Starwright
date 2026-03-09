@@ -13,8 +13,8 @@
 // Forward declarations
 namespace gui { class binder; }
 namespace gui::theme { class data; }
+namespace sim { class view; }
 namespace sys::evt { class router; }
-class Inspector;
 
 namespace gui::lyt {
 
@@ -42,9 +42,8 @@ namespace gui::lyt {
         /// Updates the viewport internal state to reflect the current
         /// simulation state.
         /// </summary>
-        /// <param name="ins">The inspector to use for querying data
-        /// from the simulation.</param>
-        void update(const Inspector& ins);
+        /// <param name="v">The simulation data view.</param>
+        void update(const sim::view& v);
 
         /// <summary>
         /// Displays the map through the viewport.
