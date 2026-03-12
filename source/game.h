@@ -37,6 +37,11 @@ private: // ====================================================================
     friend class gui::binder;
 
 public: // =======================================================================
+    // PUBLIC MEMBERS
+
+    static constexpr u32 TPS_MAX = exl::U32_MAX;
+
+    // ===========================================================================
     // CONSTRUCTORS AND INITIALIZATION
 
     // Default constructor

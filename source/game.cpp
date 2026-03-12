@@ -64,7 +64,7 @@ void game::run(exl::thread_pool* const tp) {
         // Run simulation
         if (!_bitflags[FLAG_PAUSED]) {
             // Max speed case
-            if (_tps == -1) {
+            if (_tps == TPS_MAX) {
                 while (tempo::time_since(frame_begin) < frame_time) {
                     _simulation.tick(tp);
                 }

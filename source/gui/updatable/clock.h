@@ -1,7 +1,8 @@
 #ifndef __GUI_CLOCK_H
 #define __GUI_CLOCK_H
 
-// External headers
+// =======================================================================================
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -13,34 +14,45 @@ namespace sim { class view; }
 
 namespace gui {
 
-    class Clock {
+// =======================================================================================
+// clock CLASS DEFINITION
+// =======================================================================================
+
+    class clock {
+    public: // ===================================================================
+        // PUBLIC MEMBERS
+
         friend class binder;
-    public:
-        // Enums
+
+        // Width of the clock in logical pixels
+        static constexpr i32 WIDTH = 275;
+
+        // Text size used by the clock
+        static constexpr i32 TEXT_SIZE = 13;
+
         enum format: u8 {
-            TIME_FORMAT_12_HR,
-            TIME_FORMAT_24_HR
+            FORMAT_12_HR,
+            FORMAT_24_HR
         };
 
-        // Constants
-        static constexpr int WIDTH = 275;
-        static constexpr int TEXT_SIZE = 13;
+        // =======================================================================
+        // CONSTRUCTION AND INITIALIZATION
 
-        // Clock wrapper widget
-        tgui::Panel::Ptr wrapper;
-
-        // Construction
-        Clock();
+        // Default constructor
+        clock():
+            _format(FORMAT_24_HR) { }
 
         /// <summary>
-        /// Creates the clock.
+        /// Initializes the clock.
         /// </summary>
-        /// <param name="th">The theme to use.</param>
-        void create();
+        void init();
+
+        // =======================================================================
+        // STATE MANAGEMENT
 
         /// <summary>
-        /// Updates the clock state to reflect the current game and
-        /// simulation state.
+        /// Updates the clock state to reflect the current game and simulation
+        /// state.
         /// </summary>
         /// <param name="g">The game.</param>
         /// <param name="v">The simulation data view.</param>
@@ -50,10 +62,53 @@ namespace gui {
         /// Sets the time format used by the clock.
         /// </summary>
         /// <param name="f">The format.</param>
-        void set_time_format(format f);
+        void set_format(const format f) {
+            _format = f;
+        }
+        
+        // =======================================================================
+        // ACCESS OPERATORS
 
-    private:
-        format _time_format;
+        // Dereference operator
+        tgui::Panel& operator*() {
+            return *_base;
+        }
+
+        // Dereference operator
+        const tgui::Panel& operator*() const {
+            return *_base;
+        }
+
+        // Arrow operator
+        tgui::Panel* operator->() {
+            return _base.get();
+        }
+
+        // Arrow operator
+        const tgui::Panel* operator->() const {
+            return _base.get();
+        }
+
+        // =======================================================================
+        // TYPE CAST OPERATORS
+
+        // tgui::Widget::Ptr cast operator
+        operator tgui::Widget::Ptr() const {
+            return _base;
+        }
+
+        // tgui::Group::Ptr cast operator
+        operator tgui::Group::Ptr() const {
+            return _base;
+        }
+
+    private: // ==================================================================
+        // PRIVATE DATA MEMBERS
+
+        format _format;
+
+        // Core widgets
+        tgui::Panel::Ptr _base;
         tgui::Label::Ptr _time_label;
         tgui::Label::Ptr _date_label;
 
@@ -63,8 +118,10 @@ namespace gui {
         tgui::ToggleButton::Ptr _ctl_max;
         tgui::Button::Ptr _ctl_decrement;
         tgui::Button::Ptr _ctl_increment;
+
     };
 
 }
 
+// =======================================================================================
 #endif

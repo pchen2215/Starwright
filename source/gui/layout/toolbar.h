@@ -52,8 +52,8 @@ namespace gui::lyt {
             }
 
             // Create clock
-            _clock.create();
-            layout_r->add(_clock.wrapper);
+            _clock.init();
+            layout_r->add(_clock);
         }
 
         // =======================================================================
@@ -109,7 +109,7 @@ namespace gui::lyt {
         // PRIVATE DATA MEMBERS
 
         tgui::Panel::Ptr _base;
-        Clock _clock;
+        clock _clock;
 
     };
 

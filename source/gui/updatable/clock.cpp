@@ -4,13 +4,14 @@
 #include "simulation/view.h"
 #include "util/calendar_time.h"
 
-gui::Clock::Clock(): _time_format(TIME_FORMAT_24_HR) { }
+// =======================================================================================
 
-void gui::Clock::create() {
-    // Create wrapper
-    wrapper = tgui::Panel::create(); {
-        wrapper->setWidth(230);
-        auto r = wrapper->getRenderer();
+void gui::clock::init() {
+    // Create base widget
+    _base = tgui::Panel::create();
+    {
+        _base->setWidth(230);
+        auto r = _base->getRenderer();
         r->setBorders(1);
         r->setPadding(2);
     }
@@ -20,7 +21,8 @@ void gui::Clock::create() {
     layout_v->getRenderer()->setSpaceBetweenWidgets(2);
 
     // Create top row
-    _date_label = tgui::Label::create(); {
+    _date_label = tgui::Label::create();
+    {
         _date_label->setScrollbarPolicy(tgui::Scrollbar::Policy::Never);
         _date_label->setEnabled(false);
         _date_label->getRenderer()->setTextSize(TEXT_SIZE);
@@ -28,7 +30,8 @@ void gui::Clock::create() {
     }
 
     // Create middle row
-    auto layout_wrapper = tgui::HorizontalLayout::create(); {
+    auto layout_wrapper = tgui::HorizontalLayout::create();
+    {
         // Create time label
         _time_label = tgui::Label::create();
         _time_label->setVerticalAlignment(tgui::VerticalAlignment::Center);
@@ -69,7 +72,8 @@ void gui::Clock::create() {
     }
 
     // Create bottom row
-    layout_wrapper = tgui::HorizontalLayout::create(); {
+    layout_wrapper = tgui::HorizontalLayout::create();
+    {
         layout_wrapper->getRenderer()->setSpaceBetweenWidgets(2);
 
         // Create pause button
@@ -105,36 +109,41 @@ void gui::Clock::create() {
     }
 
     // Finalize
-    wrapper->add(layout_v);
+    _base->add(layout_v);
 }
 
-void gui::Clock::update(const game& g, const sim::view& v) {
-    // Load calendar time
+// =======================================================================================
+
+void gui::clock::update(const game& g, const sim::view& v) {
     util::timestamp ts = util::to_timestamp(v.query_tick());
+    char buf[100] = "";
 
     // Convert time to string
-    std::string time;
-    if (_time_format == TIME_FORMAT_12_HR) {
-        bool pm = ts.hr > 11;
+    if (_format == FORMAT_12_HR) {
+        const bool pm = ts.hr > 11;
         ts.hr = (ts.hr + 11) % 12 + 1;
-        time = std::format("{:02}", ts.hr) + ':' + std::format("{:02}", ts.min);
-        time += pm ? " PM" : " AM";
-    } else time = std::format("{:02}", ts.hr) + ':' + std::format("{:02}", ts.min);
+        pm ? std::sprintf(buf, "%02u:%02u PM", ts.hr, ts.min)
+           : std::sprintf(buf, "%02u:%02u AM", ts.hr, ts.min);
+    } else std::sprintf(buf, "%02u:%02u", ts.hr, ts.min);
+    _time_label->setText(buf);
 
     // Convert date to string
-    std::string date = std::to_string(ts.d) + ' ' + MONTH_TO_STRING[ts.m] + ' ';
-    date += std::to_string(ts.y);
+    std::sprintf(buf, "%u %s %u", ts.d, MONTH_TO_STRING[ts.m], ts.y);
+    _date_label->setText(buf);
 
-    // Update labels
-    _time_label->setText(time);
-    _date_label->setText(date);
+    // Update clock widgets
     if (!_ctl_tps->isFocused()) {
-        bool max = g.get_tps() == -1;
-        _ctl_tps->setText(max ? "max" : std::to_string(g.get_tps()));
+        const u32 tps = g.get_tps();
+        if (tps == game::TPS_MAX) {
+            _ctl_tps->setText("max");
+        } else {
+            std::sprintf(buf, "%u", tps);
+            _ctl_tps->setText(buf);
+        }
     }
 
     // Update buttons
     _ctl_pause->setDown(g.is_paused());
 }
 
-void gui::Clock::set_time_format(format f) { _time_format = f; }
+// =======================================================================================

@@ -23,7 +23,7 @@ void gui::binder::bind(game& g, Layout& l) {
     // Bind toolbar callbacks
     lyt::toolbar& tb = l._toolbar; {
         // Bind clock callbacks
-        Clock& clock = tb._clock;
+        clock& clock = tb._clock;
         clock._ctl_tps->onReturnOrUnfocus([&](const tgui::String& st) {
             if (st == "") {
                 clock._ctl_tps->setText(std::to_string(g.get_tps()));
@@ -37,7 +37,7 @@ void gui::binder::bind(game& g, Layout& l) {
             clock._ctl_tps->setEnabled(!toggled);
             if (toggled) {
                 prev = g._tps;
-                g.set_tps(-1);
+                g.set_tps(game::TPS_MAX);
                 clock._ctl_tps->setInputValidator(tgui::EditBox::Validator::All);
             } else {
                 g.set_tps(prev);
