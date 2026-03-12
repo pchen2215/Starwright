@@ -3,8 +3,6 @@
 
 // =======================================================================================
 
-#include <exl/thread_pool.h>
-
 namespace sim { class move_package; }
 
 namespace sim {
@@ -19,9 +17,7 @@ namespace sim {
     /// the associated velocity component.
     /// </summary>
     /// <param name="pkg">The package.</param>
-    /// <param name="tp">A pointer to the thread pool to use for processing, or nullptr if
-    /// all processing should be single-threaded.</param>
-    void move_routine(move_package& pkg, exl::thread_pool* const tp);
+    void move_routine(move_package& pkg);
 
 }
 

@@ -5,7 +5,6 @@
 
 #include "common/data_structures/quadtree.h"
 #include <exl/rect.h>
-#include <exl/thread_pool.h>
 
 namespace sim { class move_package; }
 
@@ -76,9 +75,7 @@ namespace sim::util {
         /// simulation state.
         /// </summary>
         /// <param name="pkg">The move package to use.</param>
-        /// <param name="tp">A pointer to the thread pool to use for processing,
-        /// or nullptr if all processing should be single-threaded.</param>
-        void update(const move_package& pkg, exl::thread_pool* const tp);
+        void update(const move_package& pkg);
 
         /// <summary>
         /// Adds an entity to the locate_tree. If no system is provided, the
