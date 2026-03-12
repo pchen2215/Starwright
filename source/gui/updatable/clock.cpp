@@ -116,7 +116,7 @@ void gui::clock::init() {
 
 void gui::clock::update(const game& g, const sim::view& v) {
     util::timestamp ts = util::to_timestamp(v.query_tick());
-    char buf[100] = "";
+    char buf[64] = "";
 
     // Convert time to string
     if (_format == FORMAT_12_HR) {
