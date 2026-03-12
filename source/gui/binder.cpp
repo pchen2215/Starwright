@@ -1,6 +1,7 @@
 #include "binder.h"
 #include "game.h"
 #include "layout/layout.h"
+#include "sys/in.h"
 
 void gui::binder::bind(game& g, Layout& l) {
     // Bind menubar callbacks
@@ -43,6 +44,32 @@ void gui::binder::bind(game& g, Layout& l) {
                 g.set_tps(prev);
                 clock._ctl_tps->setInputValidator(tgui::EditBox::Validator::UInt);
             }
+        });
+        clock._ctl_decrement->onPress([&]() {
+            if (g.get_tps() == game::TPS_MAX) {
+                assert(clock._ctl_max->isDown());
+                clock._ctl_max->setDown(false);
+            }
+
+            const u32 tps = g.get_tps();
+            if (sys::in::key_down(SDL_SCANCODE_LCTRL)) {
+                g.set_tps(tps - 100);
+            } else if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) {
+                g.set_tps(tps - 10);
+            } else g.set_tps(tps - 1);
+        });
+        clock._ctl_increment->onPress([&]() {
+            if (g.get_tps() == game::TPS_MAX) {
+                assert(clock._ctl_max->isDown());
+                clock._ctl_max->setDown(false);
+            }
+            
+            const u32 tps = g.get_tps();
+            if (sys::in::key_down(SDL_SCANCODE_LCTRL)) {
+                g.set_tps(tps + 100);
+            } else if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) {
+                g.set_tps(tps + 10);
+            } else g.set_tps(tps + 1);
         });
 
     }

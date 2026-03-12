@@ -112,7 +112,8 @@ public: // =====================================================================
     }
 
     /// <summary>
-    /// Sets the target simulation speed in ticks per second.
+    /// Sets the target simulation speed in ticks per second. If this function is
+    /// called to attempt to set the TPS to 0, it will be set to 1 instead.
     /// </summary>
     /// <param name="tps">The target TPS.</param>
     constexpr void set_tps(const u32 tps) {
