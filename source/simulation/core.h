@@ -3,6 +3,7 @@
 
 // =======================================================================================
 
+#include "controls/all.h"
 #include "packages/all.h"
 #include "routines/all.h"
 #include "util/locate_tree.h"
@@ -33,7 +34,7 @@ namespace sim {
 
         // Default constructor
         instance():
-            _ticks(0) { }
+            _current_tick(0) { }
 
         // Delete copy constructor
         instance(const instance&) = delete;
@@ -55,7 +56,7 @@ namespace sim {
 
             // TEMP set date to 3714
             constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
-            _ticks = JANUARY_1_3714;
+            _current_tick = JANUARY_1_3714;
             // TEMP
         }
 
@@ -108,10 +109,13 @@ namespace sim {
         // PRIVATE DATA MEMBERS
 
         // Simulation data
-        u64 _ticks; // the # of ticks (minutes) that have elapsed since the epoch
+        u64 _current_tick;
 
         // Data packages
         move_package _move_pkg;
+
+        // Control modules
+        ctl::move_control _move_ctl;
 
         // Utility
         util::locate_tree _loc_tree;
