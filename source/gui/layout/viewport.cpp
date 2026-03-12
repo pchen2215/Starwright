@@ -90,7 +90,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse button down
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
-        exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
+        exl::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Break drag if clicked outside viewport or non-drag button clicked
@@ -103,7 +103,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
         }
 
         // Record drag down state
-        pos = to_relative_pos(base, e.button.x, e.button.y);
+        pos = util::to_relative_pos(base, e.button.x, e.button.y);
         _dragging = button;
         _drag_down = to_map(pos);
         _drag_curr = _drag_down;
@@ -124,7 +124,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
         }
 
         // Box selection logic
-        _drag_curr = to_map(to_relative_pos(base, e.button.x, e.button.y));
+        _drag_curr = to_map(util::to_relative_pos(base, e.button.x, e.button.y));
         if (_dragging == DRAG_BOX_SELECT) {
 
             // TODO: implement box select
@@ -137,14 +137,14 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
-        exl::vec2f pos = to_window_pos(gui, e.button.x, e.button.y);
+        exl::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
         bool valid_pos = pt != nullptr && (pt == base || pt->getParent() == base.get());
 
         // Set cursor position relative to viewport
-        pos = to_relative_pos(base, e.button.x, e.button.y);
+        pos = util::to_relative_pos(base, e.button.x, e.button.y);
         _drag_curr = to_map(pos);
 
         // Box selection logic
@@ -161,7 +161,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse wheel scroll
     rt.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
-        exl::vec2f pos = to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
+        exl::vec2f pos = util::to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
@@ -169,7 +169,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
         if (!valid_pos) { return; }
 
         // Zoom logic
-        pos = to_relative_pos(base, e.wheel.mouse_x, e.wheel.mouse_y);
+        pos = util::to_relative_pos(base, e.wheel.mouse_x, e.wheel.mouse_y);
         if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) {
             zoom_into(-3 * e.wheel.integer_y, pos);
         } else zoom_into(-e.wheel.integer_y, pos);

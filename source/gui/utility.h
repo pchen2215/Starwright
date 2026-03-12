@@ -1,16 +1,22 @@
 #ifndef __GUI_UTILITY_H
 #define __GUI_UTILITY_H
 
+// =======================================================================================
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui {
+namespace gui::util {
+
+// =======================================================================================
+// POSITION TRANSLATION FUNCTIONS
+// =======================================================================================
 
     /// <summary>
-    /// Converts a position in actual pixels relative to the window to the
-    /// equivalent position in logical pixels relative to the window.
+    /// Converts a position in actual pixels relative to the window to the equivalent
+    /// position in logical pixels relative to the window.
     /// </summary>
     /// <param name="gui">The GUI.</param>
     /// <param name="x">The x-value in actual pixels.</param>
@@ -38,4 +44,5 @@ namespace gui {
 
 }
 
+// =======================================================================================
 #endif

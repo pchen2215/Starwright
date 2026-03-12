@@ -54,7 +54,7 @@ void gui::Layout::subscribe_to_router(sys::evt::router& rt) {
     // Mouse button down
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
-        auto [x, y] = to_window_pos(_base, e.button.x, e.button.y);
+        auto [x, y] = util::to_window_pos(_base, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = _base.getWidgetAtPos(tgui::Vector2f(x, y), true);
         if (pt == _menubar._menus) {
             _dragging = true;
