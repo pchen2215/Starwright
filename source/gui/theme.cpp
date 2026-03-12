@@ -22,7 +22,7 @@ static void write_theme_file(const std::string& file, const gui::theme::data& th
         ostr << label + " = " + color.to_string() + ";\n";
     };
     write_color("BackgroundColor", th[gui::theme::CMP_BASE_1]);
-    write_color("BackgroundColorDown", th[gui::theme::CMP_BASE_2]);
+    write_color("BackgroundColorDown", th[gui::theme::CMP_BASE_HEAVY]);
     write_color("BackgroundColorHover", th[gui::theme::CMP_BASE_HEAVY]);
     write_color("BackgroundColorDownHover", th[gui::theme::CMP_BASE_SUPERHEAVY]);
     write_color("BorderColor", th[gui::theme::CMP_BORDER]);
