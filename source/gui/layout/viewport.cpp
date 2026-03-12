@@ -246,7 +246,7 @@ void gui::lyt::Viewport::update(const sim::view& v) {
         // Query for objects to display
         const std::vector<u64>& viewable = MAX_CULL ? v.query_map_shallow(bounds)
                                                     : v.query_map(bounds);
-        for (u32 id: viewable) {
+        for (u64 id: viewable) {
             // TEMP
             if (cull_moons && v.query_object_type(id) == obj_type::MOON) { continue; }
             if (cull_planets && v.query_object_type(id) == obj_type::PLANET) { continue; }
