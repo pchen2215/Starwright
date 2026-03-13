@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include "gui/updatable/clock.h"
+#include "gui/widgets/special/clock.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>

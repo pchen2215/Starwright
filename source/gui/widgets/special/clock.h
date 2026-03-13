@@ -3,14 +3,14 @@
 
 // =======================================================================================
 
+#include "gui/updatable.h"
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-class game;
 namespace gui { class binder; }
-namespace sim { class view; }
 
 namespace gui {
 
@@ -18,7 +18,7 @@ namespace gui {
 // clock CLASS DEFINITION
 // =======================================================================================
 
-    class clock {
+    class clock: public updatable {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
@@ -51,12 +51,11 @@ namespace gui {
         // STATE MANAGEMENT
 
         /// <summary>
-        /// Updates the clock state to reflect the current game and simulation
-        /// state.
+        /// Updates the widget to the current game and simulation state.
         /// </summary>
         /// <param name="g">The game.</param>
-        /// <param name="v">The simulation data view.</param>
-        void update(const game& g, const sim::view& v);
+        /// <param name="v">The data view of the simulation.</param>
+        void update(const game& g, const sim::view& v) final;
 
         /// <summary>
         /// Sets the time format used by the clock.
