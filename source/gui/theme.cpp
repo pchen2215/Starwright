@@ -27,13 +27,13 @@ static void write_theme_file(const std::string& file, const data& th) {
     write_color("BackgroundColorDown", th[CMP_BASE_HEAVY]);
     write_color("BackgroundColorHover", th[CMP_BASE_HEAVY]);
     write_color("BackgroundColorDownHover", th[CMP_BASE_SUPERHEAVY]);
-    write_color("BackgroundColorDisabled", th[CMP_BASE_LIGHT]);
+    write_color("ButtonBackgroundColorDisabled", th[CMP_BASE_LIGHT]);
     write_color("BorderColor", th[CMP_BORDER]);
     write_color("BorderColorFocused", th[CMP_BORDER_HEAVY]);
     write_color("TextColor", th[CMP_TEXT]);
-    write_color("TextColorDisabled", th[CMP_TEXT_LIGHT]);
     write_color("TextColorHover", th[CMP_TEXT_HEAVY]);
     write_color("TextColorDownHover", th[CMP_TEXT_SUPERHEAVY]);
+    write_color("ButtonTextColorDisabled", th[CMP_TEXT_LIGHT]);
     write_color("CloseButtonBackgroundColorHover", th[CMP_EXIT_BUTTON]);
     write_color("CloseButtonBackgroundColorDownHover", th[CMP_EXIT_BUTTON_HEAVY]);
 
@@ -42,9 +42,9 @@ static void write_theme_file(const std::string& file, const data& th) {
     ostr << "   BackgroundColor = &BackgroundColor;\n";
     ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
     ostr << "   BackgroundColorDownHover = &BackgroundColorDownHover;\n";
-    ostr << "   BackgroundColorDisabled = &BackgroundColorDisabled;\n";
+    ostr << "   BackgroundColorDisabled = &ButtonBackgroundColorDisabled;\n";
     ostr << "   TextColor = &TextColor;\n";
-    ostr << "   TextColorDisabled = &TextColorDisabled;\n";
+    ostr << "   TextColorDisabled = &ButtonTextColorDisabled;\n";
     ostr << "   Borders = 1;\n";
     ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
@@ -78,6 +78,16 @@ static void write_theme_file(const std::string& file, const data& th) {
     ostr << "MenuBar {\n";
     ostr << "   BackgroundColor = &BackgroundColor;\n";
     ostr << "   SelectedBackgroundColor = &BackgroundColorHover;\n";
+    ostr << "}\n";
+    ostr << "Tabs {\n";
+    ostr << "   BackgroundColor = &BackgroundColor;\n";
+    ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
+    ostr << "   BackgroundColorDisabled = &ButtonBackgroundColorDisabled;\n";
+    ostr << "   SelectedBackgroundColor = &BackgroundColorDownHover;\n";
+    ostr << "   TextColor = &TextColor;\n";
+    ostr << "   TextColorDisabled = &ButtonTextColorDisabled;\n";
+    ostr << "   Borders = 1;\n";
+    ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
 
     // Close file
