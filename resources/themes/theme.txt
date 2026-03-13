@@ -1,5 +1,6 @@
 base 1 = 20 20 20 255
 base 2 = 15 15 15 255
+base light = 25 25 25 255
 base heavy = 40 40 40 255
 base superheavy = 60 60 60 255
 
@@ -8,6 +9,7 @@ border heavy = 170 170 170 255
 border superheavy = 0 0 0 0 NOT IN USE
 
 text = 205 205 205 255
+text light = 75 75 75 255
 text heavy = 255 205 105 255
 text superheavy = 235 165 65 255
 

@@ -14,6 +14,7 @@ namespace gui::theme {
     enum component: u32 {
         CMP_BASE_1 = 0,
         CMP_BASE_2,
+        CMP_BASE_LIGHT,
         CMP_BASE_HEAVY,
         CMP_BASE_SUPERHEAVY,
 
@@ -22,6 +23,7 @@ namespace gui::theme {
         CMP_BORDER_SUPERHEAVY,
 
         CMP_TEXT,
+        CMP_TEXT_LIGHT,
         CMP_TEXT_HEAVY,
         CMP_TEXT_SUPERHEAVY,
 

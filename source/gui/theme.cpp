@@ -6,6 +6,8 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+using namespace gui::theme;
+
 // =======================================================================================
 
 /// <summary>
@@ -13,7 +15,7 @@
 /// </summary>
 /// <param name="file">The file to write.</param>
 /// <param name="th">The theme.</param>
-static void write_theme_file(const std::string& file, const gui::theme::data& th) {
+static void write_theme_file(const std::string& file, const data& th) {
     std::ofstream ostr;
     ostr.open(file);
 
@@ -21,23 +23,28 @@ static void write_theme_file(const std::string& file, const gui::theme::data& th
     const auto write_color = [&ostr](const std::string& label, const gfx::rgba color) {
         ostr << label + " = " + color.to_string() + ";\n";
     };
-    write_color("BackgroundColor", th[gui::theme::CMP_BASE_1]);
-    write_color("BackgroundColorDown", th[gui::theme::CMP_BASE_HEAVY]);
-    write_color("BackgroundColorHover", th[gui::theme::CMP_BASE_HEAVY]);
-    write_color("BackgroundColorDownHover", th[gui::theme::CMP_BASE_SUPERHEAVY]);
-    write_color("BorderColor", th[gui::theme::CMP_BORDER]);
-    write_color("BorderColorFocused", th[gui::theme::CMP_BORDER_HEAVY]);
-    write_color("TextColor", th[gui::theme::CMP_TEXT]);
-    write_color("TextColorHover", th[gui::theme::CMP_TEXT_HEAVY]);
-    write_color("TextColorDownHover", th[gui::theme::CMP_TEXT_SUPERHEAVY]);
-    write_color("CloseButtonBackgroundColorHover", th[gui::theme::CMP_EXIT_BUTTON]);
-    write_color("CloseButtonBackgroundColorDownHover", th[gui::theme::CMP_TEXT_HEAVY]);
+    write_color("BackgroundColor", th[CMP_BASE_1]);
+    write_color("BackgroundColorDown", th[CMP_BASE_HEAVY]);
+    write_color("BackgroundColorHover", th[CMP_BASE_HEAVY]);
+    write_color("BackgroundColorDownHover", th[CMP_BASE_SUPERHEAVY]);
+    write_color("BackgroundColorDisabled", th[CMP_BASE_LIGHT]);
+    write_color("BorderColor", th[CMP_BORDER]);
+    write_color("BorderColorFocused", th[CMP_BORDER_HEAVY]);
+    write_color("TextColor", th[CMP_TEXT]);
+    write_color("TextColorDisabled", th[CMP_TEXT_LIGHT]);
+    write_color("TextColorHover", th[CMP_TEXT_HEAVY]);
+    write_color("TextColorDownHover", th[CMP_TEXT_SUPERHEAVY]);
+    write_color("CloseButtonBackgroundColorHover", th[CMP_EXIT_BUTTON]);
+    write_color("CloseButtonBackgroundColorDownHover", th[CMP_EXIT_BUTTON_HEAVY]);
 
     // Write widget settings
     ostr << "Button {\n";
     ostr << "   BackgroundColor = &BackgroundColor;\n";
     ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
     ostr << "   BackgroundColorDownHover = &BackgroundColorDownHover;\n";
+    ostr << "   BackgroundColorDisabled = &BackgroundColorDisabled;\n";
+    ostr << "   TextColor = &TextColor;\n";
+    ostr << "   TextColorDisabled = &TextColorDisabled;\n";
     ostr << "   Borders = 1;\n";
     ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
@@ -79,7 +86,7 @@ static void write_theme_file(const std::string& file, const gui::theme::data& th
 
 // =======================================================================================
 
-gui::theme::data gui::theme::load(const std::string& file) {
+data gui::theme::load(const std::string& file) {
     data th;
 
     // Parse file
