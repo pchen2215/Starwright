@@ -3,7 +3,6 @@
 
 #include "dockpanel.h"
 #include "menubar.h"
-#include "subwindow.h"
 #include "toolbar.h"
 #include "viewport.h"
 
@@ -100,9 +99,6 @@ namespace gui {
         lyt::toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
-
-        // Subwindow management
-        lyt::SubwindowManager _subwindows;
 
         // Theme
         theme::data _theme;
