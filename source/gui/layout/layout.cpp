@@ -95,9 +95,14 @@ bool gui::Layout::handle_event(const SDL_Event& e) {
 }
 
 void gui::Layout::update(const game& g, const sim::view& v) {
-    // Update static GUI elements
+    // Update static widgets
     _toolbar.update(g, v);
-    _viewport.update(v);
+    _viewport.update(g, v);
+
+    // Update dynamic widgets
+    for (updatable* u: _updatables) {
+        u->update(g, v);
+    }
 }
 
 void gui::Layout::display(gfx::renderer r) {

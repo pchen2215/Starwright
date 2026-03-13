@@ -176,7 +176,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     });
 }
 
-void gui::lyt::Viewport::update(const sim::view& v) {
+void gui::lyt::Viewport::update(const game& g, const sim::view& v) {
     // Handle input
     if (has_cursor()) {
         const bool sh = sys::in::key_down(SDL_SCANCODE_LSHIFT);

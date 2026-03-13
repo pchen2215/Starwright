@@ -8,6 +8,7 @@
 
 #include "gfx/gfx.h"
 #include "gui/theme.h"
+#include "gui/updatable.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -99,6 +100,9 @@ namespace gui {
         lyt::toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
+
+        // Updatables
+        std::unordered_set<updatable*> _updatables;
 
         // Theme
         theme::data _theme;

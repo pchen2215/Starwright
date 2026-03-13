@@ -3,6 +3,7 @@
 
 // =======================================================================================
 
+#include "gui/updatable.h"
 #include "gui/widgets/special/clock.h"
 
 #include <SDL3/SDL.h>
@@ -18,7 +19,7 @@ namespace gui::lyt {
 // toolbar CLASS DEFINITION
 // =======================================================================================
 
-    class toolbar {
+    class toolbar: public updatable {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
@@ -60,12 +61,11 @@ namespace gui::lyt {
         // STATE MANAGEMENT
 
         /// <summary>
-        /// Updates the toolbar state to reflect the current game and simulation
-        /// state.
+        /// Updates the widget to the current game and simulation state.
         /// </summary>
         /// <param name="g">The game.</param>
-        /// <param name="v">The simulation data view.</param>
-        void update(const game& g, const sim::view& v) {
+        /// <param name="v">The data view of the simulation.</param>
+        void update(const game& g, const sim::view& v) final {
             _clock.update(g, v);
         }
 

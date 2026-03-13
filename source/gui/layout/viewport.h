@@ -2,6 +2,7 @@
 #define __GUI_VIEWPORT_H
 
 #include "gfx/gfx.h"
+#include "gui/updatable.h"
 
 #include <exl/rect.h>
 #include <functional>
@@ -13,12 +14,11 @@
 // Forward declarations
 namespace gui { class binder; }
 namespace gui::theme { class data; }
-namespace sim { class view; }
 namespace sys::evt { class router; }
 
 namespace gui::lyt {
 
-    class Viewport {
+    class Viewport: public updatable {
         friend class binder;
     public:
         tgui::Panel::Ptr base;
@@ -39,11 +39,11 @@ namespace gui::lyt {
         void subscribe_to_router(sys::evt::router& rt);
 
         /// <summary>
-        /// Updates the viewport internal state to reflect the current
-        /// simulation state.
+        /// Updates the widget to the current game and simulation state.
         /// </summary>
-        /// <param name="v">The simulation data view.</param>
-        void update(const sim::view& v);
+        /// <param name="g">The game.</param>
+        /// <param name="v">The data view of the simulation.</param>
+        void update(const game& g, const sim::view& v) final;
 
         /// <summary>
         /// Displays the map through the viewport.
