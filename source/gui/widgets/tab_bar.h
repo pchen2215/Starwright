@@ -8,7 +8,7 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui {
+namespace gui::widget {
 
 // =======================================================================================
 // tab_bar CLASS DEFINITION
@@ -18,13 +18,9 @@ namespace gui {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
-        struct tab {
-            tgui::Button::Ptr button;
-            tgui::Panel::Ptr panel;
-        };
+        using tab = std::pair<tgui::Button::Ptr, tgui::Panel::Ptr>;
 
         // Constants
-        static constexpr u32 MAX_TABS = 32;
         static constexpr tgui::Borders TAB_BORDER_UNSELECTED = { 0, 1, 1, 1 };
         static constexpr tgui::Borders TAB_BORDER_SELECTED = { 0, 1, 1, 0 };
 
@@ -33,7 +29,7 @@ namespace gui {
 
         // Default constructor
         tab_bar():
-            _tab_count(0), _tab_width(0) { }
+            _tab_width(0) { }
 
         // Delete copy constructor
         tab_bar(const tab_bar&) = delete;
@@ -51,12 +47,12 @@ namespace gui {
             _base = tgui::Group::create();
 
             // Create tab level
-            _tab_level = tgui::Group::create();
+            _tab_level = tgui::Panel::create();
             _tab_level->setAutoLayout(tgui::AutoLayout::Top);
             _base->add(_tab_level);
 
             // Create content group
-            _content = tgui::Group::create();
+            _content = tgui::Panel::create();
             _content->setAutoLayout(tgui::AutoLayout::Fill);
             _base->add(_content);
 
@@ -108,9 +104,19 @@ namespace gui {
         /// <param name="w">The width.</param>
         void set_tabs_width(const f32 w) {
             _tab_width = w;
-            for (u32 i = 0; i < _tab_count; i++) {
-                _tabs[i].button->setWidth(w);
+            for (tab& t: _tabs) {
+                t.first->setWidth(w);
             }
+        }
+
+        /// <summary>
+        /// Sets the borders of the widget. The top border will be ignored.
+        /// </summary>
+        /// <param name="b">The borders.</param>
+        void set_borders(const tgui::Borders& b) {
+            _tab_level->getRenderer()->setBorders({ b.getLeft(), 0, 0, 0 });
+            auto r = _content->getRenderer();
+            r->setBorders({ b.getLeft(), 0, b.getRight(), b.getBottom() });
         }
 
         // =======================================================================
@@ -122,9 +128,7 @@ namespace gui {
         /// <param name="text">The text of the tab.</param>
         /// <returns>The panel associated with the tab.</returns>
         tgui::Panel::Ptr add_tab(const std::string& text) {
-            assert(_tab_count != MAX_TABS);
-
-            // Create button and panel
+            // Create button
             tgui::Button::Ptr button = tgui::Button::create(text);
             {
                 button->setMouseCursor(tgui::Cursor::Type::Hand);
@@ -133,17 +137,21 @@ namespace gui {
                 }
                 button->getRenderer()->setBorders(TAB_BORDER_UNSELECTED);
             }
-            tgui::Panel::Ptr panel = tgui::Panel::create();
+            _tab_layout->add(button);
 
-            // Set callbacks
+            // Create panel
+            tgui::Panel::Ptr panel = tgui::Panel::create();
+            panel->setVisible(false);
+            _content->add(panel);
+
+            // Set callback
             tab new_tab = { button, panel };
             button->onClick([tb = this, new_tab]() {
                 tb->select_tab(new_tab, tb->_selected);
             });
 
             // Add to tab bar
-            _tab_layout->add(button);
-            _tabs[_tab_count++] = { button, panel };
+            _tabs.push_back(new_tab);
             return panel;
         }
 
@@ -153,21 +161,15 @@ namespace gui {
         /// <param name="idx">The index of the tab. Tabs are indexed from left to
         /// right.</param>
         void remove_tab(u32 idx) {
-            assert(idx < _tab_count);
-
             // Remove tab from tab bar
-            if (_selected.button == _tabs[idx].button) {
-                _content->removeAllWidgets();
+            if (_selected == _tabs[idx]) {
+                _selected = { };
             }
-            _tab_layout->remove(_tabs[idx].button);
+            _tab_layout->remove(_tabs[idx].first);
+            _content->remove(_tabs[idx].second);
 
             // Shift all tabs to the right
-            while (idx != _tab_count) {
-                _tabs[idx] = _tabs[idx + 1];
-                idx++;
-            }
-            _tab_count--;
-            _tabs[_tab_count] = { };
+            _tabs.erase(_tabs.begin() + idx);
         }
 
         // =======================================================================
@@ -178,7 +180,7 @@ namespace gui {
         /// </summary>
         /// <returns>The number of tabs.</returns>
         constexpr u32 num_tabs() const {
-            return _tab_count;
+            return _tabs.size();
         }
 
         /// <summary>
@@ -186,7 +188,6 @@ namespace gui {
         /// </summary>
         /// <param name="idx">The index of the tab.</param>
         void select_tab(const u32 idx) {
-            assert(idx < _tab_count);
             select_tab(_tabs[idx], _selected);
         }
 
@@ -196,8 +197,28 @@ namespace gui {
         /// <param name="idx">The index of the tab.</param>
         /// <param name="e">true for enabled, false for disabled.</param>
         void set_tab_enabled(const u32 idx, const bool e) {
-            assert(idx < _tab_count);
-            _tabs[idx].button->setEnabled(e);
+            _tabs[idx].first->setEnabled(e);
+        }
+
+        // =======================================================================
+        // ACCESS FUNCTIONS
+
+        /// <summary>
+        /// Returns the specified panel.
+        /// </summary>
+        /// <param name="idx">The index of the panel.</param>
+        /// <returns>The panel.</returns>
+        tgui::Panel::Ptr get_panel(const u32 idx) {
+            return _tabs[idx].second;
+        }
+
+        /// <summary>
+        /// Returns the specified panel.
+        /// </summary>
+        /// <param name="idx">The index of the panel.</param>
+        /// <returns>The panel.</returns>
+        tgui::Panel::ConstPtr get_panel(const u32 idx) const {
+            return _tabs[idx].second;
         }
 
         // =======================================================================
@@ -250,14 +271,13 @@ namespace gui {
 
         // Widgets
         tgui::Group::Ptr _base;
-        tgui::Group::Ptr _tab_level;
-        tgui::Group::Ptr _content;
+        tgui::Panel::Ptr _tab_level;
+        tgui::Panel::Ptr _content;
         tgui::GrowHorizontalLayout::Ptr _tab_layout;
 
         // Tab management
-        std::array<tab, MAX_TABS> _tabs;
+        std::vector<tab> _tabs;
         tab _selected;
-        u32 _tab_count;
         f32 _tab_width;
 
         // =======================================================================
@@ -269,22 +289,20 @@ namespace gui {
         /// <param name="new_tab">The tab to select.</param>
         /// <param name="old_tab">The current selected tab.</param>
         void select_tab(const tab new_tab, const tab old_tab) {
-            if (new_tab.button == old_tab.button) { return; }
+            if (new_tab == old_tab) { return; }
 
-            // Update tab borders
-            if (old_tab.button != nullptr) {
-                old_tab.button->getRenderer()->setBorders(TAB_BORDER_UNSELECTED);
-            }
-            if (new_tab.button != nullptr) {
-                new_tab.button->getRenderer()->setBorders(TAB_BORDER_SELECTED);
-            }
-            
-            // Replace content panel
-            _content->removeAllWidgets();
-            if (new_tab.panel != nullptr) {
-                _content->add(new_tab.panel);
-            }
+            // Replace selected tab
             _selected = new_tab;
+            if (old_tab.first != nullptr) {
+                assert(old_tab.second != nullptr);
+                old_tab.first->getRenderer()->setBorders(TAB_BORDER_UNSELECTED);
+                old_tab.second->setVisible(false);
+            }
+            if (new_tab.first != nullptr) {
+                assert(new_tab.second != nullptr);
+                new_tab.first->getRenderer()->setBorders(TAB_BORDER_SELECTED);
+                new_tab.second->setVisible(true);
+            }
         }
 
     };
