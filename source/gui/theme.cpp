@@ -79,16 +79,6 @@ static void write_theme_file(const std::string& file, const data& th) {
     ostr << "   BackgroundColor = &BackgroundColor;\n";
     ostr << "   SelectedBackgroundColor = &BackgroundColorHover;\n";
     ostr << "}\n";
-    ostr << "Tabs {\n";
-    ostr << "   BackgroundColor = &BackgroundColor;\n";
-    ostr << "   BackgroundColorHover = &BackgroundColorHover;\n";
-    ostr << "   BackgroundColorDisabled = &ButtonBackgroundColorDisabled;\n";
-    ostr << "   SelectedBackgroundColor = &BackgroundColorDownHover;\n";
-    ostr << "   TextColor = &TextColor;\n";
-    ostr << "   TextColorDisabled = &ButtonTextColorDisabled;\n";
-    ostr << "   Borders = 1;\n";
-    ostr << "   BorderColor = &BorderColor;\n";
-    ostr << "}\n";
 
     // Close file
     ostr.close();
