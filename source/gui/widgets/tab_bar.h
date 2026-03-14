@@ -29,7 +29,7 @@ namespace gui::widget {
 
         // Default constructor
         tab_bar():
-            _tab_width(0) { }
+            _left_border(0), _tab_width(0) { }
 
         // Delete copy constructor
         tab_bar(const tab_bar&) = delete;
@@ -114,9 +114,12 @@ namespace gui::widget {
         /// </summary>
         /// <param name="b">The borders.</param>
         void set_borders(const tgui::Borders& b) {
-            _tab_level->getRenderer()->setBorders({ b.getLeft(), 0, 0, 0 });
+            _left_border = b.getLeft();
+            if (!_tabs.empty()) {
+                _tab_level->getRenderer()->setBorders({ _left_border, 0, 0, 0 });
+            }
             auto r = _content->getRenderer();
-            r->setBorders({ b.getLeft(), 0, b.getRight(), b.getBottom() });
+            r->setBorders({ _left_border, 0, b.getRight(), b.getBottom() });
         }
 
         // =======================================================================
@@ -128,6 +131,8 @@ namespace gui::widget {
         /// <param name="text">The text of the tab.</param>
         /// <returns>The panel associated with the tab.</returns>
         tgui::Panel::Ptr add_tab(const std::string& text) {
+            _tab_level->getRenderer()->setBorders({ _left_border, 0, 0, 0 });
+
             // Create button
             tgui::Button::Ptr button = tgui::Button::create(text);
             {
@@ -170,6 +175,9 @@ namespace gui::widget {
 
             // Shift all tabs to the right
             _tabs.erase(_tabs.begin() + idx);
+            if (_tabs.empty()) {
+                _tab_level->getRenderer()->setBorders(0);
+            }
         }
 
         // =======================================================================
@@ -278,6 +286,7 @@ namespace gui::widget {
         // Tab management
         std::vector<tab> _tabs;
         tab _selected;
+        f32 _left_border;
         f32 _tab_width;
 
         // =======================================================================
