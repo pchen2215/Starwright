@@ -36,6 +36,27 @@ namespace gui::widget {
         // CALLBACKS
 
         /// <summary>
+        /// Manually triggers callbacks for the minimize button.
+        /// </summary>
+        void trigger_minimize() {
+            _minimize->onPress.emit(_minimize.get(), _minimize->getText());
+        }
+
+        /// <summary>
+        /// Manually triggers callbacks for the maximize button.
+        /// </summary>
+        void trigger_maximize() {
+            _maximize->onPress.emit(_maximize.get(), _maximize->getText());
+        }
+
+        /// <summary>
+        /// Manually triggers callbacks for the close button.
+        /// </summary>
+        void trigger_close() {
+            _close->onPress.emit(_close.get(), _close->getText());
+        }
+
+        /// <summary>
         /// Sets the callback for the minimize button.
         /// </summary>
         /// <param name="f">The function.</param>
