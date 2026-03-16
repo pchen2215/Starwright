@@ -3,6 +3,8 @@
 
 // =======================================================================================
 
+#include "base.h"
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -16,7 +18,7 @@ namespace gui::widget {
 // window_buttons CLASS DEFINITION
 // =======================================================================================
 
-    class window_buttons {
+    class window_buttons: public base<tgui::HorizontalLayout> {
     public: // ===================================================================
         // INITIALIZATION
 
@@ -60,46 +62,9 @@ namespace gui::widget {
             _close->onPress(f);
         }
 
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::HorizontalLayout& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::HorizontalLayout& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::HorizontalLayout* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::HorizontalLayout* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::HorizontalLayout::Ptr cast operator
-        operator tgui::HorizontalLayout::Ptr() const {
-            return _base;
-        }
-
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        tgui::HorizontalLayout::Ptr _base;
         tgui::Button::Ptr _minimize;
         tgui::Button::Ptr _maximize;
         tgui::Button::Ptr _close;

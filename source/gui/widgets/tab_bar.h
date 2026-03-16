@@ -3,6 +3,8 @@
 
 // =======================================================================================
 
+#include "base.h"
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -14,7 +16,7 @@ namespace gui::widget {
 // tab_bar CLASS DEFINITION
 // =======================================================================================
 
-    class tab_bar {
+    class tab_bar: public base<tgui::Group> {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
@@ -277,47 +279,10 @@ namespace gui::widget {
         // Delete move assignment operator
         tab_bar& operator=(tab_bar&&) = delete;
 
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::Group& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::Group& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::Group* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::Group* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::Group::Ptr cast operator
-        operator tgui::Group::Ptr() const {
-            return _base;
-        }
-
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
         // Widgets
-        tgui::Group::Ptr _base;
         tgui::Panel::Ptr _tab_level;
         tgui::Panel::Ptr _content;
         tgui::Panel::Ptr _filling;
