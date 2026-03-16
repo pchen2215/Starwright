@@ -21,15 +21,19 @@ namespace gui::widget {
         using tab = std::pair<tgui::Button::Ptr, tgui::Panel::Ptr>;
 
         // Constants
-        static constexpr tgui::Borders TAB_BORDER_UNSELECTED = { 0, 1, 1, 1 };
-        static constexpr tgui::Borders TAB_BORDER_SELECTED = { 0, 1, 1, 0 };
+        static constexpr tgui::Borders TAB_DEFAULT_BORDERS = { 0, 1, 1, 1 };
 
     public: // ===================================================================
+        // PUBLIC MEMBERS
+
+        static constexpr f32 AUTO_WIDTH = -1;
+
+        // =======================================================================
         // CONSTRUCTORS
 
         // Default constructor
         tab_bar():
-            _left_border(0), _tab_width(0) { }
+            _left_border(0), _right_border(0), _tab_width(AUTO_WIDTH) { }
 
         // Delete copy constructor
         tab_bar(const tab_bar&) = delete;
@@ -44,6 +48,7 @@ namespace gui::widget {
         /// Initializes the tab_bar.
         /// </summary>
         void init() {
+            assert(_tabs.empty());
             _base = tgui::Group::create();
 
             // Create tab level
@@ -57,17 +62,18 @@ namespace gui::widget {
             _base->add(_content);
 
             // Create tab layout
-            _tab_layout = tgui::GrowHorizontalLayout::create();
-            _tab_layout->setAutoLayout(tgui::AutoLayout::Left);
-            _tab_level->add(_tab_layout);
+            _tab_layout = tgui::HorizontalLayout::create();
+            if (_tab_width == AUTO_WIDTH) {
+                _tab_layout->setAutoLayout(tgui::AutoLayout::Fill);
+            } else _tab_layout->setAutoLayout(tgui::AutoLayout::Left);
 
             // Create filling panel
-            tgui::Panel::Ptr filling = tgui::Panel::create();
+            _filling = tgui::Panel::create();
             {
-                filling->setAutoLayout(tgui::AutoLayout::Fill);
-                filling->getRenderer()->setBorders({ 0, 0, 0, 1 });
+                _filling->setAutoLayout(tgui::AutoLayout::Fill);
+                _filling->getRenderer()->setBorders({ 0, 0, 0, 1 });
             }
-            _tab_level->add(filling);
+            _tab_level->add(_filling);
         }
 
         // =======================================================================
@@ -101,12 +107,41 @@ namespace gui::widget {
         /// <summary>
         /// Sets the width of the tab buttons.
         /// </summary>
-        /// <param name="w">The width.</param>
+        /// <param name="w">The width, or tab_bar::AUTO_WIDTH to evenly space tabs
+        /// across the horizontal space.</param>
         void set_tabs_width(const f32 w) {
-            _tab_width = w;
-            for (tab& t: _tabs) {
-                t.first->setWidth(w);
+            // Set tab layout
+            if (w == AUTO_WIDTH) {
+                _tab_layout->setAutoLayout(tgui::AutoLayout::Fill);
+            } else _tab_layout->setAutoLayout(tgui::AutoLayout::Left);
+
+            // Case for switching from auto width to fixed width
+            if (_tab_width == AUTO_WIDTH) {
+                assert(_tab_layout->getAutoLayout() == tgui::AutoLayout::Left);
+                _tab_level->removeAllWidgets();
+                if (!_tabs.empty()) {
+                    _tab_layout->setWidth(w * _tabs.size());
+                    _tab_level->add(_tab_layout);
+                }
+                _tab_level->add(_filling);
+
+            // Case for switching from fixed width to auto width
+            } else if (w == AUTO_WIDTH) {
+                assert(_tab_layout->getAutoLayout() == tgui::AutoLayout::Fill);
+                _tab_level->removeAllWidgets();
+                if (_tabs.empty()) {
+                    _tab_level->add(_filling);
+                } _tab_level->add(_tab_layout);
+
+            // Case for switching from fixed width to fixed width 
+            } else if (!_tabs.empty()) {
+                assert(_tab_layout->getAutoLayout() == tgui::AutoLayout::Left);
+                _tab_layout->setWidth(w * _tabs.size());
             }
+
+            // Update state
+            _tab_width = w;
+            reapply_borders();
         }
 
         /// <summary>
@@ -115,11 +150,10 @@ namespace gui::widget {
         /// <param name="b">The borders.</param>
         void set_borders(const tgui::Borders& b) {
             _left_border = b.getLeft();
-            if (!_tabs.empty()) {
-                _tab_level->getRenderer()->setBorders({ _left_border, 0, 0, 0 });
-            }
+            _right_border = b.getRight();
             auto r = _content->getRenderer();
-            r->setBorders({ _left_border, 0, b.getRight(), b.getBottom() });
+            r->setBorders({ _left_border, 0, _right_border, b.getBottom() });
+            reapply_borders();
         }
 
         // =======================================================================
@@ -131,16 +165,11 @@ namespace gui::widget {
         /// <param name="text">The text of the tab.</param>
         /// <returns>The panel associated with the tab.</returns>
         tgui::Panel::Ptr add_tab(const std::string& text) {
-            _tab_level->getRenderer()->setBorders({ _left_border, 0, 0, 0 });
-
             // Create button
             tgui::Button::Ptr button = tgui::Button::create(text);
             {
                 button->setMouseCursor(tgui::Cursor::Type::Hand);
-                if (0 < _tab_width) {
-                    button->setWidth(_tab_width);
-                }
-                button->getRenderer()->setBorders(TAB_BORDER_UNSELECTED);
+                button->getRenderer()->setBorders(TAB_DEFAULT_BORDERS);
             }
             _tab_layout->add(button);
 
@@ -156,7 +185,15 @@ namespace gui::widget {
             });
 
             // Add to tab bar
+            if (_tabs.empty()) {
+                if (_tab_width == AUTO_WIDTH) {
+                    _tab_level->removeAllWidgets();
+                }
+                _tab_level->add(_tab_layout);
+            }
             _tabs.push_back(new_tab);
+            _tab_layout->setWidth(_tab_width * _tabs.size());
+            reapply_borders();
             return panel;
         }
 
@@ -173,11 +210,13 @@ namespace gui::widget {
             _tab_layout->remove(_tabs[idx].first);
             _content->remove(_tabs[idx].second);
 
-            // Shift all tabs to the right
+            // Handle remaining tabs
             _tabs.erase(_tabs.begin() + idx);
             if (_tabs.empty()) {
-                _tab_level->getRenderer()->setBorders(0);
+                _tab_level->removeAllWidgets();
+                _tab_level->add(_filling);
             }
+            reapply_borders();
         }
 
         // =======================================================================
@@ -281,12 +320,14 @@ namespace gui::widget {
         tgui::Group::Ptr _base;
         tgui::Panel::Ptr _tab_level;
         tgui::Panel::Ptr _content;
-        tgui::GrowHorizontalLayout::Ptr _tab_layout;
+        tgui::Panel::Ptr _filling;
+        tgui::HorizontalLayout::Ptr _tab_layout;
 
         // Tab management
         std::vector<tab> _tabs;
         tab _selected;
         f32 _left_border;
+        f32 _right_border;
         f32 _tab_width;
 
         // =======================================================================
@@ -297,22 +338,12 @@ namespace gui::widget {
         /// </summary>
         /// <param name="new_tab">The tab to select.</param>
         /// <param name="old_tab">The current selected tab.</param>
-        void select_tab(const tab new_tab, const tab old_tab) {
-            if (new_tab == old_tab) { return; }
+        void select_tab(const tab new_tab, const tab old_tab);
 
-            // Replace selected tab
-            _selected = new_tab;
-            if (old_tab.first != nullptr) {
-                assert(old_tab.second != nullptr);
-                old_tab.first->getRenderer()->setBorders(TAB_BORDER_UNSELECTED);
-                old_tab.second->setVisible(false);
-            }
-            if (new_tab.first != nullptr) {
-                assert(new_tab.second != nullptr);
-                new_tab.first->getRenderer()->setBorders(TAB_BORDER_SELECTED);
-                new_tab.second->setVisible(true);
-            }
-        }
+        /// <summary>
+        /// Reapplies the horizontal borders of tab buttons.
+        /// </summary>
+        void reapply_borders();
 
     };
 

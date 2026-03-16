@@ -35,7 +35,6 @@ namespace gui::lyt {
             _tabs.init();
             {
                 _tabs.set_size("100%");
-                _tabs.set_tabs_width(90);
                 _tabs.set_tabs_height(20);
                 _tabs.set_borders({ 1, 0, 1, 1 });
             }
