@@ -7,14 +7,14 @@ void gui::binder::bind(game& g, Layout& l) {
     // Bind menubar callbacks
     lyt::menubar& mb = l._menubar; {
         // Bind callbacks
-        mb._menus->connectMenuItem("Game", "Exit", &game::stop, &g);
+        mb._menus->connectMenuItem("Game", "Exit", &game::set_flag, &g, game::FLAG_RUNNING, false);
         mb._minimize_button->onPress(&gfx::rwindow::minimize, &g._window);
         mb._maximize_button->onPress([&]() {
             bool maximized = g._window.is_maximized();
             l.toggle_window_border(maximized);
             maximized ? g._window.restore() : g._window.maximize();
         });
-        mb._exit_button->onPress(&game::stop, &g);
+        mb._exit_button->onPress(&game::set_flag, &g, game::FLAG_RUNNING, false);
 
         // TEMP
         mb._menus->connectMenuItem("Game", "New Game", &sim::instance::generate_galaxy, &g._simulation);
@@ -31,7 +31,7 @@ void gui::binder::bind(game& g, Layout& l) {
             } else g.set_tps(st.toUInt());
         });
         clock._ctl_pause->onToggle([&](bool toggled) {
-            g._bitflags.set(game::FLAG_PAUSED, toggled);
+            g.set_flag(game::FLAG_PAUSED, toggled);
         });
         clock._ctl_max->onToggle([&](bool toggled) {
             static u32 prev = 0;

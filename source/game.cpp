@@ -5,10 +5,10 @@
 // =======================================================================================
 
 bool game::init() {
-    // Set default metaflags
-    _bitflags.set(FLAG_INITIALIZED, false);
-    _bitflags.set(FLAG_RUNNING, true);
-    _bitflags.set(FLAG_PAUSED, true);
+    // Set default flags
+    _flags.set(FLAG_INITIALIZED, false);
+    _flags.set(FLAG_RUNNING, true);
+    _flags.set(FLAG_PAUSED, true);
 
     // Create window
     _window = gfx::create_rwindow("Starwright", _settings.window_w, _settings.window_h);
@@ -34,18 +34,18 @@ bool game::init() {
     subscribe_to_router();
 
     // Mark game as initialized
-    _bitflags.set(FLAG_INITIALIZED, true);
+    _flags.set(FLAG_INITIALIZED, true);
     return true;
 }
 
 // =======================================================================================
 
 void game::run(exl::thread_pool* const tp) {
-    assert(_bitflags[FLAG_INITIALIZED]);
+    assert(_flags[FLAG_INITIALIZED]);
 
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
-    while (_bitflags[FLAG_RUNNING]) {
+    while (_flags[FLAG_RUNNING]) {
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
         std::chrono::nanoseconds frame_time(1000000000 / _fps);
@@ -59,10 +59,10 @@ void game::run(exl::thread_pool* const tp) {
                 _evt_router.dispatch(e);
             }
         }
-        if (!_bitflags[FLAG_RUNNING]) { break; }
+        if (!_flags[FLAG_RUNNING]) { break; }
 
         // Run simulation
-        if (!_bitflags[FLAG_PAUSED]) {
+        if (!_flags[FLAG_PAUSED]) {
             // Max speed case
             if (_tps == TPS_MAX) {
                 while (tempo::time_since(frame_begin) < frame_time) {
@@ -107,7 +107,7 @@ void game::subscribe_to_router() {
 
     // Quit event
     _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {
-        stop();
+        set_flag(FLAG_RUNNING, false);
     });
 
     // DPI change event
@@ -118,7 +118,7 @@ void game::subscribe_to_router() {
     // Pause event
     _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
-            _bitflags.flip(FLAG_PAUSED);
+            flip_flag(FLAG_PAUSED);
         }
     });
 }

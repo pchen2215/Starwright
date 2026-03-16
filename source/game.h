@@ -23,24 +23,19 @@
 /// architecture and encapsulates all non-utility functionality of the program.
 /// </summary>
 class game {
-private: // ======================================================================
-    // PRIVATE MEMBERS
-
-    enum bitflag: u8 {
-        FLAG_INITIALIZED,
-        FLAG_RUNNING,
-        // Simulation flags
-        FLAG_PAUSED,
-        // Total number of bitflags in enum
-        __FLAG_COUNT
-    };
-
-    friend class gui::binder;
-
 public: // =======================================================================
     // PUBLIC MEMBERS
 
+    friend class gui::binder;
+
     static constexpr u32 TPS_MAX = exl::U32_MAX;
+
+    enum flag: u8 {
+        FLAG_INITIALIZED,
+        FLAG_RUNNING,
+        FLAG_PAUSED,
+        __FLAG_COUNT // total # of flags in enum
+    };
 
     // ===========================================================================
     // CONSTRUCTORS AND INITIALIZATION
@@ -66,37 +61,51 @@ public: // =====================================================================
     /// nullptr to run on single thread.</param>
     void run(exl::thread_pool* const tp = nullptr);
 
+    // ===========================================================================
+    // MODIFIERS
+
     /// <summary>
-    /// Stops the game.
+    /// Sets the value of the specified game flag.
     /// </summary>
-    constexpr void stop() {
-        _bitflags.set(FLAG_RUNNING, false);
+    /// <param name="f">The flag.</param>
+    /// <param name="val">The value.</param>
+    constexpr void set_flag(const flag f, const bool val) {
+        _flags.set(f, val);
+    }
+
+    /// <summary>
+    /// Flips the value of the specified game flag.
+    /// </summary>
+    /// <param name="f">The flag.</param>
+    constexpr void flip_flag(const flag f) {
+        _flags.flip(f);
+    }
+
+    /// <summary>
+    /// Sets the game settings.
+    /// </summary>
+    /// <param name="s">The settings.</param>
+    constexpr void set_settings(const config& s) {
+        _settings = s;
     }
 
     // ===========================================================================
     // OBSERVERS
 
     /// <summary>
-    /// Checks if the simulation is currently paused.
+    /// Returns the value of the specified game flag.
     /// </summary>
-    /// <returns>true if the simulation is currently paused, else false.</returns>
-    constexpr bool is_paused() const {
-        return _bitflags[FLAG_PAUSED];
+    /// <param name="f">The flag.</param>
+    /// <returns>The value.</returns>
+    constexpr bool get_flag(const flag f) const {
+        return _flags[f];
     }
 
     /// <summary>
     /// Returns the config settings.
     /// </summary>
     /// <returns>The config settings.</returns>
-    config& settings() {
-        return _settings;
-    }
-
-    /// <summary>
-    /// Returns the config settings.
-    /// </summary>
-    /// <returns>The config settings.</returns>
-    const config& settings() const {
+    constexpr const config& settings() const {
         return _settings;
     }
 
@@ -140,7 +149,7 @@ public: // =====================================================================
 private: // ======================================================================
     // PRIVATE MEMBER DATA
 
-    std::bitset<__FLAG_COUNT> _bitflags;
+    std::bitset<__FLAG_COUNT> _flags;
     config _settings;
 
     // Graphics

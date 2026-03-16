@@ -143,7 +143,7 @@ void gui::clock::update(const game& g, const sim::view& v) {
     }
 
     // Update buttons
-    _ctl_pause->setDown(g.is_paused());
+    _ctl_pause->setDown(g.get_flag(game::FLAG_PAUSED));
 }
 
 // =======================================================================================
