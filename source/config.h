@@ -16,6 +16,12 @@ struct config {
     // Video settings
     u16 window_w = 1920;
     u16 window_h = 1080;
+
+    // Equality operator
+    constexpr bool operator==(const config&) const = default;
+
+    // Inequality operator
+    constexpr bool operator!=(const config&) const = default;
 };
 
 // =======================================================================================
