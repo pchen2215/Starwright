@@ -11,6 +11,54 @@
 namespace gui::util {
 
 // =======================================================================================
+// BORDER SETTING FUNCTIONS
+// =======================================================================================
+
+    /// <summary>
+    /// Sets only the left border value for a renderer.
+    /// </summary>
+    /// <param name="r">The renderer.</param>
+    /// <param name="val">The border value.</param>
+    template <typename Renderer>
+    void set_left_border(Renderer r, const tgui::Outline val) {
+        const tgui::Borders b = r->getBorders();
+        r->setBorders({ val, b.getTop(), b.getRight(), b.getBottom() });
+    }
+
+    /// <summary>
+    /// Sets only the top border value for a renderer.
+    /// </summary>
+    /// <param name="r">The renderer.</param>
+    /// <param name="val">The border value.</param>
+    template <typename Renderer>
+    void set_top_border(Renderer r, const tgui::Outline val) {
+        const tgui::Borders b = r->getBorders();
+        r->setBorders({ b.getLeft(), val, b.getRight(), b.getBottom() });
+    }
+
+    /// <summary>
+    /// Sets only the right border value for a renderer.
+    /// </summary>
+    /// <param name="r">The renderer.</param>
+    /// <param name="val">The border value.</param>
+    template <typename Renderer>
+    void set_right_border(Renderer r, const tgui::Outline val) {
+        const tgui::Borders b = r->getBorders();
+        r->setBorders({ b.getLeft(), b.getTop(), val, b.getBottom() });
+    }
+
+    /// <summary>
+    /// Sets only the bottom border value for a renderer.
+    /// </summary>
+    /// <param name="r">The renderer.</param>
+    /// <param name="val">The border value.</param>
+    template <typename Renderer>
+    void set_bottom_border(Renderer r, const tgui::Outline val) {
+        const tgui::Borders b = r->getBorders();
+        r->setBorders({ b.getLeft(), b.getTop(), b.getRight(), val});
+    }
+
+// =======================================================================================
 // POSITION TRANSLATION FUNCTIONS
 // =======================================================================================
 
