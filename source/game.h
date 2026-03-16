@@ -85,6 +85,22 @@ public: // =====================================================================
     }
 
     /// <summary>
+    /// Returns the config settings.
+    /// </summary>
+    /// <returns>The config settings.</returns>
+    config& settings() {
+        return _settings;
+    }
+
+    /// <summary>
+    /// Returns the config settings.
+    /// </summary>
+    /// <returns>The config settings.</returns>
+    const config& settings() const {
+        return _settings;
+    }
+
+    /// <summary>
     /// Returns the current target FPS of the game.
     /// </summary>
     /// <returns>The target FPS.</returns>
