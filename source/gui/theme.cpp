@@ -79,6 +79,9 @@ static void write_theme_file(const std::string& file, const data& th) {
     ostr << "   BackgroundColor = &BackgroundColor;\n";
     ostr << "   SelectedBackgroundColor = &BackgroundColorHover;\n";
     ostr << "}\n";
+    ostr << "Scrollbar {\n";
+    ostr << "   ThumbColor = &BorderColor;\n";
+    ostr << "}\n";
 
     // Close file
     ostr.close();
