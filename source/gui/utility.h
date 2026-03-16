@@ -20,7 +20,7 @@ namespace gui::util {
     /// <param name="r">The renderer.</param>
     /// <param name="val">The border value.</param>
     template <typename Renderer>
-    void set_left_border(Renderer r, const tgui::Outline val) {
+    void set_left_border(Renderer r, const f32 val) {
         const tgui::Borders b = r->getBorders();
         r->setBorders({ val, b.getTop(), b.getRight(), b.getBottom() });
     }
@@ -31,7 +31,7 @@ namespace gui::util {
     /// <param name="r">The renderer.</param>
     /// <param name="val">The border value.</param>
     template <typename Renderer>
-    void set_top_border(Renderer r, const tgui::Outline val) {
+    void set_top_border(Renderer r, const f32 val) {
         const tgui::Borders b = r->getBorders();
         r->setBorders({ b.getLeft(), val, b.getRight(), b.getBottom() });
     }
@@ -42,7 +42,7 @@ namespace gui::util {
     /// <param name="r">The renderer.</param>
     /// <param name="val">The border value.</param>
     template <typename Renderer>
-    void set_right_border(Renderer r, const tgui::Outline val) {
+    void set_right_border(Renderer r, const f32 val) {
         const tgui::Borders b = r->getBorders();
         r->setBorders({ b.getLeft(), b.getTop(), val, b.getBottom() });
     }
@@ -53,9 +53,9 @@ namespace gui::util {
     /// <param name="r">The renderer.</param>
     /// <param name="val">The border value.</param>
     template <typename Renderer>
-    void set_bottom_border(Renderer r, const tgui::Outline val) {
+    void set_bottom_border(Renderer r, const f32 val) {
         const tgui::Borders b = r->getBorders();
-        r->setBorders({ b.getLeft(), b.getTop(), b.getRight(), val});
+        r->setBorders({ b.getLeft(), b.getTop(), b.getRight(), val });
     }
 
 // =======================================================================================
