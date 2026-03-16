@@ -25,17 +25,19 @@ void gui::widget::tab_bar::select_tab(const tab new_tab, const tab old_tab) {
 void gui::widget::tab_bar::reapply_borders() {
     const u32 size = _tabs.size();
     for (u32 i = 0; i < _tabs.size(); i++) {
+        tab t = weak_to_strong(_tabs[i]);
+
         // Handle first tab
         if (i == 0) {
-            util::set_left_border(_tabs[i].first->getRenderer(), _left_border);
+            util::set_left_border(t.first->getRenderer(), _left_border);
         }
 
         // Handle other tabs
         if (i != size - 1) {
-            util::set_right_border(_tabs[i].first->getRenderer(), 1);
+            util::set_right_border(t.first->getRenderer(), 1);
         } else if (_tab_width == AUTO_WIDTH) {
             assert(i == size - 1);
-            util::set_right_border(_tabs[i].first->getRenderer(), _right_border);
+            util::set_right_border(t.first->getRenderer(), _right_border);
         }
     }
 }

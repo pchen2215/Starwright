@@ -20,7 +20,31 @@ namespace gui::widget {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
+        // Weak pointer aliases
+        using weak_ptr_button = std::weak_ptr<tgui::Button>;
+        using weak_ptr_panel = std::weak_ptr<tgui::Panel>;
+
+        // Tab types
         using tab = std::pair<tgui::Button::Ptr, tgui::Panel::Ptr>;
+        using weak_tab = std::pair<weak_ptr_button, weak_ptr_panel>;
+
+        /// <summary>
+        /// Converts a weak tab to a strong tab.
+        /// </summary>
+        /// <param name="t">The weak tab.</param>
+        /// <returns>The strong tab.</returns>
+        static tab weak_to_strong(const weak_tab t) {
+            return { t.first.lock(), t.second.lock() };
+        }
+
+        /// <summary>
+        /// Converts a strong tab to a weak tab.
+        /// </summary>
+        /// <param name="t">The strong tab.</param>
+        /// <returns>The weak tab.</returns>
+        static weak_tab strong_to_weak(const tab t) {
+            return { t.first, t.second };
+        }
 
         // Constants
         static constexpr tgui::Borders TAB_DEFAULT_BORDERS = { 0, 1, 1, 1 };
@@ -181,9 +205,10 @@ namespace gui::widget {
             _content->add(panel);
 
             // Set callback
-            tab new_tab = { button, panel };
+            weak_tab new_tab = { button, panel };
             button->onClick([tb = this, new_tab]() {
-                tb->select_tab(new_tab, tb->_selected);
+                tab old_tab = weak_to_strong(tb->_selected);
+                tb->select_tab(weak_to_strong(new_tab), old_tab);
             });
 
             // Add to tab bar
@@ -206,11 +231,12 @@ namespace gui::widget {
         /// right.</param>
         void remove_tab(u32 idx) {
             // Remove tab from tab bar
-            if (_selected == _tabs[idx]) {
+            tab to_remove = weak_to_strong(_tabs[idx]);
+            if (weak_to_strong(_selected) == to_remove) {
                 _selected = { };
             }
-            _tab_layout->remove(_tabs[idx].first);
-            _content->remove(_tabs[idx].second);
+            _tab_layout->remove(to_remove.first);
+            _content->remove(to_remove.second);
 
             // Handle remaining tabs
             _tabs.erase(_tabs.begin() + idx);
@@ -237,7 +263,7 @@ namespace gui::widget {
         /// </summary>
         /// <param name="idx">The index of the tab.</param>
         void select_tab(const u32 idx) {
-            select_tab(_tabs[idx], _selected);
+            select_tab(weak_to_strong(_tabs[idx]), weak_to_strong(_selected));
         }
 
         /// <summary>
@@ -246,7 +272,7 @@ namespace gui::widget {
         /// <param name="idx">The index of the tab.</param>
         /// <param name="e">true for enabled, false for disabled.</param>
         void set_tab_enabled(const u32 idx, const bool e) {
-            _tabs[idx].first->setEnabled(e);
+            _tabs[idx].first.lock()->setEnabled(e);
         }
 
         // =======================================================================
@@ -258,7 +284,7 @@ namespace gui::widget {
         /// <param name="idx">The index of the panel.</param>
         /// <returns>The panel.</returns>
         tgui::Panel::Ptr get_panel(const u32 idx) {
-            return _tabs[idx].second;
+            return _tabs[idx].second.lock();
         }
 
         /// <summary>
@@ -267,7 +293,7 @@ namespace gui::widget {
         /// <param name="idx">The index of the panel.</param>
         /// <returns>The panel.</returns>
         tgui::Panel::ConstPtr get_panel(const u32 idx) const {
-            return _tabs[idx].second;
+            return _tabs[idx].second.lock();
         }
 
         // =======================================================================
@@ -289,8 +315,8 @@ namespace gui::widget {
         tgui::HorizontalLayout::Ptr _tab_layout;
 
         // Tab management
-        std::vector<tab> _tabs;
-        tab _selected;
+        std::vector<weak_tab> _tabs;
+        weak_tab _selected;
         f32 _left_border;
         f32 _right_border;
         f32 _tab_width;
