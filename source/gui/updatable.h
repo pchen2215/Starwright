@@ -16,6 +16,9 @@ namespace gui {
     public: // ==================================================================
         // PUBLIC VIRTUAL FUNCTIONS
 
+        // Virtual destructor
+        virtual ~updatable() { }
+
         /// <summary>
         /// Updates the widget to the current game and simulation state.
         /// </summary>

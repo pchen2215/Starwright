@@ -17,6 +17,12 @@ namespace gui::widget {
     template <typename T>
     class base {
     public: // ===================================================================
+        // DESTRUCTOR
+
+        // Virtual destructor
+        virtual ~base() { }
+
+        // =======================================================================
         // ACCESS OPERATORS
 
         // Arrow operator
