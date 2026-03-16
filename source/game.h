@@ -3,6 +3,7 @@
 
 // =======================================================================================
 
+#include "config.h"
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "simulation/core.h"
@@ -124,6 +125,7 @@ private: // ====================================================================
     // PRIVATE MEMBER DATA
 
     std::bitset<__FLAG_COUNT> _bitflags;
+    config _settings;
 
     // Graphics
     gfx::rwindow _window;
