@@ -3,6 +3,8 @@
 
 // =======================================================================================
 
+#include "gui/widgets/window_buttons.h"
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <TGUI/TGUI.hpp>
@@ -78,9 +80,7 @@ namespace gui::lyt {
 
         tgui::Group::Ptr _base;
         tgui::MenuBar::Ptr _menus;
-        tgui::Button::Ptr _minimize_button;
-        tgui::Button::Ptr _maximize_button;
-        tgui::Button::Ptr _exit_button;
+        widget::window_buttons _buttons;
 
     };
 
