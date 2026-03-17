@@ -40,7 +40,7 @@ bool game::init() {
 
 // =======================================================================================
 
-void game::run(exl::thread_pool* const tp) {
+void game::run() {
     assert(_flags[FLAG_INITIALIZED]);
 
     // Begin game loop
