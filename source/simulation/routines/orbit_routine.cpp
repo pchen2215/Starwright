@@ -3,6 +3,7 @@
 #include "common/constants/simulation_constants.h"
 #include "common/math/physics.h"
 #include "simulation/packages/move_package.h"
+#include <execution>
 
 using kmove_iterator = sim::move_package::kmove_iterator;
 
@@ -44,28 +45,12 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
 
 // =======================================================================================
 
-void sim::orbit_routine(move_package& pkg, exl::thread_pool* const tp) {
-    kmove_iterator from = pkg.kmove_begin();
-    const kmove_iterator to = pkg.kmove_end();
-    if (from == to) { return; }
-
-    // Process all kmove data
-    if (tp) {
-        const std::vector<u32>& chunks = pkg.kmove_chunks();
-
-        // Determine chunk size (# of star systems to process per chunk)
-        const u32 c_count = tp->num_workers() * TH_FACTOR_ORBIT_ROUTINE;
-        const u32 c_size = chunks.size() / c_count;
-
-        // Process kmove data range in parallel
-        exl::parallel_for_each(*tp, chunks, c_size, [from](const u32 c) {
-            process_kmove_chunk(from + c);
-        });
-
-    // Process on single thread if no thread pool was provided
-    } else while (from != to) {
-        from = process_kmove_chunk(from);
-    }
+void sim::orbit_routine(move_package& pkg) {
+    const std::vector<u32>& chunks = pkg.kmove_chunks();
+    auto func = [it = pkg.kmove_begin()](const u32 c) {
+        process_kmove_chunk(it + c);
+    };
+    std::for_each(std::execution::par, chunks.begin(), chunks.end(), func);
 }
 
 // =======================================================================================

@@ -66,14 +66,14 @@ void game::run(exl::thread_pool* const tp) {
             // Max speed case
             if (_tps == TPS_MAX) {
                 while (tempo::time_since(frame_begin) < frame_time) {
-                    _simulation.tick(tp);
+                    _simulation.tick();
                 }
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
                 u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
-                    _simulation.tick(tp);
+                    _simulation.tick();
                 }
                 last_tick = std::chrono::steady_clock::now();
             }

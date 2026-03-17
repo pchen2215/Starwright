@@ -3,10 +3,10 @@
 
 // =======================================================================================
 
+#include "controls/all.h"
 #include "packages/all.h"
 #include "routines/all.h"
 #include "util/locate_tree.h"
-#include <exl/thread_pool.h>
 
 #include "generation/galaxy.h"
 #include "util/calendar_time.h"
@@ -34,7 +34,7 @@ namespace sim {
 
         // Default constructor
         instance():
-            _ticks(0) { }
+            _current_tick(0) { }
 
         // Delete copy constructor
         instance(const instance&) = delete;
@@ -56,7 +56,7 @@ namespace sim {
 
             // TEMP set date to 3714
             constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
-            _ticks = JANUARY_1_3714;
+            _current_tick = JANUARY_1_3714;
             // TEMP
         }
 
@@ -68,9 +68,7 @@ namespace sim {
         /// <summary>
         /// Runs the simulation for one tick.
         /// </summary>
-        /// <param name="tp">A pointer to the thread pool to use for processing,
-        /// or nullptr if all processing should be single-threaded.</param>
-        void tick(exl::thread_pool* const tp);
+        void tick();
 
         // TEMP
         void generate_galaxy() {
@@ -94,7 +92,7 @@ namespace sim {
                     _loc_tree.add_entity(system_id + j, system_id);
                 }
             }
-            _loc_tree.update(_move_pkg, nullptr);
+            _loc_tree.update(_move_pkg);
         }
         // TEMP
 
@@ -111,10 +109,13 @@ namespace sim {
         // PRIVATE DATA MEMBERS
 
         // Simulation data
-        u64 _ticks; // the # of ticks (minutes) that have elapsed since the epoch
+        u64 _current_tick;
 
         // Data packages
         move_package _move_pkg;
+
+        // Control modules
+        ctl::move_control _move_ctl;
 
         // Utility
         util::locate_tree _loc_tree;

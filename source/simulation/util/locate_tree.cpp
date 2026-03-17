@@ -2,6 +2,7 @@
 #include "common/constants/async_constants.h"
 #include "common/constants/space_constants.h"
 #include "simulation/packages/move_package.h"
+#include <execution>
 
 using namespace sim::util;
 
@@ -31,21 +32,11 @@ void locate_tree::init_node(const u64 id, const exl::vec2d pos) {
 
 // =======================================================================================
 
-void locate_tree::update(const move_package& pkg, exl::thread_pool* const tp) {
-    if (_nodes.empty()) { return; }
-
-    // Process on thread pool if one was provided
-    if (tp) {
-        const u32 c_count = tp->num_workers() * TH_FACTOR_LOCATE_TREE_UPDATE;
-        const u32 c_size = _nodes.size() / c_count;
-        exl::parallel_for_each(*tp, _nodes, c_size, [&pkg](node& n) {
-            n.reconstruct(pkg);
-        });
-
-    // Process on single thread if no thread pool was provided
-    } else for (node& n: _nodes) {
+void locate_tree::update(const move_package& pkg) {
+    auto func = [&pkg](node& n) {
         n.reconstruct(pkg);
-    }
+    };
+    std::for_each(std::execution::par, _nodes.begin(), _nodes.end(), func);
 }
 
 // =======================================================================================

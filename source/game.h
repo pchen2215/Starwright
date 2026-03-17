@@ -10,7 +10,6 @@
 #include "simulation/view.h"
 #include "sys/event_router.h"
 
-#include <exl/thread_pool.h>
 #include <bitset>
 
 // =======================================================================================
@@ -57,9 +56,7 @@ public: // =====================================================================
     /// <summary>
     /// Starts and runs the game.
     /// </summary>
-    /// <param name="tp">A pointer to the thread pool to use for processing, or
-    /// nullptr to run on single thread.</param>
-    void run(exl::thread_pool* const tp = nullptr);
+    void run();
 
     // ===========================================================================
     // MODIFIERS

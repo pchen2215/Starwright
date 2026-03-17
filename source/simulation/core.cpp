@@ -3,14 +3,20 @@
 
 // =======================================================================================
 
-void sim::instance::tick(exl::thread_pool* const tp)  {
-    _ticks++;
+void sim::instance::tick()  {
+    _current_tick++;
 
     // Move system update
-    if (_ticks % MOVE_INTERVAL == 0) {
-        orbit_routine(_move_pkg, tp);
-        move_routine(_move_pkg, tp);
-        _loc_tree.update(_move_pkg, tp);
+    if (_current_tick % MOVE_INTERVAL == 0) {
+        // Run move control module
+        _move_ctl.run(_move_pkg, _loc_tree, _current_tick);
+
+        // Process move data
+        orbit_routine(_move_pkg);
+        move_routine(_move_pkg);
+
+        // Update location tree
+        _loc_tree.update(_move_pkg);
     }
 }
 
