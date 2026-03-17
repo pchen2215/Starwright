@@ -63,12 +63,12 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     // Detect drag motion
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         if (!_dragging) { return; }
-        tgui::BackendGui& gui = *(*_windows.begin()->first)->getParentGui();
+        tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
         auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
 
         /* TODO: exit here if the mouse is not inside the window */
 
-        (*_dragging)->setPosition(tgui::Vector2f(x, y) - _drag_offset);
+        _dragging->_base->setPosition(tgui::Vector2f(x, y) - _drag_offset);
     });
 }
 
@@ -76,6 +76,8 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
 
 void gui::window_manager::register_window(subwindow* w) {
     _windows[w] = { };
+
+    // Window close callback
     w->_buttons.on_close([self = this, w]() {
         if (self->_dragging == w) {
             self->_dragging = nullptr;
