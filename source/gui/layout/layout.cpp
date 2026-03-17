@@ -49,6 +49,7 @@ void gui::Layout::create(gfx::rwindow window, gfx::renderer renderer) {
 void gui::Layout::subscribe_to_router(sys::evt::router& rt) {
     // Subscribe all child widgets
     _viewport.subscribe_to_router(rt);
+    _wm.subscribe_to_router(rt);
 
     // Mouse button down
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {

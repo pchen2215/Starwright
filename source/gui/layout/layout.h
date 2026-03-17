@@ -9,6 +9,7 @@
 #include "gfx/gfx.h"
 #include "gui/theme.h"
 #include "gui/updatable.h"
+#include "gui/managers/window_manager.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -103,6 +104,9 @@ namespace gui {
 
         // Updatables
         std::unordered_set<updatable*> _updatables;
+
+        // Subwindows
+        window_manager _wm;
 
         // Theme
         theme::data _theme;
