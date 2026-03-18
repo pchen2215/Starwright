@@ -14,9 +14,8 @@ using namespace gui::widget;
 /// <param name="w">The subwindow.</param>
 /// <returns>true if the dragging logic should begin, else false.</returns>
 static bool drag_start(const exl::vec2f pos, const subwindow* w) {
-    tgui::Panel::Ptr window = *w;
     auto [x, y] = (*w)->getAbsolutePosition();
-    if (pos.y < y || y + subwindow::TITLE_BAR_HEIGHT < pos.y) {
+    if (pos.y < y || y + subwindow::TITLE_BAR_HEIGHT + 1 < pos.y) {
         return false;
     }
     return (x <= pos.x && pos.x <= x + w->size().x - 101);
