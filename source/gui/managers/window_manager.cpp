@@ -73,12 +73,12 @@ void gui::window_manager::register_window(subwindow* w) {
     _windows[w] = { };
 
     // Window close callback
-    w->_buttons.on_close([self = this, w]() {
-        if (self->_dragging == w) {
-            self->_dragging = nullptr;
+    w->_buttons.on_close([this, w]() {
+        if (this->_dragging == w) {
+            this->_dragging = nullptr;
         }
         w->_base->getParentGui()->remove(w->_base);
-        self->_windows.erase(w);
+        this->_windows.erase(w);
         delete w;
     });
 }

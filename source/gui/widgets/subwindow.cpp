@@ -36,16 +36,16 @@ void gui::widget::subwindow::init(const theme::data& th) {
     _title_bar->add(_buttons);
 
     // Set callbacks
-    _base->onMousePress([self = this]() {
-        tgui::BackendGui& gui = *self->_base->getParentGui();
-        gui.moveWidgetToFront(self->_base);
+    _base->onMousePress([this]() {
+        tgui::BackendGui& gui = *this->_base->getParentGui();
+        gui.moveWidgetToFront(this->_base);
     });
-    _buttons.on_minimize([self = this]() {
-        self->set_collapse(!self->_collapsed);
+    _buttons.on_minimize([this]() {
+        this->set_collapse(!this->_collapsed);
     });
-    _buttons.on_close([self = this]() {
-        self->_base->remove(self->_content);
-        self->_content = nullptr;
+    _buttons.on_close([this]() {
+        this->_base->remove(this->_content);
+        this->_content = nullptr;
     });
 }
 
