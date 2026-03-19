@@ -3,6 +3,7 @@
 
 // =======================================================================================
 
+#include "gui/widgets/custom.h"
 #include "gui/widgets/tab_bar.h"
 
 #include <SDL3/SDL.h>
@@ -16,7 +17,7 @@ namespace gui::lyt {
 // dockpanel CLASS DEFINITION
 // =======================================================================================
 
-    class dockpanel {
+    class dockpanel: public widget::custom<tgui::Group> {
     public: // ===================================================================
         // INITIALIZATION
 
@@ -58,46 +59,9 @@ namespace gui::lyt {
             } else r->setPadding({ 5, 0, 0, 0});
         }
 
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::Group& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::Group& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::Group* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::Group* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::Group::Ptr cast operator
-        operator tgui::Group::Ptr() const {
-            return _base;
-        }
-
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        tgui::Group::Ptr _base;
         widget::tab_bar _tabs;
 
     };

@@ -4,6 +4,7 @@
 // =======================================================================================
 
 #include "gui/updatable.h"
+#include "gui/widgets/custom.h"
 #include "gui/widgets/special/clock.h"
 
 #include <SDL3/SDL.h>
@@ -19,7 +20,7 @@ namespace gui::lyt {
 // toolbar CLASS DEFINITION
 // =======================================================================================
 
-    class toolbar: public updatable {
+    class toolbar: public widget::custom<tgui::Panel>, public updatable {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
@@ -69,46 +70,9 @@ namespace gui::lyt {
             _clock.update(g, v);
         }
 
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::Panel& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::Panel& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::Panel* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::Panel* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::Panel::Ptr cast operator
-        operator tgui::Panel::Ptr() const {
-            return _base;
-        }
-
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        tgui::Panel::Ptr _base;
         widget::clock _clock;
 
     };

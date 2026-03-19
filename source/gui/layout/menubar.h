@@ -3,6 +3,7 @@
 
 // =======================================================================================
 
+#include "gui/widgets/custom.h"
 #include "gui/widgets/window_buttons.h"
 
 #include <SDL3/SDL.h>
@@ -20,7 +21,7 @@ namespace gui::lyt {
 // menubar CLASS DEFINITION
 // =======================================================================================
 
-    class menubar {
+    class menubar: public widget::custom<tgui::Group> {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
@@ -39,46 +40,9 @@ namespace gui::lyt {
         /// <param name="th">The theme to use.</param>
         void init(const theme::data& th);
 
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::Group& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::Group& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::Group* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::Group* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::Group::Ptr cast operator
-        operator tgui::Group::Ptr() const {
-            return _base;
-        }
-
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        tgui::Group::Ptr _base;
         tgui::MenuBar::Ptr _menus;
         widget::window_buttons _buttons;
 
