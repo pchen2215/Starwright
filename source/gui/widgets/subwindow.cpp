@@ -27,10 +27,12 @@ void gui::widget::subwindow::init(const theme::data& th) {
     _mmc->setAutoLayout(tgui::AutoLayout::Right);
     _title_bar->add(_mmc);
 
-    // Set callbacks
+    // Bring window to front of GUI when clicked
     _base->onMousePress([this]() {
         this->_base->getParentGui()->moveWidgetToFront(this->_base);
     });
+
+    // Collapse window when minimized
     _mmc.on_minimize([this]() {
         this->set_collapse(!this->_collapsed);
     });
