@@ -47,7 +47,7 @@ void gui::widget::clock::init() {
         // Create TPS label
         auto tps_label = tgui::Label::create("TPS:");
         tps_label->setAutoLayout(tgui::AutoLayout::Left);
-        tps_label->setWidth(37);
+        tps_label->setWidth(38);
         tps_label->setVerticalAlignment(tgui::VerticalAlignment::Center);
         tps_label->setScrollbarPolicy(tgui::Scrollbar::Policy::Never);
         tps_label->setEnabled(false);
