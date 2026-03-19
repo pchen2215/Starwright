@@ -83,6 +83,11 @@ public: // =====================================================================
     /// </summary>
     /// <param name="s">The config data.</param>
     constexpr void set_settings(const config::data& s) {
+        if (_settings.dpi != s.dpi) {
+            set_dpi(s.dpi);
+        }
+
+        // Update settings
         _settings = s;
     }
 
@@ -126,10 +131,9 @@ public: // =====================================================================
     // SETTINGS
 
     /// <summary>
-    /// Updates the DPI scaling factor used by the game.
+    /// Sets the DPI scaling factor used by the game.
     /// </summary>
-    void update_dpi() {
-        const f32 dpi = SDL_GetWindowDisplayScale(_window.base);
+    void set_dpi(const f32 dpi) {
         _renderer.dpi = dpi;
         _gui.set_dpi(dpi);
     }

@@ -25,7 +25,7 @@ bool game::init() {
     _gui.create(_window, _renderer);
     _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     gui::binder::bind(*this, _gui);
-    update_dpi();
+    set_dpi(2.5 /* TODO: replace with _settings.dpi */);
 
     // Initialize simulation
     _simulation.init();
@@ -111,9 +111,11 @@ void game::subscribe_to_router() {
     });
 
     // DPI change event
+    /*
     _evt_router.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
-        update_dpi();
+        set_dpi(SDL_GetWindowDisplayScale(_window.base));
     });
+    */
 
     // Pause event
     _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
