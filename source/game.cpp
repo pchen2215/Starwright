@@ -25,7 +25,12 @@ bool game::init() {
     _gui.create(_window, _renderer);
     _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
     gui::binder::bind(*this, _gui);
-    set_dpi(2.5 /* TODO: replace with _settings.dpi */);
+
+    { // Load settings
+        config::data settings;
+        settings.dpi = 2.5; // TEMP
+        set_settings(settings);
+    }
 
     // Initialize simulation
     _simulation.init();
