@@ -35,7 +35,7 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
                 }
 
                 // Filter by x
-                const f32 dx = curr.size().x - curr._buttons->getSize().x - 1;
+                const f32 dx = curr.size().x - subwindow::TITLE_BAR_BUTTONS_WIDTH - 1;
                 if (wx <= x && x <= wx + dx) {
                     w = &curr;
                     break;
@@ -73,7 +73,7 @@ void gui::window_manager::register_window(subwindow* w) {
     _windows[w] = { };
 
     // Window close callback
-    w->_buttons.on_close([this, w]() {
+    w->_mmc.on_close([this, w]() {
         if (this->_dragging == w) {
             this->_dragging = nullptr;
         }

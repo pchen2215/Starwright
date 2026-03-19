@@ -8,15 +8,15 @@ void gui::binder::bind(game& g, Layout& l) {
     lyt::menubar& mb = l._menubar; {
         // Bind callbacks
         mb._menus->connectMenuItem("Game", "Exit", &game::set_flag, &g, game::FLAG_RUNNING, false);
-        mb._buttons.on_minimize([&g]() {
+        mb._mmc.on_minimize([&g]() {
             g._window.minimize();
         });
-        mb._buttons.on_maximize([&g, &l]() {
+        mb._mmc.on_maximize([&g, &l]() {
             const bool maximized = g._window.is_maximized();
             l.toggle_window_border(maximized);
             maximized ? g._window.restore() : g._window.maximize();
         });
-        mb._buttons.on_close([&g]() {
+        mb._mmc.on_close([&g]() {
             g.set_flag(game::FLAG_RUNNING, false);
         });
 

@@ -35,10 +35,10 @@ void gui::lyt::menubar::init(const theme::data& th) {
     }
     _base->add(_menus);
 
-    // Create buttons
-    _buttons.init(th, true, true, true);
-    _buttons->setAutoLayout(tgui::AutoLayout::Right);
-    _base->add(_buttons);
+    // Create MMC buttons
+    _mmc.init(th, true, true, true);
+    _mmc->setAutoLayout(tgui::AutoLayout::Right);
+    _base->add(_mmc);
 }
 
 // =======================================================================================

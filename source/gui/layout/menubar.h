@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "gui/widgets/custom.h"
-#include "gui/widgets/window_buttons.h"
+#include "gui/widgets/mmc.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -29,7 +29,8 @@ namespace gui::lyt {
         friend class Layout;
 
         // Height of the menubar in logical pixels
-        static constexpr i32 HEIGHT = 20;
+        static constexpr f32 HEIGHT = 20;
+        static constexpr f32 BUTTONS_WIDTH = 3 * widget::mmc::BUTTON_WIDTH;
 
         // =======================================================================
         // INITIALIZATION
@@ -44,7 +45,7 @@ namespace gui::lyt {
         // PRIVATE DATA MEMBERS
 
         tgui::MenuBar::Ptr _menus;
-        widget::window_buttons _buttons;
+        widget::mmc _mmc;
 
     };
 

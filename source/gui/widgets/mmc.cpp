@@ -1,10 +1,10 @@
-#include "window_buttons.h"
+#include "mmc.h"
 #include "gui/theme.h"
 
 // =======================================================================================
 
-void gui::widget::window_buttons::init(const theme::data& th, const bool min,
-                                       const bool max, const bool close) {
+void gui::widget::mmc::init(const theme::data& th, const bool min, const bool max,
+                            const bool close) {
     _base = tgui::HorizontalLayout::create();
     f32 width = 0;
 
@@ -13,7 +13,7 @@ void gui::widget::window_buttons::init(const theme::data& th, const bool min,
         _minimize = tgui::Button::create();
         _minimize->setIgnoreKeyEvents(true);
         _minimize->getRenderer()->setBorders(0);
-        width += 50;
+        width += BUTTON_WIDTH;
         _base->add(_minimize);
     }
 
@@ -22,7 +22,7 @@ void gui::widget::window_buttons::init(const theme::data& th, const bool min,
         _maximize = tgui::Button::create();
         _maximize->setIgnoreKeyEvents(true);
         _maximize->getRenderer()->setBorders(0);
-        width += 50;
+        width += BUTTON_WIDTH;
         _base->add(_maximize);
     }
 
@@ -34,7 +34,7 @@ void gui::widget::window_buttons::init(const theme::data& th, const bool min,
         r->setBorders(0);
         r->setBackgroundColorHover(th[theme::CMP_EXIT_BUTTON]);
         r->setBackgroundColorDownHover(th[theme::CMP_EXIT_BUTTON_HEAVY]);
-        width += 50;
+        width += BUTTON_WIDTH;
         _base->add(_close);
     }
 

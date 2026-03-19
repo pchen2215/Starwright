@@ -1,5 +1,5 @@
-#ifndef __GUI_WINDOW_BUTTONS_H
-#define __GUI_WINDOW_BUTTONS_H
+#ifndef __GUI_WIDGET_MMC_H
+#define __GUI_WIDGET_MMC_H
 
 // =======================================================================================
 
@@ -15,11 +15,21 @@ namespace gui::theme { class data; }
 namespace gui::widget {
 
 // =======================================================================================
-// window_buttons CLASS DEFINITION
+// mmc CLASS DEFINITION
 // =======================================================================================
 
-    class window_buttons: public custom<tgui::HorizontalLayout> {
+    /// <summary>
+    /// gui::widget::mmc implemnts a group of buttons meant for use as
+    /// minimize-maximize-close controls on a window.
+    /// </summary>
+    class mmc: public custom<tgui::HorizontalLayout> {
     public: // ===================================================================
+        // PUBLIC MEMBERS
+
+        // Constants
+        static constexpr f32 BUTTON_WIDTH = 50;
+
+        // =======================================================================
         // INITIALIZATION
 
         /// <summary>

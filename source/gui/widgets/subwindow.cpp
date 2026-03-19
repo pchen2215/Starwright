@@ -22,16 +22,16 @@ void gui::widget::subwindow::init(const theme::data& th) {
     _title->getRenderer()->setPadding({ 2, 0, 0, 0 });
     _title_bar->add(_title);
 
-    // Create buttons
-    _buttons.init(th, true, false, true);
-    _buttons->setAutoLayout(tgui::AutoLayout::Right);
-    _title_bar->add(_buttons);
+    // Create MMC buttons
+    _mmc.init(th, true, false, true);
+    _mmc->setAutoLayout(tgui::AutoLayout::Right);
+    _title_bar->add(_mmc);
 
     // Set callbacks
     _base->onMousePress([this]() {
         this->_base->getParentGui()->moveWidgetToFront(this->_base);
     });
-    _buttons.on_minimize([this]() {
+    _mmc.on_minimize([this]() {
         this->set_collapse(!this->_collapsed);
     });
 }

@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "custom.h"
-#include "window_buttons.h"
+#include "mmc.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -37,7 +37,9 @@ namespace gui::widget {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
+        // Constants
         static constexpr f32 TITLE_BAR_HEIGHT = 20;
+        static constexpr f32 TITLE_BAR_BUTTONS_WIDTH = 2 * mmc::BUTTON_WIDTH;
 
         // =======================================================================
         // CONSTRUCTION AND INITIALIZATION
@@ -123,7 +125,7 @@ namespace gui::widget {
         /// Manually triggers callbacks for the close button.
         /// </summary>
         void trigger_close() {
-            _buttons.trigger_close();
+            _mmc.trigger_close();
         }
 
         /// <summary>
@@ -132,7 +134,7 @@ namespace gui::widget {
         /// <param name="f">The function.</param>
         template <typename Func>
         void on_close(const Func& f) {
-            _buttons.on_close(f);
+            _mmc.on_close(f);
         }
 
         // =======================================================================
@@ -151,7 +153,7 @@ namespace gui::widget {
         tgui::Group::Ptr _title_bar;
         tgui::Label::Ptr _title;
         tgui::Widget::Ptr _content;
-        widget::window_buttons _buttons;
+        widget::mmc _mmc;
 
         // Data
         f32 _w;
