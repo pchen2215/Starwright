@@ -60,8 +60,7 @@ namespace gui::widget {
         /// Initializes the subwindow.
         /// </summary>
         /// <param name="th">The theme.</param>
-        /// <param name="title">The title of the subwindow.</param>
-        void init(const theme::data& th, const std::string& title);
+        void init(const theme::data& th);
         
         // =======================================================================
         // WIDGET OPERATIONS
@@ -93,6 +92,28 @@ namespace gui::widget {
             }
             _base->add(_title_bar);
             _collapsed = c;
+        }
+
+        // =======================================================================
+        // MODIFIERS
+
+        /// <summary>
+        /// Sets the title of the subwindow.
+        /// </summary>
+        /// <param name="title">The title.</param>
+        void set_title(const std::string& title) {
+            _title->setText(title);
+        }
+
+        // =======================================================================
+        // ACCESSORS
+
+        /// <summary>
+        /// Returns the title of the subwindow.
+        /// </summary>
+        /// <returns>The title.</returns>
+        std::string title() const {
+            return std::string(_title->getText());
         }
 
         // =======================================================================
@@ -134,7 +155,7 @@ namespace gui::widget {
 
         // Data
         f32 _w;
-        f32 _h; // non-zero value indicates collapsed state
+        f32 _h;
         bool _collapsed;
 
     };

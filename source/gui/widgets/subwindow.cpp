@@ -4,7 +4,7 @@
 
 // =======================================================================================
 
-void gui::widget::subwindow::init(const theme::data& th, const std::string& title) {
+void gui::widget::subwindow::init(const theme::data& th) {
     _base = tgui::Panel::create();
     {
         _base->setSize(_w, _h);
@@ -23,7 +23,7 @@ void gui::widget::subwindow::init(const theme::data& th, const std::string& titl
     tgui::Panel::Ptr title_panel = tgui::Panel::create();
 
     // Create title
-    _title = tgui::Label::create(title);
+    _title = tgui::Label::create();
     {
         _title->setAutoLayout(tgui::AutoLayout::Fill);
         _title->getRenderer()->setPadding({ 2, 0, 0, 0 });
@@ -36,6 +36,10 @@ void gui::widget::subwindow::init(const theme::data& th, const std::string& titl
     _title_bar->add(_buttons);
 
     // Set callbacks
+    _base->onMousePress([self = this]() {
+        tgui::BackendGui& gui = *self->_base->getParentGui();
+        gui.moveWidgetToFront(self->_base);
+    });
     _buttons.on_minimize([self = this]() {
         self->set_collapse(!self->_collapsed);
     });
