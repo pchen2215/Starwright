@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "gui/widgets/custom.h"
-#include "gui/widgets/tab_bar.h"
+#include "gui/widgets/tabpanels.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -32,14 +32,12 @@ namespace gui::lyt {
             _base->setWidth("25%");
             set_side(side);
 
-            // Create tab bar
-            _tabs.init();
-            {
-                _tabs.set_size("100%");
-                _tabs.set_tabs_height(20);
-                _tabs.set_borders({ 1, 0, 1, 1 });
-            }
-            _base->add(_tabs);
+            // Create tabpanels
+            _tpanels.init();
+            _tpanels.set_size("100%");
+            _tpanels.set_tabs_height(20);
+            _tpanels.set_borders({ 1, 0, 1, 1 });
+            _base->add(_tpanels);
         }
 
         // =======================================================================
@@ -62,7 +60,7 @@ namespace gui::lyt {
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        widget::tab_bar _tabs;
+        widget::tabpanels _tpanels;
 
     };
 

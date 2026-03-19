@@ -1,5 +1,5 @@
-#ifndef __GUI_TAB_BAR_H
-#define __GUI_TAB_BAR_H
+#ifndef __GUI_WIDGET_TABPANELS_H
+#define __GUI_WIDGET_TABPANELS_H
 
 // =======================================================================================
 
@@ -13,10 +13,10 @@
 namespace gui::widget {
 
 // =======================================================================================
-// tab_bar CLASS DEFINITION
+// tabpanels CLASS DEFINITION
 // =======================================================================================
 
-    class tab_bar: public custom<tgui::Group> {
+    class tabpanels: public custom<tgui::Group> {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
@@ -58,20 +58,20 @@ namespace gui::widget {
         // CONSTRUCTORS
 
         // Default constructor
-        tab_bar():
+        tabpanels():
             _left_border(0), _right_border(0), _tab_width(AUTO_WIDTH) { }
 
         // Delete copy constructor
-        tab_bar(const tab_bar&) = delete;
+        tabpanels(const tabpanels&) = delete;
 
         // Delete move constructor
-        tab_bar(tab_bar&&) = delete;
+        tabpanels(tabpanels&&) = delete;
 
         // =======================================================================
         // INITIALIZATION
 
         /// <summary>
-        /// Initializes the tab_bar.
+        /// Initializes the tabpanels.
         /// </summary>
         void init() {
             assert(_tabs.empty());
@@ -95,10 +95,8 @@ namespace gui::widget {
 
             // Create filling panel
             _filling = tgui::Panel::create();
-            {
-                _filling->setAutoLayout(tgui::AutoLayout::Fill);
-                _filling->getRenderer()->setBorders({ 0, 0, 0, 1 });
-            }
+            _filling->setAutoLayout(tgui::AutoLayout::Fill);
+            _filling->getRenderer()->setBorders({ 0, 0, 0, 1 });
             _tab_level->add(_filling);
         }
 
@@ -116,8 +114,8 @@ namespace gui::widget {
         /// <summary>
         /// Sets the width of the tab buttons.
         /// </summary>
-        /// <param name="w">The width, or tab_bar::AUTO_WIDTH to evenly space tabs
-        /// across the horizontal space.</param>
+        /// <param name="w">The width, or tabpanels::AUTO_WIDTH to evenly space
+        /// tabs across the horizontal space.</param>
         void set_tabs_width(const f32 w) {
             // Set tab layout
             if (w == AUTO_WIDTH) {
@@ -169,10 +167,10 @@ namespace gui::widget {
         // TAB MANAGEMENT
 
         /// <summary>
-        /// Adds a tab to the tab bar.
+        /// Adds a tab-panel pair to the container.
         /// </summary>
-        /// <param name="text">The text of the tab.</param>
-        /// <returns>The panel associated with the tab.</returns>
+        /// <param name="text">The label of the tab.</param>
+        /// <returns>The panel.</returns>
         tgui::Panel::Ptr add_tab(const std::string& text) {
             // Create button
             tgui::Button::Ptr button = tgui::Button::create(text);
@@ -194,7 +192,7 @@ namespace gui::widget {
                 tb->select_tab(weak_to_strong(new_tab), old_tab);
             });
 
-            // Add to tab bar
+            // Add tabpanel
             if (_tabs.empty()) {
                 if (_tab_width == AUTO_WIDTH) {
                     _tab_level->removeAllWidgets();
@@ -208,12 +206,12 @@ namespace gui::widget {
         }
 
         /// <summary>
-        /// Removes a tab from the tab bar.
+        /// Removes a tab-panel pair from the container.
         /// </summary>
         /// <param name="idx">The index of the tab. Tabs are indexed from left to
         /// right.</param>
         void remove_tab(u32 idx) {
-            // Remove tab from tab bar
+            // Remove tabpanel
             tab to_remove = weak_to_strong(_tabs[idx]);
             if (weak_to_strong(_selected) == to_remove) {
                 _selected = { };
@@ -221,7 +219,7 @@ namespace gui::widget {
             _tab_layout->remove(to_remove.first);
             _content->remove(to_remove.second);
 
-            // Handle remaining tabs
+            // Handle remaining tabpanels
             _tabs.erase(_tabs.begin() + idx);
             if (_tabs.empty()) {
                 _tab_level->removeAllWidgets();
@@ -270,23 +268,14 @@ namespace gui::widget {
             return _tabs[idx].second.lock();
         }
 
-        /// <summary>
-        /// Returns the specified panel.
-        /// </summary>
-        /// <param name="idx">The index of the panel.</param>
-        /// <returns>The panel.</returns>
-        tgui::Panel::ConstPtr get_panel(const u32 idx) const {
-            return _tabs[idx].second.lock();
-        }
-
         // =======================================================================
         // ASSIGNMENT OPERATORS
 
         // Delete copy assignment operator
-        tab_bar& operator=(const tab_bar&) = delete;
+        tabpanels& operator=(const tabpanels&) = delete;
 
         // Delete move assignment operator
-        tab_bar& operator=(tab_bar&&) = delete;
+        tabpanels& operator=(tabpanels&&) = delete;
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS

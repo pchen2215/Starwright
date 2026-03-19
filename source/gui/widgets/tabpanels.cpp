@@ -1,9 +1,9 @@
-#include "tab_bar.h"
+#include "tabpanels.h"
 #include "gui/utility.h"
 
 // =======================================================================================
 
-void gui::widget::tab_bar::select_tab(const tab new_tab, const tab old_tab) {
+void gui::widget::tabpanels::select_tab(const tab new_tab, const tab old_tab) {
     if (new_tab == old_tab) { return; }
 
     // Replace selected tab
@@ -22,7 +22,7 @@ void gui::widget::tab_bar::select_tab(const tab new_tab, const tab old_tab) {
 
 // =======================================================================================
 
-void gui::widget::tab_bar::reapply_borders() {
+void gui::widget::tabpanels::reapply_borders() {
     const u32 size = _tabs.size();
     for (u32 i = 0; i < _tabs.size(); i++) {
         tab t = weak_to_strong(_tabs[i]);
