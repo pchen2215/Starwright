@@ -60,16 +60,8 @@ static void write_theme_file(const std::string& file, const data& th) {
     ostr << "   Borders = 1;\n";
     ostr << "   BorderColor = &BorderColor;\n";
     ostr << "}\n";
-    ostr << "ChildWindow {\n";
-    ostr << "   TitleBarColor = &BackgroundColor;\n";
-    ostr << "   BackgroundColor = &BackgroundColor;\n";
-    ostr << "   Borders = 1;\n";
-    ostr << "   BorderColor = &BorderColor;\n";
-    ostr << "   BorderColorFocused = &BorderColorFocused;\n";
-    ostr << "   DistanceToSide = 2;\n";
-    ostr << "   CloseButton = &CloseButton; \n";
-    ostr << "}\n";
     ostr << "EditBox {\n";
+    ostr << "   BackgroundColorFocused = &BackgroundColorDown;\n";
     ostr << "   CaretWidth = 1;\n";
     ostr << "   CaretColor = &TextColor;\n";
     ostr << "   SelectedTextColor = &TextColor;\n";
