@@ -109,7 +109,7 @@ namespace gui::lyt {
         // PRIVATE DATA MEMBERS
 
         tgui::Panel::Ptr _base;
-        clock _clock;
+        widget::clock _clock;
 
     };
 

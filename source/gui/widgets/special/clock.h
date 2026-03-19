@@ -4,6 +4,7 @@
 // =======================================================================================
 
 #include "gui/updatable.h"
+#include "gui/widgets/custom.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -12,23 +13,23 @@
 
 namespace gui { class binder; }
 
-namespace gui {
+namespace gui::widget {
 
 // =======================================================================================
 // clock CLASS DEFINITION
 // =======================================================================================
 
-    class clock: public updatable {
+    class clock: public custom<tgui::Panel>, public updatable {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
         friend class binder;
 
         // Width of the clock in logical pixels
-        static constexpr i32 WIDTH = 275;
+        static constexpr f32 WIDTH = 275;
 
         // Text size used by the clock
-        static constexpr i32 TEXT_SIZE = 13;
+        static constexpr f32 TEXT_SIZE = 13;
 
         enum format: u8 {
             FORMAT_12_HR,
@@ -64,42 +65,6 @@ namespace gui {
         void set_format(const format f) {
             _format = f;
         }
-        
-        // =======================================================================
-        // ACCESS OPERATORS
-
-        // Dereference operator
-        tgui::Panel& operator*() {
-            return *_base;
-        }
-
-        // Dereference operator
-        const tgui::Panel& operator*() const {
-            return *_base;
-        }
-
-        // Arrow operator
-        tgui::Panel* operator->() {
-            return _base.get();
-        }
-
-        // Arrow operator
-        const tgui::Panel* operator->() const {
-            return _base.get();
-        }
-
-        // =======================================================================
-        // TYPE CAST OPERATORS
-
-        // tgui::Widget::Ptr cast operator
-        operator tgui::Widget::Ptr() const {
-            return _base;
-        }
-
-        // tgui::Group::Ptr cast operator
-        operator tgui::Group::Ptr() const {
-            return _base;
-        }
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
@@ -107,7 +72,6 @@ namespace gui {
         format _format;
 
         // Core widgets
-        tgui::Panel::Ptr _base;
         tgui::Label::Ptr _time_label;
         tgui::Label::Ptr _date_label;
 

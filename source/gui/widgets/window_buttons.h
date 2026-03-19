@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include "base.h"
+#include "custom.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -18,7 +18,7 @@ namespace gui::widget {
 // window_buttons CLASS DEFINITION
 // =======================================================================================
 
-    class window_buttons: public base<tgui::HorizontalLayout> {
+    class window_buttons: public custom<tgui::HorizontalLayout> {
     public: // ===================================================================
         // INITIALIZATION
 

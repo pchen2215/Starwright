@@ -1,5 +1,5 @@
-#ifndef __GUI_WIDGET_BASE_H
-#define __GUI_WIDGET_BASE_H
+#ifndef __GUI_WIDGET_CUSTOM_H
+#define __GUI_WIDGET_CUSTOM_H
 
 // ===============================================================================
 
@@ -11,16 +11,16 @@
 namespace gui::widget {
 
 // ===============================================================================
-// base CLASS DEFINITION
+// custom CLASS DEFINITION
 // ===============================================================================
 
     template <typename T>
-    class base {
+    class custom {
     public: // ===================================================================
         // DESTRUCTOR
 
         // Virtual destructor
-        virtual ~base() { }
+        virtual ~custom() = default;
 
         // =======================================================================
         // MODIFIERS

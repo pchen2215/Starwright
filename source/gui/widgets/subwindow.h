@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include "base.h"
+#include "custom.h"
 #include "window_buttons.h"
 
 #include <SDL3/SDL.h>
@@ -20,7 +20,7 @@ namespace gui::widget {
 // subwindow CLASS DEFINITION
 // =======================================================================================
 
-    class subwindow: public base<tgui::Panel> {
+    class subwindow: public custom<tgui::Panel> {
     private: // ==================================================================
         // PRIVATE MEMBERS
 

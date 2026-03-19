@@ -6,7 +6,7 @@
 
 // =======================================================================================
 
-void gui::clock::init() {
+void gui::widget::clock::init() {
     // Create base widget
     _base = tgui::Panel::create();
     {
@@ -114,7 +114,7 @@ void gui::clock::init() {
 
 // =======================================================================================
 
-void gui::clock::update(const game& g, const sim::view& v) {
+void gui::widget::clock::update(const game& g, const sim::view& v) {
     util::timestamp ts = util::to_timestamp(v.query_tick());
     char buf[64] = "";
 

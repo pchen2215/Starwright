@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include "base.h"
+#include "custom.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -16,7 +16,7 @@ namespace gui::widget {
 // tab_bar CLASS DEFINITION
 // =======================================================================================
 
-    class tab_bar: public base<tgui::Group> {
+    class tab_bar: public custom<tgui::Group> {
     private: // ==================================================================
         // PRIVATE MEMBERS
 
