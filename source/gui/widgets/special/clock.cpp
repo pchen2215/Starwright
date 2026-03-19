@@ -128,7 +128,8 @@ void gui::widget::clock::update(const game& g, const sim::view& v) {
     _time_label->setText(buf);
 
     // Convert date to string
-    std::sprintf(buf, "%u %s %u", ts.d, MONTH_TO_STRING[ts.m], ts.y);
+    const i32 written = std::sprintf(buf, "%u %s %u", ts.d, MONTH_TO_STRING[ts.m], ts.y);
+    assert(written <= 64);
     _date_label->setText(buf);
 
     // Update clock widgets
