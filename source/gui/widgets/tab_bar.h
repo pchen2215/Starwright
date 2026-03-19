@@ -106,23 +106,6 @@ namespace gui::widget {
         // WIDGET MODIFIERS
 
         /// <summary>
-        /// Sets the size of the widget.
-        /// </summary>
-        /// <param name="size">The size.</param>
-        void set_size(const tgui::Layout2d& size) {
-            _base->setSize(size);
-        }
-
-        /// <summary>
-        /// Sets the size of the widget.
-        /// </summary>
-        /// <param name="w">The width.</param>
-        /// <param name="h">The height.</param>
-        void set_size(const tgui::Layout& w, const tgui::Layout& h) {
-            _base->setSize(w, h);
-        }
-
-        /// <summary>
         /// Sets the height of the tab buttons.
         /// </summary>
         /// <param name="h">The height.</param>

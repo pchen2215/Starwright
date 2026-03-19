@@ -96,39 +96,6 @@ namespace gui::widget {
         }
 
         // =======================================================================
-        // MODIFIERS
-
-        /// <summary>
-        /// Sets the size of the subwindow.
-        /// </summary>
-        /// <param name="width">The width.</param>
-        /// <param name="height">The height.</param>
-        void set_size(const tgui::Layout& width, const tgui::Layout& height) {
-            _w = width.getValue();
-            _h = width.getValue();
-            _base->setSize(_w, _h);
-        }
-
-        /// <summary>
-        /// Sets the size of the subwindow.
-        /// </summary>
-        /// <param name="size">The size.</param>
-        void set_size(const tgui::Layout2d& size) {
-            set_size(size.x, size.y);
-        }
-
-        // =======================================================================
-        // OBSERVERS
-
-        /// <summary>
-        /// Returns the size of the subwindow.
-        /// </summary>
-        /// <returns>The size of the subwindow.</returns>
-        tgui::Vector2f size() const {
-            return _base->getSize();
-        }
-
-        // =======================================================================
         // CALLBACKS
 
         /// <summary>
