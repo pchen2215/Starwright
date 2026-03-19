@@ -79,10 +79,10 @@ public: // =====================================================================
     }
 
     /// <summary>
-    /// Sets the game settings.
+    /// Sets the settings config data.
     /// </summary>
-    /// <param name="s">The settings.</param>
-    constexpr void set_settings(const config& s) {
+    /// <param name="s">The config data.</param>
+    constexpr void set_settings(const config::data& s) {
         _settings = s;
     }
 
@@ -99,10 +99,10 @@ public: // =====================================================================
     }
 
     /// <summary>
-    /// Returns the config settings.
+    /// Returns the settings config data.
     /// </summary>
-    /// <returns>The config settings.</returns>
-    constexpr const config& settings() const {
+    /// <returns>The config data.</returns>
+    constexpr const config::data& settings() const {
         return _settings;
     }
 
@@ -147,7 +147,7 @@ private: // ====================================================================
     // PRIVATE MEMBER DATA
 
     std::bitset<__FLAG_COUNT> _flags;
-    config _settings;
+    config::data _settings;
 
     // Graphics
     gfx::rwindow _window;

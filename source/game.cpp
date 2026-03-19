@@ -11,7 +11,7 @@ bool game::init() {
     _flags.set(FLAG_PAUSED, true);
 
     // Create window
-    _window = gfx::create_rwindow("Starwright", _settings.window_w, _settings.window_h);
+    _window = gfx::create_rwindow("Starwright", 1600, 900);
     _window.maximize();
     _renderer = _window.create_renderer();
 

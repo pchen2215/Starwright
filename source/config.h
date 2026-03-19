@@ -1,28 +1,30 @@
 #ifndef __CONFIG_H
 #define __CONFIG_H
 
+namespace config {
+
 // =======================================================================================
-// config STRUCT DEFINITION
+// data STRUCT DEFINITION
 // =======================================================================================
 
-struct config {
-    // Game settings
+    struct data {
+        // Game settings
 
-    // Controls
+        // Controls
 
-    // UI settings
-    f32 dpi = 1.0;
+        // UI settings
+        f32 dpi = 1.0;
 
-    // Video settings
-    u16 window_w = 1920;
-    u16 window_h = 1080;
+        // Video settings
 
-    // Equality operator
-    constexpr bool operator==(const config&) const = default;
+        // Equality operator
+        constexpr bool operator==(const data&) const = default;
 
-    // Inequality operator
-    constexpr bool operator!=(const config&) const = default;
-};
+        // Inequality operator
+        constexpr bool operator!=(const data&) const = default;
+    };
+
+}
 
 // =======================================================================================
 #endif
