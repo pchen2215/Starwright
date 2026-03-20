@@ -107,7 +107,7 @@ public: // =====================================================================
     /// Returns the settings config data.
     /// </summary>
     /// <returns>The config data.</returns>
-    constexpr const config::data& settings() const {
+    constexpr const config::data& get_settings() const {
         return _settings;
     }
 
