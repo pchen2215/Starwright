@@ -14,13 +14,13 @@
 
 namespace gui { class binder; }
 
-namespace gui::lyt {
+namespace gui::widget {
 
 // =======================================================================================
 // toolbar CLASS DEFINITION
 // =======================================================================================
 
-    class toolbar: public widget::custom<tgui::Panel>, public updatable {
+    class toolbar: public custom<tgui::Group>, public updatable {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
@@ -38,24 +38,20 @@ namespace gui::lyt {
         void init() {
             // Create base
             _base = tgui::Panel::create();
-            {
-                _base->setAutoLayout(tgui::AutoLayout::Top);
-                _base->setHeight(HEIGHT);
-                _base->getRenderer()->setPadding({ 0, 0, 0, 5 });
-            }
+            _base->setAutoLayout(tgui::AutoLayout::Top);
+            _base->setHeight(HEIGHT);
+            _base->getRenderer()->setPadding({ 0, 0, 0, 5 });
 
             // Create right layout
-            auto layout_r = tgui::GrowHorizontalLayout::create();
-            {
-                layout_r->setAutoLayout(tgui::AutoLayout::Right);
-                layout_r->setHeight("100%");
-                layout_r->getRenderer()->setSpaceBetweenWidgets(2);
-                _base->add(layout_r);
-            }
+            auto layout = tgui::GrowHorizontalLayout::create();
+            layout->setAutoLayout(tgui::AutoLayout::Right);
+            layout->setHeight("100%");
+            layout->getRenderer()->setSpaceBetweenWidgets(2);
+            _base->add(layout);
 
             // Create clock
             _clock.init();
-            layout_r->add(_clock);
+            layout->add(_clock);
         }
 
         // =======================================================================

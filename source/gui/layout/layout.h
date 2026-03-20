@@ -3,13 +3,13 @@
 
 #include "dockpanel.h"
 #include "menubar.h"
-#include "toolbar.h"
 #include "viewport.h"
 
 #include "gfx/gfx.h"
 #include "gui/theme.h"
 #include "gui/updatable.h"
 #include "gui/managers/window_manager.h"
+#include "gui/widgets/special/toolbar.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -98,7 +98,7 @@ namespace gui {
 
         // Widgets
         lyt::menubar _menubar;
-        lyt::toolbar _toolbar;
+        widget::toolbar _toolbar;
         lyt::dockpanel _dockpanel;
         lyt::Viewport _viewport;
 
