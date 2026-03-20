@@ -51,12 +51,12 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     });
 
     // Detect drag end
-    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [d = &_dragging]() {
-        *d = nullptr;
+    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [this]() {
+        _dragging = nullptr;
     });
 
     // Detect drag motion
-    rt.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
+    rt.subscribe(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event& e) {
         if (!_dragging) { return; }
         tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
         auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
@@ -69,18 +69,23 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
 
 // =======================================================================================
 
-void gui::window_manager::register_window(subwindow* w) {
+subwindow* gui::window_manager::create_window(const theme::data& th) {
+    subwindow* w = new subwindow;
     _windows[w] = { };
+    w->init(th);
 
     // Window close callback
     w->_mmc.on_close([this, w]() {
-        if (this->_dragging == w) {
-            this->_dragging = nullptr;
+        if (_dragging == w) {
+            _dragging = nullptr;
         }
         w->_base->getParentGui()->remove(w->_base);
-        this->_windows.erase(w);
+        _windows.erase(w);
         delete w;
     });
+
+    // Return
+    return w;
 }
 
 // =======================================================================================

@@ -55,11 +55,12 @@ namespace gui {
         // WINDOW MANAGEMENT
 
         /// <summary>
-        /// Registers a window. The window manager will assume lifetime
-        /// responsibility over the subwindow.
+        /// Creates and initializes a blank window. The window manager has
+        /// lifetime responsibility over the subwindow.
         /// </summary>
-        /// <param name="w">A pointer to the window.</param>
-        void register_window(widget::subwindow* w);
+        /// <param name="th">The theme to use.</param>
+        /// <returns>A pointer to the created window.</returns>
+        widget::subwindow* create_window(const theme::data& th);
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS

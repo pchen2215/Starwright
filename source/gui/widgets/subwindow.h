@@ -44,14 +44,6 @@ namespace gui::widget {
         // =======================================================================
         // CONSTRUCTION AND INITIALIZATION
 
-        /// <summary>
-        /// Creates a new subwindow.
-        /// </summary>
-        /// <returns>A shared_ptr to the new subwindow.</returns>
-        static subwindow* create() {
-            return new subwindow;
-        }
-
         // Delete copy constructor
         subwindow(const subwindow&) = delete;
 
