@@ -58,7 +58,7 @@ void game::run() {
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
-                _gui.handle_event(e);
+                _gui.handle_event(*this, e);
                 _evt_router.dispatch(e);
             }
         }

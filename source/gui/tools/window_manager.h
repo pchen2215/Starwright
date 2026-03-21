@@ -10,6 +10,7 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+namespace gui::theme { class data; }
 namespace sys::evt { class router; }
 
 namespace gui {
@@ -60,7 +61,7 @@ namespace gui {
         /// </summary>
         /// <param name="th">The theme to use.</param>
         /// <returns>A pointer to the created window.</returns>
-        widget::subwindow* create_window(const theme::data& th);
+        widget::subwindow* create(const theme::data& th);
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS

@@ -1,9 +1,8 @@
 #include "window_manager.h"
+#include "gui/theme.h"
 #include "gui/utility.h"
 #include "gui/widgets/subwindow.h"
 #include "sys/event_router.h"
-
-using namespace gui::widget;
 
 // =======================================================================================
 
@@ -24,19 +23,21 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
         auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
 
         // Check if mouse down on window
-        subwindow* w = nullptr;
+        gui::widget::subwindow* w = nullptr;
         for (auto& elem: _windows) {
-            subwindow& curr = *elem.first;
+            gui::widget::subwindow& curr = *elem.first;
             if (gui.getWidgetAtPos({ x, y }, false) == curr._base) {
                 auto [wx, wy] = curr.absolute_position();
 
                 // Filter by y
-                if (y < wy || wy + subwindow::TITLE_BAR_HEIGHT + 1 < y) {
+                const f32 h = gui::widget::subwindow::TITLE_BAR_HEIGHT;
+                if (y < wy || wy + h + 1 < y) {
                     continue;
                 }
 
                 // Filter by x
-                const f32 dx = curr.size().x - subwindow::TITLE_BAR_BUTTONS_WIDTH - 1;
+                const f32 bw = gui::widget::subwindow::TITLE_BAR_BUTTONS_WIDTH;
+                const f32 dx = curr.size().x - bw - 1;
                 if (wx <= x && x <= wx + dx) {
                     w = &curr;
                     break;
@@ -70,8 +71,8 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
 
 // =======================================================================================
 
-subwindow* gui::window_manager::create_window(const theme::data& th) {
-    subwindow* w = new subwindow;
+gui::widget::subwindow* gui::window_manager::create(const theme::data& th) {
+    widget::subwindow* w = new widget::subwindow;
     _windows[w] = { };
     w->init(th);
     w->set_position("50% - (w / 2)", "50% - (h / 2)");

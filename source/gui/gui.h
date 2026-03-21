@@ -69,8 +69,9 @@ namespace gui {
         /// <summary>
         /// Passes an SDL event to the GUI.
         /// </summary>
+        /// <param name="g">The game.</param>
         /// <param name="e">The event.</param>
-        void handle_event(const SDL_Event& e, game& g);
+        void handle_event(game& g, const SDL_Event& e);
 
         /// <summary>
         /// Displays the GUI.
@@ -156,9 +157,10 @@ namespace gui {
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
 
-        // Underlying GUI
+        // Core members
         tgui::Gui _core;
         gfx::rwindow _window;
+        theme::data _theme;
 
         // Layout widgets
         tgui::Panel::Ptr _base;
@@ -169,9 +171,6 @@ namespace gui {
         widget::toolbar _toolbar;
         widget::dockpanel _dockpanel;
         widget::Viewport _viewport;
-
-        // GUI data
-        theme::data _theme;
 
         // Tools
         std::unordered_set<updatable*> _to_update;
