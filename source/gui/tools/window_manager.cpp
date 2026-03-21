@@ -18,6 +18,7 @@ gui::window_manager::~window_manager() {
 void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     // Detect drag begin
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
+        _dragging = nullptr;
         if (e.button.button != SDL_BUTTON_LEFT || _windows.empty()) { return; }
         tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
         auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
@@ -73,6 +74,7 @@ subwindow* gui::window_manager::create_window(const theme::data& th) {
     subwindow* w = new subwindow;
     _windows[w] = { };
     w->init(th);
+    w->set_position("50% - (w / 2)", "50% - (h / 2)");
 
     // Window close callback
     w->_mmc.on_close([this, w]() {
