@@ -40,7 +40,7 @@ namespace gui::widget {
             _base = tgui::Panel::create();
             _base->setAutoLayout(tgui::AutoLayout::Top);
             _base->setHeight(HEIGHT);
-            _base->getRenderer()->setPadding({ 0, 0, 0, 5 });
+            _base->getRenderer()->setPadding({ 0, 0, 0, 4 });
 
             // Create right layout
             auto layout = tgui::GrowHorizontalLayout::create();
