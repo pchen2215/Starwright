@@ -4,7 +4,7 @@
 
 // =======================================================================================
 
-void gui::lyt::menubar::init(const theme::data& th) {
+void gui::widget::menubar::init(const theme::data& th) {
     // Create base
     _base = tgui::Group::create();
     _base->setAutoLayout(tgui::AutoLayout::Top);

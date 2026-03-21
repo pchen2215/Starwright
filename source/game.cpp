@@ -17,14 +17,12 @@ bool game::init() {
 
     { // Load GUI color theme
         gui::theme::data theme = gui::theme::load("themes/theme.txt");
-        gui::theme::apply(theme);
         _gui.set_theme(theme);
     }
 
-    // Create GUI
-    _gui.create(_window, _renderer);
+    // Initialize GUI
+    _gui.init(*this, _window, _renderer);
     _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
-    gui::binder::bind(*this, _gui);
 
     { // Load settings
         config::data settings;

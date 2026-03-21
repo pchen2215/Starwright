@@ -12,14 +12,12 @@
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
 // Forward declarations
-namespace gui { class binder; }
 namespace gui::theme { class data; }
 namespace sys::evt { class router; }
 
-namespace gui::lyt {
+namespace gui::widget {
 
     class Viewport: public updatable {
-        friend class binder;
     public:
         tgui::Panel::Ptr base;
 

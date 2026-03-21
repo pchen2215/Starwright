@@ -11,8 +11,6 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui { class binder; }
-
 namespace gui::widget {
 
 // =======================================================================================
@@ -23,12 +21,8 @@ namespace gui::widget {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
-        friend class binder;
-
-        // Width of the clock in logical pixels
+        // Constants
         static constexpr f32 WIDTH = 275;
-
-        // Text size used by the clock
         static constexpr f32 TEXT_SIZE = 13;
 
         enum format: u8 {

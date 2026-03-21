@@ -27,11 +27,11 @@ static constexpr u8 DRAG_NONE = -1;
 static constexpr u8 DRAG_CAMERA_PAN = SDL_BUTTON_MIDDLE;
 static constexpr u8 DRAG_BOX_SELECT = SDL_BUTTON_LEFT;
 
-gui::lyt::Viewport::Viewport():
+gui::widget::Viewport::Viewport():
     _theme(nullptr), _locked(ID_NULL), _zoom(0),
     _dragging(DRAG_NONE), _prev_labels(0) { }
 
-void gui::lyt::Viewport::create(const theme::data& th) {
+void gui::widget::Viewport::create(const theme::data& th) {
     _theme = &th;
 
     // Create base
@@ -86,7 +86,7 @@ void gui::lyt::Viewport::create(const theme::data& th) {
     }
 }
 
-void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
+void gui::widget::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse button down
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
@@ -176,7 +176,7 @@ void gui::lyt::Viewport::subscribe_to_router(sys::evt::router& rt) {
     });
 }
 
-void gui::lyt::Viewport::update(const game& g, const sim::view& v) {
+void gui::widget::Viewport::update(const game& g, const sim::view& v) {
     // Handle input
     if (has_cursor()) {
         const bool sh = sys::in::key_down(SDL_SCANCODE_LSHIFT);
@@ -306,7 +306,7 @@ void gui::lyt::Viewport::update(const game& g, const sim::view& v) {
     _prev_labels = idx;
 }
 
-void gui::lyt::Viewport::display(gfx::renderer r) {
+void gui::widget::Viewport::display(gfx::renderer r) {
     assert(r.good());
 
     // Constrain renderer to screen area of viewport
@@ -363,26 +363,26 @@ void gui::lyt::Viewport::display(gfx::renderer r) {
     r.unconstrain();
 }
 
-exl::vec2d gui::lyt::Viewport::to_map(exl::vec2f pt) const {
+exl::vec2d gui::widget::Viewport::to_map(exl::vec2f pt) const {
     exl::vec2d offset = exl::vec2_cast<f64>(pt);
     offset *= zoom_scaling();
     offset.y *= -1;
     return exl::rect_topleft(_bounds) + offset;
 }
 
-exl::vec2f gui::lyt::Viewport::to_screen(exl::vec2d pt) const {
+exl::vec2f gui::widget::Viewport::to_screen(exl::vec2d pt) const {
     pt -= exl::rect_topleft(_bounds);
     pt /= zoom_scaling();
     pt.y *= -1;
     return exl::vec2_cast<f32>(pt);
 }
 
-bool gui::lyt::Viewport::locked() const { return _locked != ID_NULL; }
-void gui::lyt::Viewport::lock_on(u32 id) { _locked = id; }
-void gui::lyt::Viewport::lock_off() { _locked = ID_NULL; }
-exl::rectd gui::lyt::Viewport::bounds() const { return _bounds; }
+bool gui::widget::Viewport::locked() const { return _locked != ID_NULL; }
+void gui::widget::Viewport::lock_on(u32 id) { _locked = id; }
+void gui::widget::Viewport::lock_off() { _locked = ID_NULL; }
+exl::rectd gui::widget::Viewport::bounds() const { return _bounds; }
 
-void gui::lyt::Viewport::set_bounds(exl::rectd bbox) {
+void gui::widget::Viewport::set_bounds(exl::rectd bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
@@ -395,21 +395,21 @@ void gui::lyt::Viewport::set_bounds(exl::rectd bbox) {
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::set_center(exl::vec2d pt) {
+void gui::widget::Viewport::set_center(exl::vec2d pt) {
     exl::vec2d center = exl::rect_center(_bounds);
     pt -= center;
     shift(pt.x, pt.y);
 }
 
-void gui::lyt::Viewport::shift(f64 x, f64 y) {
+void gui::widget::Viewport::shift(f64 x, f64 y) {
     _bounds.x += x;
     _bounds.y += y;
 }
 
-void gui::lyt::Viewport::shift(exl::vec2d offset) { shift(offset.x, offset.y); }
-f64 gui::lyt::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
+void gui::widget::Viewport::shift(exl::vec2d offset) { shift(offset.x, offset.y); }
+f64 gui::widget::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
 
-void gui::lyt::Viewport::set_zoom_scaling(f64 sc) {
+void gui::widget::Viewport::set_zoom_scaling(f64 sc) {
     // Find the closest zoom level to the requested scaling
     auto it = std::lower_bound(_zoom_levels.begin(), _zoom_levels.end(), sc);
 
@@ -433,21 +433,21 @@ void gui::lyt::Viewport::set_zoom_scaling(f64 sc) {
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::set_zoom(i32 z) {
+void gui::widget::Viewport::set_zoom(i32 z) {
     _zoom = std::clamp<i32>(z, 0, _zoom_levels.size() - 1);
     rebuild_bounds();
 }
 
-void gui::lyt::Viewport::zoom_in(i32 z) { set_zoom(_zoom + z); }
+void gui::widget::Viewport::zoom_in(i32 z) { set_zoom(_zoom + z); }
 
-void gui::lyt::Viewport::zoom_into(i32 z, exl::vec2f pt) {
+void gui::widget::Viewport::zoom_into(i32 z, exl::vec2f pt) {
     exl::vec2d offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);
     shift(offset.x, offset.y);
 }
 
-void gui::lyt::Viewport::rebuild_bounds() {
+void gui::widget::Viewport::rebuild_bounds() {
     auto [w, h] = base->getInnerSize();
     exl::vec2d offset = { w / 2, h / 2 };
     exl::vec2d center = exl::rect_center(_bounds);
@@ -455,7 +455,7 @@ void gui::lyt::Viewport::rebuild_bounds() {
     _bounds = exl::rect_construct(center + offset, center - offset);
 }
 
-bool gui::lyt::Viewport::has_cursor() const {
+bool gui::widget::Viewport::has_cursor() const {
     const tgui::BackendGui& gui = *base->getParentGui();
     tgui::Vector2f cursor = gui.mapPixelToCoords(gui.getLastMousePosition());
     tgui::Widget::Ptr below_cursor = gui.getWidgetAtPos(cursor, true);

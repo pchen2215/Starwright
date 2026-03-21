@@ -12,8 +12,6 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui { class binder; }
-
 namespace gui::widget {
 
 // =======================================================================================
@@ -24,9 +22,7 @@ namespace gui::widget {
     public: // ===================================================================
         // PUBLIC MEMBERS
 
-        friend class binder;
-
-        // Height of the toolbar in logical pixels
+        // Constants
         static constexpr int HEIGHT = 65;
 
         // =======================================================================

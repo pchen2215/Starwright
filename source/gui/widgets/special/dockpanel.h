@@ -11,7 +11,7 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
-namespace gui::lyt {
+namespace gui::widget {
 
 // =======================================================================================
 // dockpanel CLASS DEFINITION

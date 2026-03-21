@@ -25,8 +25,7 @@ class game {
 public: // =======================================================================
     // PUBLIC MEMBERS
 
-    friend class gui::binder;
-
+    // Constants
     static constexpr u32 TPS_MAX = exl::U32_MAX;
 
     enum flag: u8 {
@@ -57,6 +56,12 @@ public: // =====================================================================
     /// Starts and runs the game.
     /// </summary>
     void run();
+
+    // TEMP
+    void generate_galaxy() {
+        _simulation.generate_galaxy();
+    }
+    // TEMP
 
     // ===========================================================================
     // MODIFIERS
@@ -156,7 +161,7 @@ private: // ====================================================================
     // Graphics
     gfx::rwindow _window;
     gfx::renderer _renderer;
-    gui::Layout _gui;
+    gui::gui _gui;
 
     // Simulation
     sim::instance _simulation;
