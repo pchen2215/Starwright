@@ -22,6 +22,12 @@ namespace sys::in {
 // =======================================================================================
 
     /// <summary>
+    /// Returns the current position of the cursor in global absolute pixels.
+    /// </summary>
+    /// <returns>The position.</returns>
+    exl::vec2f cursor_pos();
+
+    /// <summary>
     /// Checks if a mouse button is down.
     /// </summary>
     /// <param name="b">The button to check.</param>

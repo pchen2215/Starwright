@@ -3,6 +3,7 @@
 // =======================================================================================
 
 struct state {
+    exl::vec2f cursor_pos;
     std::array<bool, exl::U8_MAX> mouse;
     std::array<bool, SDL_SCANCODE_COUNT> keyboard;
 };
@@ -14,6 +15,9 @@ static state __st;
 
 void sys::in::update_state(const SDL_Event& e) {
     switch (e.type) {
+    case SDL_EVENT_MOUSE_MOTION:
+        __st.cursor_pos = { e.motion.x, e.motion.y };
+        return;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
         __st.mouse[e.button.button] = true;
         return;
@@ -27,6 +31,12 @@ void sys::in::update_state(const SDL_Event& e) {
         __st.keyboard[e.key.scancode] = false;
         return;
     }
+}
+
+// =======================================================================================
+
+exl::vec2f sys::in::cursor_pos() {
+    return __st.cursor_pos;
 }
 
 // =======================================================================================
