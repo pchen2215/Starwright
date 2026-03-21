@@ -174,10 +174,7 @@ namespace gui::widget {
         tgui::Panel::Ptr add_tab(const std::string& text) {
             // Create button
             tgui::Button::Ptr button = tgui::Button::create(text);
-            {
-                button->setMouseCursor(tgui::Cursor::Type::Hand);
-                button->getRenderer()->setBorders(TAB_DEFAULT_BORDERS);
-            }
+            button->getRenderer()->setBorders(TAB_DEFAULT_BORDERS);
             _tab_layout->add(button);
 
             // Create panel

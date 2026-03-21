@@ -78,28 +78,24 @@ void gui::widget::clock::init() {
 
         // Create pause button
         _ctl_pause = tgui::ToggleButton::create("PAUSE");
-        _ctl_pause->setMouseCursor(tgui::Cursor::Type::Hand);
         _ctl_pause->setIgnoreKeyEvents(true);
         _ctl_pause->getRenderer()->setTextSize(TEXT_SIZE);
         layout_wrapper->add(_ctl_pause);
 
         // Create max speed button
         _ctl_max = tgui::ToggleButton::create("MAX");
-        _ctl_max->setMouseCursor(tgui::Cursor::Type::Hand);
         _ctl_max->setIgnoreKeyEvents(true);
         _ctl_max->getRenderer()->setTextSize(TEXT_SIZE);
         layout_wrapper->add(_ctl_max);
 
         // Create speed decrement button
         _ctl_decrement = tgui::Button::create("-");
-        _ctl_decrement->setMouseCursor(tgui::Cursor::Type::Hand);
         _ctl_decrement->setIgnoreKeyEvents(true);
         _ctl_decrement->getRenderer()->setTextSize(TEXT_SIZE);
         layout_wrapper->add(_ctl_decrement);
 
         // Create speed increment button
         _ctl_increment = tgui::Button::create("+");
-        _ctl_increment->setMouseCursor(tgui::Cursor::Type::Hand);
         _ctl_increment->setIgnoreKeyEvents(true);
         _ctl_increment->getRenderer()->setTextSize(TEXT_SIZE);
         layout_wrapper->add(_ctl_increment);
