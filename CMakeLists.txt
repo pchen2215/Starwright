@@ -1,4 +1,5 @@
 # ========================================================================================
+
 cmake_minimum_required(VERSION 3.30)
 project(Starwright)
 include(FetchContent)
@@ -19,10 +20,12 @@ endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # ========================================================================================
+
 set(SOURCE_DIR source)
 file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # ========================================================================================
+
 # Add SDL
 FetchContent_Declare(SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL
                           GIT_TAG release-3.4.0
@@ -53,12 +56,14 @@ FetchContent_Declare(exl GIT_REPOSITORY https://github.com/pchen2215/extendlib
 FetchContent_MakeAvailable(exl)
 
 # ========================================================================================
+
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
               TGUI::TGUI
               exl)
               
 # ========================================================================================
+
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PRIVATE ${SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBRARIES})
