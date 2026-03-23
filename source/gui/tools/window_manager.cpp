@@ -19,15 +19,15 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         _dragging = nullptr;
         if (e.button.button != SDL_BUTTON_LEFT || _windows.empty()) { return; }
-        tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
-        auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
+        const tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
+        const auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
 
         // Check if mouse down on window
         gui::widget::subwindow* w = nullptr;
         for (auto& elem: _windows) {
             gui::widget::subwindow& curr = *elem.first;
             if (gui.getWidgetAtPos({ x, y }, false) == curr._base) {
-                auto [wx, wy] = curr.absolute_position();
+                const auto [wx, wy] = curr.absolute_position();
 
                 // Filter by y
                 const f32 h = gui::widget::subwindow::TITLE_BAR_HEIGHT;
@@ -60,9 +60,9 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     // Detect drag motion
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event& e) {
         if (!_dragging) { return; }
-        tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
-        auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
-        auto [w, h] = gui.getContainer()->getFullSize();
+        const tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
+        const auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
+        const auto [w, h] = gui.getContainer()->getFullSize();
 
         // Ignore out-of-window events
         const bool in_x = 0 <= x && x < w;
@@ -83,9 +83,7 @@ gui::widget::subwindow* gui::window_manager::create(const theme::data& th) {
 
     // Window close callback
     w->_mmc.on_close([this, w]() {
-        if (_dragging == w) {
-            _dragging = nullptr;
-        }
+        _dragging = _dragging == w ? nullptr : w;
         w->_base->getParentGui()->remove(w->_base);
         _windows.erase(w);
         delete w;
