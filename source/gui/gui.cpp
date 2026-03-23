@@ -52,7 +52,7 @@ void gui::gui::init(game& g, gfx::rwindow window, gfx::renderer renderer) {
 
     // Initialize main GUI elements
     _menubar.init(_theme);
-    _toolbar.init();
+    _toolbar.init(g);
     _viewport.create(_theme);
 
     // Add GUI elements to layout

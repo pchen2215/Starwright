@@ -25,13 +25,13 @@ class game {
 public: // =======================================================================
     // PUBLIC MEMBERS
 
-    // Constants
-    static constexpr u32 TPS_MAX = exl::U32_MAX;
-
     enum flag: u8 {
         FLAG_INITIALIZED,
         FLAG_RUNNING,
+
         FLAG_PAUSED,
+        FLAG_MAX_TPS,
+
         __FLAG_COUNT // total # of flags in enum
     };
 
