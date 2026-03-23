@@ -62,10 +62,14 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
         if (!_dragging) { return; }
         tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
         auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
+        auto [w, h] = gui.getContainer()->getFullSize();
 
-        /* TODO: exit here if the mouse is not inside the window */
-
-        _dragging->set_position(tgui::Vector2f(x, y) - _drag_offset);
+        // Ignore out-of-window events
+        const bool in_x = 0 <= x && x < w;
+        const bool in_y = 0 <= y && y < h;
+        if (in_x && in_y) {
+            _dragging->set_position(tgui::Vector2f(x, y) - _drag_offset);
+        }
     });
 }
 
