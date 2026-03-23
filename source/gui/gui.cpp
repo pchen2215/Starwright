@@ -7,15 +7,6 @@
 
 // =======================================================================================
 
-struct drag_state {
-    bool drag = true;
-    exl::vec2f down;
-};
-
-static drag_state __drag_st;
-
-// =======================================================================================
-
 /// <summary>
 /// Checks if starting drag behavior at the specified position should trigger window
 /// move logic.
@@ -26,12 +17,10 @@ static drag_state __drag_st;
 /// <returns>true if move behavior should begin, else false.</returns>
 static bool drag_move_begin(const f32 x, const f32 y, const f32 w) {
     const f32 b = gui::gui::WINDOW_BORDER_WIDTH;
-    const f32 mb_h = gui::widget::menubar::HEIGHT;
-    const f32 mmc_w = gui::widget::menubar::BUTTONS_WIDTH;
 
     // Check if the position is in the area
-    const bool in_x = x < w - b - mmc_w;
-    const bool in_y = y < b + mb_h;
+    const bool in_x = x < w - b - gui::widget::menubar::BUTTONS_WIDTH;
+    const bool in_y = y < b + gui::widget::menubar::HEIGHT;
     return in_x && in_y;
 }
 
@@ -64,7 +53,6 @@ void gui::gui::init(game& g, gfx::rwindow window, gfx::renderer renderer) {
     // Initialize main GUI elements
     _menubar.init(_theme);
     _toolbar.init();
-    _dockpanel.init(tgui::AutoLayout::Left);
     _viewport.create(_theme);
 
     // Add GUI elements to layout
@@ -94,25 +82,25 @@ void gui::gui::subscribe_to_router(sys::evt::router& rt) {
         if (pt != _base) { return; }
 
         // Check for drag begin
-        if (__drag_st.drag = drag_move_begin(x, y, w)) {
-            __drag_st.down = { e.button.x, e.button.y };
+        if (_drag = drag_move_begin(x, y, w)) {
+            _drag_down = { e.button.x, e.button.y };
         }
     });
 
     // Drag end
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [this](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
-        __drag_st.drag = false;
+        _drag = false;
     });
 
     // Drag logic
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event& e) {
-        if (_window.is_maximized() || !__drag_st.drag) { return; }
+        if (_window.is_maximized() || !_drag) { return; }
 
         // Move window position
         f32 x = 0, y = 0;
         SDL_GetGlobalMouseState(&x, &y);
-        SDL_SetWindowPosition(_window.base, x - __drag_st.down.x, y - __drag_st.down.y);
+        SDL_SetWindowPosition(_window.base, x - _drag_down.x, y - _drag_down.y);
     });
 }
 
