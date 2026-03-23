@@ -106,7 +106,7 @@ namespace gui {
         tgui::Button::Ptr _default;
         tgui::Button::Ptr _reset;
         tgui::Button::Ptr _cancel;
-        tgui::Button::Ptr _confirm;
+        tgui::Button::Ptr _apply;
         widget::tabpanels _tpanels;
 
         // Game menu fields

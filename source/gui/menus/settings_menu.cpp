@@ -121,14 +121,14 @@ void gui::settings_menu::init(game& g) {
 
         // Create right buttons
         _cancel = create_button("Cancel");
-        _confirm = create_button("Confirm");
+        _apply = create_button("Apply");
         button_grid_right->addWidget(_cancel, 0, 0);
-        button_grid_right->addWidget(_confirm, 0, 1);
+        button_grid_right->addWidget(_apply, 0, 1);
 
         // Bind callbacks
         _default->onPress(&settings_menu::display_settings, this, config::data());
         _reset->onPress(&settings_menu::display_settings, this, std::ref(settings));
-        _confirm->onPress(&game::set_settings, &g, std::ref(_curr));
+        _apply->onPress(&game::set_settings, &g, std::ref(_curr));
     }
 
     // Set initial menu state
@@ -145,7 +145,7 @@ void gui::settings_menu::update(const game& g, const sim::view& v) {
     // Enable or disable buttons
     _default->setEnabled(default_config != _curr);
     _reset->setEnabled(has_diff);
-    _confirm->setEnabled(has_diff);
+    _apply->setEnabled(has_diff);
 
     /* TODO: finish */
 
