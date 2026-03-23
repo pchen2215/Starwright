@@ -176,8 +176,8 @@ namespace gui {
         window_manager _wm;
 
         // Drag logic
-        bool _drag;
         exl::vec2f _drag_down;
+        bool _drag;
 
         // =======================================================================
         // UTILITY FUNCTIONS
