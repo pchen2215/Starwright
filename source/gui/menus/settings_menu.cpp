@@ -224,7 +224,7 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
                 }
 
                 // Clamp or apply value
-                if (val == 0) {
+                if (val < 1) {
                     dpi = 1;
                     std::memcpy(buf, "1.0", 4);
                 } else if (5 < val || (val == 5 && tenth != 0)) {
