@@ -74,7 +74,7 @@ void gui::gui::subscribe_to_router(sys::evt::router& rt) {
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [this](const SDL_Event& e) {
         if (e.button.button != SDL_BUTTON_LEFT) { return; }
         if (_window.is_maximized()) { return; }
-        const auto [x, y] = util::to_window_pos(_core, e.button.x, e.button.y);
+        const auto [x, y] = util::to_win_pos(_core, e.button.x, e.button.y);
         const f32 w = _core.getContainer()->getFullSize().x;
 
         // Ignore if cursor is over subwindow

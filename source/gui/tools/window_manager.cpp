@@ -20,7 +20,7 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
         _dragging = nullptr;
         if (e.button.button != SDL_BUTTON_LEFT || _windows.empty()) { return; }
         const tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
-        const auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
+        const auto [x, y] = util::to_win_pos(gui, e.motion.x, e.motion.y);
 
         // Check if mouse down on window
         gui::widget::subwindow* win = nullptr;
@@ -60,7 +60,7 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event& e) {
         if (!_dragging) { return; }
         const tgui::BackendGui& gui = *_windows.begin()->first->_base->getParentGui();
-        const auto [x, y] = util::to_window_pos(gui, e.motion.x, e.motion.y);
+        const auto [x, y] = util::to_win_pos(gui, e.motion.x, e.motion.y);
         const auto [w, h] = gui.getContainer()->getFullSize();
 
         // Ignore out-of-window events
