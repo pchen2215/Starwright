@@ -102,6 +102,12 @@ data gui::theme::load(const std::string& file) {
 // =======================================================================================
 
 void gui::theme::apply(const data& th) {
+    // Verify theme has not already been applied
+    static bool applied = false;
+    if (applied == true) { return; }
+    applied = true;
+
+    // Apply
     const std::string filepath = "~$themefile.tmp"; // TODO: make compile-time constant
     write_theme_file(filepath, th);
     tgui::Theme::setDefault(filepath);
