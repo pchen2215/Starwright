@@ -106,7 +106,7 @@ void gui::gui::subscribe_to_router(sys::evt::router& rt) {
 
 // =======================================================================================
 
-void gui::gui::handle_event(game& g, const SDL_Event& e) {
+void gui::gui::handle_event(const SDL_Event& e) {
     _core.handleEvent(e);
 }
 

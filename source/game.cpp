@@ -51,15 +51,15 @@ void game::run() {
     auto last_tick = std::chrono::steady_clock::now();
     while (_flags[FLAG_RUNNING]) {
         // Initialize variables for FPS/TPS management
-        auto frame_begin = std::chrono::steady_clock::now();
-        std::chrono::nanoseconds frame_time(1000000000 / _fps);
-        std::chrono::nanoseconds tick_time(1000000000 / _tps);
+        const auto frame_begin = std::chrono::steady_clock::now();
+        const std::chrono::nanoseconds frame_time(1'000'000'000 / _fps);
+        const std::chrono::nanoseconds tick_time(1'000'000'000 / _tps);
 
         { // Handle events
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
-                _gui.handle_event(*this, e);
+                _gui.handle_event(e);
                 _evt_router.dispatch(e);
             }
         }
@@ -75,7 +75,7 @@ void game::run() {
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                u32 ticks = std::ceil((f64)_tps / _fps);
+                const u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
                     _simulation.tick();
                 }
@@ -92,7 +92,7 @@ void game::run() {
         _renderer.display();
 
         // Stabilize FPS
-        auto frame_time_actual = tempo::time_since(frame_begin);
+        const std::chrono::nanoseconds frame_time_actual = tempo::time_since(frame_begin);
         if (frame_time_actual < frame_time) {
             SDL_DelayPrecise((frame_time - frame_time_actual).count());
         }

@@ -69,9 +69,8 @@ namespace gui {
         /// <summary>
         /// Passes an SDL event to the GUI.
         /// </summary>
-        /// <param name="g">The game.</param>
         /// <param name="e">The event.</param>
-        void handle_event(game& g, const SDL_Event& e);
+        void handle_event(const SDL_Event& e);
 
         /// <summary>
         /// Displays the GUI.
