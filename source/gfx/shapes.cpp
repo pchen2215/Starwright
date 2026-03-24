@@ -4,9 +4,13 @@
 
 // =======================================================================================
 
-static constexpr i32 BUFFER_CAP = math::pow(2, 12);
 static std::vector<SDL_Vertex> vertex_buffer;
 static std::vector<i32> index_buffer;
+
+// Constants
+static constexpr i32 BUFFER_CAP = math::pow(2, 12);
+static constexpr i32 CURVE_SEGMENTS_MIN = 16;
+static constexpr i32 CURVE_SEGMENTS_MAX = math::pow(2, 10);
 
 // =======================================================================================
 
@@ -45,7 +49,8 @@ static void render_buffer_geometry(gfx::renderer rnd) {
 /// <param name="r">The radius of the ellipse in actual pixels.</param>
 /// <returns>The number of segments to use to draw the ellipse.</returns>
 static i32 compute_segments(const f32 r) {
-    return std::clamp<i32>(2 * std::numbers::pi * std::sqrt(r), 16, 128);
+    const i32 val = 2 * std::numbers::pi * r / 10;
+    return std::clamp<i32>(val, CURVE_SEGMENTS_MIN, CURVE_SEGMENTS_MAX);
 }
 
 // =======================================================================================
