@@ -146,9 +146,6 @@ void gui::settings_menu::update(const game& g, const sim::view& v) {
     _default->setEnabled(default_config != _curr);
     _reset->setEnabled(has_diff);
     _apply->setEnabled(has_diff);
-
-    /* TODO: finish */
-
 }
 
 // =======================================================================================
@@ -164,6 +161,7 @@ void gui::settings_menu::display_settings(const config::data& s) {
     _field_dpi.get_widget()->setText(format_float(_curr.dpi, 1));
 
     // Set video menu fields
+    _field_fps.get_widget()->setText(std::to_string(_curr.fps));
 
     /* TODO: finish */
 
@@ -209,7 +207,7 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
         input->setInputValidator(tgui::EditBox::Validator::Float);
         input->setAlignment(tgui::HorizontalAlignment::Right);
         input->setMouseCursor(tgui::Cursor::Type::Text);
-        input->onReturnOrUnfocus([in = input.get(), s = &_curr](const tgui::String& st) {
+        input->onReturnOrUnfocus([this](const tgui::String& st) {
             char buf[4] = "1.0";
 
             // Interpret string
@@ -236,9 +234,9 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
                     assert(written <= 4);
                 }
             }
-            s->dpi = dpi;
-            in->setText(buf);
-            in->setFocused(false);
+            _curr.dpi = dpi;
+            _field_dpi.get_widget()->setText(buf);
+            _field_dpi.get_widget()->setFocused(false);
         });
 
         auto r = input->getRenderer();
@@ -261,6 +259,37 @@ void gui::settings_menu::init_video_menu(tgui::Panel::Ptr m, const config::data&
     // Create vertical layout
     tgui::GrowVerticalLayout::Ptr layout = tgui::GrowVerticalLayout::create();
     panel->add(layout);
+
+    // FPS field
+    init_field(_field_fps, "Frame Rate");
+    {
+        tgui::EditBox::Ptr input = _field_fps.get_widget();
+        input->setInputValidator(tgui::EditBox::Validator::UInt);
+        input->setAlignment(tgui::HorizontalAlignment::Right);
+        input->setMouseCursor(tgui::Cursor::Type::Text);
+        input->onReturnOrUnfocus([this](const tgui::String& st) {
+            tgui::EditBox::Ptr input = _field_fps.get_widget();
+            input->setFocused(false);
+
+            // Parse input
+            const u32 fps = st.toUInt(30);
+            if (fps < 30) {
+                _curr.fps = 30;
+                _field_fps.get_widget()->setText("30");
+            } else if (120 < fps) {
+                _curr.fps = 120;
+                input->setText("120");
+            } else {
+                _curr.fps = fps;
+                input->setText(std::to_string(_curr.fps));
+            }
+        });
+
+        auto r = input->getRenderer();
+        r->setBorders(1);
+        r->setPadding({ 2, 0, 2, 0 });
+    }
+    layout->add(_field_fps);
 
     /* TODO: finish */
 

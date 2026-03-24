@@ -51,8 +51,9 @@ void game::run() {
     auto last_tick = std::chrono::steady_clock::now();
     while (_flags[FLAG_RUNNING]) {
         // Initialize variables for FPS/TPS management
+        const u32 fps = _settings.fps;
         const auto frame_begin = std::chrono::steady_clock::now();
-        const std::chrono::nanoseconds frame_time(1'000'000'000 / _fps);
+        const std::chrono::nanoseconds frame_time(1'000'000'000 / fps);
         const std::chrono::nanoseconds tick_time(1'000'000'000 / _tps);
 
         { // Handle events
@@ -75,7 +76,7 @@ void game::run() {
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (tempo::time_since(last_tick) > tick_time) {
-                const u32 ticks = std::ceil((f64)_tps / _fps);
+                const u32 ticks = std::ceil((f64)_tps / fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
                     _simulation.tick();
                 }

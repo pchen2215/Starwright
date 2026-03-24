@@ -40,7 +40,7 @@ public: // =====================================================================
 
     // Default constructor
     game():
-        _view(_simulation), _fps(60), _tps(1) { };
+        _view(_simulation), _tps(1) { };
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -87,12 +87,8 @@ public: // =====================================================================
     /// Sets the settings config data.
     /// </summary>
     /// <param name="s">The config data.</param>
-    constexpr void set_settings(const config::data& s) {
-        if (_settings.dpi != s.dpi) {
-            set_dpi(s.dpi);
-        }
-
-        // Update settings
+    void set_settings(const config::data& s) {
+        set_dpi(s.dpi);
         _settings = s;
     }
 
@@ -117,14 +113,6 @@ public: // =====================================================================
     }
 
     /// <summary>
-    /// Returns the current target FPS of the game.
-    /// </summary>
-    /// <returns>The target FPS.</returns>
-    constexpr u32 get_fps() const {
-        return _fps;
-    }
-
-    /// <summary>
     /// Returns the current target TPS of the game.
     /// </summary>
     /// <returns>The target TPS.</returns>
@@ -139,7 +127,7 @@ public: // =====================================================================
     /// Sets the DPI scaling factor used by the game.
     /// </summary>
     void set_dpi(const f32 dpi) {
-        _renderer.dpi = dpi;
+        _settings.dpi = _renderer.dpi = dpi;
         _gui.set_dpi(dpi);
     }
 
@@ -171,7 +159,6 @@ private: // ====================================================================
     sys::evt::router _evt_router;
 
     // Miscellanous
-    u32 _fps;
     u32 _tps;
 
     // ===========================================================================
