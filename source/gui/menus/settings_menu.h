@@ -115,10 +115,10 @@ namespace gui {
         // Controls menu fields
 
         // UI menu fields
-        widget::labeled<tgui::EditBox> _field_dpi;
+        tgui::EditBox::Ptr _in_dpi;
 
         // Video menu fields
-        widget::labeled<tgui::EditBox> _field_fps;
+        tgui::EditBox::Ptr _in_fps;
 
         // Data
         config::data _curr;

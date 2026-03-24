@@ -33,21 +33,32 @@ static std::string format_float(const f32 f, const i32 prec) {
 // =======================================================================================
 
 /// <summary>
-/// Initializes the field.
+/// Creates and initializes a menu field.
 /// </summary>
-/// <param name="field">The field.</param>
 /// <param name="label">The label.</param>
 template <typename T>
-static void init_field(gui::widget::labeled<T>& field, const std::string& label) {
-    // Initialize field
+static gui::widget::labeled<T> create_field(const std::string& label) {
+    gui::widget::labeled<T> field;
     field.init();
     field.set_text(label);
     field.set_size("100%", 24);
     field->getRenderer()->setPadding({ 0, 2, 0, 2 });
+    field.get_widget()->setWidth("35%");
+    return field;
+}
 
-    // Set widget properties
-    typename T::Ptr w = field.get_widget();
-    w->setWidth("35%");
+// =======================================================================================
+
+/// <summary>
+/// Initializes an edit box widget for the settings menu.
+/// </summary>
+/// <param name="edit_box">The edit box.</param>
+static void init_edit_box(tgui::EditBox::Ptr eb) {
+    eb->setAlignment(tgui::HorizontalAlignment::Right);
+    eb->setMouseCursor(tgui::Cursor::Type::Text);
+    auto r = eb->getRenderer();
+    r->setBorders(1);
+    r->setPadding({ 2, 0, 2, 0 });
 }
 
 // =======================================================================================
@@ -158,10 +169,10 @@ void gui::settings_menu::display_settings(const config::data& s) {
     // Set controls menu fields
 
     // Set UI menu fields
-    _field_dpi.get_widget()->setText(format_float(_curr.dpi, 1));
+    _in_dpi->setText(format_float(_curr.dpi, 1));
 
     // Set video menu fields
-    _field_fps.get_widget()->setText(std::to_string(_curr.fps));
+    _in_fps->setText(std::to_string(_curr.fps));
 
     /* TODO: finish */
 
@@ -174,6 +185,10 @@ void gui::settings_menu::init_game_menu(tgui::Panel::Ptr m, const config::data& 
     tgui::ScrollablePanel::Ptr panel = create_menu_panel();
     m->add(panel);
 
+    // Create vertical layout
+    tgui::GrowVerticalLayout::Ptr layout = tgui::GrowVerticalLayout::create();
+    panel->add(layout);
+
     /* TODO: finish */
 
 }
@@ -184,6 +199,10 @@ void gui::settings_menu::init_controls_menu(tgui::Panel::Ptr m, const config::da
     // Create scroll panel
     tgui::ScrollablePanel::Ptr panel = create_menu_panel();
     m->add(panel);
+
+    // Create vertical layout
+    tgui::GrowVerticalLayout::Ptr layout = tgui::GrowVerticalLayout::create();
+    panel->add(layout);
 
     /* TODO: finish */
 
@@ -200,14 +219,14 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
     tgui::GrowVerticalLayout::Ptr layout = tgui::GrowVerticalLayout::create();
     panel->add(layout);
 
-    // DPI field
-    init_field(_field_dpi, "UI Scaling");
-    {
-        tgui::EditBox::Ptr input = _field_dpi.get_widget();
-        input->setInputValidator(tgui::EditBox::Validator::Float);
-        input->setAlignment(tgui::HorizontalAlignment::Right);
-        input->setMouseCursor(tgui::Cursor::Type::Text);
-        input->onReturnOrUnfocus([this](const tgui::String& st) {
+    { // DPI field
+        widget::labeled field = create_field<tgui::EditBox>("UI Scaling");
+        layout->add(field);
+
+        _in_dpi = field.get_widget();
+        init_edit_box(_in_dpi);
+        _in_dpi->setInputValidator(tgui::EditBox::Validator::Float);
+        _in_dpi->onReturnOrUnfocus([this](const tgui::String& st) {
             char buf[4] = "1.0";
 
             // Interpret string
@@ -235,15 +254,10 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
                 }
             }
             _curr.dpi = dpi;
-            _field_dpi.get_widget()->setText(buf);
-            _field_dpi.get_widget()->setFocused(false);
+            _in_dpi->setText(buf);
+            _in_dpi->setFocused(false);
         });
-
-        auto r = input->getRenderer();
-        r->setBorders(1);
-        r->setPadding({ 2, 0, 2, 0 });
     }
-    layout->add(_field_dpi);
 
     /* TODO: finish */
 
@@ -260,36 +274,30 @@ void gui::settings_menu::init_video_menu(tgui::Panel::Ptr m, const config::data&
     tgui::GrowVerticalLayout::Ptr layout = tgui::GrowVerticalLayout::create();
     panel->add(layout);
 
-    // FPS field
-    init_field(_field_fps, "Frame Rate");
-    {
-        tgui::EditBox::Ptr input = _field_fps.get_widget();
-        input->setInputValidator(tgui::EditBox::Validator::UInt);
-        input->setAlignment(tgui::HorizontalAlignment::Right);
-        input->setMouseCursor(tgui::Cursor::Type::Text);
-        input->onReturnOrUnfocus([this](const tgui::String& st) {
-            tgui::EditBox::Ptr input = _field_fps.get_widget();
-            input->setFocused(false);
+    { // FPS field
+        widget::labeled field = create_field<tgui::EditBox>("Frame Rate");
+        layout->add(field);
+
+        _in_fps = field.get_widget();
+        init_edit_box(_in_fps);
+        _in_fps->setInputValidator(tgui::EditBox::Validator::UInt);
+        _in_fps->onReturnOrUnfocus([this](const tgui::String& st) {
+            _in_fps->setFocused(false);
 
             // Parse input
             const u8 fps = st.toUInt(30);
             if (fps < 30) {
                 _curr.fps = 30;
-                _field_fps.get_widget()->setText("30");
+                _in_fps->setText("30");
             } else if (120 < fps) {
                 _curr.fps = 120;
-                input->setText("120");
+                _in_fps->setText("120");
             } else {
                 _curr.fps = fps;
-                input->setText(std::to_string(_curr.fps));
+                _in_fps->setText(std::to_string(_curr.fps));
             }
         });
-
-        auto r = input->getRenderer();
-        r->setBorders(1);
-        r->setPadding({ 2, 0, 2, 0 });
     }
-    layout->add(_field_fps);
 
     /* TODO: finish */
 
