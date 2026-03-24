@@ -12,6 +12,8 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+class game;
+
 namespace gui::widget {
 
 // =======================================================================================
@@ -31,7 +33,8 @@ namespace gui::widget {
         /// <summary>
         /// Initializes the toolbar.
         /// </summary>
-        void init() {
+        /// <param name="g">The game.</param>
+        void init(game& g) {
             // Create base
             _base = tgui::Panel::create();
             _base->setAutoLayout(tgui::AutoLayout::Top);
@@ -46,7 +49,7 @@ namespace gui::widget {
             _base->add(layout);
 
             // Create clock
-            _clock.init();
+            _clock.init(g);
             layout->add(_clock);
         }
 

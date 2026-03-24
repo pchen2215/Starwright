@@ -7,7 +7,6 @@
 #include "updatable.h"
 
 #include "tools/window_manager.h"
-#include "widgets/special/dockpanel.h"
 #include "widgets/special/menubar.h"
 #include "widgets/special/toolbar.h"
 #include "widgets/special/viewport.h"
@@ -38,7 +37,8 @@ namespace gui {
         // CONSTRUCTORS
 
         // Default constructor
-        gui() { }
+        gui():
+            _drag(false) { }
 
         // Delete copy constructor
         gui(const gui&) = delete;
@@ -169,12 +169,15 @@ namespace gui {
         // Main GUI elements
         widget::menubar _menubar;
         widget::toolbar _toolbar;
-        widget::dockpanel _dockpanel;
         widget::Viewport _viewport;
 
         // Tools
         std::unordered_set<updatable*> _to_update;
         window_manager _wm;
+
+        // Drag logic
+        exl::vec2f _drag_down;
+        bool _drag;
 
         // =======================================================================
         // UTILITY FUNCTIONS

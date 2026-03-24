@@ -29,12 +29,12 @@ void gui::widget::subwindow::init(const theme::data& th) {
 
     // Bring window to front of GUI when clicked
     _base->onMousePress([this]() {
-        this->_base->getParentGui()->moveWidgetToFront(this->_base);
+        _base->getParentGui()->moveWidgetToFront(_base);
     });
 
     // Collapse window when minimized
     _mmc.on_minimize([this]() {
-        this->set_collapse(!this->_collapsed);
+        set_collapse(!_collapsed);
     });
 }
 

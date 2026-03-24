@@ -9,6 +9,7 @@ bool game::init() {
     _flags.set(FLAG_INITIALIZED, false);
     _flags.set(FLAG_RUNNING, true);
     _flags.set(FLAG_PAUSED, true);
+    _flags.set(FLAG_MAX_TPS, false);
 
     // Create window
     _window = gfx::create_rwindow("Starwright", 1600, 900);
@@ -67,7 +68,7 @@ void game::run() {
         // Run simulation
         if (!_flags[FLAG_PAUSED]) {
             // Max speed case
-            if (_tps == TPS_MAX) {
+            if (_flags[FLAG_MAX_TPS]) {
                 while (tempo::time_since(frame_begin) < frame_time) {
                     _simulation.tick();
                 }
@@ -112,13 +113,6 @@ void game::subscribe_to_router() {
     _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {
         set_flag(FLAG_RUNNING, false);
     });
-
-    // DPI change event
-    /*
-    _evt_router.subscribe(SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED, [&]() {
-        set_dpi(SDL_GetWindowDisplayScale(_window.base));
-    });
-    */
 
     // Pause event
     _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {

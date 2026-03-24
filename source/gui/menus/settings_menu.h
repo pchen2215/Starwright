@@ -85,9 +85,10 @@ namespace gui {
         /// Sets the callback for the cancel button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_cancel(const Func& f) {
-            _cancel->onPress(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_cancel(const Func& f, Args&&... args) {
+            _cancel->onPress(f, std::forward<Args>(args)...);
         }
 
         // =======================================================================
@@ -106,7 +107,7 @@ namespace gui {
         tgui::Button::Ptr _default;
         tgui::Button::Ptr _reset;
         tgui::Button::Ptr _cancel;
-        tgui::Button::Ptr _confirm;
+        tgui::Button::Ptr _apply;
         widget::tabpanels _tpanels;
 
         // Game menu fields

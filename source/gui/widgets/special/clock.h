@@ -11,6 +11,8 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SDL-Renderer.hpp>
 
+class game;
+
 namespace gui::widget {
 
 // =======================================================================================
@@ -40,7 +42,8 @@ namespace gui::widget {
         /// <summary>
         /// Initializes the clock.
         /// </summary>
-        void init();
+        /// <param name="g">The game.</param>
+        void init(game& g);
 
         // =======================================================================
         // STATE MANAGEMENT
@@ -75,6 +78,15 @@ namespace gui::widget {
         tgui::ToggleButton::Ptr _ctl_max;
         tgui::Button::Ptr _ctl_decrement;
         tgui::Button::Ptr _ctl_increment;
+
+        // =======================================================================
+        // UTILITY FUNCTIONS
+
+        /// <summary>
+        /// Binds all callbacks for the clock.
+        /// </summary>
+        /// <param name="g">The game.</param>
+        void bind_callbacks(game& g);
 
     };
 

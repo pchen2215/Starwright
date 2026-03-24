@@ -6,7 +6,7 @@
 
 // =======================================================================================
 
-void gui::widget::clock::init() {
+void gui::widget::clock::init(game& g) {
     // Create base widget
     _base = tgui::Panel::create();
     {
@@ -59,7 +59,6 @@ void gui::widget::clock::init() {
         _ctl_tps->setOrigin(0, 0.5);
         _ctl_tps->setPosition("TPS_LABEL.right + 2", "TPS_LABEL.h / 2 - 1");
         _ctl_tps->getRenderer()->setTextSize(TEXT_SIZE);
-        _ctl_tps->setTextWidthLimited(true);
         _ctl_tps->setInputValidator(tgui::EditBox::Validator::UInt);
         _ctl_tps->setMouseCursor(tgui::Cursor::Type::Text);
         _ctl_tps->onReturnKeyPress(&tgui::EditBox::setFocused, _ctl_tps, false);
@@ -106,6 +105,7 @@ void gui::widget::clock::init() {
 
     // Finalize
     _base->add(layout_v);
+    bind_callbacks(g);
 }
 
 // =======================================================================================
@@ -130,17 +130,44 @@ void gui::widget::clock::update(const game& g, const sim::view& v) {
 
     // Update clock widgets
     if (!_ctl_tps->isFocused()) {
-        const u32 tps = g.get_tps();
-        if (tps == game::TPS_MAX) {
+        const bool max_tps = g.get_flag(game::FLAG_MAX_TPS);
+        _ctl_tps->setEnabled(!max_tps);
+        if (max_tps) {
+            _ctl_tps->setInputValidator(tgui::EditBox::Validator::All);
+            _ctl_tps->setEnabled(false);
             _ctl_tps->setText("max");
         } else {
-            std::sprintf(buf, "%u", tps);
+            std::sprintf(buf, "%u", g.get_tps());
+            _ctl_tps->setInputValidator(tgui::EditBox::Validator::UInt);
+            _ctl_tps->setEnabled(true);
             _ctl_tps->setText(buf);
         }
     }
 
     // Update buttons
     _ctl_pause->setDown(g.get_flag(game::FLAG_PAUSED));
+    _ctl_max->setDown(g.get_flag(game::FLAG_MAX_TPS));
+}
+
+// =======================================================================================
+
+void gui::widget::clock::bind_callbacks(game& g) {
+
+    _ctl_pause->onToggle(&game::set_flag, &g, game::FLAG_PAUSED);
+    _ctl_max->onToggle(&game::set_flag, &g, game::FLAG_MAX_TPS);
+
+    _ctl_decrement->onPress([this, &g]() {
+        const u32 tps = g.get_tps();
+        g.set_tps(tps - 1);
+        g.set_flag(game::FLAG_MAX_TPS, false);
+    });
+
+    _ctl_increment->onPress([this, &g]() {
+        const u32 tps = g.get_tps();
+        g.set_tps(tps + 1);
+        g.set_flag(game::FLAG_MAX_TPS, false);
+    });
+
 }
 
 // =======================================================================================

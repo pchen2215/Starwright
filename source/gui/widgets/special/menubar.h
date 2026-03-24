@@ -64,27 +64,30 @@ namespace gui::widget {
         /// Sets the callback for the minimize button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_minimize(const Func& f) {
-            _mmc.on_minimize(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_minimize(const Func& f, Args&&... args) {
+            _mmc.on_minimize(f, std::forward<Args>(args)...);
         }
 
         /// <summary>
         /// Sets the callback for the maximize button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_maximize(const Func& f) {
-            _mmc.on_maximize(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_maximize(const Func& f, Args&&... args) {
+            _mmc.on_maximize(f, std::forward<Args>(args)...);
         }
 
         /// <summary>
         /// Sets the callback for the close button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_close(const Func& f) {
-            _mmc.on_close(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_close(const Func& f, Args&&... args) {
+            _mmc.on_close(f, std::forward<Args>(args)...);
         }
 
         // =======================================================================

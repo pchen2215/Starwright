@@ -53,6 +53,7 @@ static void init_field(gui::widget::labeled<T>& field, const std::string& label)
 // =======================================================================================
 
 void gui::settings_menu::init(game& g) {
+    const config::data& settings = g.get_settings();
     _base = tgui::Group::create();
 
     // Create tab panel
@@ -68,19 +69,19 @@ void gui::settings_menu::init(game& g) {
         
         // Add game menu
         tgui::Panel::Ptr game_menu = _tpanels.add_tab("Game");
-        init_game_menu(game_menu, g.settings());
+        init_game_menu(game_menu, settings);
 
         // Add controls menu
         tgui::Panel::Ptr controls_menu = _tpanels.add_tab("Controls");
-        init_controls_menu(controls_menu, g.settings());
+        init_controls_menu(controls_menu, settings);
 
         // Add UI menu
         tgui::Panel::Ptr ui_menu = _tpanels.add_tab("UI");
-        init_ui_menu(ui_menu, g.settings());
+        init_ui_menu(ui_menu, settings);
 
         // Add video menu
         tgui::Panel::Ptr video_menu = _tpanels.add_tab("Video");
-        init_video_menu(video_menu, g.settings());
+        init_video_menu(video_menu, settings);
     }
     tab_panel->add(_tpanels);
 
@@ -120,31 +121,31 @@ void gui::settings_menu::init(game& g) {
 
         // Create right buttons
         _cancel = create_button("Cancel");
-        _confirm = create_button("Confirm");
+        _apply = create_button("Apply");
         button_grid_right->addWidget(_cancel, 0, 0);
-        button_grid_right->addWidget(_confirm, 0, 1);
+        button_grid_right->addWidget(_apply, 0, 1);
 
         // Bind callbacks
         _default->onPress(&settings_menu::display_settings, this, config::data());
-        _reset->onPress(&settings_menu::display_settings, this, std::ref(g.settings()));
-        _confirm->onPress(&game::set_settings, &g, std::ref(_curr));
+        _reset->onPress(&settings_menu::display_settings, this, std::ref(settings));
+        _apply->onPress(&game::set_settings, &g, std::ref(_curr));
     }
 
     // Set initial menu state
     _tpanels.select_tab(TAB_GAME);
-    display_settings(g.settings());
+    display_settings(settings);
 }
 
 // =======================================================================================
 
 void gui::settings_menu::update(const game& g, const sim::view& v) {
     const config::data default_config = config::data();
-    const bool has_diff = _curr != g.settings();
+    const bool has_diff = _curr != g.get_settings();
 
     // Enable or disable buttons
     _default->setEnabled(default_config != _curr);
     _reset->setEnabled(has_diff);
-    _confirm->setEnabled(has_diff);
+    _apply->setEnabled(has_diff);
 
     /* TODO: finish */
 
@@ -223,7 +224,7 @@ void gui::settings_menu::init_ui_menu(tgui::Panel::Ptr m, const config::data& s)
                 }
 
                 // Clamp or apply value
-                if (val == 0) {
+                if (val < 1) {
                     dpi = 1;
                     std::memcpy(buf, "1.0", 4);
                 } else if (5 < val || (val == 5 && tenth != 0)) {
