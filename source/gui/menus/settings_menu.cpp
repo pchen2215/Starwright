@@ -272,7 +272,7 @@ void gui::settings_menu::init_video_menu(tgui::Panel::Ptr m, const config::data&
             input->setFocused(false);
 
             // Parse input
-            const u32 fps = st.toUInt(30);
+            const u8 fps = st.toUInt(30);
             if (fps < 30) {
                 _curr.fps = 30;
                 _field_fps.get_widget()->setText("30");
