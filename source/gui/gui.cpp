@@ -113,12 +113,9 @@ void gui::gui::handle_event(game& g, const SDL_Event& e) {
 // =======================================================================================
 
 void gui::gui::bind_callbacks(game& g) {
-    // Minimize button callback
-    _menubar.on_minimize([this]() {
-        _window.minimize();
-    });
-
-    // Maximize button callback
+    // MMC callbacks
+    _menubar.on_minimize(&gfx::rwindow::minimize, std::ref(_window));
+    _menubar.on_close(&game::set_flag, &g, game::FLAG_RUNNING, false);
     _menubar.on_maximize([this]() {
         auto r = _base->getRenderer();
         if (_window.is_maximized()) {
@@ -128,11 +125,6 @@ void gui::gui::bind_callbacks(game& g) {
             r->setBorders(0);
             _window.maximize();
         }
-    });
-
-    // Close button callback
-    _menubar.on_close([&g]() {
-        g.set_flag(game::FLAG_RUNNING, false);
     });
 
     // Menubar callbacks
@@ -153,12 +145,10 @@ void gui::gui::bind_callbacks(game& g) {
         w->set_content(*sm);
 
         // Bind callbacks
+        sm->on_cancel(&widget::subwindow::trigger_close, w);
         w->on_close([this, sm]() {
             _to_update.erase(sm);
             delete sm;
-        });
-        sm->on_cancel([w]() {
-            w->trigger_close();
         });
     });
     _menubar.set_callback("Game", "Exit", [&g]() {

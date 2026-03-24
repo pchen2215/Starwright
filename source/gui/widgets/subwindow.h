@@ -124,9 +124,10 @@ namespace gui::widget {
         /// Sets the callback for the close button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_close(const Func& f) {
-            _mmc.on_close(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_close(const Func& f, Args&&... args) {
+            _mmc.on_close(f, std::forward<Args>(args)...);
         }
 
         // =======================================================================

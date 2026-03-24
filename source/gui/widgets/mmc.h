@@ -70,27 +70,30 @@ namespace gui::widget {
         /// Sets the callback for the minimize button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_minimize(const Func& f) {
-            _minimize->onPress(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_minimize(const Func& f, Args&&... args) {
+            _minimize->onPress(f, std::forward<Args>(args)...);
         }
 
         /// <summary>
         /// Sets the callback for the maximize button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_maximize(const Func& f) {
-            _maximize->onPress(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_maximize(const Func& f, Args&&... args) {
+            _maximize->onPress(f, std::forward<Args>(args)...);
         }
 
         /// <summary>
         /// Sets the callback for the close button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_close(const Func& f) {
-            _close->onPress(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_close(const Func& f, Args&&... args) {
+            _close->onPress(f, std::forward<Args>(args)...);
         }
 
     private: // ==================================================================

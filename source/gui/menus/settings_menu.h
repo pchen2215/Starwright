@@ -85,9 +85,10 @@ namespace gui {
         /// Sets the callback for the cancel button.
         /// </summary>
         /// <param name="f">The function.</param>
-        template <typename Func>
-        void on_cancel(const Func& f) {
-            _cancel->onPress(f);
+        /// <param name="...args">The arguments.</param>
+        template <typename Func, typename... Args>
+        void on_cancel(const Func& f, Args&&... args) {
+            _cancel->onPress(f, std::forward<Args>(args)...);
         }
 
         // =======================================================================
