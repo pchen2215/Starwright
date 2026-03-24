@@ -7,8 +7,8 @@
 // =======================================================================================
 
 gui::window_manager::~window_manager() {
-    for (auto& elem: _windows) {
-        delete elem.first;
+    for (auto& win: _windows) {
+        delete win.first;
     }
 }
 
@@ -75,20 +75,28 @@ void gui::window_manager::subscribe_to_router(sys::evt::router& rt) {
 // =======================================================================================
 
 gui::widget::subwindow* gui::window_manager::create(const theme::data& th) {
-    widget::subwindow* w = new widget::subwindow;
-    _windows[w] = { };
-    w->init(th);
+    widget::subwindow* win = new widget::subwindow;
+    _windows[win] = { };
+    win->init(th);
 
     // Window close callback
-    w->_mmc.on_close([this, w]() {
-        _dragging = _dragging == w ? nullptr : w;
-        w->_base->getParentGui()->remove(w->_base);
-        _windows.erase(w);
-        delete w;
+    win->_mmc.on_close([this, win]() {
+        _dragging = _dragging == win ? nullptr : win;
+        win->_base->getParentGui()->remove(win->_base);
+        _windows.erase(win);
+        delete win;
+    });
+
+    // Window movement callback
+    win->_base->onPositionChange([this, win](const tgui::Vector2f pos) {
+        tgui::BackendGui& gui = *win->_base->getParentGui();
+        const auto [x, y] = win->absolute_position();
+        const auto [w, h] = gui.getContainer()->getFullSize();
+        _windows[win].pos = { x / w, y / h };
     });
 
     // Return
-    return w;
+    return win;
 }
 
 // =======================================================================================

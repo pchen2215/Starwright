@@ -155,6 +155,8 @@ void gui::gui::bind_callbacks(game& g) {
         g.set_flag(game::FLAG_RUNNING, false);
     });
 
+    // Window manager callbacks
+    _core.getContainer()->onSizeChange(&window_manager::reposition_windows, &_wm);
 }
 
 // =======================================================================================

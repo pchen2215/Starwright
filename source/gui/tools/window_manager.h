@@ -24,7 +24,7 @@ namespace gui {
         // PRIVATE MEMBERS
 
         struct window_data {
-            /* TODO: add window data */
+            exl::vec2f pos;
         };
 
     public: // ===================================================================
@@ -62,6 +62,18 @@ namespace gui {
         /// <param name="th">The theme to use.</param>
         /// <returns>A pointer to the created window.</returns>
         widget::subwindow* create(const theme::data& th);
+
+        /// <summary>
+        /// Repositions managed windows after the main window is resized.
+        /// </summary>
+        /// <param name="size">The new size of the main window.</param>
+        void reposition_windows(const tgui::Vector2f size) {
+            const auto [w, h] = size;
+            for (auto& win: _windows) {
+                const auto [x, y] = win.second.pos;
+                win.first->_base->setPosition(x * w, y * h);
+            }
+        }
 
     private: // ==================================================================
         // PRIVATE DATA MEMBERS
