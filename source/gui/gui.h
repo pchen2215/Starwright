@@ -25,7 +25,7 @@ namespace gui {
     /// </summary>
     /// <param name="win">The window to use.</param>
     /// <param name="rnd">The renderer to use.</param>
-    void init(gfx::rwindow win, gfx::renderer rnd);
+    void init(const gfx::winpt win, gfx::renderer rnd);
 
     /// <summary>
     /// Deinitializes the GUI.
@@ -46,7 +46,7 @@ namespace gui {
     /// Begins preparing a new GUI frame.
     /// </summary>
     /// <param name="win">The window.</param>
-    void begin_frame(gfx::rwindow win);
+    void begin_frame(const gfx::winpt win);
 
     /// <summary>
     /// Displays the GUI frame.

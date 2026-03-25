@@ -40,7 +40,7 @@ public: // =====================================================================
 
     // Default constructor
     game():
-        _view(_simulation), _tps(1) { };
+        _win(nullptr), _view(_simulation), _tps(1) { };
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -147,7 +147,7 @@ private: // ====================================================================
     config::data _settings;
 
     // Graphics and GUI
-    gfx::rwindow _window;
+    gfx::winpt _win;
     gfx::renderer _renderer;
 
     // Simulation

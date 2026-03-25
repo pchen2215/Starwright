@@ -6,14 +6,14 @@
 
 // =======================================================================================
 
-void gui::init(gfx::rwindow win, gfx::renderer rnd) {
+void gui::init(const gfx::winpt win, gfx::renderer rnd) {
     ImGui::CreateContext();
 
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-    ImGui_ImplSDL3_InitForSDLRenderer(win.base, rnd.base);
+    ImGui_ImplSDL3_InitForSDLRenderer(win, rnd.base);
     ImGui_ImplSDLRenderer3_Init(rnd.base);
 
     ImGuiStyle& style = ImGui::GetStyle();
@@ -68,7 +68,7 @@ void gui::handle_event(const SDL_Event& e) {
 
 // =======================================================================================
 
-void gui::begin_frame(gfx::rwindow win) {
+void gui::begin_frame(const gfx::winpt win) {
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
@@ -82,7 +82,7 @@ void gui::begin_frame(gfx::rwindow win) {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-    if (win.is_maximized()) {
+    if (gfx::win_is_maximized(win)) {
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
     } else ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 4);
 
@@ -110,10 +110,11 @@ void gui::begin_frame(gfx::rwindow win) {
             ImGui::SetCursorPosX(x_avail + ImGui::GetCursorPosX() - MMC_WIDTH);
 
             if (ImGui::Button("##MIN", { MMC_BUTTON_WIDTH, 0 })) {
-                win.restore();
+                gfx::win_minimize(win);
             }
             if (ImGui::Button("##MAX", { MMC_BUTTON_WIDTH, 0 })) {
-                win.is_maximized() ? win.restore() : win.maximize();
+                const bool max = gfx::win_is_maximized(win);
+                max ? gfx::win_restore(win) : gfx::win_maximize(win);
             }
 
             ImVec4 c = { (f32)170 / 255, (f32)60 / 255, (f32)50 / 255, 1 };

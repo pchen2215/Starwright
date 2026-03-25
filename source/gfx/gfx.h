@@ -1,33 +1,32 @@
 #ifndef __GFX_H
 #define __GFX_H
 
-// Lower-level headers
+// =======================================================================================
+
 #include "color.h"
 #include "renderer.h"
-#include "rwindow.h"
+#include "window.h"
 #include "shapes.h"
 
-// External headers
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
-
 namespace gfx {
+
+// =======================================================================================
+// INITIALIZATION AND SHUTDOWN
+// =======================================================================================
 
     /// <summary>
     /// Initializes the graphics system.
     /// </summary>
-    void initialize();
+    void init();
 
     /// <summary>
     /// Shuts down the graphics system.
     /// </summary>
-    void terminate();
+    void deinit();
 
-    /// <summary>
-    /// Sets the appearance of the mouse cursor.
-    /// </summary>
-    /// <param name="cursor">The appearance to set to.</param>
-    void set_cursor(SDL_SystemCursor cursor);
+// =======================================================================================
+// UTILITY FUNCTIONS
+// =======================================================================================
 
     /// <summary>
     /// Converts a pixel value from the logical to actual value.
@@ -36,7 +35,9 @@ namespace gfx {
     /// <param name="l">The logical pixel value.</param>
     /// <returns>The actual pixel value accounting for DPI.</returns>
     template <typename T>
-    T px_actual(renderer r, const T& l) { return l * r.dpi; }
+    T px_actual(renderer r, const T& l) {
+        return l * r.dpi;
+    }
 
     /// <summary>
     /// Converts a pixel value from the actual to logical value.
@@ -45,8 +46,11 @@ namespace gfx {
     /// <param name="a">The actual pixel value.</param>
     /// <returns>The logical pixel value accounting for DPI.</returns>
     template <typename T>
-    T px_logical(renderer r, const T& a) { return a / r.dpi; }
+    T px_logical(renderer r, const T& a) {
+        return a / r.dpi;
+    }
 
 }
 
+// =======================================================================================
 #endif

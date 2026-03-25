@@ -6,7 +6,7 @@
 
 i32 main(i32, char**) {
     // Initialization
-    gfx::initialize();
+    gfx::init();
 
     i32 exit_code = EXIT_SUCCESS;
     { // Run game
@@ -17,7 +17,7 @@ i32 main(i32, char**) {
     }
 
     // Exit main process
-    gfx::terminate();
+    gfx::deinit();
     return exit_code;
 }
 

@@ -12,12 +12,11 @@ bool game::init() {
     _flags[FLAG_MAX_TPS] = false;
 
     // Create window
-    _window = gfx::create_rwindow("Starwright", 1600, 900);
-    _window.maximize();
-    _renderer = _window.create_renderer();
+    _win = gfx::create_window("Starwright", 1600, 900);
+    _renderer = gfx::create_renderer(_win);
 
     // Initialize GUI
-    gui::init(_window, _renderer);
+    gui::init(_win, _renderer);
     gui::set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
 
     { // Load settings
@@ -41,9 +40,6 @@ bool game::init() {
 
 void game::run() {
     assert(_flags[FLAG_INITIALIZED]);
-
-    _window.restore();
-    _window.maximize();
 
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
@@ -85,7 +81,7 @@ void game::run() {
 
         // Rendering and GUI creation
         _renderer.clear(20, 20, 20, 255);
-        gui::begin_frame(_window);
+        gui::begin_frame(_win);
         gui::display(_renderer);
         _renderer.display();
 
@@ -99,7 +95,7 @@ void game::run() {
     // Exit game
     gui::deinit();
     gfx::destroy_renderer(_renderer);
-    gfx::destroy_rwindow(_window);
+    gfx::destroy_window(_win);
 }
 
 // =======================================================================================
