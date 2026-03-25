@@ -72,7 +72,7 @@ public: // =====================================================================
     /// <param name="f">The flag.</param>
     /// <param name="val">The value.</param>
     constexpr void set_flag(const flag f, const bool val) {
-        _flags.set(f, val);
+        _flags[f] = val;
     }
 
     /// <summary>
@@ -80,7 +80,7 @@ public: // =====================================================================
     /// </summary>
     /// <param name="f">The flag.</param>
     constexpr void flip_flag(const flag f) {
-        _flags.flip(f);
+        _flags[f] = !_flags[f];
     }
 
     /// <summary>
@@ -89,7 +89,6 @@ public: // =====================================================================
     /// <param name="s">The config data.</param>
     void set_settings(const config::data& s) {
         set_dpi(s.dpi);
-        _settings = s;
     }
 
     // ===========================================================================
@@ -127,8 +126,9 @@ public: // =====================================================================
     /// Sets the DPI scaling factor used by the game.
     /// </summary>
     void set_dpi(const f32 dpi) {
+        if (_settings.dpi == dpi) { return; }
         _settings.dpi = _renderer.dpi = dpi;
-        _gui.set_dpi(dpi);
+        gui::set_dpi(dpi);
     }
 
     /// <summary>
@@ -143,13 +143,12 @@ public: // =====================================================================
 private: // ======================================================================
     // PRIVATE MEMBER DATA
 
-    std::bitset<__FLAG_COUNT> _flags;
+    std::array<bool, __FLAG_COUNT> _flags;
     config::data _settings;
 
-    // Graphics
+    // Graphics and GUI
     gfx::rwindow _window;
     gfx::renderer _renderer;
-    gui::gui _gui;
 
     // Simulation
     sim::instance _simulation;

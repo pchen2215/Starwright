@@ -5,8 +5,6 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include <TGUI/TGUI.hpp>
-#include <TGUI/Backend/SDL-Renderer.hpp>
 
 namespace gfx {
 
@@ -58,14 +56,6 @@ namespace gfx {
         /// </summary>
         /// <param name="c">The color.</param>
         void clear(rgba c) { clear(c.r, c.g, c.b, c.a); }
-
-        /// <summary>
-        /// Constrains the renderer to the content area of a GUI panel.
-        /// </summary>
-        /// <param name="panel">A pointer to the panel.</param>
-        /// <returns>A vec2 whose x and y element represent the width and
-        /// height of the constrained area in logical pixels.</returns>
-        exl::vec2f constrain(tgui::Panel::Ptr panel);
 
         /// <summary>
         /// Unconstrains the renderer from its constraint.

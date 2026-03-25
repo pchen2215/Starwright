@@ -6,24 +6,19 @@
 
 bool game::init() {
     // Set default flags
-    _flags.set(FLAG_INITIALIZED, false);
-    _flags.set(FLAG_RUNNING, true);
-    _flags.set(FLAG_PAUSED, true);
-    _flags.set(FLAG_MAX_TPS, false);
+    _flags[FLAG_INITIALIZED] = false;
+    _flags[FLAG_RUNNING] = true;
+    _flags[FLAG_PAUSED] = true;
+    _flags[FLAG_MAX_TPS] = false;
 
     // Create window
     _window = gfx::create_rwindow("Starwright", 1600, 900);
     _window.maximize();
     _renderer = _window.create_renderer();
 
-    { // Load GUI color theme
-        gui::theme::data theme = gui::theme::load("themes/theme.txt");
-        _gui.set_theme(theme);
-    }
-
     // Initialize GUI
-    _gui.init(*this, _window, _renderer);
-    _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
+    gui::init(_window, _renderer);
+    gui::set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
 
     { // Load settings
         config::data settings;
@@ -38,7 +33,7 @@ bool game::init() {
     subscribe_to_router();
 
     // Mark game as initialized
-    _flags.set(FLAG_INITIALIZED, true);
+    _flags[FLAG_INITIALIZED] = true;
     return true;
 }
 
@@ -47,9 +42,13 @@ bool game::init() {
 void game::run() {
     assert(_flags[FLAG_INITIALIZED]);
 
+    _window.restore();
+    _window.maximize();
+
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
     while (_flags[FLAG_RUNNING]) {
+
         // Initialize variables for FPS/TPS management
         const u32 fps = _settings.fps;
         const auto frame_begin = std::chrono::steady_clock::now();
@@ -60,7 +59,7 @@ void game::run() {
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
-                _gui.handle_event(e);
+                gui::handle_event(e);
                 _evt_router.dispatch(e);
             }
         }
@@ -84,12 +83,10 @@ void game::run() {
             }
         }
 
-        // Update GUI
-        _gui.update(*this, _view);
-
-        // Rendering
-        _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);
-        _gui.display(_renderer);
+        // Rendering and GUI creation
+        _renderer.clear(20, 20, 20, 255);
+        gui::begin_frame(_window);
+        gui::display(_renderer);
         _renderer.display();
 
         // Stabilize FPS
@@ -100,6 +97,7 @@ void game::run() {
     }
 
     // Exit game
+    gui::deinit();
     gfx::destroy_renderer(_renderer);
     gfx::destroy_rwindow(_window);
 }
@@ -108,7 +106,7 @@ void game::run() {
 
 void game::subscribe_to_router() {
     // Make GUI subscriptions
-    _gui.subscribe_to_router(_evt_router);
+    // _gui.subscribe_to_router(_evt_router);
 
     // Quit event
     _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {

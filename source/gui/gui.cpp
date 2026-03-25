@@ -1,162 +1,167 @@
 #include "gui.h"
-#include "game.h"
-#include "utility.h"
-#include <exl/rect.h>
 
-#include "menus/settings_menu.h"
-
-// =======================================================================================
-
-/// <summary>
-/// Checks if starting drag behavior at the specified position should trigger window
-/// move logic.
-/// </summary>
-/// <param name="x">The x-value of the position.</param>
-/// <param name="y">The y-value of the position.</param>
-/// <param name="w">The width of the window.</param>
-/// <returns>true if move behavior should begin, else false.</returns>
-static bool drag_move_begin(const f32 x, const f32 y, const f32 w) {
-    const f32 b = gui::gui::WINDOW_BORDER_WIDTH;
-
-    // Check if the position is in the area
-    const bool in_x = x < w - b - gui::widget::menubar::BUTTONS_WIDTH;
-    const bool in_y = y < b + gui::widget::menubar::HEIGHT;
-    return in_x && in_y;
-}
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
 
 // =======================================================================================
 
-void gui::gui::init(game& g, gfx::rwindow window, gfx::renderer renderer) {
-    assert(renderer.good());
-    _window = window;
+void gui::init(gfx::rwindow win, gfx::renderer rnd) {
+    ImGui::CreateContext();
 
-    // Link window and renderer to GUI
-    _core.setWindow(_window.base, renderer.base);
-    _core.setTextSize(13);
-    _core.setKeyboardNavigationEnabled(false);
-    _core.setTabKeyUsageEnabled(false);
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-    // Initialize base panel
-    _base = tgui::Panel::create();
-    _base->getRenderer()->setBackgroundColor(tgui::Color::Transparent);
-    if (!_window.is_maximized()) {
-        _base->getRenderer()->setBorders(WINDOW_BORDER_WIDTH);
+    ImGui_ImplSDL3_InitForSDLRenderer(win.base, rnd.base);
+    ImGui_ImplSDLRenderer3_Init(rnd.base);
+
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.FontSizeBase = FONT_SIZE;
+    style.WindowBorderSize = 1;
+    style.WindowRounding = 0;
+    style.FrameBorderSize = 1;
+
+    // TEMP
+    {
+        const ImVec4 base = { (f32)20 / 255, (f32)20 / 255, (f32)20 / 255, 1 };
+        const ImVec4 hover = { (f32)40 / 255, (f32)40 / 255, (f32)40 / 255, 1 };
+        const ImVec4 active = { (f32)60 / 255, (f32)60 / 255, (f32)60 / 255, 1 };
+
+        const ImVec4 border = { (f32)70 / 255, (f32)70 / 255, (f32)70 / 255, 1 };
+
+        style.Colors[ImGuiCol_Border] = border;
+
+        style.Colors[ImGuiCol_WindowBg] = base;
+        style.Colors[ImGuiCol_MenuBarBg] = base;
+        style.Colors[ImGuiCol_Button] = base;
+
+        style.Colors[ImGuiCol_ButtonHovered] = hover;
+        style.Colors[ImGuiCol_TabHovered] = hover;
+        style.Colors[ImGuiCol_FrameBgHovered] = hover;
+        style.Colors[ImGuiCol_HeaderHovered] = hover;
+        style.Colors[ImGuiCol_ResizeGripHovered] = hover;
+        style.Colors[ImGuiCol_ScrollbarGrabHovered] = hover;
+
+        style.Colors[ImGuiCol_ButtonActive] = active;
+        style.Colors[ImGuiCol_HeaderActive] = active;
+        style.Colors[ImGuiCol_TabSelected] = active;
+        style.Colors[ImGuiCol_FrameBgActive] = active;
+        style.Colors[ImGuiCol_Header] = active;
     }
-    _core.add(_base);
-
-    // Initialize layout
-    auto layout = tgui::Group::create();
-    layout->setAutoLayout(tgui::AutoLayout::Fill);
-    layout->getRenderer()->setPadding(4);
-    _base->add(layout);
-
-    // Initialize main GUI elements
-    _menubar.init(_theme);
-    _toolbar.init(g);
-    _viewport.create(_theme);
-
-    // Add GUI elements to layout
-    _base->add(_menubar);
-    layout->add(_toolbar);
-    layout->add(_viewport.base);
-
-    // Bind callbacks
-    bind_callbacks(g);
+    // TEMP
 }
 
 // =======================================================================================
 
-void gui::gui::subscribe_to_router(sys::evt::router& rt) {
-    _viewport.subscribe_to_router(rt);
-    _wm.subscribe_to_router(rt);
-
-    // Drag begin
-    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [this](const SDL_Event& e) {
-        if (e.button.button != SDL_BUTTON_LEFT) { return; }
-        if (_window.is_maximized()) { return; }
-        const auto [x, y] = util::to_win_pos(_core, e.button.x, e.button.y);
-        const f32 w = _core.getContainer()->getFullSize().x;
-
-        // Ignore if cursor is over subwindow
-        auto pt = _core.getWidgetAtPos({ x, y }, false);
-        if (pt != _base) { return; }
-
-        // Check for drag begin
-        if (_drag = drag_move_begin(x, y, w)) {
-            _drag_down = { e.button.x, e.button.y };
-        }
-    });
-
-    // Drag end
-    rt.subscribe(SDL_EVENT_MOUSE_BUTTON_UP, [this](const SDL_Event& e) {
-        if (e.button.button != SDL_BUTTON_LEFT) { return; }
-        _drag = false;
-    });
-
-    // Drag logic
-    rt.subscribe(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event& e) {
-        if (_window.is_maximized() || !_drag) { return; }
-
-        // Move window position
-        f32 x = 0, y = 0;
-        SDL_GetGlobalMouseState(&x, &y);
-        SDL_SetWindowPosition(_window.base, x - _drag_down.x, y - _drag_down.y);
-    });
+void gui::deinit() {
+    ImGui_ImplSDLRenderer3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
 }
 
 // =======================================================================================
 
-void gui::gui::handle_event(const SDL_Event& e) {
-    _core.handleEvent(e);
+void gui::handle_event(const SDL_Event& e) {
+    ImGui_ImplSDL3_ProcessEvent(&e);
 }
 
 // =======================================================================================
 
-void gui::gui::bind_callbacks(game& g) {
-    // MMC callbacks
-    _menubar.on_minimize(&gfx::rwindow::minimize, std::ref(_window));
-    _menubar.on_close(&game::set_flag, &g, game::FLAG_RUNNING, false);
-    _menubar.on_maximize([this]() {
-        auto r = _base->getRenderer();
-        if (_window.is_maximized()) {
-            r->setBorders(WINDOW_BORDER_WIDTH);
-            _window.restore();
-        } else {
-            r->setBorders(0);
-            _window.maximize();
-        }
-    });
+void gui::begin_frame(gfx::rwindow win) {
+    ImGui_ImplSDLRenderer3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
 
-    // Menubar callbacks
-    _menubar.set_callback("Game", "New Game", [&g]() {
-        g.generate_galaxy();
-    });
-    _menubar.set_callback("Game", "Settings", [this, &g]() {
-        // Create window
-        widget::subwindow* w = _wm.create(_theme);
-        w->set_title("Settings");
-        w->set_size(settings_menu::WIDTH, settings_menu::HEIGHT);
-        _core.add(*w);
+    ImGuiWindowFlags flags = 0;
+    flags |= ImGuiWindowFlags_NoResize;
+    flags |= ImGuiWindowFlags_MenuBar;
+    flags |= ImGuiWindowFlags_NoDecoration;
+    flags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
 
-        // Create menu
-        settings_menu* sm = new settings_menu;
-        _to_update.insert(sm);
-        sm->init(g);
-        w->set_content(*sm);
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    if (win.is_maximized()) {
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
+    } else ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 4);
 
-        // Bind callbacks
-        sm->on_cancel(&widget::subwindow::trigger_close, w);
-        w->on_close([this, sm]() {
-            _to_update.erase(sm);
-            delete sm;
-        });
-    });
-    _menubar.set_callback("Game", "Exit", [&g]() {
-        g.set_flag(game::FLAG_RUNNING, false);
-    });
+    ImGui::SetNextWindowPos({ 0, 0 });
+    ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+    ImGui::Begin("Starwright 4x", nullptr, flags); {
+        ImGui::PopStyleVar(2);
 
-    // Window manager callbacks
-    _core.getContainer()->onSizeChange(&window_manager::reposition_windows, &_wm);
+        ImGui::BeginMenuBar(); {
+
+            ImGui::SetCursorPosX(ImGui::GetStyle().WindowPadding.x);
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, { 20, 0 });
+            if (ImGui::BeginMenu("Game")) {
+
+                ImGui::EndMenu();
+            }
+            ImGui::PopStyleVar();
+
+            if (ImGui::BeginMenu("Character")) {
+
+                ImGui::EndMenu();
+            }
+
+            const f32 x_avail = ImGui::GetContentRegionAvail().x;
+            ImGui::SetCursorPosX(x_avail + ImGui::GetCursorPosX() - MMC_WIDTH);
+
+            if (ImGui::Button("##MIN", { MMC_BUTTON_WIDTH, 0 })) {
+                win.restore();
+            }
+            if (ImGui::Button("##MAX", { MMC_BUTTON_WIDTH, 0 })) {
+                win.is_maximized() ? win.restore() : win.maximize();
+            }
+
+            ImVec4 c = { (f32)170 / 255, (f32)60 / 255, (f32)50 / 255, 1 };
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, c);
+            c = { (f32)130 / 255, (f32)20 / 255, (f32)10 / 255, 1 };
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, c);
+
+            if (ImGui::Button("##CLOSE", { MMC_BUTTON_WIDTH, 0 })) {
+                exit(0);
+            }
+            ImGui::PopStyleColor(2);
+        } ImGui::EndMenuBar();
+        ImGui::PopStyleVar(2);
+
+    } ImGui::End();
+
+    ImGui::ShowDemoWindow();
+}
+
+// =======================================================================================
+
+void gui::display(gfx::renderer rnd) {
+    ImGui::Render();
+    ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), rnd.base);
+}
+
+// =======================================================================================
+
+void gui::apply_theme() {
+
+
+
+}
+
+// =======================================================================================
+
+void gui::set_font(const std::string& ttf) {
+    ImGuiIO& io = ImGui::GetIO();
+    io.Fonts->AddFontFromFileTTF(ttf.c_str());
+}
+
+// =======================================================================================
+
+void gui::set_dpi(const f32 dpi) {
+    assert(0 < dpi);
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.ScaleAllSizes(dpi);
+    style.FontScaleDpi = dpi;
 }
 
 // =======================================================================================

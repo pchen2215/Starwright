@@ -1,9 +1,6 @@
 #ifndef __GFX_COLOR_H
 #define __GFX_COLOR_H
 
-// External headers
-#include <TGUI/TGUI.hpp>
-
 namespace gfx {
 
     struct rgba {
@@ -24,9 +21,6 @@ namespace gfx {
             std::string alpha = std::to_string(a);
             return "(" + red + ", " + green + ", " + blue + ", " + alpha + ")";
         }
-
-        // Type cast operator
-        constexpr operator tgui::Color() const { return { r, g, b, a }; }
 
         // Comparison operators
         constexpr bool operator==(const rgba& other) const = default;
