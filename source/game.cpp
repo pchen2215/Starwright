@@ -1,5 +1,5 @@
 #include "game.h"
-#include "common/tempo.h"
+#include "common/time.h"
 #include "sys/in.h"
 
 // =======================================================================================
@@ -68,12 +68,12 @@ void game::run() {
         if (!_flags[FLAG_PAUSED]) {
             // Max speed case
             if (_flags[FLAG_MAX_TPS]) {
-                while (tempo::time_since(frame_begin) < frame_time) {
+                while (ns_since(frame_begin) < frame_time) {
                     _simulation.tick();
                 }
                 last_tick = std::chrono::steady_clock::now();
             // General case
-            } else if (tempo::time_since(last_tick) > tick_time) {
+            } else if (ns_since(last_tick) > tick_time) {
                 u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
                     _simulation.tick();
@@ -91,7 +91,7 @@ void game::run() {
         _renderer.display();
 
         // Stabilize FPS
-        auto frame_time_actual = tempo::time_since(frame_begin);
+        auto frame_time_actual = ns_since(frame_begin);
         if (frame_time_actual < frame_time) {
             SDL_DelayPrecise((frame_time - frame_time_actual).count());
         }
