@@ -2,6 +2,12 @@
 #include "common/time.h"
 #include "sys/in.h"
 
+#define BENCHMARK 1
+
+#if BENCHMARK
+#include <fstream>
+#endif
+
 // =======================================================================================
 
 bool game::init() {
@@ -46,6 +52,13 @@ bool game::init() {
 void game::run() {
     assert(_flags[FLAG_INITIALIZED]);
 
+    #if BENCHMARK
+    _flags.set(FLAG_PAUSED, false);
+    _flags.set(FLAG_MAX_TPS, true);
+    _simulation.generate_galaxy();
+    auto benchmark_start = std::chrono::steady_clock::now();
+    #endif
+
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
     while (_flags[FLAG_RUNNING]) {
@@ -89,6 +102,15 @@ void game::run() {
         _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);
         _gui.display(_renderer);
         _renderer.display();
+
+        #if BENCHMARK
+        if (_view.query_tick() - (MINUTES_IN_YEAR * 3713) >= MINUTES_IN_MONTH[1]) {
+            auto elapsed = std::chrono::steady_clock::now() - benchmark_start;
+            std::ofstream log("log.txt", std::ios::app);
+            log << elapsed.count() << " ns / " << (f64)elapsed.count() / 1'000'000'000 << " s\n";
+            _flags.set(FLAG_RUNNING, false);
+        }
+        #endif
 
         // Stabilize FPS
         auto frame_time_actual = ns_since(frame_begin);
