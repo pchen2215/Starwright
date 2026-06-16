@@ -173,7 +173,7 @@ namespace sim::util {
         /// <summary>
         /// Gets the index of a free slot in the list pool. If the list pool is
         /// full, it will be expanded to add free slots first. The returned slot
-        /// in the list pool is guaranteed to contain the value exl::U32_MAX.
+        /// in the list pool is guaranteed to contain the value U32_MAX.
         /// </summary>
         /// <returns>The index of the free slot in the list pool.</returns>
         u32 lp_get() {

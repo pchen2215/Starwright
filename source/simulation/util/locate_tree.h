@@ -154,19 +154,19 @@ namespace sim::util {
         // QUERY FUNCTIONALITY
 
         /// <summary>
-        /// Returns the system that contains the given position, or exl::U64_MAX
+        /// Returns the system that contains the given position, or U64_MAX
         /// if the position is in deep space.
         /// </summary>
         /// <param name="pos">The position.</param>
-        /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
+        /// <returns>The move package ID of the system, or U64_MAX.</returns>
         u64 locate(const mat::vec2d pos) const;
 
         /// <summary>
-        /// Returns the system that contains the given entity, or exl::U64_MAX if
+        /// Returns the system that contains the given entity, or U64_MAX if
         /// the entity is in deep space.
         /// </summary>
         /// <param name="id">The move package ID of the entity.</param>
-        /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
+        /// <returns>The move package ID of the system, or U64_MAX.</returns>
         u64 locate(const u64 id) const {
             const u64 n = _entity_to_node.at(id);
             return n == 0 ? U64_MAX : _nodes[n].id;
@@ -207,7 +207,7 @@ namespace sim::util {
         /// <summary>
         /// Queries for all entities in the specified system.
         /// </summary>
-        /// <param name="sys">The move package ID of the system, or exl::U64_MAX
+        /// <param name="sys">The move package ID of the system, or U64_MAX
         /// to query for entities in deep space.</param>
         /// <param name="buf">A buffer to store the results into.</param>
         void query_node(const u64 sys, std::vector<u64>& buf) const {
@@ -221,7 +221,7 @@ namespace sim::util {
         /// Queries for all entities in the specified system within the specified
         /// box.
         /// </summary>
-        /// <param name="sys">The move package ID of the system, or exl::U64_MAX
+        /// <param name="sys">The move package ID of the system, or U64_MAX
         /// to query for entities in deep space.</param>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buf">A buffer to store the results into.</param>
