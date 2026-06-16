@@ -8,8 +8,9 @@ i32 main(i32, char**) {
     // Initialization
     gfx::initialize();
 
+    // Run game
     i32 exit_code = EXIT_SUCCESS;
-    { // Run game
+    {
         game g;
         if (g.init()) {
             g.run();
