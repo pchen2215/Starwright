@@ -27,7 +27,6 @@ bool game::init() {
 
     { // Load settings
         config::data settings;
-        settings.dpi = 2.5; // TEMP
         set_settings(settings);
     }
 
