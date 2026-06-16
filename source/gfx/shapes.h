@@ -126,9 +126,7 @@ namespace gfx {
     /// <param name="rect">The rectangle with values in logical pixels.</param>
     /// <param name="t">The thickness of the outline in logical pixels.</param>
     inline void render_rect(renderer rnd, const mat::rectf rect, const f32 t) {
-        const mat::vec2f tl = mat::rect_topleft(rect);
-        const mat::vec2f br = mat::rect_botright(rect);
-        render_rect(rnd, tl, br, t);
+        render_rect(rnd, rect.tl(), rect.br(), t);
     }
 
     /// <summary>
@@ -158,9 +156,7 @@ namespace gfx {
     /// <param name="rnd">The renderer to use.</param>
     /// <param name="rect">The rectangle with values in logical pixels.</param>
     inline void render_fill_rect(renderer rnd, const mat::rectf rect) {
-        const mat::vec2f tl = mat::rect_topleft(rect);
-        const mat::vec2f br = mat::rect_botright(rect);
-        render_fill_rect(rnd, tl, br);
+        render_fill_rect(rnd, rect.tl(), rect.br());
     }
 
 // =======================================================================================

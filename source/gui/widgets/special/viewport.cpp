@@ -150,8 +150,8 @@ void gui::widget::Viewport::subscribe_to_router(sys::evt::router& rt) {
         // Box selection logic
         if (_dragging == DRAG_BOX_SELECT) {
             // Clamp selection to area inside viewport
-            _drag_curr.x = std::clamp(_drag_curr.x, _bounds.x, _bounds.x + _bounds.w);
-            _drag_curr.y = std::clamp(_drag_curr.y, _bounds.y, _bounds.y + _bounds.h);
+            _drag_curr.x = std::clamp(_drag_curr.x, _bounds.left(), _bounds.left() + _bounds.width());
+            _drag_curr.y = std::clamp(_drag_curr.y, _bounds.bot(), _bounds.bot() + _bounds.height());
         // Camera pan logic
         } else if (_dragging == DRAG_CAMERA_PAN && valid_pos) {
             shift(_drag_down - _drag_curr);
@@ -235,13 +235,8 @@ void gui::widget::Viewport::update(const game& g, const sim::view& v) {
         // TEMP
         
         // Expand camera bounds by system radius for smooth edge cutoff
-        mat::rectd bounds = _bounds;
-        {
-            bounds.x -= SYSTEM_RADIUS;
-            bounds.y -= SYSTEM_RADIUS;
-            bounds.w += 2 * SYSTEM_RADIUS;
-            bounds.h += 2 * SYSTEM_RADIUS;
-        }
+        static constexpr mat::vec2d offset = { SYSTEM_RADIUS, SYSTEM_RADIUS };
+        const mat::rectd bounds(_bounds.bl() - offset, _bounds.tr() + offset);
 
         // Query for objects to display
         const std::vector<u64>& viewable = MAX_CULL ? v.query_map_shallow(bounds)
@@ -340,10 +335,8 @@ void gui::widget::Viewport::display(gfx::renderer r) {
 
     // Draw box selection box
     if (_dragging == DRAG_BOX_SELECT) {
-        // Build box selection area and normalize
-        mat::vec2f pt1 = to_screen(_drag_down);
-        mat::vec2f pt2 = to_screen(_drag_curr);
-        mat::rectf area = mat::rect_construct(pt1, pt2);
+        // Selection area
+        const mat::rectf area(to_screen(_drag_down), to_screen(_drag_curr));
 
         // Render box selection area
         const gfx::rgba vp_box_color = (*_theme)[theme::CMP_VP_BOX_SELECT];
@@ -367,11 +360,11 @@ mat::vec2d gui::widget::Viewport::to_map(mat::vec2f pt) const {
     mat::vec2d offset = mat::vec2_cast<f64>(pt);
     offset *= zoom_scaling();
     offset.y *= -1;
-    return mat::rect_topleft(_bounds) + offset;
+    return _bounds.tl() + offset;
 }
 
 mat::vec2f gui::widget::Viewport::to_screen(mat::vec2d pt) const {
-    pt -= mat::rect_topleft(_bounds);
+    pt -= _bounds.tl();
     pt /= zoom_scaling();
     pt.y *= -1;
     return mat::vec2_cast<f32>(pt);
@@ -386,24 +379,22 @@ void gui::widget::Viewport::set_bounds(mat::rectd bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
-    f64 bbox_aspect_ratio = bbox.w / bbox.h;
+    f64 bbox_aspect_ratio = bbox.width() / bbox.height();
     f64 screen_aspect_ratio = w / h;
-    set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h);
+    set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.width() / w : bbox.height() / h);
 
     // Move bounding box center and rebuild
-    set_center(mat::rect_center(bbox));
+    set_center(bbox.center());
     rebuild_bounds();
 }
 
 void gui::widget::Viewport::set_center(mat::vec2d pt) {
-    mat::vec2d center = mat::rect_center(_bounds);
-    pt -= center;
+    pt -= _bounds.center();
     shift(pt.x, pt.y);
 }
 
 void gui::widget::Viewport::shift(f64 x, f64 y) {
-    _bounds.x += x;
-    _bounds.y += y;
+    _bounds.shift(x, y);
 }
 
 void gui::widget::Viewport::shift(mat::vec2d offset) { shift(offset.x, offset.y); }
@@ -450,9 +441,9 @@ void gui::widget::Viewport::zoom_into(i32 z, mat::vec2f pt) {
 void gui::widget::Viewport::rebuild_bounds() {
     auto [w, h] = base->getInnerSize();
     mat::vec2d offset = { w / 2, h / 2 };
-    mat::vec2d center = mat::rect_center(_bounds);
     offset *= zoom_scaling();
-    _bounds = mat::rect_construct(center + offset, center - offset);
+    const mat::vec2d center = _bounds.center();
+    _bounds = mat::rectd(center + offset, center - offset);
 }
 
 bool gui::widget::Viewport::has_cursor() const {

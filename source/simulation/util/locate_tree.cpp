@@ -53,10 +53,8 @@ u64 locate_tree::locate(const mat::vec2d pos) const {
 // =======================================================================================
 
 void locate_tree::query_nodes(mat::rectd bbox, std::vector<u64>& buf) const {
-    bbox.x -= SYSTEM_RADIUS;
-    bbox.y -= SYSTEM_RADIUS;
-    bbox.w += SYSTEM_RADIUS;
-    bbox.h += SYSTEM_RADIUS;
+    static constexpr mat::vec2d offset = { SYSTEM_RADIUS, SYSTEM_RADIUS };
+    bbox = mat::rectd(bbox.bl() - offset, bbox.tr() + offset);
     _node_tree.query(bbox, buf);
 }
 

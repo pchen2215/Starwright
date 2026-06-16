@@ -89,7 +89,7 @@ namespace ds {
         /// <param name="id">The ID of the item.</param>
         /// <param name="pos">The position of the item.</param>
         void insert(const u64 id, const mat::vec2d pos) {
-            assert(mat::contains(_area, pos));
+            assert(_area.contains(pos));
 
             // Allocate node on list pool
             if (_size == _alloc) {
@@ -103,12 +103,12 @@ namespace ds {
 
             // Find tree node to insert at
             mat::rectd bounds = _area;
-            mat::vec2d c = mat::rect_center(bounds);
+            mat::vec2d c = bounds.center();
             u32 n = 0;
             while (_nodes[n].children != U32_MAX) {
                 const quad q = choose_quad(c, pos);
-                bounds = mat::rect_split4(bounds)[q];
-                c = mat::rect_center(bounds);
+                bounds = bounds.split4()[q];
+                c = bounds.center();
                 n = _nodes[n].children + q;
             }
 
@@ -149,11 +149,10 @@ namespace ds {
 
                 // Descend tree until reaching appropriate leaf node
                 if (node.children != U32_MAX) {
-                    const auto quads = mat::rect_split4(bounds);
+                    const auto quads = bounds.split4();
                     for (u8 i = 0; i < 4; i++) {
-                        if (mat::contains(quads[i], bbox) ||
-                            mat::contains(bbox, quads[i]) ||
-                            mat::intersects(bbox, quads[i])) {
+                        if (quads[i].contains(bbox) || bbox.contains(quads[i])
+                            || mat::intersects(bbox, quads[i])) {
                             _to_visit.emplace_back(node.children + i, quads[i]);
                         }
                     }
@@ -161,7 +160,7 @@ namespace ds {
                 } else { // Check leaf node item list linearly
                     u32 i = node.items;
                     while (i != U32_MAX) {
-                        if (mat::contains(bbox, _list_pool[i].pos)) {
+                        if (bbox.contains(_list_pool[i].pos)) {
                             buffer.push_back(_list_pool[i].id);
                         }
                         i = _list_pool[i].next;

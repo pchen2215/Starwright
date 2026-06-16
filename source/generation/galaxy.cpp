@@ -39,7 +39,7 @@ public:
     /// </summary>
     /// <param name="pt">The point.</param>
     void add(mat::vec2d pt) {
-        assert(mat::contains(_area, pt));
+        assert(_area.contains(pt));
         auto [r, c] = hash(pt);
         _buckets[r, c].items.emplace_back(pt);
     }
@@ -49,7 +49,7 @@ public:
     /// </summary>
     /// <param name="pt">The point.</param>
     void remove(mat::vec2d pt) {
-        if (!mat::contains(_area, pt)) { return; }
+        if (!_area.contains(pt)) { return; }
 
         // Search the central bucket
         auto [r, c] = hash(pt);
@@ -71,13 +71,13 @@ public:
 
         // Create buckets
         _buckets = ds::grid<bucket>(100, 100);
-        f64 cell_h = _area.h / _buckets.rows();
-        f64 cell_w = _area.w / _buckets.cols();
+        f64 cell_h = _area.height() / _buckets.rows();
+        f64 cell_w = _area.width() / _buckets.cols();
         assert(cell_h > proximity && cell_w > proximity);
-        f64 cell_y = _area.y;
+        f64 cell_y = _area.bot();
         for (u32 r = 0; r < _buckets.rows(); r++) {
             if (r != 0) { cell_y += cell_h; }
-            f64 cell_x = _area.x;
+            f64 cell_x = _area.left();
             for (u32 c = 0; c < _buckets.cols(); c++) {
                 if (c != 0) { cell_x += cell_w; }
                 mat::rectd cell_area = { cell_x, cell_y, cell_w, cell_h };
@@ -154,9 +154,9 @@ private:
     /// <param name="pt">The point.</param>
     /// <returns>The row and column of the bucket.</returns>
     std::pair<u32, u32> hash(mat::vec2d pt) const {
-        f64 cell_w = _area.w / _buckets.cols();
-        f64 cell_h = _area.h / _buckets.rows();
-        pt = { pt.x - _area.x, pt.y - _area.y };
+        f64 cell_w = _area.width() / _buckets.cols();
+        f64 cell_h = _area.height() / _buckets.rows();
+        pt = { pt.x - _area.left(), pt.y - _area.bot() };
 
         // Compute index
         u32 col = (u32)(pt.x / cell_w);
