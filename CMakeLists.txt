@@ -28,7 +28,7 @@ file(GLOB_RECURSE SOURCE_FILES ${SOURCE_DIR}/*.cpp)
 
 # Add SDL
 FetchContent_Declare(SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL
-                          GIT_TAG release-3.4.0
+                          GIT_TAG release-3.4.10
                           GIT_SHALLOW ON
                           EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(SDL3)
@@ -43,7 +43,7 @@ FetchContent_MakeAvailable(SDL_ttf)
 # Add TGUI
 set(TGUI_BACKEND SDL_RENDERER)
 FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
-                          GIT_TAG b65ea7e56d3de54ab010f5481e1915e445b274b7
+                          GIT_TAG v1.12.1
 						  GIT_SHALLOW ON
 						  EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(TGUI)
