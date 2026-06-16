@@ -175,7 +175,7 @@ namespace mat {
 
         // Checks if the width and height are non-negative
         bool is_normal() const {
-            return _w < 0 || _h < 0;
+            return !(_w < 0 || _h < 0);
         }
 
     };
