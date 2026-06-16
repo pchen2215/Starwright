@@ -80,7 +80,8 @@ namespace sim {
             std::vector<mat::vec2d> predef;
             predef.emplace_back(0, 0);
             auto systems = gen::generate_stars_pos(settings, predef);
-            for (const mat::vec2d& pt: predef) { _move_pkg.test_generate_node(pt); }
+            systems.resize(4000);
+            systems.emplace_back(0, 0);
             for (const mat::vec2d& pt: systems) { _move_pkg.test_generate_node(pt); }
 
             for (u64 i = 0; i < systems.size(); i++) {
