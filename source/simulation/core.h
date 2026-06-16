@@ -51,7 +51,7 @@ namespace sim {
         void init() {
             // Initialize move context
             constexpr f64 radius = units::ly_to_au(5500);
-            exl::rectd area = { -radius, -radius, radius * 2, radius * 2 };
+            mat::rectd area = { -radius, -radius, radius * 2, radius * 2 };
             _loc_tree.init(area);
 
             // TEMP set date to 3714
@@ -76,13 +76,12 @@ namespace sim {
             if (generated) { return; }
             generated = true;
 
-            exl::random_engine rng;
             gen::galaxy_settings settings;
-            std::vector<exl::vec2d> predef;
+            std::vector<mat::vec2d> predef;
             predef.emplace_back(0, 0);
-            auto systems = gen::generate_stars_pos(rng, settings, predef);
-            for (const exl::vec2d& pt: predef) { _move_pkg.test_generate_node(pt); }
-            for (const exl::vec2d& pt: systems) { _move_pkg.test_generate_node(pt); }
+            auto systems = gen::generate_stars_pos(settings, predef);
+            for (const mat::vec2d& pt: predef) { _move_pkg.test_generate_node(pt); }
+            for (const mat::vec2d& pt: systems) { _move_pkg.test_generate_node(pt); }
 
             for (u64 i = 0; i < systems.size(); i++) {
                 const u64 system_id = i * 27;

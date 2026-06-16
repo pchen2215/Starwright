@@ -13,8 +13,8 @@ namespace sdat {
     /// sdat::move wraps a position and velocity component for simulation operations.
     /// </summary>
     struct move {
-        exl::vec2d pos;
-        exl::vec2d vel;
+        mat::vec2d pos;
+        mat::vec2d vel;
 
         /// <summary>
         /// Applies the velocity component to the position component.

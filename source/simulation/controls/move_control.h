@@ -20,20 +20,20 @@ namespace sim::ctl {
 
         // Used to set the constant velocity of a FTL jump
         struct sch_ftl_d {
-            u64 id = exl::U64_MAX;
-            exl::vec2d vel;
+            u64 id = U64_MAX;
+            mat::vec2d vel;
         };
 
         // Used to truncate velocity on final tick of FTL jump to avoid overshoot
         struct sch_ftl_a1 {
-            u64 id = exl::U64_MAX;
-            exl::vec2d pos; // destination
+            u64 id = U64_MAX;
+            mat::vec2d pos; // destination
         };
 
         // Used to terminate a FTL jump
         struct sch_ftl_a2 {
-            u64 id = exl::U64_MAX;
-            u64 sys = exl::U64_MAX;
+            u64 id = U64_MAX;
+            u64 sys = U64_MAX;
         };
 
         // =======================================================================
@@ -58,7 +58,7 @@ namespace sim::ctl {
         /// <param name="end">The end position of the jump.</param>
         /// <param name="end_sys">The system where the jump terminates.</param>
         void schedule_ftl(const u64 id, const u64 t, const u64 spd,
-                          const exl::vec2d start, const exl::vec2d end,
+                          const mat::vec2d start, const mat::vec2d end,
                           const u64 end_sys);
 
     private: // ==================================================================

@@ -3,8 +3,8 @@
 
 #include "gfx/gfx.h"
 #include "gui/updatable.h"
+#include "common/math/rect.h"
 
-#include <exl/rect.h>
 #include <functional>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -55,7 +55,7 @@ namespace gui::widget {
         /// </summary>
         /// <param name="pt">The point on screen.</param>
         /// <returns>The corresponding point on the map.</returns>
-        exl::vec2d to_map(exl::vec2f pt) const;
+        mat::vec2d to_map(mat::vec2f pt) const;
 
         /// <summary>
         /// Converts a point on the map to the corresponding
@@ -63,7 +63,7 @@ namespace gui::widget {
         /// </summary>
         /// <param name="pt">The point on the map.</param>
         /// <returns>The corresponding point on screen.</returns>
-        exl::vec2f to_screen(exl::vec2d pt) const;
+        mat::vec2f to_screen(mat::vec2d pt) const;
 
         /// <summary>
         /// Checks if the viewport is currently locked on an object.
@@ -86,20 +86,20 @@ namespace gui::widget {
         /// Retrieves the bounds of the viewport on the map.
         /// </summary>
         /// <returns>The bounds of the viewport.</returns>
-        exl::rectd bounds() const;
+        mat::rectd bounds() const;
 
         /// <summary>
         /// Sets the bounds of the viewport on the map.
         /// </summary>
         /// <param name="bounds">The bounds of the viewport.</param>
-        void set_bounds(exl::rectd bounds);
+        void set_bounds(mat::rectd bounds);
 
         /// <summary>
         /// Sets the center of the viewport to the provided map coordinates.
         /// The current zoom level will be preserved.
         /// </summary>
         /// <param name="pt">The map coordinates to center the viewport on.</param>
-        void set_center(exl::vec2d pt);
+        void set_center(mat::vec2d pt);
 
         /// <summary>
         /// Shifts the viewport through the map.
@@ -112,7 +112,7 @@ namespace gui::widget {
         /// Shifts the viewport through the map.
         /// </summary>
         /// <param name="val">The value of the shift.</param>
-        void shift(exl::vec2d val);
+        void shift(mat::vec2d val);
 
         /// <summary>
         /// Retrieves the zoom scaling of the viewport in AU per pixel.
@@ -150,7 +150,7 @@ namespace gui::widget {
         /// </summary>
         /// <param name="z">The number of levels to zoom.</param>
         /// <param name="pt">The point on screen to preserve.</param>
-        void zoom_into(i32 z, exl::vec2f pt);
+        void zoom_into(i32 z, mat::vec2f pt);
 
     private:
         // GUI widgets
@@ -160,7 +160,7 @@ namespace gui::widget {
 
         // Camera data
         u32 _locked;
-        exl::rectd _bounds;
+        mat::rectd _bounds;
 
         // Zoom functionality
         std::vector<f64> _zoom_levels;
@@ -168,8 +168,8 @@ namespace gui::widget {
 
         // Drag functionality
         u8 _dragging;
-        exl::vec2d _drag_down; // map coordinates of drag down
-        exl::vec2d _drag_curr; // map coordinates of current cursor position
+        mat::vec2d _drag_down; // map coordinates of drag down
+        mat::vec2d _drag_curr; // map coordinates of current cursor position
 
         /// <summary>
         /// dpkg contains all data required by the viewport to render a map
@@ -179,7 +179,7 @@ namespace gui::widget {
             u32 id = ID_NULL;
             f32 size = 0;
             std::string label; // REVISIT: possibly use std::string_view here instead
-            exl::vec2f pos; // screen position of object
+            mat::vec2f pos; // screen position of object
         };
 
         // Display buffers

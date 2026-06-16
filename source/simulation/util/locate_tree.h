@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "common/data_structures/quadtree.h"
-#include <exl/rect.h>
+#include "common/math/rect.h"
 
 namespace sim { class move_package; }
 
@@ -19,7 +19,7 @@ namespace sim::util {
         // PRIVATE MEMBER TYPES
 
         struct node {
-            u64 id = exl::U64_MAX;
+            u64 id = U64_MAX;
             ds::quadtree qtree;
             std::vector<u64> entities;
 
@@ -37,7 +37,7 @@ namespace sim::util {
         /// Initializes the locate_tree system on the specified area.
         /// </summary>
         /// <param name="area">The area.</param>
-        void init(const exl::rectd area) {
+        void init(const mat::rectd area) {
             _node_tree.init(area);
             _nodes.emplace_back();
             _nodes.back().qtree.init(area);
@@ -53,7 +53,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
-        void add_node(const u64 id, const exl::vec2d pos) {
+        void add_node(const u64 id, const mat::vec2d pos) {
             _node_tree.insert(id, pos);
         }
 
@@ -65,7 +65,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="id">The ID of the system.</param>
         /// <param name="pos">The position of the system.</param>
-        void init_node(const u64 id, const exl::vec2d pos);
+        void init_node(const u64 id, const mat::vec2d pos);
 
         // =======================================================================
         // UPDATE FUNCTIONALITY
@@ -159,7 +159,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="pos">The position.</param>
         /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
-        u64 locate(const exl::vec2d pos) const;
+        u64 locate(const mat::vec2d pos) const;
 
         /// <summary>
         /// Returns the system that contains the given entity, or exl::U64_MAX if
@@ -169,7 +169,7 @@ namespace sim::util {
         /// <returns>The move package ID of the system, or exl::U64_MAX.</returns>
         u64 locate(const u64 id) const {
             const u64 n = _entity_to_node.at(id);
-            return n == 0 ? exl::U64_MAX : _nodes[n].id;
+            return n == 0 ? U64_MAX : _nodes[n].id;
         }
 
         /// <summary>
@@ -177,7 +177,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buf">A buffer to store the results into.</param>
-        void query(const exl::rectd bbox, std::vector<u64>& buf) const {
+        void query(const mat::rectd bbox, std::vector<u64>& buf) const {
             u64 i = buf.size();
 
             // Collect entities in nodes
@@ -202,7 +202,7 @@ namespace sim::util {
         /// </summary>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buf">A buffer to store the results into.</param>
-        void query_nodes(const exl::rectd bbox, std::vector<u64>& buf) const;
+        void query_nodes(const mat::rectd bbox, std::vector<u64>& buf) const;
 
         /// <summary>
         /// Queries for all entities in the specified system.
@@ -211,7 +211,7 @@ namespace sim::util {
         /// to query for entities in deep space.</param>
         /// <param name="buf">A buffer to store the results into.</param>
         void query_node(const u64 sys, std::vector<u64>& buf) const {
-            const u64 n = sys == exl::U64_MAX ? 0 : _id_to_node.at(sys);
+            const u64 n = sys == U64_MAX ? 0 : _id_to_node.at(sys);
             for (const u64 id: _nodes[n].entities) {
                 buf.push_back(id);
             }
@@ -225,9 +225,9 @@ namespace sim::util {
         /// to query for entities in deep space.</param>
         /// <param name="bbox">The bounding box.</param>
         /// <param name="buf">A buffer to store the results into.</param>
-        void query_node(const u64 sys, const exl::rectd bbox,
+        void query_node(const u64 sys, const mat::rectd bbox,
                         std::vector<u64>& buf) const {
-            const u64 n = sys == exl::U64_MAX ? 0 : _id_to_node.at(sys);
+            const u64 n = sys == U64_MAX ? 0 : _id_to_node.at(sys);
             _nodes[n].qtree.query(bbox, buf);
         }
 

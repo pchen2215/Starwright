@@ -17,7 +17,7 @@ namespace sdat {
     /// </summary>
     struct kmove {
         move move;
-        exl::vec2d dv;
+        mat::vec2d dv;
         f64 mass = 0;
         u32 num_satellites = 0;
     };

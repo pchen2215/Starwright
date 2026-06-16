@@ -70,7 +70,7 @@ namespace gui::util {
     /// <param name="x">The x-value in actual pixels.</param>
     /// <param name="y">The y-value in actual pixels.</param>
     /// <returns>The window position in logical pixels.</returns>
-    inline exl::vec2f to_window_pos(const tgui::BackendGui& gui, int x, int y) {
+    inline mat::vec2f to_window_pos(const tgui::BackendGui& gui, int x, int y) {
         auto [lx, ly] = gui.mapPixelToCoords({ x, y });
         return { lx, ly };
     }
@@ -83,7 +83,7 @@ namespace gui::util {
     /// <param name="x">The x-value in actual pixels.</param>
     /// <param name="y">The y-value in actual pixels.</param>
     /// <returns>The relative position in logical pixels.</returns>
-    inline exl::vec2f to_relative_pos(tgui::Widget::Ptr widget, int x, int y) {
+    inline mat::vec2f to_relative_pos(tgui::Widget::Ptr widget, int x, int y) {
         const tgui::BackendGui& gui = *widget->getParentGui();
         tgui::Vector2f pos = gui.mapPixelToCoords({ x, y });
         pos -= widget->getAbsolutePosition();

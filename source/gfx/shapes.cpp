@@ -8,9 +8,9 @@ static std::vector<SDL_Vertex> vertex_buffer;
 static std::vector<i32> index_buffer;
 
 // Constants
-static constexpr i32 BUFFER_CAP = math::pow(2, 12);
+static constexpr i32 BUFFER_CAP = mat::pow(2, 12);
 static constexpr i32 CURVE_SEGMENTS_MIN = 16;
-static constexpr i32 CURVE_SEGMENTS_MAX = math::pow(2, 10);
+static constexpr i32 CURVE_SEGMENTS_MAX = mat::pow(2, 10);
 
 // =======================================================================================
 
@@ -106,18 +106,18 @@ void gfx::render_tri(renderer rnd, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y
         for (i32 i = 0; i < 3; i++) {
             const i32 prev = (i + 2) % 3;
             const i32 next = (i + 1) % 3;
-            exl::vec2f d1 = { x[i] - x[prev], y[i] - y[prev] };
-            exl::vec2f d2 = { x[next] - x[i], y[next] - y[i] };
+            mat::vec2f d1 = { x[i] - x[prev], y[i] - y[prev] };
+            mat::vec2f d2 = { x[next] - x[i], y[next] - y[i] };
 
             // Normalize
-            d1 = exl::normalize(d1);
-            d2 = exl::normalize(d2);
+            d1 = mat::normalize(d1);
+            d2 = mat::normalize(d2);
             d1 = { -d1.y, d1.x };
             d2 = { -d2.y, d2.x };
 
             // Find normal of bisector
-            exl::vec2f nb = exl::normalize(d1 + d2);
-            nb *= (t / 2.0f) / exl::dot(d1, nb);
+            mat::vec2f nb = mat::normalize(d1 + d2);
+            nb *= (t / 2.0f) / mat::dot(d1, nb);
 
             // Add outer and inner vertices
             vertices[i * 2] = { SDL_FPoint(x[i] + nb.x, y[i] + nb.y), color};

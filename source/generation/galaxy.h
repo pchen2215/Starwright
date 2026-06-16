@@ -1,8 +1,6 @@
 #ifndef __GENERATE_GALAXY_H
 #define __GENERATE_GALAXY_H
 
-#include <exl/random.h>
-
 namespace gen {
 
     struct galaxy_settings {
@@ -18,13 +16,10 @@ namespace gen {
     /// <summary>
     /// Generates star system positions for a galaxy using density wave theory.
     /// </summary>
-    /// <param name="rng">The random number generation engine to use.</param>
     /// <param name="settings">The galaxy generation settings to use.</param>
     /// <param name="predefined">Positions to ensure star placement at.</param>
     /// <returns>The positions of all star systems in the galaxy.</returns>
-    std::vector<exl::vec2d> generate_stars_pos(exl::random_engine& rng,
-                                              const galaxy_settings& settings,
-                                              const std::vector<exl::vec2d>& predef);
+    std::vector<mat::vec2d> generate_stars_pos(const galaxy_settings& settings, const std::vector<mat::vec2d>& predef);
 
 }
 

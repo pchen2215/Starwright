@@ -3,7 +3,7 @@
 
 // =======================================================================================
 
-#include <exl/memory.h>
+#include "common/memory.h"
 #include <cassert>
 #include <type_traits>
 
@@ -30,7 +30,7 @@ namespace sim::util {
         // Default constructor
         schedule():
             _data(nullptr), _list_pool(nullptr),
-            _alloc(0), _fhead(exl::U32_MAX) { }
+            _alloc(0), _fhead(U32_MAX) { }
 
         // Delete copy constructor
         schedule(const schedule&) = delete;
@@ -41,7 +41,7 @@ namespace sim::util {
         // Destructor
         ~schedule() {
             static_assert(std::is_trivially_destructible_v<T>);
-            exl::tyfree(_list_pool, _alloc);
+            tyfree(_list_pool, _alloc);
         }
 
         // =======================================================================
@@ -58,7 +58,7 @@ namespace sim::util {
             std::construct_at(_data + i, item);
 
             // Prepend item to queue
-            const auto it = _map.try_emplace(tick, exl::U32_MAX).first;
+            const auto it = _map.try_emplace(tick, U32_MAX).first;
             it->second = lp_prepend(it->second, i);
         }
 
@@ -75,7 +75,7 @@ namespace sim::util {
             std::construct_at(_data + i, std::forward<Args>(args)...);
 
             // Prepend item to queue
-            const auto it = _map.try_emplace(tick, exl::U32_MAX).first;
+            const auto it = _map.try_emplace(tick, U32_MAX).first;
             it->second = lp_prepend(it->second, i);
         }
 
@@ -90,7 +90,7 @@ namespace sim::util {
         bool pop_item(const u64 tick, T* const buf) {
             assert(buf != nullptr);
             const auto it = _map.find(tick);
-            if (it == _map.end() || it->second == exl::U32_MAX) {
+            if (it == _map.end() || it->second == U32_MAX) {
                 return false;
             }
 
@@ -109,7 +109,7 @@ namespace sim::util {
         void deinit_tick(const u64 tick) {
             const auto it = _map.find(tick);
             if (it != _map.end()) {
-                assert(it->second == exl::U32_MAX);
+                assert(it->second == U32_MAX);
                 _map.erase(it);
             }
         }
@@ -147,10 +147,10 @@ namespace sim::util {
 
             // Allocate and copy data
             static_assert(std::is_trivially_copyable_v<T>);
-            T* const new_data = exl::tyalloc<T>(cap);
-            u32* const new_list_pool = exl::tyalloc<u32>(cap);
-            exl::tycopy(new_data, _data, _alloc);
-            exl::tycopy(new_list_pool, _list_pool, _alloc);
+            T* const new_data = tyalloc<T>(cap);
+            u32* const new_list_pool = tyalloc<u32>(cap);
+            tycopy(new_data, _data, _alloc);
+            tycopy(new_list_pool, _list_pool, _alloc);
 
             // Extend free list
             for (u32 i = _alloc; i < cap - 1; i++) {
@@ -160,8 +160,8 @@ namespace sim::util {
             _fhead = _alloc;
 
             // Replace memory block
-            exl::tyfree(_data, _alloc);
-            exl::tyfree(_list_pool, _alloc);
+            tyfree(_data, _alloc);
+            tyfree(_list_pool, _alloc);
             _data = new_data;
             _list_pool = new_list_pool;
             _alloc = cap;
@@ -177,7 +177,7 @@ namespace sim::util {
         /// </summary>
         /// <returns>The index of the free slot in the list pool.</returns>
         u32 lp_get() {
-            if (_fhead == exl::U32_MAX) {
+            if (_fhead == U32_MAX) {
                 const u32 cap = _alloc == 0 ? INIT_CAP : _alloc + (_alloc >> 1);
                 expand(cap);
             }
@@ -186,7 +186,7 @@ namespace sim::util {
             assert(_fhead < _alloc);
             const u32 idx = _fhead;
             _fhead = _list_pool[_fhead];
-            _list_pool[idx] = exl::U32_MAX;
+            _list_pool[idx] = U32_MAX;
             return idx;
         }
         
@@ -207,7 +207,7 @@ namespace sim::util {
         /// <param name="list">The head of the list.</param>
         /// <returns>The new head of the list.</returns>
         u32 lp_pop(const u32 list) {
-            assert(list != exl::U32_MAX);
+            assert(list != U32_MAX);
             const u32 idx = _list_pool[list];
             _list_pool[list] = _fhead;
             _fhead = list;

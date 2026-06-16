@@ -22,8 +22,8 @@ static kmove_iterator process_kmove_chunk(kmove_iterator it) {
         sdat::kmove& kmove_p = *it++;
 
         // Calculate delta-v from gravity
-        exl::vec2d offset = kmove_p.move.pos - kmove_s.move.pos;
-        exl::vec2d grav = MOVE_INTERVAL2 * phys::grav_accel(kmove_s.mass, offset);
+        mat::vec2d offset = kmove_p.move.pos - kmove_s.move.pos;
+        mat::vec2d grav = MOVE_INTERVAL2 * phys::grav_accel(kmove_s.mass, offset);
         kmove_p.dv = grav;
         kmove_p.move.vel += kmove_p.dv;
 

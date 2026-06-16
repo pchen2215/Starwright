@@ -24,7 +24,7 @@ namespace gui {
         // PRIVATE MEMBERS
 
         struct window_data {
-            exl::vec2f pos;
+            mat::vec2f pos;
         };
 
     public: // ===================================================================

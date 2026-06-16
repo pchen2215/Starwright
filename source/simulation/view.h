@@ -4,7 +4,7 @@
 // =======================================================================================
 
 #include "data/sdat/move.h"
-#include <exl/rect.h>
+#include "common/math/rect.h"
 
 namespace sim { class instance; }
 
@@ -43,13 +43,13 @@ namespace sim {
         /// </summary>
         /// <param name="area">The bounding box to query.</param>
         /// <returns>The ID of all entities within the bounding box.</returns>
-        const std::vector<u64>& query_map(const exl::rectd area) const;
+        const std::vector<u64>& query_map(const mat::rectd area) const;
 
         // =======================================================================
         // TEMP
 
         // TEMP
-        const std::vector<u64>& query_map_shallow(const exl::rectd area) const;
+        const std::vector<u64>& query_map_shallow(const mat::rectd area) const;
         obj_type query_object_type(u64 obj) const;
         std::string query_object_name(u64 obj) const;
         f64 query_object_size(u64 obj) const;

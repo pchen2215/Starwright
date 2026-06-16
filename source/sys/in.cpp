@@ -3,8 +3,8 @@
 // =======================================================================================
 
 struct state {
-    exl::vec2f cursor_pos;
-    std::array<bool, exl::U8_MAX> mouse;
+    mat::vec2f cursor_pos;
+    std::array<bool, U8_MAX> mouse;
     std::array<bool, SDL_SCANCODE_COUNT> keyboard;
 };
 
@@ -35,7 +35,7 @@ void sys::in::update_state(const SDL_Event& e) {
 
 // =======================================================================================
 
-exl::vec2f sys::in::cursor_pos() {
+mat::vec2f sys::in::cursor_pos() {
     return __st.cursor_pos;
 }
 

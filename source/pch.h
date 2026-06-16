@@ -24,26 +24,12 @@
 #include <numbers>
 #include <cassert>
 
+// Internal headers
+#include "common/types.h"
+#include "common/math/vec2.h"
+
 // Utilities
 #include "util/util.h"
-
-// extendlib headers
-#include <exl/int.h>
-#include <exl/float.h>
-#include <exl/vec2.h>
-
-// Use extendlib type aliases
-using exl::i8;
-using exl::i16;
-using exl::i32;
-using exl::i64;
-using exl::u8;
-using exl::u16;
-using exl::u32;
-using exl::u64;
-
-using exl::f32;
-using exl::f64;
 
 // Constants
 static constexpr u32 ID_NULL = -1; // null id

@@ -9,7 +9,7 @@ const sdat::move& sim::view::query_move(const u64 id) const {
 
 // =======================================================================================
 
-const std::vector<u64>& sim::view::query_map(const exl::rectd area) const {
+const std::vector<u64>& sim::view::query_map(const mat::rectd area) const {
     static std::vector<u64> buf;
     buf.clear();
     _inst._loc_tree.query(area, buf);
@@ -18,11 +18,11 @@ const std::vector<u64>& sim::view::query_map(const exl::rectd area) const {
 
 // =======================================================================================
 
-const std::vector<u64>& sim::view::query_map_shallow(exl::rectd bounds) const {
+const std::vector<u64>& sim::view::query_map_shallow(mat::rectd bounds) const {
     static std::vector<u64> buf;
     buf.clear();
     _inst._loc_tree.query_nodes(bounds, buf);
-    _inst._loc_tree.query_node(exl::U64_MAX, bounds, buf);
+    _inst._loc_tree.query_node(U64_MAX, bounds, buf);
     return buf;
 }
 

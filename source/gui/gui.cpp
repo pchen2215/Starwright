@@ -1,7 +1,7 @@
 #include "gui.h"
 #include "game.h"
 #include "utility.h"
-#include <exl/rect.h>
+#include "common/math/rect.h"
 
 #include "menus/settings_menu.h"
 

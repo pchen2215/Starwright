@@ -5,7 +5,7 @@
 
 // =======================================================================================
 
-void sim::move_package::test_generate_node(exl::vec2d pos) {
+void sim::move_package::test_generate_node(mat::vec2d pos) {
     // Register chunk for star system
     _kmove_chunks.emplace_back(_kmove_data.size());
 
@@ -33,7 +33,7 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
         rdat::KEPLER_ORBIT_NEPTUNE.rp
     };
     constexpr std::array<f64, 8> PLANET_MASSES = { 0.0553, 0.815, 1.0, 0.107, 317.8, 95.2, 14.5, 17.1 };
-    std::array<exl::vec2d, 8> planet_init_positions = {
+    std::array<mat::vec2d, 8> planet_init_positions = {
         pos + rdat::KEPLER_ORBIT_MERCURY.periapsis(),
         pos + rdat::KEPLER_ORBIT_VENUS.periapsis(),
         pos + rdat::KEPLER_ORBIT_EARTH.periapsis(),
@@ -43,7 +43,7 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
         pos + rdat::KEPLER_ORBIT_URANUS.periapsis(),
         pos + rdat::KEPLER_ORBIT_NEPTUNE.periapsis()
     };
-    std::array<exl::vec2d, 8> planet_init_velocities = {
+    std::array<mat::vec2d, 8> planet_init_velocities = {
         rdat::KEPLER_ORBIT_MERCURY.vel_p(STAR_MASS) * MOVE_INTERVAL,
         rdat::KEPLER_ORBIT_VENUS.vel_p(STAR_MASS) * MOVE_INTERVAL,
         rdat::KEPLER_ORBIT_EARTH.vel_p(STAR_MASS) * MOVE_INTERVAL,
@@ -56,7 +56,7 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
 
     // Preset data for moons
     constexpr std::array<u8, 18> MOON_PLANETS = { 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7 };
-    std::array<exl::vec2d, 18> moon_init_velocities = {
+    std::array<mat::vec2d, 18> moon_init_velocities = {
         rdat::PRESET_KEPLER_ORBITS[3].vel_p(PLANET_MASSES[EARTH]) * MOVE_INTERVAL,
         rdat::PRESET_KEPLER_ORBITS[6].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
         rdat::PRESET_KEPLER_ORBITS[7].vel_p(PLANET_MASSES[JUPITER]) * MOVE_INTERVAL,
@@ -76,7 +76,7 @@ void sim::move_package::test_generate_node(exl::vec2d pos) {
         rdat::PRESET_KEPLER_ORBITS[23].vel_p(PLANET_MASSES[URANUS]) * MOVE_INTERVAL,
         rdat::PRESET_KEPLER_ORBITS[25].vel_p(PLANET_MASSES[NEPTUNE]) * MOVE_INTERVAL
     };
-    std::array<exl::vec2d, 18> moon_init_positions = {
+    std::array<mat::vec2d, 18> moon_init_positions = {
         rdat::PRESET_KEPLER_ORBITS[3].periapsis(),
         rdat::PRESET_KEPLER_ORBITS[6].periapsis(),
         rdat::PRESET_KEPLER_ORBITS[7].periapsis(),

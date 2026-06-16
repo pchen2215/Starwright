@@ -4,7 +4,6 @@
 // =======================================================================================
 
 #include "math.h"
-#include <exl/math.h>
 
 namespace phys {
 
@@ -16,7 +15,7 @@ namespace phys {
     inline constexpr f64 G = 6.6743e-11;
 
     // Gravitational constant in (AU^3)/(Earth-masses * minute^2)
-    inline constexpr f64 G_ALT = G * 3600 * math::pow(units::m_to_au(1.0), 3)
+    inline constexpr f64 G_ALT = G * 3600 * mat::pow(units::m_to_au(1.0), 3)
                                  / units::KG_TO_EARTH_MASS;
 
 // =======================================================================================
@@ -56,7 +55,7 @@ namespace phys {
     inline u64 period(const f64 a, const f64 M) {
         assert(a > 0 && M > 0);
         const f64 mu = M * G_ALT;
-        return 2 * exl::PI * std::sqrt(std::pow(a, 3) / mu);
+        return 2 * mat::PI * std::sqrt(std::pow(a, 3) / mu);
     }
 
     /// <summary>
@@ -80,9 +79,9 @@ namespace phys {
     /// <param name="m">The mass of the more massive body in Earth-masses.</param>
     /// <param name="offset">The offset vector between the bodies in AU.</param>
     /// <returns>The acceleration vector in AU/minutes^2.</returns>
-    inline exl::vec2d grav_accel(const f64 m, exl::vec2d offset) {
-        assert(m > 0 && exl::magnitude2(offset) > 0);
-        offset *= m * G_ALT / std::pow(exl::magnitude(offset), 3);
+    inline mat::vec2d grav_accel(const f64 m, mat::vec2d offset) {
+        assert(m > 0 && mat::magnitude2(offset) > 0);
+        offset *= m * G_ALT / std::pow(mat::magnitude(offset), 3);
         return -offset;
     }
 

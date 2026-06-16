@@ -90,7 +90,7 @@ void gui::widget::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse button down
     rt.subscribe(SDL_EVENT_MOUSE_BUTTON_DOWN, [&](const SDL_Event& e) {
         tgui::BackendGui& gui = *base->getParentGui();
-        exl::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
+        mat::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Break drag if clicked outside viewport or non-drag button clicked
@@ -137,7 +137,7 @@ void gui::widget::Viewport::subscribe_to_router(sys::evt::router& rt) {
     rt.subscribe(SDL_EVENT_MOUSE_MOTION, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
         if (_dragging == DRAG_NONE) { return; }
-        exl::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
+        mat::vec2f pos = util::to_window_pos(gui, e.button.x, e.button.y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
@@ -161,7 +161,7 @@ void gui::widget::Viewport::subscribe_to_router(sys::evt::router& rt) {
     // Mouse wheel scroll
     rt.subscribe(SDL_EVENT_MOUSE_WHEEL, [&](const SDL_Event& e) {
         const tgui::BackendGui& gui = *base->getParentGui();
-        exl::vec2f pos = util::to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
+        mat::vec2f pos = util::to_window_pos(gui, e.wheel.mouse_x, e.wheel.mouse_y);
         tgui::Widget::Ptr pt = gui.getWidgetAtPos(tgui::Vector2f(pos.x, pos.y), true);
 
         // Check if cursor is inside viewport
@@ -235,7 +235,7 @@ void gui::widget::Viewport::update(const game& g, const sim::view& v) {
         // TEMP
         
         // Expand camera bounds by system radius for smooth edge cutoff
-        exl::rectd bounds = _bounds;
+        mat::rectd bounds = _bounds;
         {
             bounds.x -= SYSTEM_RADIUS;
             bounds.y -= SYSTEM_RADIUS;
@@ -256,21 +256,21 @@ void gui::widget::Viewport::update(const game& g, const sim::view& v) {
             f32 size = v.query_object_size(id) / zoom_scaling();
             size = std::max(size, ENTITY_MIN_SIZE);
             std::string label = v.query_object_name(id);
-            exl::vec2f pos = to_screen(v.query_move(id).pos);
+            mat::vec2f pos = to_screen(v.query_move(id).pos);
             _to_display.emplace_back(id, size, std::move(label), pos);
 
             // TEMP generate orbit path
             if (v.query_object_type(id) == obj_type::PLANET) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (v.query_object_type(id) != obj_type::STAR) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
+                e.center = mat::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
             } else if (v.query_object_type(id) == obj_type::MOON) {
                 ellipse e = rdat::PRESET_KEPLER_ORBITS[id % 27 - 1].path();
                 while (v.query_object_type(id) != obj_type::PLANET) { id--; }
-                e.center = exl::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
+                e.center = mat::vec2_cast<f64>(to_screen(e.center + v.query_move(id).pos));
                 e.semi_major /= zoom_scaling();
                 e.semi_minor /= zoom_scaling();
                 _to_display_orbits.push_back(e);
@@ -310,7 +310,7 @@ void gui::widget::Viewport::display(gfx::renderer r) {
     assert(r.good());
 
     // Constrain renderer to screen area of viewport
-    exl::vec2f area = r.constrain(base);
+    mat::vec2f area = r.constrain(base);
     r.set_color((*_theme)[theme::CMP_VP_BACKGROUND]);
     gfx::render_fill_rect(r, 0, 0, area.x, area.y);
 
@@ -341,9 +341,9 @@ void gui::widget::Viewport::display(gfx::renderer r) {
     // Draw box selection box
     if (_dragging == DRAG_BOX_SELECT) {
         // Build box selection area and normalize
-        exl::vec2f pt1 = to_screen(_drag_down);
-        exl::vec2f pt2 = to_screen(_drag_curr);
-        exl::rectf area = exl::rect_construct(pt1, pt2);
+        mat::vec2f pt1 = to_screen(_drag_down);
+        mat::vec2f pt2 = to_screen(_drag_curr);
+        mat::rectf area = mat::rect_construct(pt1, pt2);
 
         // Render box selection area
         const gfx::rgba vp_box_color = (*_theme)[theme::CMP_VP_BOX_SELECT];
@@ -363,26 +363,26 @@ void gui::widget::Viewport::display(gfx::renderer r) {
     r.unconstrain();
 }
 
-exl::vec2d gui::widget::Viewport::to_map(exl::vec2f pt) const {
-    exl::vec2d offset = exl::vec2_cast<f64>(pt);
+mat::vec2d gui::widget::Viewport::to_map(mat::vec2f pt) const {
+    mat::vec2d offset = mat::vec2_cast<f64>(pt);
     offset *= zoom_scaling();
     offset.y *= -1;
-    return exl::rect_topleft(_bounds) + offset;
+    return mat::rect_topleft(_bounds) + offset;
 }
 
-exl::vec2f gui::widget::Viewport::to_screen(exl::vec2d pt) const {
-    pt -= exl::rect_topleft(_bounds);
+mat::vec2f gui::widget::Viewport::to_screen(mat::vec2d pt) const {
+    pt -= mat::rect_topleft(_bounds);
     pt /= zoom_scaling();
     pt.y *= -1;
-    return exl::vec2_cast<f32>(pt);
+    return mat::vec2_cast<f32>(pt);
 }
 
 bool gui::widget::Viewport::locked() const { return _locked != ID_NULL; }
 void gui::widget::Viewport::lock_on(u32 id) { _locked = id; }
 void gui::widget::Viewport::lock_off() { _locked = ID_NULL; }
-exl::rectd gui::widget::Viewport::bounds() const { return _bounds; }
+mat::rectd gui::widget::Viewport::bounds() const { return _bounds; }
 
-void gui::widget::Viewport::set_bounds(exl::rectd bbox) {
+void gui::widget::Viewport::set_bounds(mat::rectd bbox) {
     auto [w, h] = base->getSize();
 
     // Find which axis to use for zoom level change to preserve aspect ratio
@@ -391,12 +391,12 @@ void gui::widget::Viewport::set_bounds(exl::rectd bbox) {
     set_zoom_scaling(bbox_aspect_ratio > screen_aspect_ratio ? bbox.w / w : bbox.h / h);
 
     // Move bounding box center and rebuild
-    set_center(exl::rect_center(bbox));
+    set_center(mat::rect_center(bbox));
     rebuild_bounds();
 }
 
-void gui::widget::Viewport::set_center(exl::vec2d pt) {
-    exl::vec2d center = exl::rect_center(_bounds);
+void gui::widget::Viewport::set_center(mat::vec2d pt) {
+    mat::vec2d center = mat::rect_center(_bounds);
     pt -= center;
     shift(pt.x, pt.y);
 }
@@ -406,7 +406,7 @@ void gui::widget::Viewport::shift(f64 x, f64 y) {
     _bounds.y += y;
 }
 
-void gui::widget::Viewport::shift(exl::vec2d offset) { shift(offset.x, offset.y); }
+void gui::widget::Viewport::shift(mat::vec2d offset) { shift(offset.x, offset.y); }
 f64 gui::widget::Viewport::zoom_scaling() const { return _zoom_levels[_zoom]; }
 
 void gui::widget::Viewport::set_zoom_scaling(f64 sc) {
@@ -440,8 +440,8 @@ void gui::widget::Viewport::set_zoom(i32 z) {
 
 void gui::widget::Viewport::zoom_in(i32 z) { set_zoom(_zoom + z); }
 
-void gui::widget::Viewport::zoom_into(i32 z, exl::vec2f pt) {
-    exl::vec2d offset = to_map(pt);
+void gui::widget::Viewport::zoom_into(i32 z, mat::vec2f pt) {
+    mat::vec2d offset = to_map(pt);
     zoom_in(z);
     offset -= to_map(pt);
     shift(offset.x, offset.y);
@@ -449,10 +449,10 @@ void gui::widget::Viewport::zoom_into(i32 z, exl::vec2f pt) {
 
 void gui::widget::Viewport::rebuild_bounds() {
     auto [w, h] = base->getInnerSize();
-    exl::vec2d offset = { w / 2, h / 2 };
-    exl::vec2d center = exl::rect_center(_bounds);
+    mat::vec2d offset = { w / 2, h / 2 };
+    mat::vec2d center = mat::rect_center(_bounds);
     offset *= zoom_scaling();
-    _bounds = exl::rect_construct(center + offset, center - offset);
+    _bounds = mat::rect_construct(center + offset, center - offset);
 }
 
 bool gui::widget::Viewport::has_cursor() const {

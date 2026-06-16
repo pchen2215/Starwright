@@ -17,7 +17,7 @@ void locate_tree::node::reconstruct(const move_package& pkg) {
 
 // =======================================================================================
 
-void locate_tree::init_node(const u64 id, const exl::vec2d pos) {
+void locate_tree::init_node(const u64 id, const mat::vec2d pos) {
     assert(!_id_to_node.contains(id));
 
     // Register ID-node association
@@ -25,7 +25,7 @@ void locate_tree::init_node(const u64 id, const exl::vec2d pos) {
 
     // Create node
     _nodes.emplace_back(id);
-    const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
+    const mat::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
                               SYSTEM_DIAMETER, SYSTEM_DIAMETER };
     _nodes.back().qtree.init(area);
 }
@@ -41,10 +41,10 @@ void locate_tree::update(const move_package& pkg) {
 
 // =======================================================================================
 
-u64 locate_tree::locate(const exl::vec2d pos) const {
-    thread_local std::vector<u64> buf = { exl::U64_MAX };
+u64 locate_tree::locate(const mat::vec2d pos) const {
+    thread_local std::vector<u64> buf = { U64_MAX };
     buf.resize(1);
-    const exl::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
+    const mat::rectd area = { pos.x - SYSTEM_RADIUS, pos.y - SYSTEM_RADIUS,
                               SYSTEM_DIAMETER, SYSTEM_DIAMETER };
     query_nodes(area, buf);
     return buf.back();
@@ -52,7 +52,7 @@ u64 locate_tree::locate(const exl::vec2d pos) const {
 
 // =======================================================================================
 
-void locate_tree::query_nodes(exl::rectd bbox, std::vector<u64>& buf) const {
+void locate_tree::query_nodes(mat::rectd bbox, std::vector<u64>& buf) const {
     bbox.x -= SYSTEM_RADIUS;
     bbox.y -= SYSTEM_RADIUS;
     bbox.w += SYSTEM_RADIUS;
