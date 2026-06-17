@@ -82,14 +82,14 @@ void game::run() {
             // Max speed case
             if (_flags[FLAG_MAX_TPS]) {
                 while (ns_since(frame_begin) < frame_time) {
-                    _simulation.tick();
+                    _simulation.run();
                 }
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (ns_since(last_tick) > tick_time) {
                 u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
-                    _simulation.tick();
+                    _simulation.run();
                 }
                 last_tick = std::chrono::steady_clock::now();
             }

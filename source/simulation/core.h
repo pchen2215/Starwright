@@ -68,7 +68,7 @@ namespace sim {
         /// <summary>
         /// Runs the simulation for one tick.
         /// </summary>
-        void tick();
+        void run();
 
         // TEMP
         void generate_galaxy() {
