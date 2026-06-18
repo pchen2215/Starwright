@@ -3,11 +3,13 @@
 
 // ================================================================================================
 
-void sim::move_routine(ds::slotmap<cmp::move>& registry) {
-    static auto func = [](cmp::move& m) {
+void sim::move_routine(ecs::registry& registry) {
+    static auto func = [](ecs::cmp::move& m) {
         m.apply();
     };
-    std::for_each(std::execution::par, registry.begin(), registry.end(), func);
+
+    ecs::registry::view<ecs::cmp::move> data = registry.get_view<ecs::cmp::move>();
+    std::for_each(std::execution::par, data.begin, data.end, func);
 }
 
 // ================================================================================================

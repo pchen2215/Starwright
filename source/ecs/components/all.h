@@ -3,7 +3,10 @@
 
 #include "move.h"
 
-namespace cmp {
+namespace ecs::cmp {
+
+    // Max # of components
+    inline constexpr u16 MAX_COUNT = 64;
 
     namespace detail {
 
@@ -23,13 +26,14 @@ namespace cmp {
     }
 
     // List of component types
-    using type_list = std::tuple<move>;
+    using type_list = std::tuple<move, int, float, double, std::string>;
 
     // # of components
     inline constexpr u16 COUNT = std::tuple_size<type_list>::value;
+    static_assert(COUNT <= MAX_COUNT);
 
     template <typename T>
-    constexpr u16 id = detail::index<T, type_list>::val;
+    inline constexpr u16 ID = detail::index<T, type_list>::val;
 
 }
 

@@ -1,7 +1,7 @@
 #ifndef __MOVE_COMPONENT_H
 #define __MOVE_COMPONENT_H
 
-namespace cmp {
+namespace ecs::cmp {
 
     struct move {
         mat::vec2d pos;
