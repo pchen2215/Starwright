@@ -67,11 +67,11 @@ namespace ecs {
         }
 
         // Creates an entity
-        template <typename... Args>
-        eid create_entity() {
+        template <typename... Cmps>
+        eid create_entity(Cmps&&... cmps) {
             const eid id = _entities.size();
             _entities.emplace_back();
-            ((emplace_component<Args>(id)), ...);
+            (emplace_component<std::decay_t<Cmps>>(id, std::forward<Cmps>(cmps)), ...);
             _ecount++;
             return id;
         }
@@ -91,6 +91,7 @@ namespace ecs {
         // Reassign entity IDs and returns a map of old IDs to new IDs
         std::unordered_map<eid, eid> compress_ids() {
             std::unordered_map<eid, eid> map;
+
 
             for (eid i = 0; i < _entities.size(); i++) {
                 if (exists(i)) { continue; }
