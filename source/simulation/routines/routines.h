@@ -1,8 +1,7 @@
 #ifndef __ROUTINES_H
 #define __ROUTINES_H
 
-#include "common/data_structures/slotmap.h"
-#include "ecs/registry.h"
+#include "ecs/ecs.h"
 
 namespace sim {
 
@@ -10,7 +9,7 @@ namespace sim {
     void move_routine(ecs::registry& registry);
 
     // Applies delta-v from gravity
-    void gravity_routine();
+    void gravity_routine(ecs::registry& registry);
 
 }
 

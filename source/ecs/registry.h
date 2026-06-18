@@ -1,15 +1,14 @@
 #ifndef __ECS_REGISTRY_H
 #define __ECS_REGISTRY_H
 
-#include "components/all.h"
+#include "defs.h"
+#include "components.h"
+#include <bitset>
 
 namespace ecs {
 
 // ================================================================================================
 // ecs::registry CLASS DEFINITION
-
-    // Entity ID type
-    using eid = u32;
 
     /// <summary>
     /// Unified registry for entities and components in the ECS system
@@ -22,6 +21,7 @@ namespace ecs {
         public:
             virtual ~base_container() = default;
             virtual void erase(const eid id) = 0;
+            virtual void update_id(const eid id_old, const eid id_new) = 0;
         };
 
         // Component container class
@@ -31,7 +31,7 @@ namespace ecs {
     public: // ===============================================================================
 
         // Default ctor
-        registry() {
+        registry(): _ecount(0) {
             _containers.fill(nullptr);
         }
 
@@ -55,53 +55,94 @@ namespace ecs {
         // ===================================================================================
         // ENTITIES
 
+        // Checks if an entity with the given ID exists
+        bool exists(const eid id) const {
+            if (id < _entities.size()) {
+                return _entities[id].any();
+            } else return false;
+        }
+
+        u32 entity_count() const {
+            return _ecount;
+        }
+
         // Creates an entity
+        template <typename... Args>
         eid create_entity() {
-            const eid id = _live_entities.size();
-            _live_entities.push_back(true);
-            _entity_components.push_back(0);
+            const eid id = _entities.size();
+            _entities.emplace_back();
+            ((emplace_component<Args>(id)), ...);
+            _ecount++;
             return id;
         }
 
         // Destroys an entity and its components
         void destroy_entity(const eid id) {
-            _live_entities[id] = false;
-
-            // Clear mask
-            u64 mask = _entity_components[id];
-            while (mask) {
-                u16 bit = std::countr_zero(mask);
-                _containers[bit]->erase(id);
-                mask &= mask - 1;
+            // Erase all components
+            for (u16 i = 0; i < cmp::COUNT; i++) {
+                if (_entities[id][i]) {
+                    _containers[i]->erase(id);
+                }
             }
-            _entity_components[id] = 0;
+            _entities[id].reset();
+            _ecount--;
         }
+
+        // Reassign entity IDs and returns a map of old IDs to new IDs
+        std::unordered_map<eid, eid> compress_ids() {
+            std::unordered_map<eid, eid> map;
+
+            for (eid i = 0; i < _entities.size(); i++) {
+                if (exists(i)) { continue; }
+
+                for (eid j = i + 1; j < _entities.size(); j++) {
+                    if (!exists(j)) { continue; }
+
+                    _entities[i] = _entities[j];
+                    _entities[j].reset();
+
+                    for (u16 k = 0; k < _entities[i].size(); k++) {
+                        if (_entities[i][k]) {
+                            _containers[k]->update_id(j, i);
+                        }
+                    }
+                    map[j] = i;
+                    break;
+                }
+            }
+
+            _entities.resize(_ecount);
+            return map;
+        }
+
+        // ===================================================================================
+        // COMPONENTS
 
         // Checks if an entity has a component of the specified type
         template <typename T>
         bool has_component(const eid id) const {
-            return _entity_components[id] & ((u64)1 << (u64)cmp::ID<T>);
+            return _entities[id][cmp::ID<T>];
         }
 
         template <typename T>
         void insert_component(const eid id, const T& cmp) {
             container<T>& r = get_container<T>();
             r.insert(id, cmp);
-            _entity_components[id] |= ((u64)1 << (u64)cmp::ID<T>);
+            _entities[id].set(cmp::ID<T>, true);
         }
 
         template <typename T>
         void insert_component(const eid id, T&& cmp) {
             container<T>& r = get_container<T>();
             r.insert(id, std::move(cmp));
-            _entity_components[id] |= ((u64)1 << (u64)cmp::ID<T>);
+            _entities[id].set(cmp::ID<T>, true);
         }
 
         template <typename T, typename... Args>
         void emplace_component(const eid id, Args&&... args) {
             container<T>& r = get_container<T>();
             r.emplace(id, std::forward<Args>(args)...);
-            _entity_components[id] |= ((u64)1 << (u64)cmp::ID<T>);
+            _entities[id].set(cmp::ID<T>, true);
         }
 
         // Removes a component from an entity
@@ -109,7 +150,7 @@ namespace ecs {
         void remove_component(const eid id) {
             container<T>& r = get_container<T>();
             r.erase(id);
-            _entity_components[id] &= ~((u64)1 << (u64)cmp::ID<T>);
+            _entities[id].set(cmp::ID<T>, false);
         }
 
         // ===================================================================================
@@ -145,14 +186,9 @@ namespace ecs {
         }
 
     private: // ==============================================================================
-        // ENTITIES
 
-        std::vector<bool> _live_entities;
-        std::vector<u64> _entity_components;
-
-        // ===================================================================================
-        // COMPONENT REGISTRIES
-
+        u32 _ecount;
+        std::vector<std::bitset<cmp::COUNT>> _entities;
         std::array<base_container*, cmp::COUNT> _containers;
 
         template <typename T>
@@ -263,6 +299,12 @@ namespace ecs {
             _eid_to_idx.clear();
         }
 
+        void update_id(const eid id_old, const eid id_new) override {
+            const u32 idx = _eid_to_idx[id_new] = _eid_to_idx[id_old];
+            _idx_to_eid[idx] = id_new;
+            _eid_to_idx.erase(id_old);
+        }
+
     private: // ==============================================================================
 
         std::vector<T> _data;
@@ -274,13 +316,12 @@ namespace ecs {
 // ================================================================================================
 // FUNCTION DEFS
 
-    void registry::init() {
+    inline void registry::init() {
         // Create all component registries
         std::apply([this](auto... args) {
             ((_containers[cmp::ID<decltype(args)>] = new container<decltype(args)>), ...);
         }, cmp::type_list());
     }
-
 
 }
 
