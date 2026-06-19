@@ -85,4 +85,4 @@ f64 sim::view::query_object_size(u64 obj) const {
 }
 // TEMP
 
-u64 sim::view::query_tick() const { return _inst._current_tick; }
+u64 sim::view::query_tick() const { return _inst._tick; }

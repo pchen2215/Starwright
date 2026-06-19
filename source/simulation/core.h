@@ -1,8 +1,6 @@
 #ifndef __SIMULATION_CORE_H
 #define __SIMULATION_CORE_H
 
-// =======================================================================================
-
 #include "controls/all.h"
 #include "packages/all.h"
 #include "routines/all.h"
@@ -15,39 +13,30 @@ namespace sim { class view; }
 
 namespace sim {
 
-// =======================================================================================
+// ================================================================================================
 // instance CLASS DEFINITION
-// =======================================================================================
 
     /// <summary>
     /// sim::instance is an encapsulating class wrapper around all data packages and
     /// auxillary information necessary to run an instance of the simulation.
     /// </summary>
     class instance {
-    public: // ===================================================================
-        // FRIEND DECLARATIONS
+    public: // ===============================================================================
 
         friend class view;
 
-        // =======================================================================
-        // CONSTRUCTORS
-
         // Default constructor
         instance():
-            _current_tick(0) { }
+            _tick(0) { }
 
-        // Delete copy constructor
+        // Delete copy ctors
         instance(const instance&) = delete;
-
-        // Delete move constructor
         instance(instance&&) = delete;
 
-        // =======================================================================
-        // INITIALIZATION AND DEINITIALIZATION
+        // Delete assignment operators
+        instance& operator=(const instance&) = delete;
+        instance& operator=(instance&&) = delete;
 
-        /// <summary>
-        /// Initializes the simulation instance.
-        /// </summary>
         void init() {
             // Initialize move context
             constexpr f64 radius = units::ly_to_au(5500);
@@ -56,13 +45,13 @@ namespace sim {
 
             // TEMP set date to 3714
             constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
-            _current_tick = JANUARY_1_3714;
+            _tick = JANUARY_1_3714;
             // TEMP
         }
 
         void deinit();
 
-        // =======================================================================
+        // ===================================================================================
         // RUNTIME OPERATIONS
 
         /// <summary>
@@ -96,20 +85,9 @@ namespace sim {
         }
         // TEMP
 
-        // =======================================================================
-        // OPERATORS
+    private: // ==============================================================================
 
-        // Delete copy assignment operator
-        instance& operator=(const instance&) = delete;
-
-        // Delete move assignment operator
-        instance& operator=(instance&&) = delete;
-
-    private: // ==================================================================
-        // PRIVATE DATA MEMBERS
-
-        // Simulation data
-        u64 _current_tick;
+        u64 _tick;
 
         // Data packages
         move_package _move_pkg;
@@ -124,5 +102,4 @@ namespace sim {
 
 }
 
-// =======================================================================================
 #endif
