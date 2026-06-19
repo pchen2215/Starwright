@@ -278,6 +278,15 @@ namespace ecs {
             _data.emplace_back(std::forward<Args>(args)...);
         }
 
+        void clear() {
+            _data.clear();
+            _idx_to_eid.clear();
+            _eid_to_idx.clear();
+        }
+
+        // ===================================================================================
+        // OVERRIDES
+
         // Erase the data associated with the entity
         void erase(const eid id) override {
             const u32 idx = _eid_to_idx[id];
@@ -292,12 +301,6 @@ namespace ecs {
             _data.pop_back();
             _idx_to_eid.pop_back();
             _eid_to_idx.erase(id);
-        }
-
-        void clear() {
-            _data.clear();
-            _idx_to_eid.clear();
-            _eid_to_idx.clear();
         }
 
         void update_id(const eid id_old, const eid id_new) override {

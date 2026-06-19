@@ -8,6 +8,10 @@ namespace ecs::cmp {
 // ================================================================================================
 // COMPONENTS
     
+    struct name {
+        std::string val;
+    };
+
     struct move {
         mat::vec2d position;
         mat::vec2d velocity;
@@ -16,15 +20,24 @@ namespace ecs::cmp {
     };
 
     struct gbody {
-        double mass; // mass in Earth-masses
-        float r_soi; // radius gravitational influence in AU
-        eid parent;
-        eid children[16];
+        f64 mass = 0; // mass in Earth-masses
+        f32 r_soi = 0; // radius gravitational influence in AU
+        eid parent = NULL_ENT;
+        std::array<eid, 16> children = []() {
+            std::array<eid, 16> arr;
+            arr.fill(NULL_ENT);
+            return arr;
+        }();
     };
 
     struct attract {
-        eid attractor;
+        eid attractor = NULL_ENT;
     };
+
+// ================================================================================================
+// COMPONENT TYPE LIST
+
+    using type_list = std::tuple<name, move, gbody, attract>;
 
 // ================================================================================================
 // UTILITY
@@ -45,9 +58,6 @@ namespace ecs::cmp {
         };
 
     }
-
-    // List of component types
-    using type_list = std::tuple<move, gbody, attract>;
 
     // # of components
     inline constexpr u16 COUNT = std::tuple_size<type_list>::value;
