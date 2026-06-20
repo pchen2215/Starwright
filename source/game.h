@@ -1,8 +1,6 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-// =======================================================================================
-
 #include "config.h"
 #include "gfx/gfx.h"
 #include "gui/gui.h"
@@ -11,18 +9,11 @@
 
 #include <bitset>
 
-// =======================================================================================
+// ================================================================================================
 // game CLASS DEFINITION
-// =======================================================================================
 
-/// <summary>
-/// game holds all data relevant to creating and running an instance of the underlying
-/// simulation with GUI and user input. It is the highest-level class in the program
-/// architecture and encapsulates all non-utility functionality of the program.
-/// </summary>
 class game {
-public: // =======================================================================
-    // PUBLIC MEMBERS
+public: // ==============================================================================
 
     enum flag: u8 {
         FLAG_INITIALIZED,
@@ -34,26 +25,16 @@ public: // =====================================================================
         __FLAG_COUNT // total # of flags in enum
     };
 
-    // ===========================================================================
-    // CONSTRUCTORS AND INITIALIZATION
+    // ==================================================================================
 
-    // Default constructor
     game():
         _fps(60), _tps(1) { };
 
-    /// <summary>
-    /// Initializes the game. This function should be called exactly once before
-    /// running the game.
-    /// </summary>
-    /// <returns>true if the game was initialized properly, else false.</returns>
     bool init();
 
-    // ===========================================================================
+    // ==================================================================================
     // RUNTIME FUNCTIONALITY
 
-    /// <summary>
-    /// Starts and runs the game.
-    /// </summary>
     void run();
 
     // TEMP
@@ -62,99 +43,45 @@ public: // =====================================================================
     }
     // TEMP
 
-    // ===========================================================================
+    // ==================================================================================
     // MODIFIERS
 
-    /// <summary>
-    /// Sets the value of the specified game flag.
-    /// </summary>
-    /// <param name="f">The flag.</param>
-    /// <param name="val">The value.</param>
     constexpr void set_flag(const flag f, const bool val) {
         _flags.set(f, val);
     }
 
-    /// <summary>
-    /// Flips the value of the specified game flag.
-    /// </summary>
-    /// <param name="f">The flag.</param>
     constexpr void flip_flag(const flag f) {
         _flags.flip(f);
     }
 
-    /// <summary>
-    /// Sets the settings config data.
-    /// </summary>
-    /// <param name="s">The config data.</param>
-    constexpr void set_settings(const config::data& s) {
-        if (_settings.dpi != s.dpi) {
+    constexpr void set_config(const config::data& s) {
+        if (_config.dpi != s.dpi) {
             set_dpi(s.dpi);
         }
 
         // Update settings
-        _settings = s;
+        _config = s;
     }
 
-    // ===========================================================================
+    // ==================================================================================
     // OBSERVERS
 
-    /// <summary>
-    /// Returns the value of the specified game flag.
-    /// </summary>
-    /// <param name="f">The flag.</param>
-    /// <returns>The value.</returns>
-    constexpr bool get_flag(const flag f) const {
-        return _flags[f];
-    }
+    bool get_flag(const flag f) const { return _flags[f]; }
+    const config::data& get_config() const { return _config; }
 
-    /// <summary>
-    /// Returns the settings config data.
-    /// </summary>
-    /// <returns>The config data.</returns>
-    constexpr const config::data& get_settings() const {
-        return _settings;
-    }
+    u32 get_fps() const { return _fps; }
+    u32 get_tps() const { return _tps; }
 
-    /// <summary>
-    /// Returns the current target FPS of the game.
-    /// </summary>
-    /// <returns>The target FPS.</returns>
-    constexpr u32 get_fps() const {
-        return _fps;
-    }
+    // ==================================================================================
+    // CONFIG
 
-    /// <summary>
-    /// Returns the current target TPS of the game.
-    /// </summary>
-    /// <returns>The target TPS.</returns>
-    constexpr u32 get_tps() const {
-        return _tps;
-    }
+    void set_dpi(const f32 dpi) { _renderer.dpi = dpi; }
+    constexpr void set_tps(const u32 tps) { _tps = std::max<u32>(1, tps); }
 
-    // ===========================================================================
-    // SETTINGS
-
-    /// <summary>
-    /// Sets the DPI scaling factor used by the game.
-    /// </summary>
-    void set_dpi(const f32 dpi) {
-        _renderer.dpi = dpi;
-    }
-
-    /// <summary>
-    /// Sets the target simulation speed in ticks per second. If this function is
-    /// called to attempt to set the TPS to 0, it will be set to 1 instead.
-    /// </summary>
-    /// <param name="tps">The target TPS.</param>
-    constexpr void set_tps(const u32 tps) {
-        _tps = std::max<u32>(1, tps);
-    }
-
-private: // ======================================================================
-    // PRIVATE MEMBER DATA
+private: // =============================================================================
 
     std::bitset<__FLAG_COUNT> _flags;
-    config::data _settings;
+    config::data _config;
 
     // Graphics
     SDL_Window* _win;
@@ -170,15 +97,11 @@ private: // ====================================================================
     u32 _fps;
     u32 _tps;
 
-    // ===========================================================================
+    // ==================================================================================
     // EVENT SUBSCRIPTION
 
-    /// <summary>
-    /// Makes all necessary subscriptions to the event router.
-    /// </summary>
     void subscribe_to_router();
 
 };
 
-// =======================================================================================
 #endif

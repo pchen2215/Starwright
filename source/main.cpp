@@ -2,8 +2,6 @@
 #include "gfx/gfx.h"
 #include <SDL3/SDL_main.h>
 
-// ==============================================
-
 i32 main(i32, char**) {
     // Initialization
     gfx::initialize();
@@ -21,5 +19,3 @@ i32 main(i32, char**) {
     gfx::terminate();
     return exit_code;
 }
-
-// ==============================================

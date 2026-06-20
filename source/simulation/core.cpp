@@ -1,6 +1,7 @@
 #include "core.h"
 #include "routines.h"
-#include "common/constants/simulation_constants.h"
+
+static constexpr i32 MOVE_INTERVAL = 5;
 
 // ==================================================================
 

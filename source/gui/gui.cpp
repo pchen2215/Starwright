@@ -7,9 +7,7 @@
 void gui::init(SDL_Window* win, gfx::renderer rnd) {
     ImGui::CreateContext();
 
-    ImGuiIO& io = ImGui::GetIO();
-    io.IniFilename = nullptr;
-    // io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    ImGui::GetIO().IniFilename = nullptr;
 
     ImGui_ImplSDL3_InitForSDLRenderer(win, rnd.base);
     ImGui_ImplSDLRenderer3_Init(rnd.base);

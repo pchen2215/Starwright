@@ -3,9 +3,8 @@
 
 namespace config {
 
-// =======================================================================================
-// data STRUCT DEFINITION
-// =======================================================================================
+// ================================================================================================
+// config::data STRUCT DEFINITION
 
     struct data {
         // Game settings
@@ -17,14 +16,10 @@ namespace config {
 
         // Video settings
 
-        // Equality operator
         constexpr bool operator==(const data&) const = default;
-
-        // Inequality operator
         constexpr bool operator!=(const data&) const = default;
     };
 
 }
 
-// =======================================================================================
 #endif
