@@ -2,14 +2,21 @@
 #define __ECS_COMPONENTS_H
 
 #include "defs.h"
+#include "common/math/ellipse.h"
 
 namespace ecs::cmp {
 
 // ================================================================================================
 // COMPONENTS
-    
+
     struct name {
         std::string val;
+    };
+
+    struct star_system {
+        std::vector<eid> stars;
+        std::vector<eid> bodies;
+        std::vector<eid> starcraft;
     };
 
     struct move {
@@ -34,10 +41,20 @@ namespace ecs::cmp {
         eid attractor = NULL_ENT;
     };
 
+    // temp
+    struct radius {
+        f64 val = 0;
+    };
+
+    // temp
+    struct draw_orbit {
+        ellipse path; // in units AU
+    };
+
 // ================================================================================================
 // COMPONENT TYPE LIST
 
-    using type_list = std::tuple<name, move, gbody, attract>;
+    using type_list = std::tuple<name, star_system, move, gbody, attract>;
 
 // ================================================================================================
 // UTILITY

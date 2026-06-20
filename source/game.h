@@ -7,7 +7,6 @@
 #include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "simulation/core.h"
-#include "simulation/view.h"
 #include "sys/event_router.h"
 
 #include <bitset>
@@ -40,7 +39,7 @@ public: // =====================================================================
 
     // Default constructor
     game():
-        _view(_simulation), _fps(60), _tps(1) { };
+        _fps(60), _tps(1) { };
 
     /// <summary>
     /// Initializes the game. This function should be called exactly once before
@@ -140,7 +139,6 @@ public: // =====================================================================
     /// </summary>
     void set_dpi(const f32 dpi) {
         _renderer.dpi = dpi;
-        _gui.set_dpi(dpi);
     }
 
     /// <summary>
@@ -159,13 +157,11 @@ private: // ====================================================================
     config::data _settings;
 
     // Graphics
-    gfx::rwindow _window;
+    SDL_Window* _win;
     gfx::renderer _renderer;
-    gui::gui _gui;
 
     // Simulation
     sim::instance _simulation;
-    sim::view _view;
 
     // Event handling
     sys::evt::router _evt_router;

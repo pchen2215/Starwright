@@ -1,13 +1,13 @@
 #ifndef __SIMULATION_CORE_H
 #define __SIMULATION_CORE_H
 
-#include "controls/all.h"
-#include "packages/all.h"
-#include "routines/all.h"
-#include "util/locate_tree.h"
+#include "ecs/ecs.h"
+#include "util/sys_grid.h"
 
 #include "generation/galaxy.h"
 #include "util/calendar_time.h"
+
+#include "fx.h"
 
 namespace sim { class view; }
 
@@ -38,10 +38,7 @@ namespace sim {
         instance& operator=(instance&&) = delete;
 
         void init() {
-            // Initialize move context
-            constexpr f64 radius = units::ly_to_au(5500);
-            mat::rectd area = { -radius, -radius, radius * 2, radius * 2 };
-            _loc_tree.init(area);
+            _registry.init();
 
             // TEMP set date to 3714
             constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
@@ -69,34 +66,32 @@ namespace sim {
             std::vector<mat::vec2d> predef;
             predef.emplace_back(0, 0);
             auto systems = gen::generate_stars_pos(settings, predef);
-            systems.resize(4000);
-            systems.emplace_back(0, 0);
-            for (const mat::vec2d& pt: systems) { _move_pkg.test_generate_node(pt); }
 
-            for (u64 i = 0; i < systems.size(); i++) {
-                const u64 system_id = i * 27;
-                _loc_tree.add_node(system_id, _move_pkg[system_id].pos);
-                _loc_tree.init_node(system_id, _move_pkg[system_id].pos);
-                for (u64 j = 0; j < 27; j++) {
-                    _loc_tree.add_entity(system_id + j, system_id);
-                }
+            f64 max = 0;
+            for (const mat::vec2d& pt: systems) {
+                max = std::max(max, pt.x);
+                max = std::max(max, pt.y);
             }
-            _loc_tree.update(_move_pkg);
+            max += units::ly_to_au(1);
+            _sys_grid.init(100, max * 2);
+
+            // systems.resize(4000);
+            for (const mat::vec2d pt: systems) {
+                fx::spawn_system spawner;
+                spawner.sgrid = &_sys_grid;
+                spawner.pos = pt;
+                spawner.exec(_registry);
+            }
         }
         // TEMP
 
+        u64 _tick;
+        ecs::registry _registry;
+
+        util::sys_grid _sys_grid;
+
     private: // ==============================================================================
 
-        u64 _tick;
-
-        // Data packages
-        move_package _move_pkg;
-
-        // Control modules
-        ctl::move_control _move_ctl;
-
-        // Utility
-        util::locate_tree _loc_tree;
 
     };
 

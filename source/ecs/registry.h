@@ -14,7 +14,7 @@ namespace ecs {
     /// Unified registry for entities and components in the ECS system
     /// </summary>
     class registry {
-    private: // ==============================================================================
+    private: // =========================================================================
 
         // Container base class
         class base_container {
@@ -28,7 +28,7 @@ namespace ecs {
         template <typename T>
         class container;
 
-    public: // ===============================================================================
+    public: // ==========================================================================
 
         // Default ctor
         registry(): _ecount(0) {
@@ -52,7 +52,7 @@ namespace ecs {
         // Initializes the ECS system
         void init();
 
-        // ===================================================================================
+        // ==============================================================================
         // ENTITIES
 
         // Checks if an entity with the given ID exists
@@ -116,7 +116,7 @@ namespace ecs {
             return map;
         }
 
-        // ===================================================================================
+        // ==============================================================================
         // COMPONENTS
 
         // Checks if an entity has a component of the specified type
@@ -126,24 +126,24 @@ namespace ecs {
         }
 
         template <typename T>
-        void insert_component(const eid id, const T& cmp) {
+        T& insert_component(const eid id, const T& cmp) {
             container<T>& r = get_container<T>();
-            r.insert(id, cmp);
             _entities[id].set(cmp::ID<T>, true);
+            return r.insert(id, cmp);
         }
 
         template <typename T>
-        void insert_component(const eid id, T&& cmp) {
+        T& insert_component(const eid id, T&& cmp) {
             container<T>& r = get_container<T>();
-            r.insert(id, std::move(cmp));
             _entities[id].set(cmp::ID<T>, true);
+            return r.insert(id, std::move(cmp));
         }
 
         template <typename T, typename... Args>
-        void emplace_component(const eid id, Args&&... args) {
+        T& emplace_component(const eid id, Args&&... args) {
             container<T>& r = get_container<T>();
-            r.emplace(id, std::forward<Args>(args)...);
             _entities[id].set(cmp::ID<T>, true);
+            return r.emplace(id, std::forward<Args>(args)...);
         }
 
         // Removes a component from an entity
@@ -154,7 +154,7 @@ namespace ecs {
             _entities[id].set(cmp::ID<T>, false);
         }
 
-        // ===================================================================================
+        // ==============================================================================
         // DATA VIEWS
 
         template <typename T>
@@ -186,7 +186,7 @@ namespace ecs {
             return { r.begin(), r.end() };
         }
 
-    private: // ==============================================================================
+    private: // =========================================================================
 
         u32 _ecount;
         std::vector<std::bitset<cmp::COUNT>> _entities;
@@ -209,7 +209,7 @@ namespace ecs {
 
     template <typename T>
     class ecs::registry::container: public ecs::registry::base_container {
-    public: // ===============================================================================
+    public: // ==========================================================================
         // ACCESS
 
         // Returns the component associated with the entity
@@ -226,7 +226,7 @@ namespace ecs {
             return _data.size();
         }
 
-        // ===================================================================================
+        // ==============================================================================
         // ITERATORS
 
         using iterator = T*;
@@ -256,26 +256,26 @@ namespace ecs {
             return _data.data() + _data.size();
         }
 
-        // ===================================================================================
+        // ==============================================================================
         // OPERATIONS
 
-        void insert(const eid id, const T& item) {
+        T& insert(const eid id, const T& item) {
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
-            _data.push_back(item);
+            return _data.push_back(item);
         }
 
-        void insert(const eid id, T&& item) {
+        T& insert(const eid id, T&& item) {
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
-            _data.push_back(std::move(item));
+            return _data.push_back(std::move(item));
         }
 
         template <typename... Args>
-        void emplace(const eid id, Args&&... args) {
+        T& emplace(const eid id, Args&&... args) {
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
-            _data.emplace_back(std::forward<Args>(args)...);
+            return _data.emplace_back(std::forward<Args>(args)...);
         }
 
         void clear() {
@@ -284,7 +284,7 @@ namespace ecs {
             _eid_to_idx.clear();
         }
 
-        // ===================================================================================
+        // ==============================================================================
         // OVERRIDES
 
         // Erase the data associated with the entity
@@ -309,7 +309,7 @@ namespace ecs {
             _eid_to_idx.erase(id_old);
         }
 
-    private: // ==============================================================================
+    private: // =========================================================================
 
         std::vector<T> _data;
         std::vector<eid> _idx_to_eid;

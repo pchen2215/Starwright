@@ -40,19 +40,35 @@ FetchContent_Declare(SDL_ttf GIT_REPOSITORY https://github.com/libsdl-org/SDL_tt
                              EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(SDL_ttf)
 
-# Add TGUI
-set(TGUI_BACKEND SDL_RENDERER)
-FetchContent_Declare(TGUI GIT_REPOSITORY https://github.com/texus/TGUI
-                          GIT_TAG v1.12.1
-						  GIT_SHALLOW ON
-						  EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(TGUI)
+# Add IMGUI
+FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui
+                           GIT_TAG v1.92.8
+						   GIT_SHALLOW ON
+						   EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(imgui)
+
+# ========================================================================================
+# Add IMGUI as library
+
+add_library(imgui)
+
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR}
+                                        ${imgui_SOURCE_DIR}/backends)
+
+target_sources(imgui PUBLIC ${imgui_SOURCE_DIR}/imgui.cpp
+                            ${imgui_SOURCE_DIR}/imgui_demo.cpp
+                            ${imgui_SOURCE_DIR}/imgui_draw.cpp
+                            ${imgui_SOURCE_DIR}/imgui_tables.cpp
+                            ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+                            ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+                            ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
 # =================================================================================================
 
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
-              TGUI::TGUI)
+              imgui)
               
 # =================================================================================================
 

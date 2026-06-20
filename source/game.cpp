@@ -2,11 +2,13 @@
 #include "common/time.h"
 #include "sys/in.h"
 
-#define BENCHMARK 1
+#define BENCHMARK 0
 
 #if BENCHMARK
 #include <fstream>
 #endif
+
+#include <imgui.h>
 
 // =======================================================================================
 
@@ -17,19 +19,10 @@ bool game::init() {
     _flags.set(FLAG_PAUSED, true);
     _flags.set(FLAG_MAX_TPS, false);
 
-    // Create window
-    _window = gfx::create_rwindow("Starwright", 1600, 900);
-    _window.maximize();
-    _renderer = _window.create_renderer();
-
-    { // Load GUI color theme
-        gui::theme::data theme = gui::theme::load("themes/theme.txt");
-        _gui.set_theme(theme);
-    }
-
-    // Initialize GUI
-    _gui.init(*this, _window, _renderer);
-    _gui.set_font("fonts/AtkinsonHyperlegibleMono-Regular.ttf");
+    constexpr u64 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    _win = SDL_CreateWindow("Starwright", 1600, 900, flags);
+    _renderer = { SDL_CreateRenderer(_win, nullptr), 1.0 };
+    gui::init(_win, _renderer);
 
     { // Load settings
         config::data settings;
@@ -71,7 +64,7 @@ void game::run() {
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
-                _gui.handle_event(*this, e);
+                gui::handle_event(e);
                 _evt_router.dispatch(e);
             }
         }
@@ -95,16 +88,14 @@ void game::run() {
             }
         }
 
-        // Update GUI
-        _gui.update(*this, _view);
-
         // Rendering
-        _renderer.clear(_gui.get_theme()[gui::theme::CMP_BASE_1]);
-        _gui.display(_renderer);
+        _renderer.clear(20, 20, 20, 255);
+        gui::begin_frame(_win);
+        gui::display(_renderer);
         _renderer.display();
 
         #if BENCHMARK
-        if (_view.query_tick() - (MINUTES_IN_YEAR * 3713) >= MINUTES_IN_MONTH[1]) {
+        if (_simulation._tick - (MINUTES_IN_YEAR * 3713) >= MINUTES_IN_MONTH[1]) {
             auto elapsed = std::chrono::steady_clock::now() - benchmark_start;
             std::ofstream log("log.txt", std::ios::app);
             log << elapsed.count() << " ns / " << (f64)elapsed.count() / 1'000'000'000 << " s\n";
@@ -120,15 +111,16 @@ void game::run() {
     }
 
     // Exit game
+    gui::deinit();
     gfx::destroy_renderer(_renderer);
-    gfx::destroy_rwindow(_window);
+    // gfx::destroy_rwindow(_window);
 }
 
 // =======================================================================================
 
 void game::subscribe_to_router() {
     // Make GUI subscriptions
-    _gui.subscribe_to_router(_evt_router);
+    // _gui.subscribe_to_router(_evt_router);
 
     // Quit event
     _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {
