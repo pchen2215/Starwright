@@ -3,6 +3,7 @@
 
 #include "gfx/gfx.h"
 #include "gui/gui.h"
+#include "gui/map.h"
 #include "simulation/core.h"
 #include "sys/event.h"
 
@@ -65,17 +66,15 @@ private: // ====================================================================
 
     std::bitset<__FLAG_COUNT> _flags;
 
-    // Graphics
     SDL_Window* _win;
     SDL_Renderer* _rnd;
 
-    // Simulation
-    sim::instance _simulation;
-
-    // Event handling
     sys::evt::bus _event_bus;
 
-    // Miscellanous
+    sim::instance _simulation;
+
+    gui::camera _mapcam;
+
     u32 _fps;
     u32 _tps;
 

@@ -1,8 +1,8 @@
 #ifndef __GUI_H
 #define __GUI_H
 
-#include "gfx/gfx.h"
 #include "widgets.h"
+#include "gfx/gfx.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
@@ -57,8 +57,6 @@ namespace gui {
         ImGui_ImplSDLRenderer3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
-
-        ImGui::ShowDemoWindow();
     }
 
     inline void display(SDL_Renderer* rnd) {

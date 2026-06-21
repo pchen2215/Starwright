@@ -89,30 +89,20 @@ void game::run() {
         SDL_RenderClear(_rnd);
         gui::begin_frame(_win);
 
+        gui::draw_map(_simulation, &_mapcam, 1600, 900);
+
         static bool open = true;
         if (open) {
             gui::window_guard wguard("Test Window", &open, 10, 10, 300, 100);
+
             static f32 val;
             ImGui::InputFloat("Value", &val);
             if (ImGui::IsItemDeactivatedAfterEdit()) {
                 gui::set_dpi(val);
+            }
 
-                ImGuiIO& io = ImGui::GetIO();
-                ImGuiStyle& style = ImGui::GetStyle();
-
-                // Reset style to default before rescaling to avoid compounding scale on repeated calls
-                static ImGuiStyle base_style;
-                static bool base_style_saved = false;
-                if (!base_style_saved) {
-                    base_style = style;
-                    base_style_saved = true;
-                }
-
-                style = base_style;
-                style.ScaleAllSizes(gui::get_dpi());
-
-                // Rescale fonts (requires rebuilding font atlas)
-                io.FontGlobalScale = gui::get_dpi();
+            if (ImGui::Button("Generate galaxy")) {
+                _simulation.generate_galaxy();
             }
         }
 

@@ -1,6 +1,8 @@
 #ifndef __GUI_WIDGETS_H
 #define __GUI_WIDGETS_H
 
+#include "map.h"
+
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
