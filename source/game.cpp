@@ -30,7 +30,7 @@ bool game::init() {
     _simulation.init();
 
     // Make event subscriptions
-    subscribe_to_router();
+    sub_all();
 
     // Mark game as initialized
     _flags.set(FLAG_INITIALIZED, true);
@@ -143,7 +143,7 @@ void game::run() {
 
 // ================================================================================================
 
-void game::subscribe_to_router() {
+void game::sub_all() {
     // Make GUI subscriptions
     // _gui.subscribe_to_router(_evt_router);
 
