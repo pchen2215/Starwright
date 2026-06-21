@@ -47,7 +47,7 @@ FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui
 						   EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(imgui)
 
-# ========================================================================================
+# =================================================================================================
 # Add IMGUI as library
 
 add_library(imgui)
