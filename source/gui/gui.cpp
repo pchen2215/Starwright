@@ -1,38 +1,34 @@
 #include "gui.h"
 
-#include <imgui.h>
-#include <imgui_impl_sdl3.h>
-#include <imgui_impl_sdlrenderer3.h>
+static f32 __dpi_val = 1.0;
 
-void gui::init(SDL_Window* win, gfx::renderer rnd) {
-    ImGui::CreateContext();
+// ================================================================================================
 
-    ImGui::GetIO().IniFilename = nullptr;
-
-    ImGui_ImplSDL3_InitForSDLRenderer(win, rnd.base);
-    ImGui_ImplSDLRenderer3_Init(rnd.base);
+f32 gui::get_dpi() {
+    return __dpi_val;
 }
 
-void gui::deinit() {
-    ImGui_ImplSDLRenderer3_Shutdown();
-    ImGui_ImplSDL3_Shutdown();
-    ImGui::DestroyContext();
+// ================================================================================================
+
+void gui::set_dpi(const f32 val) {
+    __dpi_val = val;
+
+    ImGuiIO& io = ImGui::GetIO();
+    ImGuiStyle& style = ImGui::GetStyle();
+
+    // TEMP - rest of this function was vibe coded
+
+    // Reset style to default before rescaling to avoid compounding scale on repeated calls
+    static ImGuiStyle base_style;
+    static bool base_style_saved = false;
+    if (!base_style_saved) {
+        base_style = style;
+        base_style_saved = true;
+    }
+
+    style = base_style;
+    style.ScaleAllSizes(gui::get_dpi());
+    io.FontGlobalScale = gui::get_dpi();
 }
 
-void gui::handle_event(const SDL_Event& e) {
-    ImGui_ImplSDL3_ProcessEvent(&e);
-}
-
-void gui::begin_frame(SDL_Window* win) {
-    ImGui_ImplSDLRenderer3_NewFrame();
-    ImGui_ImplSDL3_NewFrame();
-    ImGui::NewFrame();
-
-    // TEMP
-    ImGui::ShowDemoWindow();
-}
-
-void gui::display(gfx::renderer rnd) {
-    ImGui::Render();
-    ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), rnd.base);
-}
+// ================================================================================================

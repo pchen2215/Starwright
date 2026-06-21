@@ -19,15 +19,12 @@ bool game::init() {
     _flags.set(FLAG_PAUSED, true);
     _flags.set(FLAG_MAX_TPS, false);
 
-    constexpr u64 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    constexpr u64 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS;
     _win = SDL_CreateWindow("Starwright", 1600, 900, flags);
-    _renderer = { SDL_CreateRenderer(_win, nullptr), 1.0 };
-    gui::init(_win, _renderer);
+    _rnd = SDL_CreateRenderer(_win, nullptr);
 
-    { // Load settings
-        config::data config;
-        set_config(config);
-    }
+    gui::init(_win, _rnd);
+    gui::add_font("fonts/IBMPlexMono-Regular.ttf");
 
     // Initialize simulation
     _simulation.init();
@@ -65,7 +62,7 @@ void game::run() {
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
                 gui::handle_event(e);
-                _evt_router.dispatch(e);
+                _event_bus.pub(e);
             }
         }
         if (!_flags[FLAG_RUNNING]) { break; }
@@ -89,10 +86,38 @@ void game::run() {
         }
 
         // Rendering
-        _renderer.clear(20, 20, 20, 255);
+        SDL_RenderClear(_rnd);
         gui::begin_frame(_win);
-        gui::display(_renderer);
-        _renderer.display();
+
+        static bool open = true;
+        if (open) {
+            gui::window_guard wguard("Test Window", &open, 10, 10, 300, 100);
+            static f32 val;
+            ImGui::InputFloat("Value", &val);
+            if (ImGui::IsItemDeactivatedAfterEdit()) {
+                gui::set_dpi(val);
+
+                ImGuiIO& io = ImGui::GetIO();
+                ImGuiStyle& style = ImGui::GetStyle();
+
+                // Reset style to default before rescaling to avoid compounding scale on repeated calls
+                static ImGuiStyle base_style;
+                static bool base_style_saved = false;
+                if (!base_style_saved) {
+                    base_style = style;
+                    base_style_saved = true;
+                }
+
+                style = base_style;
+                style.ScaleAllSizes(gui::get_dpi());
+
+                // Rescale fonts (requires rebuilding font atlas)
+                io.FontGlobalScale = gui::get_dpi();
+            }
+        }
+
+        gui::display(_rnd);
+        SDL_RenderPresent(_rnd);
 
         #if BENCHMARK
         if (_simulation._tick - (MINUTES_IN_YEAR * 3713) >= MINUTES_IN_MONTH[1]) {
@@ -112,8 +137,8 @@ void game::run() {
 
     // Exit game
     gui::deinit();
-    gfx::destroy_renderer(_renderer);
-    // gfx::destroy_rwindow(_window);
+    SDL_DestroyRenderer(_rnd);
+    SDL_DestroyWindow(_win);
 }
 
 // ================================================================================================
@@ -123,12 +148,12 @@ void game::subscribe_to_router() {
     // _gui.subscribe_to_router(_evt_router);
 
     // Quit event
-    _evt_router.subscribe(SDL_EVENT_QUIT, [&]() {
+    _event_bus.sub(SDL_EVENT_QUIT, [&]() {
         set_flag(FLAG_RUNNING, false);
     });
 
     // Pause event
-    _evt_router.subscribe(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
+    _event_bus.sub(SDL_EVENT_KEY_DOWN, [&](const SDL_Event& e) {
         if (e.key.scancode == SDL_SCANCODE_SPACE) {
             flip_flag(FLAG_PAUSED);
         }

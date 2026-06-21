@@ -3,10 +3,8 @@
 #include <SDL3/SDL_main.h>
 
 i32 main(i32, char**) {
-    // Initialization
-    gfx::initialize();
+    gfx::init();
 
-    // Run game
     i32 exit_code = EXIT_SUCCESS;
     {
         game g;
@@ -15,7 +13,6 @@ i32 main(i32, char**) {
         } else exit_code = EXIT_FAILURE;
     }
 
-    // Exit main process
-    gfx::terminate();
+    gfx::deinit();
     return exit_code;
 }
