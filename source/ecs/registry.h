@@ -92,7 +92,6 @@ namespace ecs {
         std::unordered_map<eid, eid> compress_ids() {
             std::unordered_map<eid, eid> map;
 
-
             for (eid i = 0; i < _entities.size(); i++) {
                 if (exists(i)) { continue; }
 
@@ -123,6 +122,16 @@ namespace ecs {
         template <typename T>
         bool has_component(const eid id) const {
             return _entities[id][cmp::ID<T>];
+        }
+
+        template <typename T>
+        T& get_component(const eid id) {
+            return get_container<T>().get(id);
+        }
+
+        template <typename T>
+        const T& get_component(const eid id) const {
+            return get_container<T>().get(id);
         }
 
         template <typename T>
@@ -219,7 +228,7 @@ namespace ecs {
 
         // Returns the component associated with the entity
         const T& get(const u32 id) const {
-            return _data[_eid_to_idx[id]];
+            return _data[_eid_to_idx.at(id)];
         }
 
         u32 size() const {

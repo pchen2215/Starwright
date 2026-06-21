@@ -16,7 +16,7 @@ namespace ecs::cmp {
     struct star_system {
         std::vector<eid> stars;
         std::vector<eid> bodies;
-        std::vector<eid> starcraft;
+        std::vector<eid> spacecraft;
     };
 
     struct move {
