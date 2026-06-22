@@ -52,6 +52,8 @@ void game::run() {
     // Begin game loop
     auto last_tick = std::chrono::steady_clock::now();
     while (_flags[FLAG_RUNNING]) {
+        gui::begin_frame(_win);
+
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
         std::chrono::nanoseconds frame_time(1000000000 / _fps);
@@ -87,13 +89,10 @@ void game::run() {
 
         // Rendering
         SDL_RenderClear(_rnd);
-        gui::begin_frame(_win);
+        gui::draw_map(_simulation, &_mapcam);
 
-        gui::draw_map(_simulation, &_mapcam, 1600, 900);
-
-        static bool open = true;
-        if (open) {
-            gui::window_guard wguard("Test Window", &open, 10, 10, 300, 100);
+        {
+            gui::scoped::window win("Test Window", nullptr, mat::vec2f(10, 10));
 
             static f32 val;
             ImGui::InputFloat("Value", &val);
@@ -103,6 +102,14 @@ void game::run() {
 
             if (ImGui::Button("Generate galaxy")) {
                 _simulation.generate_galaxy();
+            }
+
+            if (ImGui::Button("Maximize")) {
+                SDL_MaximizeWindow(_win);
+            }
+
+            if (ImGui::Button("Restore")) {
+                SDL_RestoreWindow(_win);
             }
         }
 

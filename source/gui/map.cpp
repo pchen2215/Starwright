@@ -1,9 +1,15 @@
 #include "map.h"
+#include "gui.h"
 #include "sys/in.h"
+
+#include <SDL3/SDL.h>
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
 
 // ================================================================================================
 
-void gui::draw_map(const sim::instance& sim, camera* cam, const f32 w, const f32 h) {
+void gui::draw_map(const sim::instance& sim, camera* cam) {
 
     // Handle input
     {
@@ -28,41 +34,35 @@ void gui::draw_map(const sim::instance& sim, camera* cam, const f32 w, const f32
         }
     }
 
-    const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(viewport->WorkPos);
-    ImGui::SetNextWindowSize(viewport->WorkSize);
+    // Begin canvas
+    const auto [w, h] = ImGui::GetMainViewport()->Size;
+    const mat::vec2f dim = { w, h };
+    {
+        ImGui::SetNextWindowPos({ 0, 0 });
+        ImGui::SetNextWindowSize({ dim.x, dim.y });
 
-    // 2. Strip borders, padding, and rounding for a seamless edge-to-edge fit
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+        gui::scoped::style style;
+        style.push_var(ImGuiStyleVar_WindowBorderSize, 0);
 
-    // 3. Use flags to lock down the window so the user cannot move or resize it
-    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoDecoration | 
-                                    ImGuiWindowFlags_NoMove | 
-                                    ImGuiWindowFlags_NoResize | 
-                                    ImGuiWindowFlags_NoSavedSettings | 
-                                    ImGuiWindowFlags_NoBringToFrontOnFocus;
+        ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoDecoration
+                                        | ImGuiWindowFlags_NoMove
+                                        | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
-    ImGui::Begin("Map", nullptr, window_flags);
-
-    ImGui::PopStyleVar();
-    ImGui::PopStyleVar();
-    ImGui::PopStyleVar();
+        ImGui::Begin("Canvas", nullptr, window_flags);
+    }
 
     // Draw entities
     {
         using namespace ecs;
 
         const registry& reg = sim._registry;
-        const mat::vec2f screen = { w, h };
         ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
         static std::vector<eid> in_view;
         in_view.clear();
 
         // sim._sys_grid.query(cam->bounds(screen), in_view);
-        mat::rectd bbox = cam->bounds(screen);
+        mat::rectd bbox = cam->bounds(dim);
         eid id = 0;
         while (reg.exists(id)) {
             if (reg.has_component<cmp::star_system>(id)) {
@@ -79,12 +79,19 @@ void gui::draw_map(const sim::instance& sim, camera* cam, const f32 w, const f32
 
             for (const eid id: sys.stars) {
                 const mat::vec2d wpos = reg.get_component<cmp::move>(id).position;
-                const mat::vec2f spos = cam->world_to_screen(wpos, screen);
+                const mat::vec2f spos = cam->world_to_screen(wpos, dim);
 
+                ImVec2 c = { spos.x, spos.y };
+                const f32 r = 3 * get_dpi();
                 const ImU32 fill = IM_COL32(255, 255, 255, 255);
                 const ImU32 outline = IM_COL32(155, 155, 155, 255);
-                draw_list->AddCircleFilled({ spos.x, spos.y }, 3, fill);
-                draw_list->AddCircle({ spos.x, spos.y }, 3, outline);
+                draw_list->AddCircleFilled(c, r, fill);
+                draw_list->AddCircle(c, r, outline);
+
+                const std::string& label = reg.get_component<cmp::name>(id).val;
+                c.x -= ImGui::CalcTextSize(label.data()).x / 2;
+                c.y += r + 2 * get_dpi();
+                draw_list->AddText(c, fill, label.data());
             }
 
             for (const eid id: sys.bodies) {

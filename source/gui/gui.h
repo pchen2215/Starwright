@@ -1,6 +1,7 @@
 #ifndef __GUI_H
 #define __GUI_H
 
+#include "style.h"
 #include "widgets.h"
 #include "gfx/gfx.h"
 

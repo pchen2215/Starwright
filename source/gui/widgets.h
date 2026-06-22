@@ -1,28 +1,24 @@
 #ifndef __GUI_WIDGETS_H
 #define __GUI_WIDGETS_H
 
-#include "map.h"
-
-#include <SDL3/SDL.h>
-#include <imgui.h>
-#include <imgui_impl_sdl3.h>
-#include <imgui_impl_sdlrenderer3.h>
-
-namespace gui {
+namespace gui::scoped {
 
 // ================================================================================================
-// gui::window_guard CLASS DEFINITION
 
-    class window_guard {
-    public: // ==========================================================================
+    struct window {
 
-        window_guard() = delete;
-        ~window_guard() { ImGui::End(); }
+        window() = delete;
+        ~window();
 
-        window_guard(const std::string& title, bool* open, const f32 x, const f32 y,
-                     const f32 w, const f32 h);
+        // Begins the window with automatic sizing
+        window(const std::string& title, bool* open, const mat::vec2f pos);
+
+        // Begins the window with set sizing
+        window(const std::string& title, bool* open, const mat::vec2f pos, const mat::vec2f dim);
 
     };
+
+// ================================================================================================
 
 }
 
