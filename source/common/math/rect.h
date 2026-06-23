@@ -1,9 +1,6 @@
 #ifndef __RECT_H
 #define __RECT_H
 
-#include <algorithm>
-#include <array>
-
 namespace mat {
 
 // ================================================================================================
