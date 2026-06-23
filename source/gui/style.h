@@ -16,9 +16,12 @@ namespace gui::scoped {
         style():
             _ccount(0), _vcount(0) { }
 
-        ~style() {
-            pop_color(_ccount);
-            pop_var(_vcount);
+        ~style() { pop_all();
+        }
+
+        void pop_all() {
+            pop_all_colors();
+            pop_all_vars();
         }
 
         // ==============================================================================
@@ -33,8 +36,13 @@ namespace gui::scoped {
             push_color(idx, col.r, col.g, col.b, col.a);
         }
 
-        void pop_color(const u32 count) {
+        void pop_colors(const u32 count) {
             ImGui::PopStyleColor(count);
+            _ccount -= count;
+        }
+
+        void pop_all_colors() {
+            pop_colors(_ccount);
         }
 
         // ==============================================================================
@@ -49,8 +57,13 @@ namespace gui::scoped {
             _vcount++;
         }
 
-        void pop_var(const u32 count) {
+        void pop_vars(const u32 count) {
             ImGui::PopStyleVar(count);
+            _vcount -= count;
+        }
+
+        void pop_all_vars() {
+            pop_vars(_vcount);
         }
 
     private: // =========================================================================
