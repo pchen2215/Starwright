@@ -39,7 +39,7 @@ namespace gui {
         }
 
         // Converts a distance from screen to world units
-        f64 screen_to_world(const f64 dist) const {
+        f64 screen_to_world(const f32 dist) const {
             return dist * _zval;
         }
 
@@ -52,7 +52,7 @@ namespace gui {
         }
 
         // Converts a distance from world to screen units
-        f64 world_to_screen(const f64 dist) const {
+        f32 world_to_screen(const f64 dist) const {
             return dist / _zval;
         }
 
