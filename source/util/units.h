@@ -4,110 +4,38 @@
 namespace units {
 
     // Conversion constants
-    constexpr f64 M_IN_LY = 9460730472580800.0;
-    constexpr f64 M_IN_AU = 149597870700.0;
-    constexpr f64 M_IN_KM = 1000.0;
+    constexpr i64 M_IN_LY = 9460730472580800;
+    constexpr i64 M_IN_AU = 149597870700;
+    constexpr i64 M_IN_KM = 1000;
 
-    constexpr f64 KM_IN_LY = M_IN_LY / M_IN_KM;
-    constexpr f64 KM_IN_AU = M_IN_AU / M_IN_KM;
+    constexpr f64 KM_IN_LY = (f64)M_IN_LY / M_IN_KM;
+    constexpr f64 KM_IN_AU = (f64)M_IN_AU / M_IN_KM;
 
     constexpr f64 AU_IN_LY = M_IN_LY / M_IN_AU;
 
-    /// <summary>
-    /// Converts a distance in light years to meters.
-    /// </summary>
-    /// <param name="ly">The distance in light years.</param>
-    /// <returns>The distance in meters.</returns>
-    template <typename T>
-    constexpr T ly_to_m(T ly) { return ly * M_IN_LY; }
+    inline constexpr f64 ly_to_m(f64 ly) { return ly * M_IN_LY; }
 
-    /// <summary>
-    /// Converts a distance in light years to kilometers.
-    /// </summary>
-    /// <param name="ly">The distance in light years.</param>
-    /// <returns>The distance in kilometers.</returns>
-    template <typename T>
-    constexpr T ly_to_km(T ly) { return ly * KM_IN_LY; }
+    inline constexpr f64 ly_to_km(f64 ly) { return ly * KM_IN_LY; }
 
-    /// <summary>
-    /// Converts a distance in light years to astronomical units.
-    /// </summary>
-    /// <param name="ly">The distance in light years.</param>
-    /// <returns>The distance in astronomical units.</returns>
-    template <typename T>
-    constexpr T ly_to_au(T ly) { return ly * AU_IN_LY; }
+    inline constexpr f64 ly_to_au(f64 ly) { return ly * AU_IN_LY; }
 
-    /// <summary>
-    /// Converts a distance in astronomical units to meters.
-    /// </summary>
-    /// <param name="au">The distance in astronomical units.</param>
-    /// <returns>The distance in meters.</returns>
-    template <typename T>
-    constexpr T au_to_m(T au) { return au * M_IN_AU; }
+    inline constexpr f64 au_to_m(f64 au) { return au * M_IN_AU; }
 
-    /// <summary>
-    /// Converts a distance in astronomical units to kilometers.
-    /// </summary>
-    /// <param name="au">The distance in astronomical units.</param>
-    /// <returns>The distance in kilometers.</returns>
-    template <typename T>
-    constexpr T au_to_km(T au) { return au * KM_IN_AU; }
+    inline constexpr f64 au_to_km(f64 au) { return au * KM_IN_AU; }
+    
+    inline constexpr f64 au_to_ly(f64 au) { return au / AU_IN_LY; }
 
-    /// <summary>
-    /// Converts a distance in astronomical units to light years.
-    /// </summary>
-    /// <param name="au">The distance in astronomical units.</param>
-    /// <returns>The distance in light years.</returns>
-    template <typename T>
-    constexpr T au_to_ly(T au) { return au / AU_IN_LY; }
+    inline constexpr f64 km_to_m(f64 km) { return km * M_IN_KM; }
 
-    /// <summary>
-    /// Converts a distance in kilometers to meters.
-    /// </summary>
-    /// <param name="km">The distance in kilometers.</param>
-    /// <returns>The distance in meters.</returns>
-    template <typename T>
-    constexpr T km_to_m(T km) { return km * M_IN_KM; }
+    inline constexpr f64 km_to_au(f64 km) { return km / KM_IN_AU; }
 
-    /// <summary>
-    /// Converts a distance in kilometers to astronomical units.
-    /// </summary>
-    /// <param name="km">The distance in kilometers.</param>
-    /// <returns>The distance in astronomical units.</returns>
-    template <typename T>
-    constexpr T km_to_au(T km) { return km / KM_IN_AU; }
+    inline constexpr f64 km_to_ly(f64 km) { return km / KM_IN_LY; }
 
-    /// <summary>
-    /// Converts a distance in kilometers to light years.
-    /// </summary>
-    /// <param name="km">The distance in kilometers.</param>
-    /// <returns>The distance in light years.</returns>
-    template <typename T>
-    constexpr T km_to_ly(T km) { return km / KM_IN_LY; }
+    inline constexpr f64 m_to_km(f64 m) { return m / M_IN_KM; }
 
-    /// <summary>
-    /// Converts a distance in meters to kilometers.
-    /// </summary>
-    /// <param name="m">The distance in meters.</param>
-    /// <returns>The distance in kilometers.</returns>
-    template <typename T>
-    constexpr T m_to_km(T m) { return m / M_IN_KM; }
+    inline constexpr f64 m_to_au(f64 m) { return m / M_IN_AU; }
 
-    /// <summary>
-    /// Converts a distance in meters to astronomical units.
-    /// </summary>
-    /// <param name="m">The distance in meters.</param>
-    /// <returns>The distance in astronomical units.</returns>
-    template <typename T>
-    constexpr T m_to_au(T m) { return m / M_IN_AU; }
-
-    /// <summary>
-    /// Converts a distance in meters to light years.
-    /// </summary>
-    /// <param name="m">The distance in meters.</param>
-    /// <returns>The distance in light years.</returns>
-    template <typename T>
-    constexpr T m_to_ly(T m) { return m / M_IN_LY; }
+    inline constexpr f64 m_to_ly(f64 m) { return m / M_IN_LY; }
 
     // Mass
     constexpr f64 SOLAR_MASS_TO_KG = 1.988416e30;
