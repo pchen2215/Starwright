@@ -38,12 +38,22 @@ namespace gui {
             return mat::rectd(_pos + offset, _pos - offset);
         }
 
+        // Converts a distance from screen to world units
+        f64 screen_to_world(const f64 dist) const {
+            return dist * _zval;
+        }
+
         // Converts coordinates from screen to world space given the pixel dimensions
         mat::vec2d screen_to_world(const mat::vec2f pt, const mat::vec2f dim) const {
             const mat::vec2d tl = bounds(dim).tl();
             mat::vec2d offset = { pt.x, -pt.y };
             offset *= _zval;
             return tl + offset;
+        }
+
+        // Converts a distance from world to screen units
+        f64 world_to_screen(const f64 dist) const {
+            return dist / _zval;
         }
 
         // Converts coordinates from world to screen space given the pixel dimensions
