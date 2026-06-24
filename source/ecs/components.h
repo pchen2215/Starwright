@@ -19,11 +19,15 @@ namespace ecs::cmp {
         std::vector<eid> spacecraft;
     };
 
-    struct move {
-        mat::vec2d position;
-        mat::vec2d velocity;
+    struct stationary {
+        mat::vec2d pos;
+    };
 
-        constexpr void apply() { position += velocity; }
+    struct movable {
+        mat::vec2d pos;
+        mat::vec2d vel;
+
+        constexpr void apply() { pos += vel; }
     };
 
     struct gbody {
@@ -54,7 +58,7 @@ namespace ecs::cmp {
 // ================================================================================================
 // COMPONENT TYPE LIST
 
-    using type_list = std::tuple<name, star_system, move, gbody, attract>;
+    using type_list = std::tuple<name, star_system, stationary, movable, gbody, attract>;
 
 // ================================================================================================
 // UTILITY

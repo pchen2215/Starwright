@@ -27,23 +27,42 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
 
     // Check input state
     if (ImGui::IsWindowHovered()) {
-        f64 val = cam->screen_to_world(20);
-        if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { val *= 2; }
 
-        if (sys::in::key_down(SDL_SCANCODE_W)) { cam->shift(0, val); }
-        if (sys::in::key_down(SDL_SCANCODE_A)) { cam->shift(-val, 0); }
-        if (sys::in::key_down(SDL_SCANCODE_S)) { cam->shift(0, -val); }
-        if (sys::in::key_down(SDL_SCANCODE_D)) { cam->shift(val, 0); }
+        // Compute values
+        f64 shift_val = cam->screen_to_world(20);
+        f32 zoom_val = 0.1;
+        if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { shift_val *= 2; }
+        if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { zoom_val *= 3; }
 
-        if (sys::in::key_down(SDL_SCANCODE_MINUS)) {
-            cam->set_zoom_val(cam->zoom_val() * 1.05);
+        // Shift camera
+        if (sys::in::key_down(SDL_SCANCODE_W)) { cam->shift(0, shift_val); }
+        if (sys::in::key_down(SDL_SCANCODE_A)) { cam->shift(-shift_val, 0); }
+        if (sys::in::key_down(SDL_SCANCODE_S)) { cam->shift(0, -shift_val); }
+        if (sys::in::key_down(SDL_SCANCODE_D)) { cam->shift(shift_val, 0); }
+
+        // Zoom camera
+        const f32 wheel = ImGui::GetIO().MouseWheel;
+        if (wheel != 0) {
+            if (wheel > 0) { zoom_val = -zoom_val; }
+            zoom_at(*cam, sys::in::cursor_pos(), dim, cam->zoom_val() * (1 + zoom_val));
+        } else if (sys::in::key_down_one(SDL_SCANCODE_MINUS, SDL_SCANCODE_EQUALS)) {
+            if (sys::in::key_down(SDL_SCANCODE_EQUALS)) { zoom_val = -zoom_val; }
+            cam->set_zoom_val(cam->zoom_val() * (1 + zoom_val));
         }
-        if (sys::in::key_down(SDL_SCANCODE_EQUALS)) {
-            cam->set_zoom_val(cam->zoom_val() * 0.95);
+
+        // Dragging
+        static mat::vec2d wdown;
+        static mat::vec2d wup;
+        if (ImGui::IsMouseClicked(2)) {
+            wdown = cam->screen_to_world(sys::in::cursor_pos(), dim);
+        } else if (ImGui::IsMouseDown(2)) {
+            wup = cam->screen_to_world(sys::in::cursor_pos(), dim);
+            cam->shift(wdown - wup);
         }
+
     }
 
-    // Draw entities
+    // Query and draw entities
     {
         using namespace ecs;
 
@@ -53,30 +72,22 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
         static std::vector<eid> in_view;
         in_view.clear();
 
-        // sim._sys_grid.query(cam->bounds(dim), in_view);
-
-        // TEMP - this block should be replaced by querying the system grid
-        mat::rectd bbox = cam->bounds(dim);
-        eid id = 0;
-        while (reg.exists(id)) {
-            if (reg.has_component<cmp::star_system>(id)) {
-                const mat::vec2d pos = reg.get_component<cmp::move>(id).position;
-                if (bbox.contains(pos)) {
-                    in_view.push_back(id);
-                }
-            }
-            id++;
+        // Query for systems in camera with 1000 AU + 10% camera bounds as padding
+        {
+            const mat::vec2d padding = { 1000, 1000 };
+            mat::rectd bbox = cam->bounds(dim * 1.1);
+            bbox = mat::rectd(bbox.bl() - padding, bbox.tr() + padding);
+            sim::query_coarse(reg, sim.loc_grid, bbox, in_view);
         }
-        // TEMP
 
         for (i32 i = 0; i < in_view.size(); i++) {
             const auto& sys = reg.get_component<cmp::star_system>(in_view[i]);
 
             for (const eid id: sys.stars) {
                 const auto& name = reg.get_component<cmp::name>(id);
-                const auto& move = reg.get_component<cmp::move>(id);
+                const auto& move = reg.get_component<cmp::movable>(id);
 
-                const mat::vec2f pos = cam->world_to_screen(move.position, dim);
+                const mat::vec2f pos = cam->world_to_screen(move.pos, dim);
                 ImVec2 c = { pos.x, pos.y };
 
                 // TEMP - this block draws the star but the style/radius should be determined based on game factors

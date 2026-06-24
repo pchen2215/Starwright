@@ -4,12 +4,12 @@
 // ================================================================================================
 
 void sim::move_routine(ecs::registry& registry) {
-    static auto func = [](ecs::cmp::move& m) {
+    static auto func = [](ecs::cmp::movable& m) {
         m.apply();
     };
 
-    ecs::registry::view<ecs::cmp::move> data = registry.get_view<ecs::cmp::move>();
-    std::for_each(std::execution::par, data.begin, data.end, func);
+    ecs::registry::view<ecs::cmp::movable> data = registry.get_view<ecs::cmp::movable>();
+    std::for_each(std::execution::par_unseq, data.begin, data.end, func);
 }
 
 // ================================================================================================

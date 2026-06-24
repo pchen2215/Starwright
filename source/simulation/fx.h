@@ -2,7 +2,7 @@
 #define __SIM_FX_H
 
 #include "ecs/ecs.h"
-#include "util/sys_grid.h"
+#include "locate_grid.h"
 
 namespace sim::fx {
 
@@ -18,14 +18,14 @@ namespace sim::fx {
 // GBODY SPAWNERS
 
     struct spawn_planet: public fx {
-        util::sys_grid* sgrid = nullptr;
+        locate_grid* lgrid = nullptr;
 
         void exec(ecs::registry& reg) override;
 
     };
 
     struct spawn_system: public fx {
-        util::sys_grid* sgrid = nullptr;
+        locate_grid* lgrid = nullptr;
         mat::vec2d pos;
 
         void exec(ecs::registry& reg) override;

@@ -1,0 +1,107 @@
+#ifndef __LOCATE_GRID_H
+#define __LOCATE_GRID_H
+
+#include "common/math/rect.h"
+#include "ecs/ecs.h"
+
+namespace sim {
+
+// ================================================================================================
+// sim::locate_grid CLASS DEFINITION
+
+    class locate_grid {
+    private:
+
+        using cell = std::vector<ecs::eid>;
+
+        struct range {
+            i32 x_begin = -1;
+            i32 x_end = -1;
+            i32 y_begin = -1;
+            i32 y_end = -1;
+        };
+
+    public: // ==========================================================================
+
+        locate_grid():
+            _cell_width(0), _grid_size(0) { }
+
+        void init(f64 world_width, i32 grid_size) {
+            _grid_size = grid_size;
+            _cell_width = world_width / _grid_size;
+            _grid.resize(_grid_size * _grid_size);
+        }
+
+        // ==============================================================================
+
+        void insert(ecs::eid id, mat::vec2d pos) {
+            assert(in_bounds(pos));
+            _grid[to_idx(pos)].push_back(id);
+        }
+
+        // Box query, appends results to buffer
+        void query(mat::rectd area, std::vector<ecs::eid>& buf) const {
+            const range r = to_range(area);
+            for (i32 i = r.x_begin; i < r.x_end; i++) {
+                for (i32 j = r.y_begin; j < r.y_end; j++) {
+                    const cell& cell = _grid[to_idx(i, j)];
+                    buf.insert(buf.end(), cell.begin(), cell.end());
+                }
+            }
+        }
+
+    private: // =========================================================================
+
+        std::vector<cell> _grid;
+        f64 _cell_width;
+        i32 _grid_size;
+        
+        i32 to_idx(i32 x, i32 y) const { return x * _grid_size + y; }
+        i32 to_idx(mat::vec2d pos) const {
+            const f64 shift = _cell_width * _grid_size / 2;
+            pos += { shift, shift };
+
+            return to_idx(pos.x / _cell_width, pos.y / _cell_width);
+        }
+
+        range to_range(mat::rectd area) const {
+            const f64 shift = _cell_width * _grid_size / 2;
+            area.shift(shift, shift);
+
+            return {
+                std::clamp<i32>(area.left() / _cell_width, 0, _grid_size),
+                std::clamp<i32>(area.right() / _cell_width + 1, 0, _grid_size),
+                std::clamp<i32>(area.bot() / _cell_width, 0, _grid_size),
+                std::clamp<i32>(area.top() / _cell_width + 1, 0, _grid_size)
+            };
+        }
+
+        bool in_bounds(mat::vec2d pos) const {
+            const f64 max = _cell_width * _grid_size / 2;
+            return pos.x == std::clamp(pos.x, -max, max) && pos.y == std::clamp(pos.y, -max, max);
+        }
+
+    };
+
+// ================================================================================================
+// UTILITY FUNCTIONS
+
+    inline void query_coarse(const ecs::registry& reg, const locate_grid& grid,
+                             mat::rectd area, std::vector<ecs::eid>& buf) {
+        u32 i = buf.size();
+        grid.query(area, buf);
+
+        while (i < buf.size()) {
+            if (!area.contains(reg.get_component<ecs::cmp::stationary>(buf[i]).pos)) {
+                buf[i] = buf.back();
+                buf.pop_back();
+            } else i++;
+        }
+    }
+
+    inline void query_fine(const ecs::registry& reg, const locate_grid& grid,
+                           mat::rectd area, std::vector<ecs::eid>& buf);
+
+}
+
+#endif

@@ -1,8 +1,8 @@
 #ifndef __SIMULATION_CORE_H
 #define __SIMULATION_CORE_H
 
+#include "locate_grid.h"
 #include "ecs/ecs.h"
-#include "util/sys_grid.h"
 
 #include "generation/galaxy.h"
 #include "util/calendar_time.h"
@@ -73,12 +73,12 @@ namespace sim {
                 max = std::max(max, pt.y);
             }
             max += units::ly_to_au(1);
-            _sys_grid.init(100, max * 2);
+            loc_grid.init(max * 2, 100);
 
             // systems.resize(4000);
             for (const mat::vec2d pt: systems) {
                 fx::spawn_system spawner;
-                spawner.sgrid = &_sys_grid;
+                spawner.lgrid = &loc_grid;
                 spawner.pos = pt;
                 spawner.exec(_registry);
             }
@@ -88,7 +88,7 @@ namespace sim {
         u64 _tick;
         ecs::registry _registry;
 
-        util::sys_grid _sys_grid;
+        locate_grid loc_grid;
 
     private: // =========================================================================
 
