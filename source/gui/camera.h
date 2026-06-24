@@ -25,7 +25,9 @@ namespace gui {
         f32 zoom_val() const { return _zval; }
 
         // Sets the AU per pixel used by the map
-        void set_zoom_val(const f32 val) {_zval = val; }
+        void set_zoom_val(const f32 val) {
+            _zval = std::clamp(val, 1e-8f, 200000.f);
+        }
 
         // ==============================================================================
         // WORLD-SCREEN COORDINATE TRANSLATION

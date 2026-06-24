@@ -92,7 +92,7 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
 
                 // TEMP - this block draws the star but the style/radius should be determined based on game factors
                 const f32 r = std::max(4.f, cam->world_to_screen(units::km_to_au(695700))) * get_dpi();
-                const f32 stroke = std::max(2.f * get_dpi(), std::cbrt(r));
+                const f32 stroke = std::clamp(std::cbrt(r), 2.f * get_dpi(), 10.f * get_dpi());
                 const ImU32 fill = IM_COL32(255, 255, 255, 255);
                 const ImU32 outline = IM_COL32(155, 155, 155, 255);
 
