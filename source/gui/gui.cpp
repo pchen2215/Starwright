@@ -27,8 +27,8 @@ void gui::set_dpi(const f32 val) {
     }
 
     style = base_style;
-    style.ScaleAllSizes(gui::get_dpi());
-    io.FontGlobalScale = gui::get_dpi();
+    style.ScaleAllSizes(__dpi_val);
+    io.FontGlobalScale = __dpi_val;
 }
 
 // ================================================================================================
