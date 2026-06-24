@@ -96,12 +96,14 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
                 const ImU32 fill = IM_COL32(255, 255, 255, 255);
                 const ImU32 outline = IM_COL32(155, 155, 155, 255);
 
-                draw_list->AddCircleFilled(c, r, fill);
-                draw_list->AddCircle(c, r, outline, 0, stroke);
+                if (cam->zoom_val() < 100000) {
+                    draw_list->AddCircleFilled(c, r, fill);
+                    draw_list->AddCircle(c, r, outline, 0, stroke);
 
-                c.x -= ImGui::CalcTextSize(name.val.data()).x / 2;
-                c.y += r + stroke + (2 * get_dpi());
-                draw_list->AddText(c, fill, name.val.data());
+                    c.x -= ImGui::CalcTextSize(name.val.data()).x / 2;
+                    c.y += r + stroke + (2 * get_dpi());
+                    draw_list->AddText(c, fill, name.val.data());
+                } else draw_list->AddRectFilled(c, { c.x + get_dpi(), c.y + get_dpi() }, fill);
                 // TEMP
             }
 
