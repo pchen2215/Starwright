@@ -24,7 +24,8 @@ bool game::init() {
     _rnd = SDL_CreateRenderer(_win, nullptr);
 
     gui::init(_win, _rnd);
-    gui::add_font("fonts/IBMPlexMono-Regular.ttf");
+    gui::set_theme();
+    gui::set_font("fonts/IBMPlexMono-Regular.ttf");
     gui::set_dpi(SDL_GetWindowDisplayScale(_win));
 
     // Initialize simulation

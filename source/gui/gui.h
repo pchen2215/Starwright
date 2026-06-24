@@ -16,22 +16,10 @@ namespace gui {
 // ================================================================================================
 // INITIALIZATION
 
-    inline void init(SDL_Window* win, SDL_Renderer* rnd) {
-        ImGui::CreateContext();
+    void init(SDL_Window* win, SDL_Renderer* rnd);
+    void deinit();
 
-        ImGuiIO& io = ImGui::GetIO();
-        io.IniFilename = nullptr;
-        io.Fonts->SetFontLoader(ImGuiFreeType::GetFontLoader());
-
-        ImGui_ImplSDL3_InitForSDLRenderer(win, rnd);
-        ImGui_ImplSDLRenderer3_Init(rnd);
-    }
-
-    inline void deinit() {
-        ImGui_ImplSDLRenderer3_Shutdown();
-        ImGui_ImplSDL3_Shutdown();
-        ImGui::DestroyContext();
-    }
+    void set_theme();
 
 // ================================================================================================
 // CONFIGURATION
@@ -39,13 +27,7 @@ namespace gui {
     f32 get_dpi();
     void set_dpi(const f32 val);
 
-    inline void add_font(const std::string& ttf) {
-        ImFontConfig cfg;
-        cfg.OversampleH = 3;
-        cfg.OversampleV = 1;
-        cfg.FontLoaderFlags |= ImGuiFreeTypeLoaderFlags_LightHinting;
-        ImGui::GetIO().Fonts->AddFontFromFileTTF(ttf.data(), 17 * get_dpi(), &cfg);
-    }
+    void set_font(const std::string& ttf);
 
 // ================================================================================================
 // RUNTIME OPERATIONS
