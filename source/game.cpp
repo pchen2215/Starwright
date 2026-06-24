@@ -93,13 +93,7 @@ void game::run() {
         gui::draw_map(_simulation, &_mapcam);
 
         {
-            gui::scoped::window win("Test Window", nullptr, mat::vec2f(10, 10));
-
-            static f32 val;
-            ImGui::InputFloat("Value", &val);
-            if (ImGui::IsItemDeactivatedAfterEdit()) {
-                gui::set_dpi(val);
-            }
+            gui::scoped::window win("Dev Panel", nullptr, mat::vec2f(10, 10));
 
             if (ImGui::Button("Generate galaxy")) {
                 _simulation.generate_galaxy();
@@ -109,6 +103,7 @@ void game::run() {
                 SDL_MaximizeWindow(_win);
             }
 
+            ImGui::SameLine();
             if (ImGui::Button("Restore")) {
                 SDL_RestoreWindow(_win);
             }
