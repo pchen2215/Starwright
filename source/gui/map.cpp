@@ -83,7 +83,7 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
                 const f32 r = std::max(4.f, cam->world_to_screen(units::km_to_au(695700))) * get_dpi();
                 const f32 stroke = std::max(2.f * get_dpi(), std::cbrt(r));
                 const ImU32 fill = IM_COL32(255, 255, 255, 255);
-                const ImU32 outline = IM_COL32(205, 205, 205, 255);
+                const ImU32 outline = IM_COL32(155, 155, 155, 255);
 
                 draw_list->AddCircleFilled(c, r, fill);
                 draw_list->AddCircle(c, r, outline, 0, stroke);
