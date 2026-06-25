@@ -30,35 +30,10 @@ namespace ecs::cmp {
         constexpr void apply() { pos += vel; }
     };
 
-    struct gbody {
-        f64 mass = 0; // mass in Earth-masses
-        f32 r_soi = 0; // radius gravitational influence in AU
-        eid parent = NULL_ENT;
-        std::array<eid, 16> children = []() {
-            std::array<eid, 16> arr;
-            arr.fill(NULL_ENT);
-            return arr;
-        }();
-    };
-
-    struct attract {
-        eid attractor = NULL_ENT;
-    };
-
-    // temp
-    struct radius {
-        f64 val = 0;
-    };
-
-    // temp
-    struct draw_orbit {
-        ellipse path; // in units AU
-    };
-
 // ================================================================================================
 // COMPONENT TYPE LIST
 
-    using type_list = std::tuple<name, star_system, stationary, movable, gbody, attract>;
+    using type_list = std::tuple<name, star_system, stationary, movable>;
 
 // ================================================================================================
 // UTILITY
