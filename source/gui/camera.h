@@ -22,11 +22,11 @@ namespace gui {
         void shift(const f64 dx, const f64 dy) { shift({ dx, dy }); }
 
         // Returns the AU per pixel used by the map
-        f32 zoom_val() const { return _zval; }
+        f64 zoom_val() const { return _zval; }
 
         // Sets the AU per pixel used by the map
-        void set_zoom_val(const f32 val) {
-            _zval = std::clamp(val, 1e-8f, 200000.f);
+        void set_zoom_val(const f64 val) {
+            _zval = std::clamp(val, 1e-8, 200000.0);
         }
 
         // ==============================================================================
@@ -69,14 +69,14 @@ namespace gui {
     private: // =========================================================================
 
         mat::vec2d _pos;
-        f32 _zval; // AU per pixel
+        f64 _zval; // AU per pixel
 
     };
 
 // ================================================================================================
 // UTILITY FUNCTIONS
 
-    inline void zoom_at(camera& c, const mat::vec2f pt, const mat::vec2f dim, const f32 zval) {
+    inline void zoom_at(camera& c, const mat::vec2f pt, const mat::vec2f dim, const f64 zval) {
         const mat::vec2d anchor = c.screen_to_world(pt, dim);
         c.set_zoom_val(zval);
         c.shift(anchor - c.screen_to_world(pt, dim));

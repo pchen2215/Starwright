@@ -5,11 +5,11 @@
 
 namespace sim {
 
-    // Applies velocity to position for all move data
-    void move_routine(ecs::registry& registry);
+    // Commits velocity of all movable components
+    void move_routine(ecs::registry& reg);
 
     // Applies delta-v from gravity
-    void gravity_routine(ecs::registry& registry);
+    void gravity_routine(ecs::registry& reg);
 
 }
 

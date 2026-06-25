@@ -1,8 +1,6 @@
 #include "core.h"
 #include "routines.h"
 
-static constexpr i32 MOVE_INTERVAL = 5;
-
 // ==================================================================
 
 void sim::instance::run()  {
@@ -10,6 +8,7 @@ void sim::instance::run()  {
 
     // Move system update
     if (_tick % MOVE_INTERVAL == 0) {
+        gravity_routine(_registry);
         move_routine(_registry);
     }
 }

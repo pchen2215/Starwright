@@ -35,4 +35,8 @@
 
 #include "util/units.h" // TEMP
 
+// TEMP find better place to put these
+static constexpr i32 MOVE_INTERVAL = 5; 
+static constexpr i32 MOVE_INTERVAL2 = MOVE_INTERVAL * MOVE_INTERVAL;
+
 #endif

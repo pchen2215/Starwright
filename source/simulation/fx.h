@@ -17,13 +17,7 @@ namespace sim::fx {
 // ================================================================================================
 // GBODY SPAWNERS
 
-    struct spawn_planet: public fx {
-        locate_grid* lgrid = nullptr;
-
-        void exec(ecs::registry& reg) override;
-
-    };
-
+    // TEMP - eventually convert this to activate an inactive system
     struct spawn_system: public fx {
         locate_grid* lgrid = nullptr;
         mat::vec2d pos;

@@ -1,11 +1,52 @@
 #include "map.h"
 #include "gui.h"
 #include "sys/in.h"
+#include "common/math/math.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
+
+// ================================================================================================
+
+struct body_draw_props {
+    std::string name;
+    ImVec2 c;
+    f32 r = 0;
+    f32 stroke = 0;
+    ImU32 col = 0;
+    ImU32 scol = 0;
+};
+
+static body_draw_props draw_props(const ecs::registry& reg, const gui::camera* cam,
+                                  mat::vec2f dim, ecs::eid id) {
+    using namespace ecs;
+
+    const mat::vec2f pos = cam->world_to_screen(reg.get_component<cmp::movable>(id).pos, dim);
+    const f32 r = cam->world_to_screen(reg.get_component<ecs::cmp::radius>(id).val);
+    const f32 dpi = gui::get_dpi();
+
+    gfx::rgba col = { 255, 255, 255, 255 }; // TEMP - later determine based on game situation
+
+    body_draw_props props = {
+        .c = { pos.x, pos.y },
+        .r = std::max(4.f, r) * dpi,
+        .col = IM_COL32(col.r, col.g, col.b, col.a)
+    };
+
+    if (cam->zoom_val() < 100000) {
+        col.r -= 100;
+        col.g -= 100;
+        col.b -= 100;
+
+        props.name = reg.get_component<cmp::name>(id).val;
+        props.stroke = std::clamp(std::cbrtf(r), 2.f * dpi, 10.f * dpi);
+        props.scol = IM_COL32(col.r, col.g, col.b, col.a);
+    }
+
+    return props;
+}
 
 // ================================================================================================
 
@@ -69,51 +110,70 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
         const registry& reg = sim._registry;
         ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
-        static std::vector<eid> in_view;
-        in_view.clear();
+        static std::vector<eid> visible;
+        static std::vector<body_draw_props> to_draw;
+        visible.clear();
+        to_draw.clear();
 
         // Query for systems in camera with 1000 AU + 10% camera bounds as padding
         {
             const mat::vec2d padding = { 1000, 1000 };
             mat::rectd bbox = cam->bounds(dim * 1.1);
             bbox = mat::rectd(bbox.bl() - padding, bbox.tr() + padding);
-            sim::query_coarse(reg, sim.loc_grid, bbox, in_view);
+            sim::query_coarse(reg, sim.loc_grid, bbox, visible);
         }
 
-        for (i32 i = 0; i < in_view.size(); i++) {
-            const auto& sys = reg.get_component<cmp::star_system>(in_view[i]);
+        for (i32 i = 0; i < visible.size(); i++) {
+            const auto& sys = reg.get_component<cmp::star_system>(visible[i]);
 
             for (const eid id: sys.stars) {
-                const auto& name = reg.get_component<cmp::name>(id);
-                const auto& move = reg.get_component<cmp::movable>(id);
-
-                const mat::vec2f pos = cam->world_to_screen(move.pos, dim);
-                ImVec2 c = { pos.x, pos.y };
-
-                // TEMP - this block draws the star but the style/radius should be determined based on game factors
-                const f32 r = std::max(4.f, cam->world_to_screen(units::km_to_au(695700))) * get_dpi();
-                const f32 stroke = std::clamp(std::cbrt(r), 2.f * get_dpi(), 10.f * get_dpi());
-                const ImU32 fill = IM_COL32(255, 255, 255, 255);
-                const ImU32 outline = IM_COL32(155, 155, 155, 255);
-
-                if (cam->zoom_val() < 100000) {
-                    draw_list->AddCircleFilled(c, r, fill);
-                    draw_list->AddCircle(c, r, outline, 0, stroke);
-
-                    c.x -= ImGui::CalcTextSize(name.val.data()).x / 2;
-                    c.y += r + stroke + (2 * get_dpi());
-                    draw_list->AddText(c, fill, name.val.data());
-                } else draw_list->AddRectFilled(c, { c.x + get_dpi(), c.y + get_dpi() }, fill);
-                // TEMP
+                to_draw.push_back(draw_props(reg, cam, dim, id));
             }
 
             for (const eid id: sys.bodies) {
+                to_draw.push_back(draw_props(reg, cam, dim, id));
 
+                const auto& node = reg.get_component<cmp::orbit_node>(id);
+                const mat::vec2d par_pos = reg.get_component<cmp::movable>(node.parent).pos;
+                const ellipse path = reg.get_component<cmp::kepler>(id).to_ellipse({ 0, 0 });
+
+                static std::vector<ImVec2> polyline_buf;
+                polyline_buf.clear();
+                {
+                    const f32 r = cam->world_to_screen(path.rx);
+                    const i32 segs = draw_list->_CalcCircleAutoSegmentCount(r);
+                    const f64 drot = mat::dtor(360) / segs;
+                    for (i32 i = 0; i < segs; i++) {
+                        const mat::vec2d pt = par_pos + path.at_polar(drot * i);
+                        const mat::vec2f pos = cam->world_to_screen(pt, dim);
+                        polyline_buf.emplace_back(pos.x, pos.y);
+                    }
+
+                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), IM_COL32(55, 55, 55, 255), 1.f, ImDrawFlags_Closed);
+                }
             }
 
             for (const eid id: sys.spacecraft) {
 
+                // TODO
+
             }
+        }
+
+        for (const body_draw_props& props: to_draw) {
+            if (props.stroke != 0) {
+                draw_list->AddCircleFilled(props.c, props.r, props.col);
+                draw_list->AddCircle(props.c, props.r, props.scol, 0, props.stroke);
+            } else {
+                const ImVec2 max = { props.c.x + get_dpi(), props.c.y + get_dpi() };
+                draw_list->AddRectFilled(props.c, max, props.scol);
+            }
+        }
+
+        for (body_draw_props& props: to_draw) {
+            props.c.x -= ImGui::CalcTextSize(props.name.data()).x / 2;
+            props.c.y += props.r + props.stroke + (2 * get_dpi());
+            draw_list->AddText(props.c, props.col, props.name.data());
         }
     }
 

@@ -108,6 +108,22 @@ void game::run() {
             if (ImGui::Button("Restore")) {
                 SDL_RestoreWindow(_win);
             }
+
+            static bool paused = true;
+            ImGui::Checkbox("pause", &paused);
+            set_flag(flag::FLAG_PAUSED, paused);
+
+            static int tps;
+            ImGui::InputInt("tps", &tps);
+            if (ImGui::IsItemDeactivatedAfterEdit()) {
+                set_tps(tps);
+            }
+
+            ImGui::Text("%d", _simulation._tick);
+
+            static bool max = false;
+            ImGui::Checkbox("max speed", &max);
+            set_flag(flag::FLAG_MAX_TPS, max);
         }
 
         gui::display(_rnd);
