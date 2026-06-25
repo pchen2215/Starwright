@@ -271,13 +271,15 @@ namespace ecs {
         T& insert(const eid id, const T& item) {
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
-            return _data.push_back(item);
+            _data.push_back(item);
+            return _data.back();
         }
 
         T& insert(const eid id, T&& item) {
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
-            return _data.push_back(std::move(item));
+            _data.push_back(std::move(item));
+            return _data.back();
         }
 
         template <typename... Args>
