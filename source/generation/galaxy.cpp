@@ -181,16 +181,16 @@ static std::vector<ellipse> generate_density_waves() {
     waves.emplace_back(mat::vec2d(0, 0), 5, 4, std::numbers::pi / 2);
     for (int i = 1; i < NUM_WAVES; i++) {
         ellipse new_wave = waves.back();
-        new_wave.theta = i * PER_WAVE_ROTATION;
-        new_wave.semi_major *= PER_WAVE_EXPANSION;
-        new_wave.semi_minor *= PER_WAVE_EXPANSION;
+        new_wave.rot = i * PER_WAVE_ROTATION;
+        new_wave.rx *= PER_WAVE_EXPANSION;
+        new_wave.ry *= PER_WAVE_EXPANSION;
         waves.push_back(new_wave);
     }
 
     // Create minor spirals
     for (int i = 0; i < MINOR_ARM_WAVES; i++) {
         ellipse new_wave = waves[i];
-        new_wave.theta += std::numbers::pi / 2;
+        new_wave.rot += std::numbers::pi / 2;
         waves.push_back(new_wave);
     }
 
@@ -207,13 +207,13 @@ std::vector<mat::vec2d> gen::generate_stars_pos(const galaxy_settings& settings,
     std::vector<mat::vec2d> candidates;
     for (const ellipse& wave: generate_density_waves()) {
         // Generate points for each wave
-        for (int i = 0; i < wave.semi_minor / 2; i++) {
+        for (int i = 0; i < wave.ry / 2; i++) {
             // Choose random point along wave
             f64 theta = randf() * 2 * std::numbers::pi;
-            f64 x = wave.semi_major * std::cos(theta);
-            f64 y = wave.semi_minor * std::sin(theta);
-            f64 cos = std::cos(wave.theta);
-            f64 sin = std::sin(wave.theta);
+            f64 x = wave.rx * std::cos(theta);
+            f64 y = wave.ry * std::sin(theta);
+            f64 cos = std::cos(wave.rot);
+            f64 sin = std::sin(wave.rot);
             candidates.emplace_back(x * cos - y * sin, x * sin + y * cos);
         }
     }
