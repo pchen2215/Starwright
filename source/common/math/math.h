@@ -6,6 +6,8 @@
 namespace mat {
 
     inline constexpr f64 PI = std::numbers::pi;
+    inline constexpr f64 TAU = PI * 2;
+
     inline constexpr f64 E = std::numbers::e;
 
     // Radians to degrees
