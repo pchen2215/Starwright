@@ -1,15 +1,12 @@
 #ifndef __PHYSICS_H
 #define __PHYSICS_H
 
-// =======================================================================================
-
 #include "math.h"
 
 namespace phys {
 
-// =======================================================================================
+// ================================================================================================
 // CONSTANTS
-// =======================================================================================
 
     // Gravitational constant in (m^3)/(kg * s^2)
     inline constexpr f64 G = 6.6743e-11;
@@ -18,9 +15,32 @@ namespace phys {
     inline constexpr f64 G_ALT = G * 3600 * mat::pow(units::m_to_au(1.0), 3)
                                  / units::KG_TO_EARTH_MASS;
 
-// =======================================================================================
+// ================================================================================================
+// KEPLER MATH
+
+    // Solves eccentric anomaly in 4 Newton iterations
+    // Uses current mean anomaly M and eccentricity e
+    inline f64 eccentric_anomaly(f64 M, f64 e) {
+        M -= mat::TAU * std::floor((M + mat::PI) / mat::TAU);
+        f64 E = M + e * std::sin(M);
+        for (i32 i = 0; i < 4; i++) {
+            E -= (E - e * std::sin(E) - M) / (1 - e * std::cos(E));
+        }
+        return E;
+    }
+
+    // Using the specific guess for E, solves eccentric anomaly in 2 Newton iterations
+    // Uses current mean anomaly M and eccentricity e
+    inline f64 eccentric_anomaly(f64 M, f64 e, f64 E) {
+        M -= mat::TAU * std::floor((M + mat::PI) / mat::TAU);
+        for (i32 i = 0; i < 2; i++) {
+            E -= (E - e * std::sin(E) - M) / (1 - e * std::cos(E));
+        }
+        return E;
+    }
+
+// ================================================================================================
 // ORBITAL MATH
-// =======================================================================================
 
     /// <summary>
     /// Solves the vis-viva equation for v.
@@ -87,5 +107,4 @@ namespace phys {
 
 }
 
-// =======================================================================================
 #endif

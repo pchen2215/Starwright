@@ -15,10 +15,16 @@ void sim::move_routine(ecs::registry& reg) {
 
 // ================================================================================================
 
-void sim::gravity_routine(ecs::registry& reg) {
+static mat::vec2d find_pos(ecs::cmp::kepler& kep, u64 t) {
+    kep.E = phys::eccentric_anomaly(kep.M0 + kep.n * t, kep.e, kep.E);
+    return kep.position_from_anomaly(kep.E);
+}
+
+void sim::gravity_routine(ecs::registry& reg, u64 t) {
+
     auto tree_fn = [&](const ecs::cmp::orbit_root& r) {
         const auto& node_r = reg.get_component<ecs::cmp::orbit_node>(r.id);
-        const auto& move_r = reg.get_component<ecs::cmp::movable>(r.id);
+        const mat::vec2d root_pos = reg.get_component<ecs::cmp::movable>(r.id).pos;
 
         // First level children (planets)
         for (const ecs::eid p: node_r.children) {
@@ -26,11 +32,13 @@ void sim::gravity_routine(ecs::registry& reg) {
 
             auto& node_p = reg.get_component<ecs::cmp::orbit_node>(p);
             auto& move_p = reg.get_component<ecs::cmp::movable>(p);
+            auto& kep_p = reg.get_component<ecs::cmp::kepler>(p);
 
-            mat::vec2d offset = move_p.pos - move_r.pos;
-            mat::vec2d grav = MOVE_INTERVAL2 * phys::grav_accel(node_r.mass, offset);
-            node_p.dv = grav;
-            move_p.vel += node_p.dv;
+            const mat::vec2d target_p = root_pos + find_pos(kep_p, t);
+            mat::vec2d vel = target_p - move_p.pos;
+
+            node_p.dv = vel - move_p.vel;
+            move_p.vel = vel;
 
             // Second level children (moons)
             for (const ecs::eid m: node_p.children) {
@@ -38,11 +46,13 @@ void sim::gravity_routine(ecs::registry& reg) {
 
                 auto& node_m = reg.get_component<ecs::cmp::orbit_node>(m);
                 auto& move_m = reg.get_component<ecs::cmp::movable>(m);
+                auto& kep_m = reg.get_component<ecs::cmp::kepler>(m);
 
-                offset = move_m.pos - move_p.pos;
-                grav = MOVE_INTERVAL2 * phys::grav_accel(node_p.mass, offset);
-                node_m.dv = node_p.dv + grav;
-                move_m.vel += node_m.dv;
+                const mat::vec2d target_m = target_p + find_pos(kep_m, t);
+                vel = target_m - move_m.pos;
+
+                node_m.dv = vel - move_m.vel;
+                move_m.vel = vel;
             }
         }
     };

@@ -9,7 +9,7 @@ namespace sim {
     void move_routine(ecs::registry& reg);
 
     // Applies delta-v from gravity
-    void gravity_routine(ecs::registry& reg);
+    void gravity_routine(ecs::registry& reg, u64 t);
 
 }
 

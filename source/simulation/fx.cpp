@@ -61,12 +61,6 @@ void sim::fx::spawn_system::exec(ecs::registry& reg) {
     const ecs::eid neptune = spawn_planet(reg, "Neptune", sys, sol, 0.008590, 30.069923, 0.784784, 17.147, 0.00016459);
     spawn_planet(reg, "Triton", sys, neptune, 0.000016, 0.0023714, 0.000000, 0.003582, 0.0000090469);
 
-    const mat::vec2d mpos = reg.get_component<ecs::cmp::movable>(mercury).pos;
-    const ellipse el = reg.get_component<ecs::cmp::kepler>(mercury).to_ellipse({ 0, 0 });
-
-    const mat::vec2d p1 = { el.c.x + el.rx * cos(el.rot), el.c.y - el.rx * sin(el.rot) };
-    const mat::vec2d p2 = { el.c.x - el.rx * cos(el.rot), el.c.y + el.rx * sin(el.rot) };
-
     // TEMP
 
 }

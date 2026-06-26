@@ -39,11 +39,6 @@ namespace sim {
 
         void init() {
             _registry.init();
-
-            // TEMP set date to 3714
-            constexpr u32 JANUARY_1_3714 = MINUTES_IN_YEAR * 3713;
-            _tick = JANUARY_1_3714;
-            // TEMP
         }
 
         void deinit();

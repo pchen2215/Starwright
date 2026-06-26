@@ -135,7 +135,7 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
 
                 const auto& node = reg.get_component<cmp::orbit_node>(id);
                 const mat::vec2d par_pos = reg.get_component<cmp::movable>(node.parent).pos;
-                const ellipse path = reg.get_component<cmp::kepler>(id).to_ellipse({ 0, 0 });
+                const ellipse path = reg.get_component<cmp::kepler>(id).to_ellipse();
 
                 static std::vector<ImVec2> polyline_buf;
                 polyline_buf.clear();
@@ -144,7 +144,7 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
                     const i32 segs = draw_list->_CalcCircleAutoSegmentCount(r);
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
-                        const mat::vec2d pt = par_pos + path.at_polar(drot * i);
+                        const mat::vec2d pt = par_pos + path.at_parametric(drot * i);
                         const mat::vec2f pos = cam->world_to_screen(pt, dim);
                         polyline_buf.emplace_back(pos.x, pos.y);
                     }

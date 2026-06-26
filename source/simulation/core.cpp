@@ -8,7 +8,7 @@ void sim::instance::run()  {
 
     // Move system update
     if (_tick % MOVE_INTERVAL == 0) {
-        gravity_routine(_registry);
+        gravity_routine(_registry, _tick);
         move_routine(_registry);
     }
 }
