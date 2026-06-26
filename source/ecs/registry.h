@@ -143,8 +143,9 @@ namespace ecs {
 
         template <typename T>
         T& insert_component(const eid id, T&& cmp) {
-            container<T>& r = get_container<T>();
-            _entities[id].set(cmp::ID<T>, true);
+            using U = std::decay_t<T>;
+            container<U>& r = get_container<U>();
+            _entities[id].set(cmp::ID<U>, true);
             return r.insert(id, std::move(cmp));
         }
 
