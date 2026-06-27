@@ -38,8 +38,8 @@ public: // =====================================================================
     void run();
 
     // TEMP
-    void generate_galaxy() {
-        _simulation.generate_galaxy();
+    void generate_galaxy(int stars) {
+        _simulation.generate_galaxy(stars);
     }
     // TEMP
 

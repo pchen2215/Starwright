@@ -52,24 +52,23 @@ namespace sim {
         void run();
 
         // TEMP
-        void generate_galaxy() {
+        void generate_galaxy(int stars) {
             static bool generated = false;
             if (generated) { return; }
             generated = true;
 
             gen::galaxy_settings settings;
-            std::vector<mat::vec2d> systems; // = gen::generate_stars_pos(settings, predef);
+            std::vector<mat::vec2d> systems = gen::generate_stars_pos(settings, { });
+            systems.resize(stars);
             systems.emplace_back(0, 0);
 
             f64 max = 0;
             for (const mat::vec2d& pt: systems) {
-                max = std::max(max, pt.x);
-                max = std::max(max, pt.y);
+                max = std::max(max, mat::magnitude(pt));
             }
             max += units::ly_to_au(1);
             loc_grid.init(max * 2, 100);
 
-            // systems.resize(4000);
             for (const mat::vec2d pt: systems) {
                 fx::spawn_system spawner;
                 spawner.lgrid = &loc_grid;

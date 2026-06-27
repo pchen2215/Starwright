@@ -95,8 +95,12 @@ void game::run() {
         {
             gui::scoped::window win("Dev Panel", nullptr, mat::vec2f(10, 10));
 
+            static int stars = 0;
+            ImGui::InputInt("Stars", &stars);
+
+            ImGui::SameLine();
             if (ImGui::Button("Generate galaxy")) {
-                _simulation.generate_galaxy();
+                _simulation.generate_galaxy(stars);
             }
 
             if (ImGui::Button("Maximize")) {
@@ -118,18 +122,23 @@ void game::run() {
                 set_tps(tps);
             }
 
-            ImGui::Text("%d", _simulation._tick);
+            ImGui::Text("Current tick: %d", _simulation._tick);
 
+            static auto checkpt = std::chrono::steady_clock::now();
             static u64 prev = _simulation._tick;
             static u64 curr = _simulation._tick;
-            prev = curr;
-            curr = _simulation._tick;
+            if ((std::chrono::steady_clock::now() - checkpt).count() > 1'000'000'000) {
+                prev = curr;
+                curr = _simulation._tick;
+                checkpt = std::chrono::steady_clock::now();
+            }
             ImGui::SameLine();
             ImGui::Text("(%d/s)", curr - prev);
 
             static bool max = get_flag(flag::FLAG_MAX_TPS);
             ImGui::Checkbox("max speed", &max);
             set_flag(flag::FLAG_MAX_TPS, max);
+
         }
         // TEMP
 
