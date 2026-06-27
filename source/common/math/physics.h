@@ -33,10 +33,8 @@ namespace phys {
     // Uses current mean anomaly M and eccentricity e
     inline f64 eccentric_anomaly(f64 M, f64 e, f64 E) {
         M -= mat::TAU * std::floor((M + mat::PI) / mat::TAU);
-        for (i32 i = 0; i < 2; i++) {
-            E -= (E - e * std::sin(E) - M) / (1 - e * std::cos(E));
-        }
-        return E;
+        E -= mat::TAU * std::rint((E - M) / mat::TAU); // wraparound guard for E
+        return E - (E - e * std::sin(E) - M) / (1 - e * std::cos(E));
     }
 
 // ================================================================================================
