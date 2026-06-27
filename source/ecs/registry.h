@@ -229,7 +229,7 @@ namespace ecs {
 
         // Returns the component associated with the entity
         const T& get(const u32 id) const {
-            return _data[_eid_to_idx.at(id)];
+            return _data[_eid_to_idx[id]];
         }
 
         u32 size() const {
@@ -270,6 +270,7 @@ namespace ecs {
         // OPERATIONS
 
         T& insert(const eid id, const T& item) {
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             _data.push_back(item);
@@ -277,6 +278,7 @@ namespace ecs {
         }
 
         T& insert(const eid id, T&& item) {
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             _data.push_back(std::move(item));
@@ -285,6 +287,7 @@ namespace ecs {
 
         template <typename... Args>
         T& emplace(const eid id, Args&&... args) {
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             return _data.emplace_back(std::forward<Args>(args)...);
@@ -312,20 +315,18 @@ namespace ecs {
 
             _data.pop_back();
             _idx_to_eid.pop_back();
-            _eid_to_idx.erase(id);
         }
 
         void update_id(const eid id_old, const eid id_new) override {
             const u32 idx = _eid_to_idx[id_new] = _eid_to_idx[id_old];
             _idx_to_eid[idx] = id_new;
-            _eid_to_idx.erase(id_old);
         }
 
     private: // =========================================================================
 
         std::vector<T> _data;
         std::vector<eid> _idx_to_eid;
-        std::unordered_map<eid, u32> _eid_to_idx;
+        std::vector<u32> _eid_to_idx;
 
     };
 
