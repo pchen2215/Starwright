@@ -17,7 +17,9 @@ bool game::init() {
     _flags.set(FLAG_PAUSED, true);
     _flags.set(FLAG_MAX_TPS, false);
 
-    constexpr u64 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS;
+    constexpr u64 flags = SDL_WINDOW_RESIZABLE
+                          | SDL_WINDOW_BORDERLESS
+                          | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     _win = SDL_CreateWindow("Starwright", 1600, 900, flags);
     _rnd = SDL_CreateRenderer(_win, nullptr);
 
@@ -95,7 +97,7 @@ void game::run() {
         {
             gui::scoped::window win("Dev Panel", nullptr, mat::vec2f(10, 10));
 
-            static int stars = 0;
+            static int stars = 4000;
             ImGui::InputInt("Stars", &stars);
 
             ImGui::SameLine();
