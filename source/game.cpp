@@ -8,8 +8,6 @@
 #include <fstream>
 #endif
 
-#include <imgui.h>
-
 // ================================================================================================
 
 bool game::init() {
@@ -93,6 +91,7 @@ void game::run() {
         SDL_RenderClear(_rnd);
         gui::draw_map(_simulation, &_mapcam);
 
+        // TEMP - dev panel
         {
             gui::scoped::window win("Dev Panel", nullptr, mat::vec2f(10, 10));
 
@@ -109,7 +108,7 @@ void game::run() {
                 SDL_RestoreWindow(_win);
             }
 
-            static bool paused = true;
+            static bool paused = get_flag(flag::FLAG_PAUSED);
             ImGui::Checkbox("pause", &paused);
             set_flag(flag::FLAG_PAUSED, paused);
 
@@ -121,10 +120,18 @@ void game::run() {
 
             ImGui::Text("%d", _simulation._tick);
 
-            static bool max = false;
+            static u64 prev = _simulation._tick;
+            static u64 curr = _simulation._tick;
+            prev = curr;
+            curr = _simulation._tick;
+            ImGui::SameLine();
+            ImGui::Text("(%d/s)", curr - prev);
+
+            static bool max = get_flag(flag::FLAG_MAX_TPS);
             ImGui::Checkbox("max speed", &max);
             set_flag(flag::FLAG_MAX_TPS, max);
         }
+        // TEMP
 
         gui::display(_rnd);
         SDL_RenderPresent(_rnd);

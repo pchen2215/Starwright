@@ -58,9 +58,8 @@ namespace sim {
             generated = true;
 
             gen::galaxy_settings settings;
-            std::vector<mat::vec2d> predef;
-            predef.emplace_back(0, 0);
-            auto systems = gen::generate_stars_pos(settings, predef);
+            std::vector<mat::vec2d> systems; // = gen::generate_stars_pos(settings, predef);
+            systems.emplace_back(0, 0);
 
             f64 max = 0;
             for (const mat::vec2d& pt: systems) {
