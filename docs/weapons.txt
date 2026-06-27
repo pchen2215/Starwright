@@ -1,0 +1,53 @@
+KINETICS
+	specialty: general-purpose
+
+	combat parameters:
+		- ammunition type
+		- caliber (meters)
+			- ammo consumption/shot (function of caliber)
+		- energy consumption/shot
+		- precision (percentage + dropoff w/distance)
+		- muzzle velocity
+			- effective range = muzzle velocity * 100 minutes
+		- rate of fire (rpm)
+	
+	module parameters:
+		- mass (f32)
+		- volume (f32)
+		- crew requirements
+
+
+ELECTROMAGNETICS
+	specialty: effective vs. shield, ineffective vs. armor
+
+	combat parameters:
+		- energy consumption/minute
+		- delivery efficiency (% of consumed energy + dropoff w/ distance)
+			- effective range where delivery_efficiency(range) == 0
+		- precision (percentage w/out dropoff)
+
+	module parameters:
+		- mass (f32)
+		- volume (f32)
+		- crew requirements
+
+
+MISSILES
+	specialty: decisive payload, effective vs. shield & armor
+
+	combat parameters:
+		- fuel capacity
+		- fuel consumption/minute
+		- steering (maximum # of rads/degs can change current velocty by, per tick)
+		- maximum delta-v
+		- effective range (function of max. delta-v and fuel cap)
+		- payload
+			- radius of explosion (determined by payload)
+			- missiles consumption/shot (determined by payload)
+		- energy consumption/shot
+		- rate of fire (rpm)
+
+	module parameters:
+		- mass (f32)
+		- volume (f32)
+		- crew requirements
