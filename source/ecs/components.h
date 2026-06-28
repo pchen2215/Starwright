@@ -33,8 +33,8 @@ namespace ecs::cmp {
         f64 e = 0;      // eccentricity
         f64 n = 0;      // mean motion
         f64 M0 = 0;     // mean anomaly at t = 0
-        mat::vec2d p;   // center-to-periapsis offset
-        mat::vec2d q;   // center-to-apoapsis offset
+        mat::vec2d p;   // semi-major axis
+        mat::vec2d q;   // semi-minor axis
         mat::vec2d c;   // center of the ellipse
 
         /// <summary>
