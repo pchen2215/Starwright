@@ -91,13 +91,9 @@ void game::run() {
             }
         }
 
-        // Rendering
-        SDL_RenderClear(_rnd);
-        gui::draw_map(_simulation, &_mapcam);
-
-        // TEMP - dev panel
         {
-            gui::scoped::window win("Dev Panel", nullptr, mat::vec2f(10, 10));
+            // TEMP - dev panel
+            gui::scoped::window win("Dev Panel", nullptr, { 10, 10 });
 
             static int stars = 4000;
             ImGui::InputInt("Stars", &stars);
@@ -148,9 +144,137 @@ void game::run() {
             ImGui::Checkbox("max speed", &max);
             set_flag(flag::FLAG_MAX_TPS, max);
 
+            // TEMP
         }
-        // TEMP
 
+        // Draw UI layout
+        {
+            gui::scoped::style sty;
+            sty.push_var(ImGuiStyleVar_WindowBorderSize, 0);
+            sty.push_var(ImGuiStyleVar_ChildBorderSize, 1);
+
+            sty.push_var(ImGuiStyleVar_WindowPadding, 3, 3);
+            sty.push_var(ImGuiStyleVar_ItemSpacing, 3, 3);
+            
+            ImGui::SetNextWindowPos({ 0, 0 });
+            auto [wx, wy] = ImGui::GetMainViewport()->WorkSize;
+
+            const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
+                                           | ImGuiWindowFlags_NoMove
+                                           | ImGuiWindowFlags_NoBringToFrontOnFocus;
+            gui::scoped::window base("BASE", nullptr, { 0, 0 }, { wx, wy }, flags);
+
+            // Top bar
+            wx = ImGui::GetContentRegionAvail().x;
+            {
+                gui::scoped::style sty;
+
+                static bool hovered = false;
+                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+
+                gui::scoped::child top("BASE_TOP", { wx, 120 });
+                ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+
+                hovered = ImGui::IsWindowHovered();
+            }
+
+            // Middle layout
+            wy = ImGui::GetContentRegionAvail().y;
+            {
+                gui::scoped::style sty;
+
+                sty.push_var(ImGuiStyleVar_ChildBorderSize, 0);
+                sty.push_var(ImGuiStyleVar_ItemSpacing, 0, 0);
+                gui::scoped::child mid("BASE_MID", { wx, wy - 60 });
+                sty.pop_all();
+
+                // Left bar
+                const f32 availy = ImGui::GetContentRegionAvail().y;
+                {
+                    sty.push_var(ImGuiStyleVar_ChildBorderSize, 0);
+                    sty.push_var(ImGuiStyleVar_ItemSpacing, 0, 0);
+                    gui::scoped::child left("BASE_LEFT", { 200, availy });
+                    sty.pop_all();
+
+                    // Minimap
+                    const f32 availx = ImGui::GetContentRegionAvail().x;
+                    {
+                        gui::scoped::style sty;
+
+                        static bool hovered = false;
+                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+
+                        gui::scoped::child minimap("BASE_MINIMAP", { availx, availx });
+                        ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                        ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+                        hovered = ImGui::IsWindowHovered();
+                    }
+
+                    // Feed
+                    const f32 availy = ImGui::GetContentRegionAvail().y;
+                    {
+                        gui::scoped::style sty;
+
+                        static bool hovered = false;
+                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+
+                        gui::scoped::child minimap("BASE_FEED", { availx, availy });
+                        ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                        ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+                        hovered = ImGui::IsWindowHovered();
+                    }
+
+                }
+
+                // Map
+                ImGui::SameLine();
+                f32 availx = ImGui::GetContentRegionAvail().x;
+                {
+                    gui::scoped::child minimap("BASE_MAP", { availx - 500, availy });
+
+                    const auto [w, h] = ImGui::GetWindowContentRegionMax();
+                    gui::draw_map(_simulation, _mapcam, { w, h });
+
+                    ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                    ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+                }
+
+
+                // Navigation menu
+                ImGui::SameLine();
+                availx = ImGui::GetContentRegionAvail().x;
+                {
+                    gui::scoped::style sty;
+
+                    static bool hovered = false;
+                    if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+
+                    gui::scoped::child nav("BASE_NAV", { availx, availy });
+                    ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                    ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+                    hovered = ImGui::IsWindowHovered();
+                }
+            }
+
+            // Bottom bar
+            wy = ImGui::GetContentRegionAvail().y;
+            {
+                gui::scoped::style sty;
+
+                static bool hovered = false;
+                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+
+                gui::scoped::child bot("BASE_BOT", { wx, wy });
+                ImGui::Text("w = %f", ImGui::GetWindowSize().x);
+                ImGui::Text("h = %f", ImGui::GetWindowSize().y);
+
+                hovered = ImGui::IsWindowHovered();
+            }
+        }
+
+        // Rendering
+        SDL_RenderClear(_rnd);
         gui::display(_rnd);
         SDL_RenderPresent(_rnd);
 

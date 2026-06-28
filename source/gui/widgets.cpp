@@ -1,29 +1,35 @@
 #include "widgets.h"
 #include "gui.h"
 
-#include <SDL3/SDL.h>
-#include <imgui.h>
-#include <imgui_impl_sdl3.h>
-#include <imgui_impl_sdlrenderer3.h>
+// ================================================================================================
+
+static constexpr ImGuiWindowFlags WIN_FLAGS_BASE = ImGuiWindowFlags_NoResize;
+
+gui::scoped::window::~window() { ImGui::End(); }
+
+gui::scoped::window::window(const std::string& title, bool* open, mat::vec2f pos,
+                            ImGuiWindowFlags flags) {
+    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
+    ImGui::Begin(title.data(), open, WIN_FLAGS_BASE | ImGuiWindowFlags_AlwaysAutoResize);
+}
+
+gui::scoped::window::window(const std::string& title, bool* open, mat::vec2f pos, mat::vec2f dim,
+                            ImGuiWindowFlags flags) {
+    dim *= gui::get_dpi();
+    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
+    ImGui::SetNextWindowSize({ dim.x, dim.y });
+    ImGui::Begin(title.data(), open, WIN_FLAGS_BASE | flags);
+}
 
 // ================================================================================================
 
-static constexpr ImGuiWindowFlags DEFAULT_WIN_FLAGS = ImGuiWindowFlags_NoResize;
+static constexpr ImGuiChildFlags CHILD_FLAGS_BASE = ImGuiChildFlags_Borders;
 
-gui::scoped::window::~window() {
-    ImGui::End();
-}
+gui::scoped::child::~child() { ImGui::EndChild(); }
 
-gui::scoped::window::window(const std::string& title, bool* open, const mat::vec2f pos) {
-    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
-    ImGui::Begin(title.data(), open, ImGuiWindowFlags_AlwaysAutoResize);
-}
-
-gui::scoped::window::window(const std::string& title, bool* open, const mat::vec2f pos,
-                            const mat::vec2f dim) {
-    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
-    ImGui::SetNextWindowSize({ dim.x * gui::get_dpi(), dim.y * gui::get_dpi() });
-    ImGui::Begin(title.data(), open, DEFAULT_WIN_FLAGS);
+gui::scoped::child::child(const std::string& title, mat::vec2f size,
+                          ImGuiChildFlags flags) {
+    ImGui::BeginChild(title.data(), ImVec2{ size.x, size.y }, CHILD_FLAGS_BASE | flags);
 }
 
 // ================================================================================================

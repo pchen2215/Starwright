@@ -6,7 +6,7 @@
 
 namespace gui {
 
-    void draw_map(const sim::instance& sim, camera* cam);
+    void draw_map(const sim::instance& sim, camera& cam, mat::vec2f dim);
 
 }
 
