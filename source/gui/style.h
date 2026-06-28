@@ -16,8 +16,7 @@ namespace gui::scoped {
         style():
             _ccount(0), _vcount(0) { }
 
-        ~style() { pop_all();
-        }
+        ~style() { pop_all(); }
 
         void pop_all() {
             pop_all_colors();
