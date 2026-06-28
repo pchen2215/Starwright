@@ -26,17 +26,16 @@ namespace gui::scoped {
 
         // ==============================================================================
 
-        void push_color(const ImGuiCol idx, const f32 r, const f32 g, const f32 b,
-                        const f32 a) {
-            ImGui::PushStyleColor(idx, { r, g, b, a });
+        void push_color(ImGuiCol idx, u8 r, u8 g, u8 b, u8 a) {
+            ImGui::PushStyleColor(idx, IM_COL32(r, g, b, a));
             _ccount++;
         }
 
-        void push_color(const ImGuiCol idx, const gfx::rgba col) {
+        void push_color(ImGuiCol idx, gfx::rgba col) {
             push_color(idx, col.r, col.g, col.b, col.a);
         }
 
-        void pop_colors(const u32 count) {
+        void pop_colors(u32 count) {
             ImGui::PopStyleColor(count);
             _ccount -= count;
         }
@@ -47,17 +46,17 @@ namespace gui::scoped {
 
         // ==============================================================================
 
-        void push_var(const ImGuiStyleVar idx, const f32 val) {
+        void push_var(ImGuiStyleVar idx, f32 val) {
             ImGui::PushStyleVar(idx, val);
             _vcount++;
         }
 
-        void push_var(const ImGuiStyleVar idx, const f32 x, const f32 y) {
+        void push_var(ImGuiStyleVar idx, f32 x, f32 y) {
             ImGui::PushStyleVar(idx, { x, y });
             _vcount++;
         }
 
-        void pop_vars(const u32 count) {
+        void pop_vars(u32 count) {
             ImGui::PopStyleVar(count);
             _vcount -= count;
         }

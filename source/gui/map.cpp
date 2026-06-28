@@ -54,9 +54,20 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
     const auto [w, h] = ImGui::GetMainViewport()->Size;
     const mat::vec2f dim = { w, h };
 
+    // TEMP
+    static f32 bg_col[3] = { 10. / 255, 10. / 255, 10. / 255 }; // (10, 10, 10, 255)
+    static f32 orbit_path_col[3] = { .2, .2, .2 };
+    {
+        scoped::window win("map colors", nullptr, { 100, 100 });
+        ImGui::ColorEdit3("Background", bg_col);
+        ImGui::ColorEdit3("Orbit path", orbit_path_col);
+    }
+    // TEMP
+
     // Begin canvas
     gui::scoped::style style;
     style.push_var(ImGuiStyleVar_WindowBorderSize, 0);
+    style.push_color(ImGuiCol_WindowBg, bg_col[0] * 255, bg_col[1] * 255, bg_col[2] * 255, 255);
     ImGui::SetNextWindowPos({ 0, 0 });
     ImGui::SetNextWindowSize({ dim.x, dim.y });
 
@@ -149,7 +160,8 @@ void gui::draw_map(const sim::instance& sim, camera* cam) {
                         polyline_buf.emplace_back(pos.x, pos.y);
                     }
 
-                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), IM_COL32(55, 55, 55, 255), 1.f, ImDrawFlags_Closed);
+                    const ImU32 col = IM_COL32(orbit_path_col[0] * 255, orbit_path_col[1] * 255, orbit_path_col[2] * 255, 255);
+                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), col, 1.f, ImDrawFlags_Closed);
                 }
             }
 
