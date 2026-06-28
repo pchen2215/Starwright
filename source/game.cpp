@@ -149,13 +149,13 @@ void game::run() {
 
         // Draw UI layout
         {
-            gui::scoped::style sty;
-            sty.push_var(ImGuiStyleVar_WindowBorderSize, 0);
-            sty.push_var(ImGuiStyleVar_ChildBorderSize, 1);
+            gui::scoped::style sty_root;
+            sty_root.push_var(ImGuiStyleVar_WindowBorderSize, 0);
+            sty_root.push_var(ImGuiStyleVar_ChildBorderSize, 1);
 
-            sty.push_var(ImGuiStyleVar_WindowPadding, 3, 3);
-            sty.push_var(ImGuiStyleVar_ItemSpacing, 3, 3);
-            
+            sty_root.push_var(ImGuiStyleVar_WindowPadding, 3, 3);
+            sty_root.push_var(ImGuiStyleVar_ItemSpacing, 3, 3);
+
             ImGui::SetNextWindowPos({ 0, 0 });
             auto [wx, wy] = ImGui::GetMainViewport()->WorkSize;
 
@@ -170,7 +170,7 @@ void game::run() {
                 gui::scoped::style sty;
 
                 static bool hovered = false;
-                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
                 gui::scoped::child top("BASE_TOP", { wx, 120 });
                 ImGui::Text("w = %f", ImGui::GetWindowSize().x);
@@ -187,13 +187,10 @@ void game::run() {
                 sty.push_var(ImGuiStyleVar_ChildBorderSize, 0);
                 sty.push_var(ImGuiStyleVar_ItemSpacing, 0, 0);
                 gui::scoped::child mid("BASE_MID", { wx, wy - 60 });
-                sty.pop_all();
 
                 // Left bar
                 const f32 availy = ImGui::GetContentRegionAvail().y;
                 {
-                    sty.push_var(ImGuiStyleVar_ChildBorderSize, 0);
-                    sty.push_var(ImGuiStyleVar_ItemSpacing, 0, 0);
                     gui::scoped::child left("BASE_LEFT", { 200, availy });
                     sty.pop_all();
 
@@ -203,7 +200,7 @@ void game::run() {
                         gui::scoped::style sty;
 
                         static bool hovered = false;
-                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
                         gui::scoped::child minimap("BASE_MINIMAP", { availx, availx });
                         ImGui::Text("w = %f", ImGui::GetWindowSize().x);
@@ -217,7 +214,7 @@ void game::run() {
                         gui::scoped::style sty;
 
                         static bool hovered = false;
-                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+                        if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
                         gui::scoped::child minimap("BASE_FEED", { availx, availy });
                         ImGui::Text("w = %f", ImGui::GetWindowSize().x);
@@ -248,7 +245,7 @@ void game::run() {
                     gui::scoped::style sty;
 
                     static bool hovered = false;
-                    if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+                    if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
                     gui::scoped::child nav("BASE_NAV", { availx, availy });
                     ImGui::Text("w = %f", ImGui::GetWindowSize().x);
@@ -263,7 +260,7 @@ void game::run() {
                 gui::scoped::style sty;
 
                 static bool hovered = false;
-                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 255, 0, 0, 255); }
+                if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
                 gui::scoped::child bot("BASE_BOT", { wx, wy });
                 ImGui::Text("w = %f", ImGui::GetWindowSize().x);
