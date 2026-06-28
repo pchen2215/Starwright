@@ -116,6 +116,11 @@ void game::run() {
                 SDL_RestoreWindow(_win);
             }
 
+            static bool demo = false;
+            ImGui::SameLine();
+            if (ImGui::Button("Demo")) { demo = true; }
+            if (demo) { ImGui::ShowDemoWindow(); }
+
             static bool paused = get_flag(flag::FLAG_PAUSED);
             ImGui::Checkbox("pause", &paused);
             set_flag(flag::FLAG_PAUSED, paused);
