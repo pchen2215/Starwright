@@ -85,12 +85,18 @@ void gui::deinit() {
 
 // ================================================================================================
 
+static constexpr ImVec4 to_imcol(u8 r, u8 g, u8 b, u8 a) {
+    return { r / 255.f, g / 255.f, b / 255.f, a / 255.f };
+}
+
+static constexpr ImVec4 to_imcol(gfx::rgba col) { return to_imcol(col.r, col.g, col.b, col.a); }
+
 void gui::set_theme() {
     ImGuiStyle& style = ImGui::GetStyle();
 
     static constexpr ImVec4 COL_UNDEF = { 1, 0, 1, 1 };
     static constexpr ImVec4 COL_INVIS = { 0, 0, 0, 0 };
-    static constexpr ImVec4 COL_WINDOW_BG = { .01, .01, .01, .85 };
+    static constexpr ImVec4 COL_WINDOW_BG = to_imcol(5, 5, 5, 235);
 
     ImVec4* cols = style.Colors;
     cols[ImGuiCol_Text] = { 1, 1, 1, 1 };
@@ -98,7 +104,7 @@ void gui::set_theme() {
     cols[ImGuiCol_WindowBg] = COL_WINDOW_BG;
     cols[ImGuiCol_ChildBg] = COL_INVIS;
     cols[ImGuiCol_PopupBg] = COL_WINDOW_BG;
-    cols[ImGuiCol_Border] = { .2, .2, .2, 1 };
+    cols[ImGuiCol_Border] = to_imcol(50, 50, 50, 255);
     cols[ImGuiCol_BorderShadow] = COL_INVIS;
     // cols[ImGuiCol_FrameBg] =                    { 0.16f, 0.29f, 0.48f, 0.54f };
     // cols[ImGuiCol_FrameBgHovered] =             { 0.26f, 0.59f, 0.98f, 0.40f };
