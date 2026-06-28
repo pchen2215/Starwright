@@ -149,6 +149,11 @@ void game::run() {
 
         // Draw UI layout
         {
+            const f32 TOP_BAR_H = 120 * gui::get_dpi();
+            const f32 LEFT_BAR_W = 250 * gui::get_dpi();
+            const f32 RIGHT_BAR_W = 350 * gui::get_dpi();
+            const f32 BOT_BAR_H = 60 * gui::get_dpi();
+
             gui::scoped::style sty_root;
             sty_root.push_var(ImGuiStyleVar_WindowBorderSize, 0);
             sty_root.push_var(ImGuiStyleVar_ChildBorderSize, 1);
@@ -172,7 +177,7 @@ void game::run() {
                 static bool hovered = false;
                 if (hovered) { sty.push_color(ImGuiCol_ChildBg, 100, 0, 0, 255); }
 
-                gui::scoped::child top("BASE_TOP", { wx, 120 });
+                gui::scoped::child top("BASE_TOP", { wx, TOP_BAR_H });
                 ImGui::Text("w = %f", ImGui::GetWindowSize().x);
                 ImGui::Text("h = %f", ImGui::GetWindowSize().y);
 
@@ -186,12 +191,12 @@ void game::run() {
 
                 sty.push_var(ImGuiStyleVar_ChildBorderSize, 0);
                 sty.push_var(ImGuiStyleVar_ItemSpacing, 0, 0);
-                gui::scoped::child mid("BASE_MID", { wx, wy - 60 });
+                gui::scoped::child mid("BASE_MID", { wx, wy - BOT_BAR_H });
 
                 // Left bar
                 const f32 availy = ImGui::GetContentRegionAvail().y;
                 {
-                    gui::scoped::child left("BASE_LEFT", { 200, availy });
+                    gui::scoped::child left("BASE_LEFT", { LEFT_BAR_W, availy });
                     sty.pop_all();
 
                     // Minimap
@@ -228,7 +233,7 @@ void game::run() {
                 ImGui::SameLine();
                 f32 availx = ImGui::GetContentRegionAvail().x;
                 {
-                    gui::scoped::child minimap("BASE_MAP", { availx - 500, availy });
+                    gui::scoped::child minimap("BASE_MAP", { availx - RIGHT_BAR_W, availy });
 
                     const auto [w, h] = ImGui::GetWindowContentRegionMax();
                     gui::draw_map(_simulation, _mapcam, { w, h });
