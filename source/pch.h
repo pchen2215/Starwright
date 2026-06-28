@@ -29,11 +29,10 @@
 // Internal
 
 #include "common/types.h"
+#include "common/units.h"
 #include "common/math/vec2.h"
 
 #include "util/util.h"
-
-#include "util/units.h" // TEMP
 
 // TEMP find better place to put these
 static constexpr i32 MOVE_INTERVAL = 10; 

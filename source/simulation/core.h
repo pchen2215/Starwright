@@ -66,7 +66,7 @@ namespace sim {
             for (const mat::vec2d& pt: systems) {
                 max = std::max(max, mat::magnitude(pt));
             }
-            max += units::ly_to_au(1);
+            max += units::dist::ly_to_au(1);
             loc_grid.init(max * 2, 100);
 
             for (const mat::vec2d pt: systems) {

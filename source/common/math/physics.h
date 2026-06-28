@@ -12,8 +12,8 @@ namespace phys {
     inline constexpr f64 G = 6.6743e-11;
 
     // Gravitational constant in (AU^3)/(Earth-masses * minute^2)
-    inline constexpr f64 G_ALT = G * 3600 * mat::pow(units::m_to_au(1.0), 3)
-                                 / units::KG_TO_EARTH_MASS;
+    inline constexpr f64 G_ALT = G * 3600 * mat::pow(units::dist::m_to_au(1), 3)
+                                 / units::mass::KG_TO_EARTH_MASS;
 
 // ================================================================================================
 // KEPLER MATH

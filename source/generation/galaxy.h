@@ -4,12 +4,12 @@
 namespace gen {
 
     struct galaxy_settings {
-        f64 radius = units::ly_to_au(5000);
-        f64 max_offset = units::ly_to_au(100);
-        f64 neighbor_distance = units::ly_to_au(25);
+        f64 radius = units::dist::ly_to_au(5000);
+        f64 max_offset = units::dist::ly_to_au(100);
+        f64 neighbor_distance = units::dist::ly_to_au(25);
         f64 neighbor_chance = 0.75;
-        f64 isolation_distance = units::ly_to_au(75);
-        f64 exclusion_distance = units::ly_to_au(2);
+        f64 isolation_distance = units::dist::ly_to_au(75);
+        f64 exclusion_distance = units::dist::ly_to_au(2);
         int extra_stars = 5000;
     };
 
