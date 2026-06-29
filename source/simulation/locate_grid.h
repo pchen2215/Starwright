@@ -32,12 +32,12 @@ namespace sim {
             _grid.resize(_grid_size * _grid_size);
         }
 
-        // ==============================================================================
-
-        void insert(ecs::eid id, mat::vec2d pos) {
-            assert(in_bounds(pos));
-            _grid[to_idx(pos)].push_back(id);
+        void deinit() {
+            _cell_width = _grid_size = 0;
+            _grid.clear();
         }
+
+        // ==============================================================================
 
         // Box query, appends results to buffer
         void query(mat::rectd area, std::vector<ecs::eid>& buf) const {
@@ -48,6 +48,11 @@ namespace sim {
                     buf.insert(buf.end(), cell.begin(), cell.end());
                 }
             }
+        }
+
+        void insert(ecs::eid id, mat::vec2d pos) {
+            assert(in_bounds(pos));
+            _grid[to_idx(pos)].push_back(id);
         }
 
     private: // =========================================================================
