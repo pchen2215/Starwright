@@ -52,11 +52,8 @@ static void extract_field(const std::string& line, std::string& field, std::stri
 
 static sys::cfg::val extract_value(const std::string& value) {
     switch (value.front()) {
-        case '&':
-            return sys::cfg::ref(value.substr(1));
-        case '"':
-            return value.substr(1, value.size() - 2);
-        default: break;
+        case '&': return sys::cfg::ref(value.substr(1));
+        case '"': return value.substr(1, value.size() - 2);
     }
 
     for (const auto& [st, val]: VALID_BOOLEANS) {
