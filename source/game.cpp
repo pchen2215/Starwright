@@ -28,11 +28,6 @@ bool game::init() {
     gui::set_font("fonts/IBMPlexMono-Regular.ttf");
     gui::set_dpi(SDL_GetWindowDisplayScale(_win));
 
-    SDL_MaximizeWindow(_win); // TEMP
-
-    // Initialize simulation
-    _simulation.init();
-
     // Make event subscriptions
     sub_all();
 
@@ -60,8 +55,8 @@ void game::run() {
 
         // Initialize variables for FPS/TPS management
         auto frame_begin = std::chrono::steady_clock::now();
-        std::chrono::nanoseconds frame_time(1000000000 / _fps);
-        std::chrono::nanoseconds tick_time(1000000000 / _tps);
+        std::chrono::nanoseconds frame_time(1'000'000'000 / _fps);
+        std::chrono::nanoseconds tick_time(1'000'000'000 / _tps);
 
         { // Handle events
             SDL_Event e;
@@ -78,14 +73,14 @@ void game::run() {
             // Max speed case
             if (_flags[FLAG_MAX_TPS]) {
                 while (ns_since(frame_begin) < frame_time) {
-                    _simulation.run();
+                    // _simulation.run();
                 }
                 last_tick = std::chrono::steady_clock::now();
             // General case
             } else if (ns_since(last_tick) > tick_time) {
                 u32 ticks = std::ceil((f64)_tps / _fps);
                 for (u32 tick = 0; tick < ticks; tick++) {
-                    _simulation.run();
+                    // _simulation.run();
                 }
                 last_tick = std::chrono::steady_clock::now();
             }
@@ -100,16 +95,19 @@ void game::run() {
 
             ImGui::SameLine();
             if (ImGui::Button("Generate galaxy")) {
-                _simulation.generate_galaxy(stars);
+                // _simulation.generate_galaxy(stars);
             }
 
+            static bool fullscreen = false;
             if (ImGui::Button("Maximize")) {
-                SDL_MaximizeWindow(_win);
+                SDL_SetWindowFullscreen(_win, true);
+                fullscreen = true;
             }
 
             ImGui::SameLine();
             if (ImGui::Button("Restore")) {
-                SDL_RestoreWindow(_win);
+                SDL_SetWindowFullscreen(_win, false);
+                fullscreen = false;
             }
 
             static bool demo = false;
@@ -127,6 +125,7 @@ void game::run() {
                 set_tps(tps);
             }
 
+            /*
             ImGui::Text("Current tick: %d", _simulation._tick);
 
             static auto checkpt = std::chrono::steady_clock::now();
@@ -139,6 +138,7 @@ void game::run() {
             }
             ImGui::SameLine();
             ImGui::Text("(%d/s)", curr - prev);
+            */
 
             static bool max = get_flag(flag::FLAG_MAX_TPS);
             ImGui::Checkbox("max speed", &max);
@@ -149,20 +149,24 @@ void game::run() {
 
         // Draw UI layout
         {
-            const f32 TOP_BAR_H = 120 * gui::get_dpi();
-            const f32 LEFT_BAR_W = 250 * gui::get_dpi();
-            const f32 RIGHT_BAR_W = 350 * gui::get_dpi();
-            const f32 BOT_BAR_H = 60 * gui::get_dpi();
+            const f32 dpi = gui::get_dpi();
+
+            const f32 TOP_BAR_H = 120; // *dpi;
+            const f32 LEFT_BAR_W = 250; // *dpi;
+            const f32 RIGHT_BAR_W = 350; // *dpi;
+            const f32 BOT_BAR_H = 60; // *dpi;
 
             gui::scoped::style sty_root;
             sty_root.push_var(ImGuiStyleVar_WindowBorderSize, 0);
-            sty_root.push_var(ImGuiStyleVar_ChildBorderSize, 1);
+            sty_root.push_var(ImGuiStyleVar_ChildBorderSize, 1 * dpi);
 
-            sty_root.push_var(ImGuiStyleVar_WindowPadding, 3, 3);
-            sty_root.push_var(ImGuiStyleVar_ItemSpacing, 3, 3);
+            sty_root.push_var(ImGuiStyleVar_WindowPadding, 3 * dpi, 3 * dpi);
+            sty_root.push_var(ImGuiStyleVar_ItemSpacing, 3 * dpi, 3 * dpi);
 
             ImGui::SetNextWindowPos({ 0, 0 });
             auto [wx, wy] = ImGui::GetMainViewport()->WorkSize;
+            wx /= dpi;
+            wy /= dpi;
 
             const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                            | ImGuiWindowFlags_NoMove
@@ -170,7 +174,7 @@ void game::run() {
             gui::scoped::window base("BASE", nullptr, { 0, 0 }, { wx, wy }, flags);
 
             // Top bar
-            wx = ImGui::GetContentRegionAvail().x;
+            wx = ImGui::GetContentRegionAvail().x / dpi;
             {
                 gui::scoped::style sty;
 
@@ -185,7 +189,7 @@ void game::run() {
             }
 
             // Middle layout
-            wy = ImGui::GetContentRegionAvail().y;
+            wy = ImGui::GetContentRegionAvail().y / dpi;
             {
                 gui::scoped::style sty;
 
@@ -194,13 +198,13 @@ void game::run() {
                 gui::scoped::child mid("BASE_MID", { wx, wy - BOT_BAR_H });
 
                 // Left bar
-                const f32 availy = ImGui::GetContentRegionAvail().y;
+                const f32 availy = ImGui::GetContentRegionAvail().y / dpi;
                 {
                     gui::scoped::child left("BASE_LEFT", { LEFT_BAR_W, availy });
                     sty.pop_all();
 
                     // Minimap
-                    const f32 availx = ImGui::GetContentRegionAvail().x;
+                    const f32 availx = ImGui::GetContentRegionAvail().x / dpi;
                     {
                         gui::scoped::style sty;
 
@@ -214,7 +218,7 @@ void game::run() {
                     }
 
                     // Feed
-                    const f32 availy = ImGui::GetContentRegionAvail().y;
+                    const f32 availy = ImGui::GetContentRegionAvail().y / dpi;
                     {
                         gui::scoped::style sty;
 
@@ -231,12 +235,12 @@ void game::run() {
 
                 // Map
                 ImGui::SameLine();
-                f32 availx = ImGui::GetContentRegionAvail().x;
+                f32 availx = ImGui::GetContentRegionAvail().x / dpi;
                 {
                     gui::scoped::child minimap("BASE_MAP", { availx - RIGHT_BAR_W, availy });
 
                     const auto [w, h] = ImGui::GetWindowContentRegionMax();
-                    gui::draw_map(_simulation, _mapcam, { w, h });
+                    // gui::draw_map(_simulation, _mapcam, { w, h });
 
                     ImGui::Text("w = %f", ImGui::GetWindowSize().x);
                     ImGui::Text("h = %f", ImGui::GetWindowSize().y);
@@ -245,7 +249,7 @@ void game::run() {
 
                 // Navigation menu
                 ImGui::SameLine();
-                availx = ImGui::GetContentRegionAvail().x;
+                availx = ImGui::GetContentRegionAvail().x / dpi;
                 {
                     gui::scoped::style sty;
 
@@ -260,7 +264,7 @@ void game::run() {
             }
 
             // Bottom bar
-            wy = ImGui::GetContentRegionAvail().y;
+            wy = ImGui::GetContentRegionAvail().y / dpi;
             {
                 gui::scoped::style sty;
 

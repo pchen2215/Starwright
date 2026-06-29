@@ -36,12 +36,6 @@ public: // =====================================================================
 
     void run();
 
-    // TEMP
-    void generate_galaxy(int stars) {
-        _simulation.generate_galaxy(stars);
-    }
-    // TEMP
-
     // ==================================================================================
     // MODIFIERS
 
@@ -70,7 +64,7 @@ private: // ====================================================================
 
     sys::evt::bus _event_bus;
 
-    sim::instance _simulation;
+    // sim::instance _simulation;
 
     gui::camera _mapcam;
 

@@ -49,7 +49,7 @@ static body_draw_props draw_props(const ecs::registry& reg, const gui::camera& c
 
 // ================================================================================================
 
-void gui::draw_map(const sim::instance& sim, camera& cam, mat::vec2f dim) {
+void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
     // Check input state
     if (ImGui::IsWindowHovered()) {
@@ -94,7 +94,7 @@ void gui::draw_map(const sim::instance& sim, camera& cam, mat::vec2f dim) {
     {
         using namespace ecs;
 
-        const registry& reg = sim._registry;
+        const registry& reg = sim.registry;
         ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
         static std::vector<eid> visible;

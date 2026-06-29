@@ -1,5 +1,4 @@
-#ifndef __SIMULATION_CORE_H
-#define __SIMULATION_CORE_H
+#pragma once
 
 #include "locate_grid.h"
 #include "ecs/ecs.h"
@@ -9,85 +8,67 @@
 
 #include "fx.h"
 
-namespace sim { class view; }
-
 namespace sim {
 
 // ================================================================================================
-// instance CLASS DEFINITION
+// sim::state STRUCT DEFINITION
 
-    /// <summary>
-    /// sim::instance is an encapsulating class wrapper around all data packages and
-    /// auxillary information necessary to run an instance of the simulation.
-    /// </summary>
-    class instance {
-    public: // ==========================================================================
+    struct state {
 
-        friend class view;
-
-        // Default constructor
-        instance():
-            _tick(0) { }
-
-        // Delete copy ctors
-        instance(const instance&) = delete;
-        instance(instance&&) = delete;
-
-        // Delete assignment operators
-        instance& operator=(const instance&) = delete;
-        instance& operator=(instance&&) = delete;
-
-        void init() {
-            _registry.init();
-        }
-
-        void deinit();
-
-        // ==============================================================================
-        // RUNTIME OPERATIONS
-
-        /// <summary>
-        /// Runs the simulation for one tick.
-        /// </summary>
-        void run();
-
-        // TEMP
-        void generate_galaxy(int stars) {
-            static bool generated = false;
-            if (generated) { return; }
-            generated = true;
-
-            gen::galaxy_settings settings;
-            std::vector<mat::vec2d> systems = gen::generate_stars_pos(settings, { });
-            systems.resize(stars);
-            systems.emplace_back(0, 0);
-
-            f64 max = 0;
-            for (const mat::vec2d& pt: systems) {
-                max = std::max(max, mat::magnitude(pt));
-            }
-            max += units::dist::ly_to_au(1);
-            loc_grid.init(max * 2, 100);
-
-            for (const mat::vec2d pt: systems) {
-                fx::spawn_system spawner;
-                spawner.lgrid = &loc_grid;
-                spawner.pos = pt;
-                spawner.exec(_registry);
-            }
-        }
-        // TEMP
-
-        u64 _tick;
-        ecs::registry _registry;
-
+        ecs::registry registry;
         locate_grid loc_grid;
+        u64 tick = 0; // minutes since epoch
 
-    private: // =========================================================================
+        state() = default;
+        state(const state&) = delete;
+        state(state&&) = delete;
 
+        state& operator=(const state&) = delete;
+        state& operator=(state&&) = delete;
 
     };
 
+// ================================================================================================
+// RUNTIME FUNCTIONALITY
+
+    // Advances the simulation by one tick
+    void step(state& st);
+
+    // Advances the simulation for the specified # of ticks
+    inline void step_for(state& st, u64 dt) {
+        for (u64 i = 0; i < dt; i++) { step(st); }
+    }
+
+    // Advances the simulation until the specific tick
+    inline void step_to(state& st, u64 t) {
+        while (st.tick < t) { step(st); }
+    }
+
+    // TEMP
+    inline void generate_galaxy(state& st, int stars) {
+        if (st.registry.entity_count() != 0) { return; }
+
+        gen::galaxy_settings settings;
+        std::vector<mat::vec2d> systems = gen::generate_stars_pos(settings, { });
+        systems.resize(stars);
+        systems.emplace_back(0, 0);
+
+        f64 max = 0;
+        for (const mat::vec2d& pt: systems) {
+            max = std::max(max, mat::magnitude(pt));
+        }
+        max += units::dist::ly_to_au(1);
+        st.loc_grid.init(max * 2, 100);
+
+        for (const mat::vec2d pt: systems) {
+            fx::spawn_system spawner;
+            spawner.lgrid = &st.loc_grid;
+            spawner.pos = pt;
+            spawner.exec(st.registry);
+        }
+    }
+    // TEMP
+
 }
 
-#endif
+// ================================================================================================

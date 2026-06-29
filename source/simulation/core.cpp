@@ -3,12 +3,12 @@
 
 // ================================================================================================
 
-void sim::instance::run()  {
-    _tick++;
+void sim::step(state& st)  {
+    st.tick++;
 
-    if (_tick % MOVE_INTERVAL == 0) {
-        gravity_routine(_registry, _tick);
-        move_routine(_registry);
+    if (st.tick % MOVE_INTERVAL == 0) {
+        gravity_routine(st.registry, st.tick);
+        move_routine(st.registry);
     }
 }
 
