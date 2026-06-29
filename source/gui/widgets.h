@@ -22,7 +22,7 @@ namespace gui::scoped {
         window(const std::string& title, bool* open, mat::vec2f pos,
                ImGuiWindowFlags flags = FLAGS_DEFAULT);
 
-        // Begins the window with set sizing
+        // Begins the window with set sizing, takes dimensions before DPI scaling
         window(const std::string& title, bool* open, mat::vec2f pos, mat::vec2f dim,
                ImGuiWindowFlags flags = FLAGS_DEFAULT);
 
@@ -38,7 +38,8 @@ namespace gui::scoped {
         child(const child&) = delete;
         ~child();
 
-        child(const std::string& title, mat::vec2f size,
+        // Begins the child with set sizing, takes dimensions before DPI scaling
+        child(const std::string& title, mat::vec2f dim,
               ImGuiChildFlags flags = FLAGS_DEFAULT);
 
     };

@@ -27,9 +27,10 @@ static constexpr ImGuiChildFlags CHILD_FLAGS_BASE = ImGuiChildFlags_Borders;
 
 gui::scoped::child::~child() { ImGui::EndChild(); }
 
-gui::scoped::child::child(const std::string& title, mat::vec2f size,
+gui::scoped::child::child(const std::string& title, mat::vec2f dim,
                           ImGuiChildFlags flags) {
-    ImGui::BeginChild(title.data(), ImVec2{ size.x, size.y }, CHILD_FLAGS_BASE | flags);
+    dim *= gui::get_dpi();
+    ImGui::BeginChild(title.data(), { dim.x, dim.y }, CHILD_FLAGS_BASE | flags);
 }
 
 // ================================================================================================
