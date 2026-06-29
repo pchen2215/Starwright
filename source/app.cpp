@@ -53,9 +53,9 @@ static void draw_ui_game(const sim::state& st, gui::camera& cam) {
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                    | ImGuiWindowFlags_NoMove
                                    | ImGuiWindowFlags_NoBringToFrontOnFocus;
-    const auto [x, y] = ImGui::GetMainViewport()->WorkSize;
-    gui::scoped::window win("BASE", nullptr, { 0, 0 }, { x, y }, flags);
-    gui::draw_map(st, cam, { x, y });
+    const mat::vec2f dim = ImGui::GetMainViewport()->WorkSize;
+    gui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
+    gui::draw_map(st, cam, dim);
 }
 // TEMP
 
@@ -90,15 +90,6 @@ int app::run() {
         // TEMP - dev panel
         {
             gui::scoped::window win("Dev Panel", nullptr, { 10, 10 });
-
-            static int stars = 4000;
-            ImGui::InputInt("Stars", &stars);
-
-            ImGui::SameLine();
-            if (ImGui::Button("Generate galaxy")) {
-                sim::generate_galaxy(sim, stars);
-                m = MODE_GAME;
-            }
 
             static bool fullscreen = false;
             if (ImGui::Button("Maximize")) {
@@ -156,21 +147,26 @@ int app::run() {
                 const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                                | ImGuiWindowFlags_NoMove
                                                | ImGuiWindowFlags_NoBringToFrontOnFocus;
-                auto [wx, wy] = ImGui::GetMainViewport()->WorkSize;
-                wx /= gui::get_dpi(); wy /= gui::get_dpi();
-                gui::scoped::window base("BASE", nullptr, { 0, 0 }, { wx, wy }, flags);
+                mat::vec2f win_dim = ImGui::GetMainViewport()->WorkSize;
+                win_dim /= gui::get_dpi();
+                gui::scoped::window base("BASE", nullptr, { 0, 0 }, win_dim, flags);
 
-                mat::vec2f child_dim = { 1000, 700 };
-                wx = ImGui::GetContentRegionAvail().x;
-                wy = ImGui::GetContentRegionAvail().y;
-                wx = (wx - child_dim.x * gui::get_dpi()) * 0.5;
-                wy = (wy - child_dim.y * gui::get_dpi()) * 0.5;
-                ImGui::SetCursorPos({ wx, wy });
+                const mat::vec2f menu_dim = { 500, 300 };
+                ImGui::SetCursorPos(gui::centered(menu_dim));
 
                 {
                     gui::scoped::style sty;
                     sty.push_var(ImGuiStyleVar_ChildBorderSize, 1 * gui::get_dpi());
-                    gui::scoped::child child("##TEST", child_dim);
+                    gui::scoped::child child("##TEST", menu_dim);
+
+                    static int stars = 4000;
+                    ImGui::InputInt("Stars", &stars);
+
+                    if (ImGui::Button("Start game")) {
+                        sim::generate_galaxy(sim, stars);
+                        m = MODE_GAME;
+                    }
+                    
                 }
                 // TEMP
 

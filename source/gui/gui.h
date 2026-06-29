@@ -48,13 +48,17 @@ namespace gui {
 // ================================================================================================
 // UTILITY FUNCTIONS
 
-    inline mat::vec2f mouse_abs() {
-        return { ImGui::GetMousePos().x, ImGui::GetMousePos().y };
+    inline mat::vec2f get_mouse_relative_pos() {
+        mat::vec2f pos = ImGui::GetMousePos();
+        pos -= (mat::vec2f)ImGui::GetWindowPos();
+        return pos;
     }
 
-    inline mat::vec2f mouse_rel() {
-        const auto [x, y] = ImGui::GetWindowPos();
-        return { ImGui::GetMousePos().x - x, ImGui::GetMousePos().y - y };
+    // Returns where to place the next widget to center it, takes dimensions before DPI scaling
+    inline mat::vec2f centered(mat::vec2f dim) {
+        dim *= get_dpi();
+        const mat::vec2f avail = ImGui::GetContentRegionAvail();
+        return (avail - dim) * 0.5f;
     }
 
 // ================================================================================================
@@ -63,23 +67,23 @@ namespace gui {
     // Draws text, takes input relative to current window
     inline void draw_text(ImDrawList* list, const std::string& text, mat::vec2f pos,
                           gfx::rgba col) {
-        const auto [wx, wy] = ImGui::GetWindowPos();
         const ImU32 color = IM_COL32(col.r, col.g, col.b, col.a);
-        list->AddText({ wx + pos.x, wy + pos.y }, color, text.data());
+        list->AddText((mat::vec2f)ImGui::GetWindowPos() + pos, color, text.data());
     }
 
     // Draws circle, takes input relative to current window before DPI scaling
     inline void draw_circle(ImDrawList* list, mat::vec2f c, f32 r, gfx::rgba col, f32 stroke) {
-        const auto [wx, wy] = ImGui::GetWindowPos();
+        r *= get_dpi();
+        stroke *= get_dpi();
         const ImU32 color = IM_COL32(col.r, col.g, col.b, col.a);
-        list->AddCircle({ wx + c.x, wy + c.y }, r * get_dpi(), color, 0, stroke * get_dpi());
+        list->AddCircle((mat::vec2f)ImGui::GetWindowPos() + c, r, color, 0, stroke);
     }
 
     // Draws filled circle, takes input relative to current window before DPI scaling
     inline void draw_circle_filled(ImDrawList* list, mat::vec2f c, f32 r, gfx::rgba col) {
-        const auto [wx, wy] = ImGui::GetWindowPos();
+        r *= get_dpi();
         const ImU32 color = IM_COL32(col.r, col.g, col.b, col.a);
-        list->AddCircleFilled({ wx + c.x, wy + c.y }, r * get_dpi(), color);
+        list->AddCircleFilled((mat::vec2f)ImGui::GetWindowPos() + c, r, color);
     }
 
 }

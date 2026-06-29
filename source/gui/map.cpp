@@ -66,7 +66,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
         if (sys::in::key_down(SDL_SCANCODE_S)) { cam.shift(0, -shift_val); }
         if (sys::in::key_down(SDL_SCANCODE_D)) { cam.shift(shift_val, 0); }
 
-        const mat::vec2f mouse = mouse_rel();
+        const mat::vec2f mouse = get_mouse_relative_pos();
 
         // Zoom camera
         const f32 wheel = ImGui::GetIO().MouseWheel;
@@ -133,8 +133,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                     for (i32 i = 0; i < segs; i++) {
                         const mat::vec2d pt = par_pos + path.at_parametric(drot * i);
                         const mat::vec2f pos = cam.world_to_screen(pt, dim);
-                        const auto [wx, wy] = ImGui::GetWindowPos();
-                        polyline_buf.emplace_back(wx + pos.x, wy + pos.y);
+                        polyline_buf.push_back((mat::vec2f)ImGui::GetWindowPos() + pos);
                     }
 
                     draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), IM_COL32(255, 0, 0, 255), 1.f, ImDrawFlags_Closed);
@@ -154,7 +153,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 draw_circle(draw_list, props.c, props.r, props.scol, props.stroke);
             } else {
                 const ImVec2 max = { props.c.x + get_dpi(), props.c.y + get_dpi() };
-                // draw_list->AddRectFilled(props.c, max, props.scol);
+                // draw_list->AddRectFilled(props.c, max, props.scol); // TODO: use window-relative pos
             }
         }
 
