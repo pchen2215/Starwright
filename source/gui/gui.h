@@ -3,7 +3,6 @@
 
 #include "style.h"
 #include "widgets.h"
-#include "gfx/gfx.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>

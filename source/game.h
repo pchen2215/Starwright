@@ -1,7 +1,6 @@
 #ifndef __GAME_H
 #define __GAME_H
 
-#include "gfx/gfx.h"
 #include "gui/gui.h"
 #include "gui/map.h"
 #include "simulation/core.h"
