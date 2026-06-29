@@ -48,6 +48,8 @@ FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui
 						   GIT_SHALLOW ON
 						   EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(imgui)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/imconfig.h
+               ${imgui_SOURCE_DIR}/imconfig.h COPYONLY)
 
 # =================================================================================================
 # Add IMGUI as library
@@ -56,7 +58,8 @@ add_library(imgui)
 
 target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR}
                                         ${imgui_SOURCE_DIR}/backends
-                                        ${imgui_SOURCE_DIR}/misc/freetype)
+                                        ${imgui_SOURCE_DIR}/misc/freetype
+                                        ${SOURCE_DIR}) # for common/math/vec2.h
 
 target_sources(imgui PUBLIC ${imgui_SOURCE_DIR}/imgui.cpp
                             ${imgui_SOURCE_DIR}/imgui_demo.cpp
