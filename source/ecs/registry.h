@@ -39,18 +39,14 @@ namespace ecs {
         registry(const registry&) = delete;
         registry(registry&&) = delete;
 
-        ~registry() {
-            for (base_container* pt: _containers) {
-                delete pt;
-            }
-        }
+        ~registry() { deinit(); }
 
         // Delete assignment operators
         registry& operator=(const registry&) = delete;
         registry& operator=(registry&&) = delete;
 
-        // Initializes the ECS system
         void init();
+        void deinit();
 
         // ==============================================================================
         // ENTITIES
@@ -338,6 +334,12 @@ namespace ecs {
         std::apply([this](auto... args) {
             ((_containers[cmp::ID<decltype(args)>] = new container<decltype(args)>), ...);
         }, cmp::type_list());
+    }
+
+    inline void registry::deinit() {
+        _ecount = 0;
+        _entities.clear();
+        for (base_container* pt: _containers) { delete pt; }
     }
 
 }
