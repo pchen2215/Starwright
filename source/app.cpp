@@ -2,9 +2,11 @@
 #include "gui/gui.h"
 #include "simulation/core.h"
 #include "sys/in.h"
+#include "sys/event.h"
 #include <chrono>
 
 // TODO find a place to put all these
+static sys::evt::bus evtbus;
 static SDL_Window* win = nullptr;
 static SDL_Renderer* rnd = nullptr;
 
@@ -67,6 +69,8 @@ int app::run() {
     auto last_tick = std::chrono::steady_clock::now(); // time of last simulation tick
 
     mode m = MODE_MAIN_MENU;
+    evtbus.sub(SDL_EVENT_QUIT, [&m]() { m = MODE_QUIT; }); // TODO find way to sub to bus during init
+
     while (m != MODE_QUIT) {
         gui::begin_frame(win);
 
@@ -79,6 +83,7 @@ int app::run() {
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
                 gui::handle_event(e);
+                evtbus.pub(e);
             }
         }
 
@@ -146,6 +151,29 @@ int app::run() {
 
         switch (m) {
             case MODE_MAIN_MENU: {
+
+                // TEMP
+                const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
+                                               | ImGuiWindowFlags_NoMove
+                                               | ImGuiWindowFlags_NoBringToFrontOnFocus;
+                auto [wx, wy] = ImGui::GetMainViewport()->WorkSize;
+                wx /= gui::get_dpi(); wy /= gui::get_dpi();
+                gui::scoped::window base("BASE", nullptr, { 0, 0 }, { wx, wy }, flags);
+
+                mat::vec2f child_dim = { 1000, 700 };
+                wx = ImGui::GetContentRegionAvail().x;
+                wy = ImGui::GetContentRegionAvail().y;
+                wx = (wx - child_dim.x * gui::get_dpi()) * 0.5;
+                wy = (wy - child_dim.y * gui::get_dpi()) * 0.5;
+                ImGui::SetCursorPos({ wx, wy });
+
+                {
+                    gui::scoped::style sty;
+                    sty.push_var(ImGuiStyleVar_ChildBorderSize, 1 * gui::get_dpi());
+                    gui::scoped::child child("##TEST", child_dim);
+                }
+                // TEMP
+
                 // TODO: call main menu UI function
                 break;
             }

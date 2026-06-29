@@ -12,30 +12,30 @@ namespace sys::evt {
     class bus {
     public: // ==========================================================================
 
-        using simple_cb = std::function<void(void)>;
-        using event_cb = std::function<void(const SDL_Event&)>;
+        using fn_simple = std::function<void(void)>;
+        using fn_event = std::function<void(const SDL_Event&)>;
 
         // ==============================================================================
         // RUNTIME OPERATIONS
 
         void pub(const SDL_Event& e) {
-            for (simple_cb& f: _sub_simple[e.type]) { f(); }
-            for (event_cb& f: _sub_event[e.type]) { f(e); }
+            for (fn_simple& f: _sub_simple[e.type]) { f(); }
+            for (fn_event& f: _sub_event[e.type]) { f(e); }
         }
 
-        void sub(const u32 type, const simple_cb& f) {
+        void sub(const u32 type, const fn_simple& f) {
             _sub_simple[type].push_back(f);
         }
 
-        void sub(const u32 type, simple_cb&& f) {
+        void sub(const u32 type, fn_simple&& f) {
             _sub_simple[type].push_back(std::move(f));
         }
 
-        void sub(const u32 type, const event_cb& f) {
+        void sub(const u32 type, const fn_event& f) {
             _sub_event[type].push_back(f);
         }
 
-        void sub(const u32 type, event_cb&& f) {
+        void sub(const u32 type, fn_event&& f) {
             _sub_event[type].push_back(std::move(f));
         }
 
@@ -46,8 +46,8 @@ namespace sys::evt {
 
     private: // =========================================================================
 
-        std::unordered_map<u32, std::vector<simple_cb>> _sub_simple;
-        std::unordered_map<u32, std::vector<event_cb>> _sub_event;
+        std::unordered_map<u32, std::vector<fn_simple>> _sub_simple;
+        std::unordered_map<u32, std::vector<fn_event>> _sub_event;
 
     };
 
