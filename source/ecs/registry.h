@@ -21,6 +21,7 @@ namespace ecs {
         public:
             virtual ~base_container() = default;
             virtual void erase(const eid id) = 0;
+            virtual void clear() = 0;
             virtual void update_id(const eid id_old, const eid id_new) = 0;
         };
 
@@ -30,23 +31,17 @@ namespace ecs {
 
     public: // ==========================================================================
 
-        // Default ctor
-        registry(): _ecount(0) {
-            _containers.fill(nullptr);
+        registry();
+
+        ~registry() {
+            for (base_container* pt: _containers) { delete pt; }
         }
 
-        // Delete copy ctors
         registry(const registry&) = delete;
         registry(registry&&) = delete;
 
-        ~registry() { deinit(); }
-
-        // Delete assignment operators
         registry& operator=(const registry&) = delete;
         registry& operator=(registry&&) = delete;
-
-        void init();
-        void deinit();
 
         // ==============================================================================
         // ENTITIES
@@ -84,37 +79,9 @@ namespace ecs {
             _ecount--;
         }
 
-        // Reassign entity IDs and returns a map of old IDs to new IDs
-        std::unordered_map<eid, eid> compress_ids() {
-            std::unordered_map<eid, eid> map;
-
-            for (eid i = 0; i < _entities.size(); i++) {
-                if (exists(i)) { continue; }
-
-                for (eid j = i + 1; j < _entities.size(); j++) {
-                    if (!exists(j)) { continue; }
-
-                    _entities[i] = _entities[j];
-                    _entities[j].reset();
-
-                    for (u16 k = 0; k < _entities[i].size(); k++) {
-                        if (_entities[i][k]) {
-                            _containers[k]->update_id(j, i);
-                        }
-                    }
-                    map[j] = i;
-                    break;
-                }
-            }
-
-            _entities.resize(_ecount);
-            return map;
-        }
-
         // ==============================================================================
         // COMPONENTS
 
-        // Checks if an entity has a component of the specified type
         template <typename T>
         bool has_component(const eid id) const {
             return _entities[id][cmp::ID<T>];
@@ -152,7 +119,6 @@ namespace ecs {
             return r.emplace(id, std::forward<Args>(args)...);
         }
 
-        // Removes a component from an entity
         template <typename T>
         void remove_component(const eid id) {
             container<T>& r = get_container<T>();
@@ -190,6 +156,43 @@ namespace ecs {
         const_view<T> get_const_view() const {
             const container<T>& r = get_container<T>();
             return { r.begin(), r.end() };
+        }
+
+        // ==============================================================================
+        // RUNTIME OPERATIONS
+
+        // Clears all data from the registry
+        void clear() {
+            _ecount = 0;
+            _entities.clear();
+            for (base_container* pt: _containers) { pt->clear(); }
+        }
+
+        // Reassign entity IDs and returns a map of old IDs to new IDs
+        std::unordered_map<eid, eid> compress_ids() {
+            std::unordered_map<eid, eid> map;
+
+            for (eid i = 0; i < _entities.size(); i++) {
+                if (exists(i)) { continue; }
+
+                for (eid j = i + 1; j < _entities.size(); j++) {
+                    if (!exists(j)) { continue; }
+
+                    _entities[i] = _entities[j];
+                    _entities[j].reset();
+
+                    for (u16 k = 0; k < _entities[i].size(); k++) {
+                        if (_entities[i][k]) {
+                            _containers[k]->update_id(j, i);
+                        }
+                    }
+                    map[j] = i;
+                    break;
+                }
+            }
+
+            _entities.resize(_ecount);
+            return map;
         }
 
     private: // =========================================================================
@@ -289,17 +292,11 @@ namespace ecs {
             return _data.emplace_back(std::forward<Args>(args)...);
         }
 
-        void clear() {
-            _data.clear();
-            _idx_to_eid.clear();
-            _eid_to_idx.clear();
-        }
-
         // ==============================================================================
         // OVERRIDES
 
         // Erase the data associated with the entity
-        void erase(const eid id) override {
+        void erase(const eid id) final {
             const u32 idx = _eid_to_idx[id];
             const eid swapped = _idx_to_eid.back();
 
@@ -313,7 +310,13 @@ namespace ecs {
             _idx_to_eid.pop_back();
         }
 
-        void update_id(const eid id_old, const eid id_new) override {
+        void clear() final {
+            _data.clear();
+            _idx_to_eid.clear();
+            _eid_to_idx.clear();
+        }
+
+        void update_id(const eid id_old, const eid id_new) final {
             const u32 idx = _eid_to_idx[id_new] = _eid_to_idx[id_old];
             _idx_to_eid[idx] = id_new;
         }
@@ -329,17 +332,10 @@ namespace ecs {
 // ================================================================================================
 // FUNCTION DEFS
 
-    inline void registry::init() {
-        // Create all component registries
+    inline registry::registry(): _ecount(0) {
         std::apply([this](auto... args) {
             ((_containers[cmp::ID<decltype(args)>] = new container<decltype(args)>), ...);
         }, cmp::type_list());
-    }
-
-    inline void registry::deinit() {
-        _ecount = 0;
-        _entities.clear();
-        for (base_container* pt: _containers) { delete pt; }
     }
 
 }
