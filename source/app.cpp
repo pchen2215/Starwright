@@ -1,4 +1,5 @@
 #include "app.h"
+#include "common/timer.h"
 #include "gui/gui.h"
 #include "simulation/core.h"
 #include "sys/in.h"
@@ -46,7 +47,6 @@ void app::deinit() {
 // ================================================================================================
 
 // TEMP
-#include "common/time.h"
 #include "gui/map.h"
 
 static void draw_ui_game(const sim::state& st, gui::camera& cam) {
@@ -66,7 +66,7 @@ int app::run() {
     gui::camera cam;
     // TEMP
 
-    auto last_tick = std::chrono::steady_clock::now(); // time of last simulation tick
+    timer::tp last_tick = timer::now(); // time of last simulation tick
 
     mode m = MODE_MAIN_MENU;
     evtbus.sub(SDL_EVENT_QUIT, [&m]() { m = MODE_QUIT; }); // TODO find way to sub to bus during init
@@ -74,9 +74,9 @@ int app::run() {
     while (m != MODE_QUIT) {
         gui::begin_frame(win);
 
-        const auto frame_begin = std::chrono::steady_clock::now();
-        const std::chrono::nanoseconds fbudget(1'000'000'000 / fps); // # of ns this frame should use
-        const std::chrono::nanoseconds tbudget(1'000'000'000 / tps);
+        const timer::tp fbegin = timer::now();
+        const timer::ns fbudget = 1'000'000'000 / fps; // # of ns this frame should use
+        const timer::ns tbudget = 1'000'000'000 / tps;
 
         {
             SDL_Event e;
@@ -176,11 +176,11 @@ int app::run() {
             case MODE_GAME: {
                 if (!paused) { // Run sim if not paused
                     if (max_tps) {
-                        while (ns_since(frame_begin) < fbudget) { sim::step(sim); }
-                        last_tick = std::chrono::steady_clock::now();
-                    } else if (ns_since(last_tick) > tbudget) {
+                        while (timer::elapsed_since(fbegin) < fbudget) { sim::step(sim); }
+                        last_tick = timer::now();
+                    } else if (timer::elapsed_since(last_tick) > tbudget) {
                         sim::step_for(sim, (tps / fps) + 1);
-                        last_tick = std::chrono::steady_clock::now();
+                        last_tick = timer::now();
                     }
                 }
 
@@ -201,9 +201,9 @@ int app::run() {
         gui::display(rnd);
         SDL_RenderPresent(rnd);
 
-        const auto ns_taken = std::chrono::steady_clock::now() - frame_begin;
-        if (ns_taken < fbudget) {
-            SDL_DelayPrecise((fbudget - ns_taken).count());
+        const timer::ns ftaken = timer::elapsed_since(fbegin);
+        if (ftaken < fbudget) {
+            SDL_DelayPrecise(fbudget - ftaken);
         }
     }
 
