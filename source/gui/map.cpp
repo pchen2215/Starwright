@@ -127,7 +127,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 static std::vector<ImVec2> polyline_buf;
                 polyline_buf.clear();
                 {
-                    const f32 r = cam.world_to_screen(path.rx);
+                    const f32 r = std::max(cam.world_to_screen(path.rx), cam.world_to_screen(path.ry));
                     const i32 segs = draw_list->_CalcCircleAutoSegmentCount(r);
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
