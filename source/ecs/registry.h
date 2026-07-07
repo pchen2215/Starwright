@@ -54,16 +54,22 @@ namespace ecs {
         }
 
         u32 entity_count() const {
-            return _ecount;
+            return _entities.size() - _destroyed.size();
         }
 
         // Creates an entity
         template <typename... Cmps>
         eid create_entity(Cmps&&... cmps) {
-            const eid id = _entities.size();
-            _entities.emplace_back();
+            eid id = NULL_ENT;
+            if (_destroyed.empty()) {
+                id = _entities.size();
+                _entities.emplace_back();
+            } else {
+                id = _destroyed.back();
+                _destroyed.pop_back();
+            }
+
             (emplace_component<std::decay_t<Cmps>>(id, std::forward<Cmps>(cmps)), ...);
-            _ecount++;
             return id;
         }
 
@@ -76,7 +82,7 @@ namespace ecs {
                 }
             }
             _entities[id].reset();
-            _ecount--;
+            _destroyed.push_back(id);
         }
 
         // ==============================================================================
@@ -163,7 +169,7 @@ namespace ecs {
 
         // Clears all data from the registry
         void clear() {
-            _ecount = 0;
+            _destroyed.clear();
             _entities.clear();
             for (base_container* pt: _containers) { pt->clear(); }
         }
@@ -191,14 +197,14 @@ namespace ecs {
                 }
             }
 
-            _entities.resize(_ecount);
+            _entities.resize(map.size());
             return map;
         }
 
     private: // =========================================================================
 
-        u32 _ecount;
         std::vector<std::bitset<cmp::COUNT>> _entities;
+        std::vector<eid> _destroyed;
         std::array<base_container*, cmp::COUNT> _containers;
 
         template <typename T>
@@ -332,7 +338,7 @@ namespace ecs {
 // ================================================================================================
 // FUNCTION DEFS
 
-    inline registry::registry(): _ecount(0) {
+    inline registry::registry() {
         std::apply([this](auto... args) {
             ((_containers[cmp::ID<decltype(args)>] = new container<decltype(args)>), ...);
         }, cmp::type_list());
