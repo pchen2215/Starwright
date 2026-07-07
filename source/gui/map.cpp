@@ -23,8 +23,8 @@ static body_draw_props draw_props(const ecs::registry& reg, const gui::camera& c
                                   mat::vec2f dim, ecs::eid id) {
     using namespace ecs;
 
-    const mat::vec2f pos = cam.world_to_screen(reg.get_component<cmp::movable>(id).pos, dim);
-    const f32 r = cam.world_to_screen(reg.get_component<ecs::cmp::radius>(id).val);
+    const mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
+    const f32 r = cam.wtos(reg.get_component<ecs::cmp::radius>(id).val);
 
     gfx::rgba col = { 255, 255, 255, 255 }; // TEMP - later determine based on game situation
 
@@ -55,16 +55,16 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
     if (ImGui::IsWindowHovered()) {
 
         // Compute values
-        f64 shift_val = cam.screen_to_world(20);
+        f64 shift_val = cam.stow(20);
         f32 zoom_val = 0.1;
         if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { shift_val *= 2; }
         if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { zoom_val *= 3; }
 
         // Shift camera
-        if (sys::in::key_down(SDL_SCANCODE_W)) { cam.shift(0, shift_val); }
-        if (sys::in::key_down(SDL_SCANCODE_A)) { cam.shift(-shift_val, 0); }
-        if (sys::in::key_down(SDL_SCANCODE_S)) { cam.shift(0, -shift_val); }
-        if (sys::in::key_down(SDL_SCANCODE_D)) { cam.shift(shift_val, 0); }
+        if (sys::in::key_down(SDL_SCANCODE_W)) { cam.pos.y += shift_val; }
+        if (sys::in::key_down(SDL_SCANCODE_A)) { cam.pos.x -= shift_val; }
+        if (sys::in::key_down(SDL_SCANCODE_S)) { cam.pos.y -= shift_val; }
+        if (sys::in::key_down(SDL_SCANCODE_D)) { cam.pos.x += shift_val; }
 
         const mat::vec2f mouse = get_mouse_relative_pos();
 
@@ -82,10 +82,10 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
         static mat::vec2d wdown;
         static mat::vec2d wup;
         if (ImGui::IsMouseClicked(2)) {
-            wdown = cam.screen_to_world(mouse, dim);
+            wdown = cam.stow(mouse, dim);
         } else if (ImGui::IsMouseDown(2)) {
-            wup = cam.screen_to_world(mouse, dim);
-            cam.shift(wdown - wup);
+            wup = cam.stow(mouse, dim);
+            cam.pos += wdown - wup;
         }
 
     }
@@ -127,12 +127,12 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 static std::vector<ImVec2> polyline_buf;
                 polyline_buf.clear();
                 {
-                    const f32 r = std::max(cam.world_to_screen(path.rx), cam.world_to_screen(path.ry));
+                    const f32 r = std::max(cam.wtos(path.rx), cam.wtos(path.ry));
                     const i32 segs = std::clamp(static_cast<int>(std::sqrt(r) * 8), 12, 256);
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
                         const mat::vec2d pt = par_pos + path.at_parametric(drot * i);
-                        const mat::vec2f pos = cam.world_to_screen(pt, dim);
+                        const mat::vec2f pos = cam.wtos(pt, dim);
                         polyline_buf.push_back((mat::vec2f)ImGui::GetWindowPos() + pos);
                     }
 
