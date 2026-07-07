@@ -223,16 +223,14 @@ namespace ecs {
 // ecs::registry::container CLASS DEFINITION
 
     template <typename T>
-    class ecs::registry::container: public ecs::registry::base_container {
+    class registry::container: public registry::base_container {
     public: // ==========================================================================
         // ACCESS
 
-        // Returns the component associated with the entity
         T& get(const eid id) {
             return _data[_eid_to_idx[id]];
         }
 
-        // Returns the component associated with the entity
         const T& get(const u32 id) const {
             return _data[_eid_to_idx[id]];
         }
@@ -247,35 +245,19 @@ namespace ecs {
         using iterator = T*;
         using const_iterator = const T*;
 
-        iterator begin() {
-            return _data.data();
-        }
+        iterator begin() { return _data.data(); }
+        const_iterator begin() const { return cbegin(); }
+        const_iterator cbegin() const { return _data.data(); }
 
-        const_iterator begin() const {
-            return cbegin();
-        }
-
-        const_iterator cbegin() const {
-            return _data.data();
-        }
-
-        iterator end() {
-            return _data.data() + _data.size();
-        }
-
-        const_iterator end() const {
-            return cend();
-        }
-
-        const_iterator cend() const {
-            return _data.data() + _data.size();
-        }
+        iterator end() { return _data.data() + _data.size(); }
+        const_iterator end() const { return cend(); }
+        const_iterator cend() const { return _data.data() + _data.size(); }
 
         // ==============================================================================
         // OPERATIONS
 
         T& insert(const eid id, const T& item) {
-            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize((size_t)id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             _data.push_back(item);
@@ -283,7 +265,7 @@ namespace ecs {
         }
 
         T& insert(const eid id, T&& item) {
-            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize((size_t)id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             _data.push_back(std::move(item));
@@ -292,7 +274,7 @@ namespace ecs {
 
         template <typename... Args>
         T& emplace(const eid id, Args&&... args) {
-            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize(id + 1); }
+            if (id >= _eid_to_idx.size()) { _eid_to_idx.resize((size_t)id + 1); }
             _eid_to_idx[id] = _data.size();
             _idx_to_eid.push_back(id);
             return _data.emplace_back(std::forward<Args>(args)...);
