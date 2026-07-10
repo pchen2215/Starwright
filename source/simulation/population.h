@@ -8,7 +8,7 @@ namespace sim {
     class population_model {
     public: // ==========================================================================
 
-        static constexpr i32 NUM_COHORTS = 101; // final cohort includes ages >= 100
+        static constexpr u32 NUM_COHORTS = 101; // final cohort includes ages >= 100
 
         std::array<f32, NUM_COHORTS> fertility;
         std::array<f32, NUM_COHORTS> mortality;
@@ -59,6 +59,65 @@ namespace sim {
             _total = 0;
         }
 
+        void grow(u32 cohort, u32 val);
+
+        void shrink(u32 cohort, u32 val);
+
+        // Scales a cohort's population
+        void scale(u32 cohort, f64 val) {
+            assert(cohort < NUM_COHORTS && val >= 0);
+
+            _total -= _macro[cohort];
+            _macro[cohort] = 0;
+
+            u32 i = cohort * 52;
+            const u32 end = std::min<u32>(i + 52, _micro.size());
+            while (i < end) {
+                _micro[i] *= val;
+                _macro[cohort] += _micro[i];
+                i++;
+            }
+            _total += _macro[cohort];
+        }
+
+        // ==============================================================================
+
+        void absorb(population_model& src) {
+            assert(this != &src);
+            if (this == &src) { return; }
+
+            _total += src._total;
+            for (u32 i = 0; i < NUM_COHORTS; i++) {
+                _macro[i] += src._macro[i];
+            }
+            for (u32 i = 0; i < src._micro.size(); i++) {
+                _micro[i] += src._micro[i];
+            }
+
+            src._total = 0;
+            src._macro.fill(0);
+            src._micro.fill(0);
+        }
+
+        void absorb(population_model& src, u32 cohort) {
+            assert(cohort < NUM_COHORTS);
+            if (this == &src) { return; }
+
+            _total += src._macro[cohort];
+            _macro[cohort] += src._macro[cohort];
+
+            u32 i = cohort * 52;
+            const u32 end = std::min<u32>(i + 52, _micro.size());
+            while (i < end) {
+                _micro[i] += src._micro[i];
+                src._micro[i] = 0;
+                i++;
+            }
+
+            src._total -= src._macro[cohort];
+            src._macro[cohort] = 0;
+        }
+
         // ==============================================================================
 
         // Returns total population
@@ -67,13 +126,13 @@ namespace sim {
         }
 
         // Returns population in cohort
-        u64 count(i32 cohort) const {
+        u64 count(u32 cohort) const {
             assert(cohort < NUM_COHORTS);
             return _macro[cohort];
         }
 
         // Returns population in range, exclusive
-        u64 count(i32 from, i32 to) const {
+        u64 count(u32 from, u32 to) const {
             assert(from < to && to < NUM_COHORTS);
 
             u64 sum = 0;
