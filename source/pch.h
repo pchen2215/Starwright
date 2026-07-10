@@ -32,8 +32,6 @@
 #include "core/units.h"
 #include "core/math/vec2.h"
 
-#include "util/util.h"
-
 // TEMP find better place to put these
 static constexpr i32 MOVE_INTERVAL = 10; 
 static constexpr i32 MOVE_INTERVAL2 = MOVE_INTERVAL * MOVE_INTERVAL;
