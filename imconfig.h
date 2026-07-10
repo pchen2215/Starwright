@@ -1,6 +1,6 @@
 #pragma once
-#include "common/types.h"
-#include "common/math/vec2.h"
+#include "core/types.h"
+#include "core/math/vec2.h"
 
 #define IM_VEC2_CLASS_EXTRA \
     ImVec2(const mat::vec2f& v): x(v.x), y(v.y) { } \
