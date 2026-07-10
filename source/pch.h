@@ -28,9 +28,9 @@
 // ==============================================
 // Internal
 
-#include "common/types.h"
-#include "common/units.h"
-#include "common/math/vec2.h"
+#include "core/types.h"
+#include "core/units.h"
+#include "core/math/vec2.h"
 
 #include "util/util.h"
 

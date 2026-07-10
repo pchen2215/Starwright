@@ -1,6 +1,4 @@
-#ifndef __TYPES_H
-#define __TYPES_H
-
+#pragma once
 #include <cstdint>
 #include <stdfloat>
 
@@ -36,4 +34,4 @@ inline constexpr u16 U16_MAX = UINT16_MAX;
 inline constexpr u32 U32_MAX = UINT32_MAX;
 inline constexpr u64 U64_MAX = UINT64_MAX;
 
-#endif
+// ==============================================

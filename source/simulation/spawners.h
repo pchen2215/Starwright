@@ -3,7 +3,7 @@
 
 #include "ecs/ecs.h"
 
-#include "common/math/physics.h"
+#include "core/math/physics.h"
 
 namespace sim {
 

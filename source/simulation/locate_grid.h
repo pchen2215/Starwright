@@ -1,7 +1,7 @@
 #ifndef __LOCATE_GRID_H
 #define __LOCATE_GRID_H
 
-#include "common/math/rect.h"
+#include "core/math/rect.h"
 #include "ecs/ecs.h"
 
 namespace sim {

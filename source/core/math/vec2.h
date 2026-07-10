@@ -1,6 +1,4 @@
-#ifndef __VEC2_H
-#define __VEC2_H
-
+#pragma once
 #include <cmath>
 
 namespace mat {
@@ -198,4 +196,4 @@ namespace mat {
 
 }
 
-#endif
+// ================================================================================================

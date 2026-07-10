@@ -1,7 +1,7 @@
 #include "galaxy.h"
-#include "common/data_structures/grid.h"
-#include "common/math/ellipse.h"
-#include "common/math/rect.h"
+#include "core/data_structures/grid.h"
+#include "core/math/ellipse.h"
+#include "core/math/rect.h"
 
 #include <random>
 

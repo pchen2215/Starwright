@@ -1,5 +1,5 @@
 #include "app.h"
-#include "common/timer.h"
+#include "core/timer.h"
 #include "gui/gui.h"
 #include "simulation/core.h"
 #include "sys/in.h"

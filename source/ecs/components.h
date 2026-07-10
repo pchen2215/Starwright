@@ -2,7 +2,7 @@
 #define __ECS_COMPONENTS_H
 
 #include "defs.h"
-#include "common/math/ellipse.h"
+#include "core/math/ellipse.h"
 
 namespace detail {
 

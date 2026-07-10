@@ -1,6 +1,6 @@
 #include "components.h"
-#include "common/math/math.h"
-#include "common/math/physics.h"
+#include "core/math/math.h"
+#include "core/math/physics.h"
 
 // ================================================================================================
 

@@ -1,5 +1,4 @@
-#ifndef __GRID_H
-#define __GRID_H
+#pragma once
 
 namespace ds {
 
@@ -317,5 +316,3 @@ namespace ds {
     };
 
 }
-
-#endif

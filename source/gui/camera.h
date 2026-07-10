@@ -1,7 +1,7 @@
 #ifndef __GUI_CAMERA_H
 #define __GUI_CAMERA_H
 
-#include "common/math/rect.h"
+#include "core/math/rect.h"
 
 namespace gui {
 

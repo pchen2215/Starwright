@@ -1,7 +1,7 @@
 #include "map.h"
 #include "gui.h"
 #include "sys/in.h"
-#include "common/math/math.h"
+#include "core/math/math.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
