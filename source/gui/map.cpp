@@ -132,8 +132,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
                         const mat::vec2d pt = par_pos + mat::at_parametric(path, drot * i);
-                        const mat::vec2f pos = cam.wtos(pt, dim);
-                        polyline_buf.push_back((mat::vec2f)ImGui::GetWindowPos() + pos);
+                        polyline_buf.push_back(ImGui::GetWindowPos() + cam.wtos(pt, dim));
                     }
 
                     draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), IM_COL32(255, 0, 0, 255), 1.f, ImDrawFlags_Closed);
@@ -152,7 +151,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 draw_circle_filled(draw_list, props.c, props.r, props.col);
                 draw_circle(draw_list, props.c, props.r, props.scol, props.stroke);
             } else {
-                const ImVec2 max = { props.c.x + get_dpi(), props.c.y + get_dpi() };
+                const mat::vec2f max = { props.c.x + get_dpi(), props.c.y + get_dpi() };
                 // draw_list->AddRectFilled(props.c, max, props.scol); // TODO: use window-relative pos
             }
         }

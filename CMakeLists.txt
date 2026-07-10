@@ -71,7 +71,7 @@ target_sources(imgui PUBLIC ${imgui_SOURCE_DIR}/imgui.cpp
 							${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp)
 
 target_link_libraries(imgui PUBLIC SDL3::SDL3 freetype)
-target_compile_definitions(imgui PUBLIC IMGUI_ENABLE_FREETYPE)
+target_compile_definitions(imgui PUBLIC IMGUI_ENABLE_FREETYPE IMGUI_DEFINE_MATH_OPERATORS)
 
 # =================================================================================================
 
