@@ -1,6 +1,6 @@
 #include "galaxy.h"
 #include "core/data_structures/grid.h"
-#include "core/math/ellipse.h"
+#include "core/math/ellip.h"
 #include "core/math/rect.h"
 
 #include <random>
@@ -169,7 +169,7 @@ private:
 /// Generates density waves for use in galaxy generation.
 /// </summary>
 /// <returns>A vector of ellipses representing the density waves.</returns>
-static std::vector<ellipse> generate_density_waves() {
+static std::vector<mat::ellipd> generate_density_waves() {
     // Settings
     constexpr int NUM_WAVES = 200;
     constexpr f64 PER_WAVE_ROTATION = 0.1;
@@ -177,10 +177,10 @@ static std::vector<ellipse> generate_density_waves() {
     constexpr f64 MINOR_ARM_WAVES = NUM_WAVES * 0.985;
 
     // Create major spirals
-    std::vector<ellipse> waves;
+    std::vector<mat::ellipd> waves;
     waves.emplace_back(mat::vec2d(0, 0), 5, 4, std::numbers::pi / 2);
     for (int i = 1; i < NUM_WAVES; i++) {
-        ellipse new_wave = waves.back();
+        mat::ellipd new_wave = waves.back();
         new_wave.rot = i * PER_WAVE_ROTATION;
         new_wave.rx *= PER_WAVE_EXPANSION;
         new_wave.ry *= PER_WAVE_EXPANSION;
@@ -189,7 +189,7 @@ static std::vector<ellipse> generate_density_waves() {
 
     // Create minor spirals
     for (int i = 0; i < MINOR_ARM_WAVES; i++) {
-        ellipse new_wave = waves[i];
+        mat::ellipd new_wave = waves[i];
         new_wave.rot += std::numbers::pi / 2;
         waves.push_back(new_wave);
     }
@@ -205,7 +205,7 @@ std::vector<mat::vec2d> gen::generate_stars_pos(const galaxy_settings& settings,
 
     // Generate candidate coordinates using density wave method
     std::vector<mat::vec2d> candidates;
-    for (const ellipse& wave: generate_density_waves()) {
+    for (const mat::ellipd& wave: generate_density_waves()) {
         // Generate points for each wave
         for (int i = 0; i < wave.ry / 2; i++) {
             // Choose random point along wave

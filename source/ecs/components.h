@@ -2,7 +2,7 @@
 #define __ECS_COMPONENTS_H
 
 #include "defs.h"
-#include "core/math/ellipse.h"
+#include "core/math/ellip.h"
 
 namespace detail {
 
@@ -60,7 +60,7 @@ namespace ecs::cmp {
         mat::vec2d position(u64 t) const;
         mat::vec2d position_from_anomaly(f64 E) const;
 
-        ellipse to_ellipse() const;
+        mat::ellipd to_ellipse() const;
     };
 
     struct star_system {

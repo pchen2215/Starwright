@@ -59,7 +59,7 @@ mat::vec2d ecs::cmp::kepler::position_from_anomaly(f64 E) const {
     return (p * cos) + (q * sin) + c;
 }
 
-ellipse ecs::cmp::kepler::to_ellipse() const {
+mat::ellipd ecs::cmp::kepler::to_ellipse() const {
     return {
         .c = c,
         .rx = a(),

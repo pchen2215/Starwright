@@ -122,16 +122,16 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
                 const auto& node = reg.get_component<cmp::orbit_node>(id);
                 const mat::vec2d par_pos = reg.get_component<cmp::movable>(node.parent).pos;
-                const ellipse path = reg.get_component<cmp::kepler>(id).to_ellipse();
+                const mat::ellipd path = reg.get_component<cmp::kepler>(id).to_ellipse();
 
                 static std::vector<ImVec2> polyline_buf;
                 polyline_buf.clear();
                 {
                     const f32 r = std::max(cam.wtos(path.rx), cam.wtos(path.ry));
-                    const i32 segs = std::clamp(static_cast<int>(std::sqrt(r) * 8), 12, 256);
+                    const i32 segs = std::clamp(static_cast<int>(std::sqrt(r) * 8), 12, 1024);
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
-                        const mat::vec2d pt = par_pos + path.at_parametric(drot * i);
+                        const mat::vec2d pt = par_pos + mat::at_parametric(path, drot * i);
                         const mat::vec2f pos = cam.wtos(pt, dim);
                         polyline_buf.push_back((mat::vec2f)ImGui::GetWindowPos() + pos);
                     }
