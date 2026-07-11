@@ -2,7 +2,7 @@
 #include "ecs/registry.h"
 
 #include "spawners.h" // TEMP
-#include "sys/cfg.h" // TEMP
+#include "engine/sys/cfg.h" // TEMP
 
 // ================================================================================================
 
