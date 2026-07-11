@@ -1,5 +1,5 @@
 #include "fx.h"
-#include "ecs/registry.h"
+#include "engine/ecs/registry.h"
 
 #include "spawners.h" // TEMP
 #include "engine/sys/cfg.h" // TEMP

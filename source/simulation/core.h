@@ -1,11 +1,11 @@
 #pragma once
 
 #include "locate_grid.h"
-#include "ecs/ecs.h"
-
-#include "generation/galaxy.h"
 
 #include "fx.h"
+
+#include "engine/ecs/ecs.h"
+#include "generation/galaxy.h"
 
 namespace sim {
 

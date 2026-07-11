@@ -1,8 +1,6 @@
-#ifndef __LOCATE_GRID_H
-#define __LOCATE_GRID_H
-
+#pragma once
 #include "core/math/rect.h"
-#include "ecs/ecs.h"
+#include "engine/ecs/ecs.h"
 
 namespace sim {
 
@@ -108,5 +106,3 @@ namespace sim {
                            mat::rectd area, std::vector<ecs::eid>& buf);
 
 }
-
-#endif

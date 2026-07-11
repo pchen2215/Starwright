@@ -1,7 +1,5 @@
-#ifndef __ROUTINES_H
-#define __ROUTINES_H
-
-#include "ecs/ecs.h"
+#pragma once
+#include "engine/ecs/ecs.h"
 
 namespace sim {
 
@@ -12,5 +10,3 @@ namespace sim {
     void gravity_routine(ecs::registry& reg, u64 t);
 
 }
-
-#endif

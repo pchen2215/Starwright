@@ -1,8 +1,8 @@
 #ifndef __SIM_FX_H
 #define __SIM_FX_H
 
-#include "ecs/ecs.h"
 #include "locate_grid.h"
+#include "engine/ecs/ecs.h"
 
 namespace sim::fx {
 

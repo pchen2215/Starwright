@@ -1,9 +1,8 @@
 #ifndef __SIM_SPAWNERS_H
 #define __SIM_SPAWNERS_H
 
-#include "ecs/ecs.h"
-
 #include "core/math/physics.h"
+#include "engine/ecs/ecs.h"
 
 namespace sim {
 
