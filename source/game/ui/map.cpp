@@ -130,7 +130,7 @@ void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                         polyline_buf.push_back(ImGui::GetWindowPos() + cam.wtos(pt, dim));
                     }
 
-                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), IM_COL32(255, 0, 0, 255), 1.f, ImDrawFlags_Closed);
+                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), ui::to_imcol32(255, 0, 0, 255), ui::metrics.dp(1), ImDrawFlags_Closed);
                 }
             }
 
@@ -143,8 +143,8 @@ void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
         for (const body_draw_props& props: to_draw) {
             if (props.stroke != 0) {
-                draw_circle_filled(draw_list, props.c, props.r, props.col);
-                draw_circle(draw_list, props.c, props.r, props.scol, props.stroke);
+                draw_circle_filled(draw_list, props.c, ui::metrics.dp(props.r), props.col);
+                draw_circle(draw_list, props.c, ui::metrics.dp(props.r), props.scol, ui::metrics.dp(props.stroke));
             } else {
                 const mat::vec2f max = { props.c.x + ui::metrics.dpi(), props.c.y + ui::metrics.dpi() };
                 // draw_list->AddRectFilled(props.c, max, props.scol); // TODO: use window-relative pos

@@ -185,7 +185,7 @@ void ui::begin_frame(const app_state& appst) {
         sty.ScaleAllSizes(appst.dpi);
 
         // TODO figure out should rebuild font here?
-        // sty.FontScaleDpi = val;
+        sty.FontScaleDpi = appst.dpi;
     }
 
     ImGui_ImplSDLRenderer3_NewFrame();

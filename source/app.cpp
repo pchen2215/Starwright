@@ -139,6 +139,12 @@ int app::run() {
                 sim.tick = 0;
                 m = MODE_MAIN_MENU;
             }
+
+            static f32 dpi = appst.dpi;
+            ImGui::InputFloat("dpi", &dpi);
+            if (ImGui::IsItemDeactivatedAfterEdit()) {
+                appst.dpi = dpi;
+            }
         }
         // TEMP
 
