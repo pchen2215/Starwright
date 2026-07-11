@@ -1,12 +1,11 @@
-#ifndef __GUI_WIDGETS_H
-#define __GUI_WIDGETS_H
+#pragma once
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
 
-namespace gui::scoped {
+namespace ui::scoped {
 
 // ================================================================================================
 
@@ -22,7 +21,7 @@ namespace gui::scoped {
         window(const std::string& title, bool* open, mat::vec2f pos,
                ImGuiWindowFlags flags = FLAGS_DEFAULT);
 
-        // Begins the window with set sizing, takes dimensions before DPI scaling
+        // Begins the window with set sizing, takes dimensions in render px
         window(const std::string& title, bool* open, mat::vec2f pos, mat::vec2f dim,
                ImGuiWindowFlags flags = FLAGS_DEFAULT);
 
@@ -38,7 +37,7 @@ namespace gui::scoped {
         child(const child&) = delete;
         ~child();
 
-        // Begins the child with set sizing, takes dimensions before DPI scaling
+        // Begins the child with set sizing, takes dimensions in render px
         child(const std::string& title, mat::vec2f dim,
               ImGuiChildFlags flags = FLAGS_DEFAULT);
 
@@ -47,5 +46,3 @@ namespace gui::scoped {
 // ================================================================================================
 
 }
-
-#endif

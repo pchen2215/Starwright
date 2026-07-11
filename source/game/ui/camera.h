@@ -1,12 +1,10 @@
-#ifndef __GUI_CAMERA_H
-#define __GUI_CAMERA_H
-
+#pragma once
 #include "core/math/rect.h"
 
-namespace gui {
+namespace sw {
 
 // ================================================================================================
-// gui::camera CLASS DEFINITION
+// sw::camera CLASS DEFINITION
 
     class camera {
     public: // ==========================================================================
@@ -79,5 +77,3 @@ namespace gui {
     }
 
 }
-
-#endif

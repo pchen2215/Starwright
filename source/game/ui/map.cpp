@@ -1,12 +1,7 @@
 #include "map.h"
-#include "gui.h"
 #include "core/math/math.h"
 #include "engine/sys/in.h"
-
-#include <SDL3/SDL.h>
-#include <imgui.h>
-#include <imgui_impl_sdl3.h>
-#include <imgui_impl_sdlrenderer3.h>
+#include "engine/ui/ui.h"
 
 // ================================================================================================
 
@@ -15,21 +10,21 @@ struct body_draw_props {
     mat::vec2f c;
     f32 r = 0;
     f32 stroke = 0;
-    gfx::rgba col;
-    gfx::rgba scol;
+    ui::rgba col;
+    ui::rgba scol;
 };
 
-static body_draw_props draw_props(const ecs::registry& reg, const gui::camera& cam,
+static body_draw_props draw_props(const ecs::registry& reg, const sw::camera& cam,
                                   mat::vec2f dim, ecs::eid id) {
     using namespace ecs;
 
     const mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
     const f32 r = cam.wtos(reg.get_component<ecs::cmp::radius>(id).val);
 
-    gfx::rgba col = { 255, 255, 255, 255 }; // TEMP - later determine based on game situation
+    ui::rgba col = { 255, 255, 255, 255 }; // TEMP - later determine based on game situation
 
     body_draw_props props = {
-        .c = { pos.x, pos.y },
+        .c = pos,
         .r = std::max(4.f, r),
         .col = col
     };
@@ -49,7 +44,7 @@ static body_draw_props draw_props(const ecs::registry& reg, const gui::camera& c
 
 // ================================================================================================
 
-void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
+void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
     // Check input state
     if (ImGui::IsWindowHovered()) {
@@ -66,7 +61,7 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
         if (sys::in::key_down(SDL_SCANCODE_S)) { cam.pos.y -= shift_val; }
         if (sys::in::key_down(SDL_SCANCODE_D)) { cam.pos.x += shift_val; }
 
-        const mat::vec2f mouse = get_mouse_relative_pos();
+        const mat::vec2f mouse = ui::get_mouse_relative_pos();
 
         // Zoom camera
         const f32 wheel = ImGui::GetIO().MouseWheel;
@@ -151,14 +146,14 @@ void gui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 draw_circle_filled(draw_list, props.c, props.r, props.col);
                 draw_circle(draw_list, props.c, props.r, props.scol, props.stroke);
             } else {
-                const mat::vec2f max = { props.c.x + get_dpi(), props.c.y + get_dpi() };
+                const mat::vec2f max = { props.c.x + ui::metrics.dpi(), props.c.y + ui::metrics.dpi() };
                 // draw_list->AddRectFilled(props.c, max, props.scol); // TODO: use window-relative pos
             }
         }
 
         for (body_draw_props& props: to_draw) {
             props.c.x -= ImGui::CalcTextSize(props.name.data()).x / 2;
-            props.c.y += (props.r + props.stroke + 2) * get_dpi();
+            props.c.y += ui::metrics.dp(props.r + props.stroke + 2);
             draw_text(draw_list, props.name, props.c, props.col);
         }
     }

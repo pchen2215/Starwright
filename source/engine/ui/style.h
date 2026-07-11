@@ -1,17 +1,16 @@
-#ifndef __GUI_STYLE_H
-#define __GUI_STYLE_H
+#pragma once
 
-#include "gfx/color.h"
+#include "color.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
 
-namespace gui::scoped {
+namespace ui::scoped {
 
     class style {
-    public: // ==========================================================================
+    public:
 
         style():
             _ccount(0), _vcount(0) { }
@@ -23,15 +22,14 @@ namespace gui::scoped {
             pop_all_vars();
         }
 
-        // ==============================================================================
-
         void push_color(ImGuiCol idx, u8 r, u8 g, u8 b, u8 a) {
-            ImGui::PushStyleColor(idx, IM_COL32(r, g, b, a));
+            ImGui::PushStyleColor(idx, to_imcol32(r, g, b, a));
             _ccount++;
         }
 
-        void push_color(ImGuiCol idx, gfx::rgba col) {
-            push_color(idx, col.r, col.g, col.b, col.a);
+        void push_color(ImGuiCol idx, rgba col) {
+            const auto [r, g, b, a] = col;
+            push_color(idx, r, g, b, a);
         }
 
         void pop_colors(u32 count) {
@@ -42,8 +40,6 @@ namespace gui::scoped {
         void pop_all_colors() {
             pop_colors(_ccount);
         }
-
-        // ==============================================================================
 
         void push_var(ImGuiStyleVar idx, f32 val) {
             ImGui::PushStyleVar(idx, val);
@@ -64,7 +60,7 @@ namespace gui::scoped {
             pop_vars(_vcount);
         }
 
-    private: // =========================================================================
+    private:
 
         u32 _ccount;
         u32 _vcount;
@@ -72,5 +68,3 @@ namespace gui::scoped {
     };
 
 }
-
-#endif

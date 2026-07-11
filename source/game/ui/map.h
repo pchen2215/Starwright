@@ -1,13 +1,10 @@
-#ifndef __GUI_MAP_H
-#define __GUI_MAP_H
+#pragma once
 
 #include "camera.h"
 #include "simulation/core.h"
 
-namespace gui {
+namespace sw {
 
     void draw_map(const sim::state& sim, camera& cam, mat::vec2f dim);
 
 }
-
-#endif

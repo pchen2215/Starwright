@@ -1,11 +1,19 @@
-#include "gui.h"
+#include "ui.h"
 #include <misc/freetype/imgui_freetype.h>
 
 // ================================================================================================
 
-void gui::init(SDL_Window* win, SDL_Renderer* rnd) {
-    ImGui::CreateContext();
+namespace ui::detail {
 
+    static ImGuiStyle base_style;
+
+}
+
+// ================================================================================================
+
+void ui::init(SDL_Window* win, SDL_Renderer* rnd) {
+    ImGui::CreateContext();
+    
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.Fonts->SetFontLoader(ImGuiFreeType::GetFontLoader());
@@ -14,58 +22,58 @@ void gui::init(SDL_Window* win, SDL_Renderer* rnd) {
     ImGui_ImplSDLRenderer3_Init(rnd);
 
     // Set style fields
-    ImGuiStyle& th = ImGui::GetStyle();
+    ImGuiStyle& sty = ImGui::GetStyle();
     {
         // Windows
-        th.WindowPadding = { 6, 6 };
-        th.WindowRounding = 0;
-        th.WindowBorderSize = 1;
-        th.WindowMenuButtonPosition = ImGuiDir_None;
+        sty.WindowPadding = { 6, 6 };
+        sty.WindowRounding = 0;
+        sty.WindowBorderSize = 1;
+        sty.WindowMenuButtonPosition = ImGuiDir_None;
 
         // Child windows
-        th.ChildRounding = 0;
-        th.ChildBorderSize = 1;
+        sty.ChildRounding = 0;
+        sty.ChildBorderSize = 1;
 
         // Popup windows
-        th.PopupRounding = 0;
-        th.PopupBorderSize = 1;
+        sty.PopupRounding = 0;
+        sty.PopupBorderSize = 1;
 
         // Frames
-        th.FramePadding = { 4, 2 };
-        th.FrameRounding = 0;
-        th.FrameBorderSize = 1;
+        sty.FramePadding = { 4, 2 };
+        sty.FrameRounding = 0;
+        sty.FrameBorderSize = 1;
 
         // Items
-        th.ItemSpacing = { 4, 4 };
-        th.ItemInnerSpacing = { 4, 4 };
+        sty.ItemSpacing = { 4, 4 };
+        sty.ItemInnerSpacing = { 4, 4 };
 
         // Scrollbars
-        th.ScrollbarSize = 12;
-        th.ScrollbarRounding = 0;
-        th.ScrollbarPadding = 2;
+        sty.ScrollbarSize = 12;
+        sty.ScrollbarRounding = 0;
+        sty.ScrollbarPadding = 2;
 
         // Grabs
-        th.GrabMinSize; // TODO
-        th.GrabRounding = 0;
+        sty.GrabMinSize; // TODO
+        sty.GrabRounding = 0;
 
         // Images
-        th.ImageRounding = 0;
-        th.ImageBorderSize = 1;
+        sty.ImageRounding = 0;
+        sty.ImageBorderSize = 1;
 
         // Tabs
-        th.TabRounding = 0;
-        th.TabBorderSize = 1;
-        th.TabMinWidthBase; // TODO
-        th.TabMinWidthShrink; // TODO
-        th.TabCloseButtonMinWidthSelected; // TODO
-        th.TabCloseButtonMinWidthUnselected; // TODO
-        th.TabBarBorderSize = 1;
-        th.TabBarOverlineSize; // TODO
+        sty.TabRounding = 0;
+        sty.TabBorderSize = 1;
+        sty.TabMinWidthBase; // TODO
+        sty.TabMinWidthShrink; // TODO
+        sty.TabCloseButtonMinWidthSelected; // TODO
+        sty.TabCloseButtonMinWidthUnselected; // TODO
+        sty.TabBarBorderSize = 1;
+        sty.TabBarOverlineSize; // TODO
 
         // Tables
 
         // Trees
-        th.TreeLinesFlags = ImGuiTreeNodeFlags_DrawLinesToNodes;
+        sty.TreeLinesFlags = ImGuiTreeNodeFlags_DrawLinesToNodes;
 
         // Drag-drop
 
@@ -75,37 +83,29 @@ void gui::init(SDL_Window* win, SDL_Renderer* rnd) {
 
         // Misc
     }
-}
-
-void gui::deinit() {
-    ImGui_ImplSDLRenderer3_Shutdown();
-    ImGui_ImplSDL3_Shutdown();
-    ImGui::DestroyContext();
+    detail::base_style = sty;
 }
 
 // ================================================================================================
 
-static constexpr ImVec4 to_imcol(u8 r, u8 g, u8 b, u8 a) {
-    return { r / 255.f, g / 255.f, b / 255.f, a / 255.f };
-}
-
-static constexpr ImVec4 to_imcol(gfx::rgba col) { return to_imcol(col.r, col.g, col.b, col.a); }
-
-void gui::set_theme() {
+void ui::set_theme() {
     ImGuiStyle& style = ImGui::GetStyle();
 
     static constexpr ImVec4 COL_UNDEF = { 1, 0, 1, 1 };
     static constexpr ImVec4 COL_INVIS = { 0, 0, 0, 0 };
     static constexpr ImVec4 COL_WINDOW_BG = to_imcol(5, 5, 5, 235);
 
-    ImVec4* cols = style.Colors;
-    cols[ImGuiCol_Text] = { 1, 1, 1, 1 };
-    cols[ImGuiCol_TextDisabled] = { .5, .5, .5, 1 };
-    cols[ImGuiCol_WindowBg] = COL_WINDOW_BG;
-    cols[ImGuiCol_ChildBg] = COL_INVIS;
-    cols[ImGuiCol_PopupBg] = COL_WINDOW_BG;
-    cols[ImGuiCol_Border] = to_imcol(50, 50, 50, 255);
-    cols[ImGuiCol_BorderShadow] = COL_INVIS;
+    auto set = [c1 = style.Colors, c2 = detail::base_style.Colors](ImGuiCol_ col, ImVec4 val) {
+        c1[col] = c2[col] = val;
+    };
+
+    set(ImGuiCol_Text, { 1, 1, 1, 1 });
+    set(ImGuiCol_TextDisabled, { .5, .5, .5, 1 });
+    set(ImGuiCol_WindowBg, COL_WINDOW_BG);
+    set(ImGuiCol_ChildBg, COL_INVIS);
+    set(ImGuiCol_PopupBg, COL_WINDOW_BG);
+    set(ImGuiCol_Border, to_imcol(50, 50, 50, 255));
+    set(ImGuiCol_BorderShadow, COL_INVIS);
     // cols[ImGuiCol_FrameBg] =                    { 0.16f, 0.29f, 0.48f, 0.54f };
     // cols[ImGuiCol_FrameBgHovered] =             { 0.26f, 0.59f, 0.98f, 0.40f };
     // cols[ImGuiCol_FrameBgActive] =              { 0.26f, 0.59f, 0.98f, 0.67f };
@@ -164,41 +164,33 @@ void gui::set_theme() {
 
 // ================================================================================================
 
-static f32 __dpi_val = 1.0;
-
-f32 gui::get_dpi() {
-    return __dpi_val;
-}
-
-void gui::set_dpi(const f32 val) {
-    __dpi_val = val;
-
-    ImGuiIO& io = ImGui::GetIO();
-    ImGuiStyle& style = ImGui::GetStyle();
-
-    // TEMP - rest of this function was vibe coded
-
-    // Reset style to default before rescaling to avoid compounding scale on repeated calls
-    static ImGuiStyle base_style;
-    static bool base_style_saved = false;
-    if (!base_style_saved) {
-        base_style = style;
-        base_style_saved = true;
-    }
-
-    style = base_style;
-    style.ScaleAllSizes(__dpi_val);
-    io.FontGlobalScale = __dpi_val;
-}
-
-// ================================================================================================
-
-void gui::set_font(const std::string& ttf) {
+void ui::set_font(const std::string& ttf) {
     ImFontConfig cfg;
     cfg.OversampleH = 3;
     cfg.OversampleV = 1;
     cfg.FontLoaderFlags |= ImGuiFreeTypeLoaderFlags_LightHinting;
-    ImGui::GetIO().Fonts->AddFontFromFileTTF(ttf.data(), 17 * get_dpi(), &cfg);
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.FontDefault = io.Fonts->AddFontFromFileTTF(ttf.data(), metrics.dp(17), &cfg);
+}
+
+// ================================================================================================
+
+void ui::begin_frame(const app_state& appst) {
+    if (appst.dpi != metrics.dpi()) {
+        metrics.rebuild(appst.dpi);
+
+        ImGuiStyle& sty = ImGui::GetStyle();
+        sty = detail::base_style;
+        sty.ScaleAllSizes(appst.dpi);
+
+        // TODO figure out should rebuild font here?
+        // sty.FontScaleDpi = val;
+    }
+
+    ImGui_ImplSDLRenderer3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
 }
 
 // ================================================================================================

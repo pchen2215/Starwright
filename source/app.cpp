@@ -2,11 +2,13 @@
 #include "core/timer.h"
 #include "engine/sys/in.h"
 #include "engine/sys/event.h"
-#include "gui/gui.h"
+#include "engine/ui/ui.h"
 #include "simulation/core.h"
 #include <chrono>
 
 // TODO find a place to put all these
+static app_state appst;
+
 static sys::evt::bus evtbus;
 static SDL_Window* win = nullptr;
 static SDL_Renderer* rnd = nullptr;
@@ -27,16 +29,16 @@ bool app::init() {
     win = SDL_CreateWindow("Starwright", 1600, 900, flags);
     rnd = SDL_CreateRenderer(win, nullptr);
 
-    gui::init(win, rnd);
-    gui::set_theme(); // TODO: read from file
-    gui::set_font("fonts/IBMPlexMono-Regular.ttf"); // TODO: move to theme loading
-    gui::set_dpi(SDL_GetWindowDisplayScale(win));
+    ui::init(win, rnd);
+    ui::set_theme(); // TODO: read from file
+    ui::set_font("fonts/IBMPlexMono-Regular.ttf"); // TODO: move to theme loading
 
+    appst.dpi = SDL_GetWindowDisplayScale(win);
     return true;
 }
 
 void app::deinit() {
-    gui::deinit();
+    ui::deinit();
     SDL_DestroyRenderer(rnd);
     SDL_DestroyWindow(win);
 
@@ -47,15 +49,15 @@ void app::deinit() {
 // ================================================================================================
 
 // TEMP
-#include "gui/map.h"
+#include "game/ui/map.h"
 
-static void draw_ui_game(const sim::state& st, gui::camera& cam) {
+static void draw_ui_game(const sim::state& st, sw::camera& cam) {
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                    | ImGuiWindowFlags_NoMove
                                    | ImGuiWindowFlags_NoBringToFrontOnFocus;
     const mat::vec2f dim = ImGui::GetMainViewport()->WorkSize;
-    gui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
-    gui::draw_map(st, cam, dim);
+    ui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
+    sw::draw_map(st, cam, dim);
 }
 // TEMP
 
@@ -63,7 +65,7 @@ int app::run() {
 
     // TEMP - probably bundle this in struct
     sim::state sim;
-    gui::camera cam;
+    sw::camera cam;
     // TEMP
 
     timer::tp last_tick = timer::now(); // time of last simulation tick
@@ -72,7 +74,7 @@ int app::run() {
     evtbus.sub(SDL_EVENT_QUIT, [&m]() { m = MODE_QUIT; }); // TODO find way to sub to bus during init
 
     while (m != MODE_QUIT) {
-        gui::begin_frame(win);
+        ui::begin_frame(appst);
 
         const timer::tp fbegin = timer::now();
         const timer::ns fbudget = 1'000'000'000 / fps; // # of ns this frame should use
@@ -82,14 +84,14 @@ int app::run() {
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 sys::in::update_state(e);
-                gui::handle_event(e);
+                ui::handle_event(e);
                 evtbus.pub(e);
             }
         }
 
         // TEMP - dev panel
         {
-            gui::scoped::window win("Dev Panel", nullptr, { 10, 10 });
+            ui::scoped::window win("Dev Panel", nullptr, { 10, 10 });
 
             static bool fullscreen = false;
             if (ImGui::Button("Maximize")) {
@@ -148,16 +150,15 @@ int app::run() {
                                                | ImGuiWindowFlags_NoMove
                                                | ImGuiWindowFlags_NoBringToFrontOnFocus;
                 mat::vec2f win_dim = ImGui::GetMainViewport()->WorkSize;
-                win_dim /= gui::get_dpi();
-                gui::scoped::window base("BASE", nullptr, { 0, 0 }, win_dim, flags);
+                ui::scoped::window base("BASE", nullptr, { 0, 0 }, win_dim, flags);
 
-                const mat::vec2f menu_dim = { 500, 300 };
-                ImGui::SetCursorPos(gui::centered(menu_dim));
+                const mat::vec2f menu_dim = ui::metrics.dp({ 500, 300 });
+                ImGui::SetCursorPos(ui::centered(menu_dim));
 
                 {
-                    gui::scoped::style sty;
-                    sty.push_var(ImGuiStyleVar_ChildBorderSize, 1 * gui::get_dpi());
-                    gui::scoped::child child("##TEST", menu_dim);
+                    ui::scoped::style sty;
+                    sty.push_var(ImGuiStyleVar_ChildBorderSize, ui::metrics.dp(1));
+                    ui::scoped::child child("##TEST", menu_dim);
 
                     static int stars = 4000;
                     ImGui::InputInt("Stars", &stars);
@@ -198,7 +199,7 @@ int app::run() {
         }
 
         SDL_RenderClear(rnd);
-        gui::display(rnd);
+        ui::display(rnd);
         SDL_RenderPresent(rnd);
 
         const timer::ns ftaken = timer::elapsed_since(fbegin);
