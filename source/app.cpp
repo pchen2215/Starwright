@@ -51,13 +51,13 @@ void app::deinit() {
 // TEMP
 #include "game/ui/map.h"
 
-static void draw_ui_game(const sim::state& st, sw::camera& cam) {
+static void draw_ui_game(const sim::state& st, ui::camera& cam) {
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                    | ImGuiWindowFlags_NoMove
                                    | ImGuiWindowFlags_NoBringToFrontOnFocus;
     const mat::vec2f dim = ImGui::GetMainViewport()->WorkSize;
     ui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
-    sw::draw_map(st, cam, dim);
+    ui::draw_map(st, cam, dim);
 }
 // TEMP
 
@@ -65,7 +65,7 @@ int app::run() {
 
     // TEMP - probably bundle this in struct
     sim::state sim;
-    sw::camera cam;
+    ui::camera cam;
     // TEMP
 
     timer::tp last_tick = timer::now(); // time of last simulation tick

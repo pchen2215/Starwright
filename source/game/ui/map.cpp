@@ -5,50 +5,10 @@
 
 // ================================================================================================
 
-struct body_draw_props {
-    std::string name;
-    mat::vec2f c;
-    f32 r = 0;
-    f32 stroke = 0;
-    ui::rgba col;
-    ui::rgba scol;
-};
-
-static body_draw_props draw_props(const ecs::registry& reg, const sw::camera& cam,
-                                  mat::vec2f dim, ecs::eid id) {
-    using namespace ecs;
-
-    const mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
-    const f32 r = cam.wtos(reg.get_component<ecs::cmp::radius>(id).val);
-
-    ui::rgba col = { 255, 255, 255, 255 }; // TEMP - later determine based on game situation
-
-    body_draw_props props = {
-        .c = pos,
-        .r = std::max(4.f, r),
-        .col = col
-    };
-
-    if (cam.zoom_val() < 100000) {
-        col.r -= 100;
-        col.g -= 100;
-        col.b -= 100;
-
-        props.name = reg.get_component<cmp::name>(id).val;
-        props.stroke = std::clamp(std::cbrtf(r), 2.f, 10.f);
-        props.scol = col;
-    }
-
-    return props;
-}
-
-// ================================================================================================
-
-void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
+void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
     // Check input state
     if (ImGui::IsWindowHovered()) {
-
         // Compute values
         f64 shift_val = cam.stow(20);
         f32 zoom_val = 0.1;
@@ -92,9 +52,9 @@ void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
         const registry& reg = sim.registry;
         ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
-        static std::vector<eid> visible;
-        static std::vector<body_draw_props> to_draw;
-        visible.clear();
+        static std::vector<eid> systems;
+        static std::vector<eid> to_draw;
+        systems.clear();
         to_draw.clear();
 
         // Query for systems in camera with 1000 AU + 10% camera bounds as padding
@@ -102,61 +62,60 @@ void sw::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
             const mat::vec2d padding = { 1000, 1000 };
             mat::rectd bbox = cam.bounds(dim * 1.1);
             bbox = mat::rectd(bbox.bl() - padding, bbox.tr() + padding);
-            sim::query_coarse(reg, sim.loc_grid, bbox, visible);
+            sim::query_coarse(reg, sim.loc_grid, bbox, systems);
         }
 
-        for (i32 i = 0; i < visible.size(); i++) {
-            const auto& sys = reg.get_component<cmp::star_system>(visible[i]);
+        for (i32 i = 0; i < systems.size(); i++) {
+            const auto& sys = reg.get_component<cmp::star_system>(systems[i]);
 
-            for (const eid id: sys.stars) {
-                to_draw.push_back(draw_props(reg, cam, dim, id));
-            }
-
+            for (const eid id: sys.stars) { to_draw.push_back(id); }
             for (const eid id: sys.bodies) {
-                to_draw.push_back(draw_props(reg, cam, dim, id));
+                const eid par = reg.get_component<cmp::orbit_node>(id).parent;
+                assert(par != NULL_ENT);
 
-                const auto& node = reg.get_component<cmp::orbit_node>(id);
-                const mat::vec2d par_pos = reg.get_component<cmp::movable>(node.parent).pos;
+                // Don't draw if body's apparent position is < 5px from its parent
+                const mat::vec2d p1 = reg.get_component<cmp::movable>(id).pos;
+                const mat::vec2d p2 = reg.get_component<cmp::movable>(par).pos;
+                if (mat::distance2(cam.wtos(p1, dim), cam.wtos(p2, dim)) < 25) { continue; }
+                to_draw.push_back(id);
+
+                // Draw orbit
                 const mat::ellipd path = reg.get_component<cmp::kepler>(id).to_ellipse();
-
-                static std::vector<ImVec2> polyline_buf;
-                polyline_buf.clear();
+                static std::vector<ImVec2> buf;
+                buf.clear();
                 {
                     const f32 r = std::max(cam.wtos(path.rx), cam.wtos(path.ry));
-                    const i32 segs = std::clamp(static_cast<int>(std::sqrt(r) * 8), 12, 1024);
+                    const i32 segs = std::clamp((i32)(std::sqrt(r) * 8), 12, 1024);
                     const f64 drot = mat::dtor(360) / segs;
                     for (i32 i = 0; i < segs; i++) {
-                        const mat::vec2d pt = par_pos + mat::at_parametric(path, drot * i);
-                        polyline_buf.push_back(ImGui::GetWindowPos() + cam.wtos(pt, dim));
+                        const mat::vec2d pt = p2 + mat::at_parametric(path, drot * i);
+                        buf.push_back(ImGui::GetWindowPos() + cam.wtos(pt, dim));
                     }
 
-                    draw_list->AddPolyline(polyline_buf.data(), polyline_buf.size(), ui::to_imcol32(255, 0, 0, 255), ui::metrics.dp(1), ImDrawFlags_Closed);
+                    // TODO: get orbit path color from settings or smth
+                    draw_list->AddPolyline(buf.data(), buf.size(), ui::to_imcol32(255, 0, 0, 255), ui::metrics.dp(1), ImDrawFlags_Closed);
                 }
             }
 
-            for (const eid id: sys.spacecraft) {
+            // Draw bodies
+            for (const eid id: to_draw) {
+                mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
+                const f32 r = std::max(ui::metrics.dp(3.f), cam.wtos(reg.get_component<ecs::cmp::radius>(id).val));
+                const f32 stroke = std::clamp(std::cbrtf(r), 2.f, 10.f);
 
-                // TODO
+                // TODO: get color dynamically
+                draw_circle_filled(draw_list, pos, r, { 255, 255, 255, 255 });
+                draw_circle(draw_list, pos, r, { 155, 155, 155, 255 }, ui::metrics.dp(stroke));
 
+                const std::string& name = reg.get_component<cmp::name>(id).val;
+                pos.x -= ImGui::CalcTextSize(name.data()).x / 2;
+                pos.y += r + ui::metrics.dp(stroke + 2);
+                // TODO: get color dynamically
+                draw_text(draw_list, name, pos, { 255, 255, 255, 255 });
             }
-        }
-
-        for (const body_draw_props& props: to_draw) {
-            if (props.stroke != 0) {
-                draw_circle_filled(draw_list, props.c, ui::metrics.dp(props.r), props.col);
-                draw_circle(draw_list, props.c, ui::metrics.dp(props.r), props.scol, ui::metrics.dp(props.stroke));
-            } else {
-                const mat::vec2f max = { props.c.x + ui::metrics.dpi(), props.c.y + ui::metrics.dpi() };
-                // draw_list->AddRectFilled(props.c, max, props.scol); // TODO: use window-relative pos
-            }
-        }
-
-        for (body_draw_props& props: to_draw) {
-            props.c.x -= ImGui::CalcTextSize(props.name.data()).x / 2;
-            props.c.y += ui::metrics.dp(props.r + props.stroke + 2);
-            draw_text(draw_list, props.name, props.c, props.col);
         }
     }
+
 }
 
 // ================================================================================================

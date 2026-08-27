@@ -1,10 +1,10 @@
 #pragma once
 #include "core/math/rect.h"
 
-namespace sw {
+namespace ui {
 
 // ================================================================================================
-// sw::camera CLASS DEFINITION
+// ui::camera CLASS DEFINITION
 
     class camera {
     public: // ==========================================================================
