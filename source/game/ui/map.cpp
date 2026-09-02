@@ -57,10 +57,10 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
         systems.clear();
         to_draw.clear();
 
-        // Query for systems in camera with 1000 AU + 10% camera bounds as padding
+        // Query for systems in camera with 1000 AU + 5% camera bounds as padding
         {
             const mat::vec2d padding = { 1000, 1000 };
-            mat::rectd bbox = cam.bounds(dim * 1.1);
+            mat::rectd bbox = cam.bounds(dim * 1.05);
             bbox = mat::rectd(bbox.bl() - padding, bbox.tr() + padding);
             sim::query_coarse(reg, sim.loc_grid, bbox, systems);
         }
@@ -73,49 +73,61 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 const eid par = reg.get_component<cmp::orbit_node>(id).parent;
                 assert(par != NULL_ENT);
 
-                // Don't draw if body's apparent position is < 5px from its parent
+                // Don't draw if body's apparent position is < 3px from its parent
                 const mat::vec2d p1 = reg.get_component<cmp::movable>(id).pos;
                 const mat::vec2d p2 = reg.get_component<cmp::movable>(par).pos;
-                if (mat::distance2(cam.wtos(p1, dim), cam.wtos(p2, dim)) < 25) { continue; }
+                const f32 cutoff = ui::metrics.dp(3);
+                if (mat::distance(cam.wtos(p1, dim), cam.wtos(p2, dim)) < cutoff) { continue; }
                 to_draw.push_back(id);
 
                 // Draw orbit
-                const mat::ellipd path = reg.get_component<cmp::kepler>(id).to_ellipse();
-                static std::vector<ImVec2> buf;
-                buf.clear();
                 {
+                    static std::vector<mat::vec2f> buf;
+                    buf.clear();
+
+                    const mat::ellipd path = reg.get_component<cmp::kepler>(id).to_ellipse();
                     const f32 r = std::max(cam.wtos(path.rx), cam.wtos(path.ry));
                     const i32 segs = std::clamp((i32)(std::sqrt(r) * 8), 12, 1024);
                     const f64 drot = mat::dtor(360) / segs;
+
+                    // Force planet position to be vertex of orbit polyline
+                    f64 initial = 0;
+                    if (cam.bounds(dim).contains(p1)) {
+                        initial = std::atan2(p1.y - path.c.y, p1.x - path.c.x);
+                    }
+
                     for (i32 i = 0; i < segs; i++) {
-                        const mat::vec2d pt = p2 + mat::at_parametric(path, drot * i);
-                        buf.push_back(ImGui::GetWindowPos() + cam.wtos(pt, dim));
+                        const mat::vec2d pt = p2 + mat::at_polar(path, initial + drot * i);
+                        buf.push_back(cam.wtos(pt, dim));
                     }
 
                     // TODO: get orbit path color from settings or smth
-                    draw_list->AddPolyline(buf.data(), buf.size(), ui::to_imcol32(255, 0, 0, 255), ui::metrics.dp(1), ImDrawFlags_Closed);
+                    const rgba col = { 255, 0, 0, 255 };
+                    draw_polyline(draw_list, buf, col, ui::metrics.dp(1), true);
                 }
             }
+        }
 
-            // Draw bodies
-            for (const eid id: to_draw) {
-                mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
-                const f32 r = std::max(ui::metrics.dp(3.f), cam.wtos(reg.get_component<ecs::cmp::radius>(id).val));
-                const f32 stroke = std::clamp(std::cbrtf(r), 2.f, 10.f);
+        // Draw bodies
+        for (const eid id: to_draw) {
+            mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
+            f32 r = cam.wtos(reg.get_component<ecs::cmp::radius>(id).val);
+            r = std::max(r, ui::metrics.dp(3.f));
+            const f32 stroke = std::clamp(std::cbrtf(r), 2.f, 10.f);
 
-                // TODO: get color dynamically
-                draw_circle_filled(draw_list, pos, r, { 255, 255, 255, 255 });
-                draw_circle(draw_list, pos, r, { 155, 155, 155, 255 }, ui::metrics.dp(stroke));
+            // TODO: get colors dynamically
+            const rgba fill_col = { 255, 255, 255, 255 };
+            const rgba outline_col = { 155, 155, 155, 255 };
+            draw_circle_filled(draw_list, pos, r, fill_col);
+            draw_circle(draw_list, pos, r, outline_col, ui::metrics.dp(stroke));
 
-                const std::string& name = reg.get_component<cmp::name>(id).val;
-                pos.x -= ImGui::CalcTextSize(name.data()).x / 2;
-                pos.y += r + ui::metrics.dp(stroke + 2);
-                // TODO: get color dynamically
-                draw_text(draw_list, name, pos, { 255, 255, 255, 255 });
-            }
+            const std::string& name = reg.get_component<cmp::name>(id).val;
+            pos.x -= ImGui::CalcTextSize(name.data()).x / 2;
+            pos.y += r + ui::metrics.dp(stroke + 2);
+            // TODO: get color dynamically
+            draw_text(draw_list, name, pos, { 255, 255, 255, 255 });
         }
     }
-
 }
 
 // ================================================================================================
