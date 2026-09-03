@@ -11,7 +11,7 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
     if (ImGui::IsWindowHovered()) {
         // Compute values
         f64 shift_val = cam.stow(20);
-        f32 zoom_val = 0.1;
+        f32 zoom_val = 0.05;
         if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { shift_val *= 2; }
         if (sys::in::key_down(SDL_SCANCODE_LSHIFT)) { zoom_val *= 3; }
 
@@ -123,7 +123,7 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
             const std::string& name = reg.get_component<cmp::name>(id).val;
             pos.x -= ImGui::CalcTextSize(name.data()).x / 2;
-            pos.y += r + ui::metrics.dp(stroke + 2);
+            pos.y += r + ui::metrics.dp(stroke + 1);
             // TODO: get color dynamically
             draw_text(draw_list, name, pos, { 255, 255, 255, 255 });
         }
