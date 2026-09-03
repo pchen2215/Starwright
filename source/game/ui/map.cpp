@@ -90,7 +90,7 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                     const i32 segs = std::clamp((i32)(std::sqrt(r) * 8), 12, 1024);
                     const f64 drot = mat::dtor(360) / segs;
 
-                    // Force planet position to be vertex of orbit polyline
+                    // Force current body position to be vertex of orbit polyline
                     f64 initial = 0;
                     if (cam.bounds(dim).contains(p1)) {
                         initial = std::atan2(p1.y - path.c.y, p1.x - path.c.x);
