@@ -5,6 +5,13 @@
 
 // ================================================================================================
 
+enum map_mode {
+    MAP_MODE_SYSTEM,
+    MAP_MODE_GALAXY
+};
+
+// ================================================================================================
+
 void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
     // Check input state
@@ -45,6 +52,9 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
 
     }
 
+    // Prepare camera mode
+    map_mode mmode = MAP_MODE_GALAXY;
+
     // Query and draw entities
     {
         using namespace ecs;
@@ -73,11 +83,15 @@ void ui::draw_map(const sim::state& sim, camera& cam, mat::vec2f dim) {
                 const eid par = reg.get_component<cmp::orbit_node>(id).parent;
                 assert(par != NULL_ENT);
 
-                // Don't draw if body's apparent position is < 3px from its parent
+                // Don't draw if body's apparent position is < 4px from its parent
                 const mat::vec2d p1 = reg.get_component<cmp::movable>(id).pos;
                 const mat::vec2d p2 = reg.get_component<cmp::movable>(par).pos;
-                const f32 cutoff = ui::metrics.dp(3);
-                if (mat::distance(cam.wtos(p1, dim), cam.wtos(p2, dim)) < cutoff) { continue; }
+                const f32 cutoff = ui::metrics.dp(4);
+
+                if (mat::distance(cam.wtos(p1, dim), cam.wtos(p2, dim)) < cutoff) {
+                    continue;
+                }
+                mmode = MAP_MODE_SYSTEM;
                 to_draw.push_back(id);
 
                 // Draw orbit
