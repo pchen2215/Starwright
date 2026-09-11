@@ -8,13 +8,13 @@ ui::scoped::window::~window() { ImGui::End(); }
 
 ui::scoped::window::window(const std::string& title, bool* open, mat::vec2f pos,
                             ImGuiWindowFlags flags) {
-    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
+    ImGui::SetNextWindowPos(pos, ImGuiCond_Appearing);
     ImGui::Begin(title.data(), open, WIN_FLAGS_BASE | ImGuiWindowFlags_AlwaysAutoResize);
 }
 
 ui::scoped::window::window(const std::string& title, bool* open, mat::vec2f pos, mat::vec2f dim,
                             ImGuiWindowFlags flags) {
-    ImGui::SetNextWindowPos({ pos.x, pos.y }, ImGuiCond_Once);
+    ImGui::SetNextWindowPos(pos, ImGuiCond_Appearing);
     ImGui::SetNextWindowSize({ dim.x, dim.y });
     ImGui::Begin(title.data(), open, WIN_FLAGS_BASE | flags);
 }
