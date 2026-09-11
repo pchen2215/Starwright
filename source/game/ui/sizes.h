@@ -3,7 +3,8 @@
 namespace ui {
 
     enum sizes {
-        PLANET_MENU = 0,
+        CONTEXT_MENU,
+        PLANET_MENU,
     };
 
     void init_metrics();

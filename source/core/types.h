@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <stdfloat>
+#include <float.h>
 
 // ==============================================
 
@@ -33,5 +34,10 @@ inline constexpr u8 U8_MAX = UINT8_MAX;
 inline constexpr u16 U16_MAX = UINT16_MAX;
 inline constexpr u32 U32_MAX = UINT32_MAX;
 inline constexpr u64 U64_MAX = UINT64_MAX;
+
+inline constexpr f32 F32_MIN = FLT_MIN;
+inline constexpr f32 F32_MAX = FLT_MAX;
+inline constexpr f64 F64_MIN = DBL_MIN;
+inline constexpr f64 F64_MAX = DBL_MAX;
 
 // ==============================================
