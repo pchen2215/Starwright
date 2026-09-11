@@ -1,0 +1,83 @@
+#pragma once
+#include "simulation/core.h"
+
+namespace ui {
+
+// ================================================================================================
+// menu_manager CLASS DEFINITION
+
+    class menu_manager {
+    private: // =========================================================================
+        // MENU TYPES
+
+        struct base_menu {
+            mat::vec2f init_pos;
+            bool keep_open = true;
+
+            virtual ~base_menu() = default;
+            virtual void open(const sim::state& sim) = 0;
+            virtual void cleanup(menu_manager* man) { }
+        };
+
+        struct planet_menu: public base_menu {
+            ecs::eid id = ecs::NULL_ENT;
+
+            void open(const sim::state& sim) final;
+            void cleanup(menu_manager* man) final;
+        };
+
+    public: // ==========================================================================
+
+        ~menu_manager() {
+            close_all();
+        }
+
+        // ==============================================================================
+        // MENU REGISTRATION
+
+        void add_planet_menu(ecs::eid id, mat::vec2f pos) {
+            if (_already_open.contains(id)) { return; }
+
+            planet_menu* menu = new planet_menu;
+            menu->init_pos = pos;
+            menu->id = id;
+            _menus.push_back(menu);
+            _already_open.insert(id);
+        }
+
+        // ==============================================================================
+        // RUNTIME FUNCTIONALITY
+
+        void open_all(const sim::state& sim) {
+            u32 i = 0;
+            while (i < _menus.size()) {
+                base_menu* menu = _menus[i];
+                menu->open(sim);
+                if (!menu->keep_open) {
+                    menu->cleanup(this);
+                    delete menu;
+                    _menus[i] = _menus.back();
+                    _menus.pop_back();
+                } else i++;
+            }
+        }
+
+        void close_all() {
+            for (base_menu* menu: _menus) {
+                menu->cleanup(this);
+                delete menu;
+            }
+            _menus.clear();
+            assert(_already_open.empty());
+        }
+
+    private: // =========================================================================
+
+        std::vector<base_menu*> _menus;
+        std::set<ecs::eid> _already_open;
+
+    };
+
+}
+
+// ================================================================================================
