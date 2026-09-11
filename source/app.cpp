@@ -52,14 +52,16 @@ void app::deinit() {
 
 // TEMP
 #include "game/ui/map.h"
+#include "game/ui/menus.h"
+// TEMP
 
-static void draw_ui_game(const sim::state& st, ui::camera& cam) {
+static void draw_ui_game(const sim::state& st, ui::map& m, ui::menu_manager& menus) {
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration
                                    | ImGuiWindowFlags_NoMove
                                    | ImGuiWindowFlags_NoBringToFrontOnFocus;
     const mat::vec2f dim = ImGui::GetMainViewport()->WorkSize;
     ui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
-    ui::draw_map(st, cam, dim);
+    m.open(st, dim, menus);
 }
 // TEMP
 
@@ -67,7 +69,8 @@ int app::run() {
 
     // TEMP - probably bundle this in struct
     sim::state sim;
-    ui::camera cam;
+    ui::map map;
+    ui::menu_manager menus;
     // TEMP
 
     timer::tp last_tick = timer::now(); // time of last simulation tick
@@ -193,7 +196,8 @@ int app::run() {
                     }
                 }
 
-                draw_ui_game(sim, cam);
+                draw_ui_game(sim, map, menus);
+                menus.open_all(sim);
                 break;
             }
             case MODE_SANDBOX: {

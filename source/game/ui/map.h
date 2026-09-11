@@ -1,10 +1,16 @@
 #pragma once
 
+#include "menus.h"
 #include "camera.h"
 #include "simulation/core.h"
 
 namespace ui {
 
-    void draw_map(const sim::state& sim, camera& cam, mat::vec2f dim);
+    struct map {
+        camera cam;
+        ecs::eid following = ecs::NULL_ENT;
+
+        void open(const sim::state& sim, mat::vec2f dim, menu_manager& menus);
+    };
 
 }
