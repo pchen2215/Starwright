@@ -115,7 +115,7 @@ int app::run() {
             static int tps_loc = tps;
             ImGui::InputInt("tps", &tps_loc);
             if (ImGui::IsItemDeactivatedAfterEdit()) {
-                tps = tps_loc;
+                tps = tps_loc = std::max(tps_loc, 1);
             }
 
             ImGui::Text("Current tick: %d", sim.tick);
