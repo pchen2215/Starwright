@@ -37,7 +37,7 @@ namespace sim {
 
         // ==============================================================================
 
-        // Box query, appends results to buffer
+        // Imprecise query for star systems near/within given area
         void query(mat::rectd area, std::vector<ecs::eid>& buf) const {
             const range r = to_range(area);
             for (i32 i = r.x_begin; i < r.x_end; i++) {
@@ -89,20 +89,45 @@ namespace sim {
 // ================================================================================================
 // UTILITY FUNCTIONS
 
+    // Precise query for star systems lying within the given box
     inline void query_coarse(const ecs::registry& reg, const locate_grid& grid,
                              mat::rectd area, std::vector<ecs::eid>& buf) {
         u32 i = buf.size();
         grid.query(area, buf);
 
         while (i < buf.size()) {
-            if (!area.contains(reg.get_component<ecs::cmp::stationary>(buf[i]).pos)) {
+            const auto& stt = reg.get_component<ecs::cmp::stationary>(buf[i]);
+            if (!area.contains(stt.pos)) {
                 buf[i] = buf.back();
                 buf.pop_back();
             } else i++;
         }
     }
 
+    // Precise query for star systems lying within the given circle
+    inline void query_coarse(const ecs::registry& reg, const locate_grid& grid,
+                             mat::vec2d c, f64 r, std::vector<ecs::eid>& buf) {
+        const mat::vec2d offset = { r, r };
+        const mat::rectd area(c + offset, c - offset);
+
+        u32 i = buf.size();
+        grid.query(area, buf);
+
+        while (i < buf.size()) {
+            const auto& stt = reg.get_component<ecs::cmp::stationary>(buf[i]);
+            if (mat::distance2(c, stt.pos) > r * r) {
+                buf[i] = buf.back();
+                buf.pop_back();
+            } else i++;
+        }
+    }
+
+    // Precise query for discrete objects lying within the given box
     inline void query_fine(const ecs::registry& reg, const locate_grid& grid,
                            mat::rectd area, std::vector<ecs::eid>& buf);
+
+    // Precise query for discrete objects lying within the given circle
+    inline void query_fine(const ecs::registry& reg, const locate_grid& grid,
+                           mat::vec2d c, f64 r, std::vector<ecs::eid>& buf);
 
 }
