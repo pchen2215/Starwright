@@ -47,6 +47,7 @@ namespace ui {
 
 // ================================================================================================
 
+    // Returns mouse pos relative to OS window in render px
     inline mat::vec2f get_mouse_absolute_pos() {
         return ImGui::GetMousePos();
     }
