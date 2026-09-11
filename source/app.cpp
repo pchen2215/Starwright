@@ -3,6 +3,7 @@
 #include "engine/sys/in.h"
 #include "engine/sys/event.h"
 #include "engine/ui/ui.h"
+#include "game/ui/sizes.h"
 #include "simulation/core.h"
 #include <chrono>
 
@@ -32,6 +33,7 @@ bool app::init() {
     ui::init(win, rnd);
     ui::set_theme(); // TODO: read from file
     ui::set_font("fonts/IBMPlexMono-Regular.ttf"); // TODO: move to theme loading
+    ui::init_metrics();
 
     appst.dpi = SDL_GetWindowDisplayScale(win);
     return true;
