@@ -45,4 +45,18 @@ namespace ui::scoped {
 
 // ================================================================================================
 
+    struct tab_container {
+        tab_container() = delete;
+        tab_container(const tab_container&) = delete;
+        ~tab_container();
+
+        // Begins the tab container, will fill all available space in current scope
+        tab_container(const std::string& title);
+
+        bool begin_tab(const std::string& title);
+        void end_tab();
+    };
+
+// ================================================================================================
+
 }
