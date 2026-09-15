@@ -20,6 +20,15 @@ namespace ecs::cmp {
 // ================================================================================================
 // COMPONENTS
 
+    /// 
+    /// TODO:
+    /// Currently all components must be defined here in order for the compile-time component list
+    /// to work. Instead, it would be nice for the component list framework to exist here while
+    /// letting component declarations/definitions to exist elsewhere.
+    /// I don't like having specific component defs live here because the engine code should not
+    /// require awareness of simulation-side data.
+    /// 
+
     struct name {
         std::string val;
     };
@@ -89,6 +98,7 @@ namespace ecs::cmp {
         std::array<eid, 16> children = ::detail::init_arr<eid, 16>(NULL_ENT);
     };
 
+    // not used yet
     struct attract {
         eid id = NULL_ENT;
         eid attractor = NULL_ENT;
