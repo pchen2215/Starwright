@@ -33,6 +33,7 @@ namespace ui::scoped {
         }
 
         void pop_colors(u32 count) {
+            count = std::min(count, _ccount);
             ImGui::PopStyleColor(count);
             _ccount -= count;
         }
@@ -52,6 +53,7 @@ namespace ui::scoped {
         }
 
         void pop_vars(u32 count) {
+            count = std::min(count, _vcount);
             ImGui::PopStyleVar(count);
             _vcount -= count;
         }
