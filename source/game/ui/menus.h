@@ -1,5 +1,6 @@
 #pragma once
 #include "simulation/core.h"
+#include "engine/ui/ui.h"
 
 namespace ui {
 
@@ -11,8 +12,8 @@ namespace ui {
         // MENU TYPES
 
         struct base_menu {
+            ui::window win;
             mat::vec2f init_pos;
-            bool keep_open = true;
 
             virtual ~base_menu() = default;
             virtual void open(const sim::state& sim) = 0;
@@ -53,7 +54,7 @@ namespace ui {
             while (i < _menus.size()) {
                 base_menu* menu = _menus[i];
                 menu->open(sim);
-                if (!menu->keep_open) {
+                if (!menu->win.is_open) {
                     menu->cleanup(this);
                     delete menu;
                     _menus[i] = _menus.back();

@@ -8,15 +8,16 @@ void ui::menu_manager::planet_menu::open(const sim::state& sim) {
     using namespace ecs;
     const registry& reg = sim.registry;
 
-    const std::string& pname = reg.get_component<cmp::name>(id).val;
+    win.title = reg.get_component<cmp::name>(id).val;
+    // TODO: get subtitle ("Main sequence star", "Rocky terrestrial planet", "Ice giant", etc)
     {
-        ui::scoped::style sty;
-        sty.push_var(ImGuiStyleVar_WindowPadding, ui::metrics.dp(2), ui::metrics.dp(2));
-        ui::scoped::window win(pname, &keep_open, init_pos, ui::metrics[PLANET_MENU]);
-        sty.pop_all();
+        scoped::style sty;
+        sty.push_var(ImGuiStyleVar_WindowPadding, 0, 0);
+        window::scope scope(win, init_pos, ui::metrics[PLANET_MENU]);
+        sty.pop_vars(1);
 
         {
-            ui::scoped::tab_container tabs(pname + "TAB BAR");
+            ui::scoped::tab_container tabs(win.title + "TAB BAR");
 
             if (tabs.begin_tab("Tab 1")) {
 
