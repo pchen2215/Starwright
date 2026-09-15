@@ -96,8 +96,8 @@ namespace sim {
         grid.query(area, buf);
 
         while (i < buf.size()) {
-            const auto& stt = reg.get_component<ecs::cmp::stationary>(buf[i]);
-            if (!area.contains(stt.pos)) {
+            const auto& mot = reg.get_component<ecs::cmp::motion>(buf[i]);
+            if (!area.contains(mot.pos)) {
                 buf[i] = buf.back();
                 buf.pop_back();
             } else i++;
@@ -114,8 +114,8 @@ namespace sim {
         grid.query(area, buf);
 
         while (i < buf.size()) {
-            const auto& stt = reg.get_component<ecs::cmp::stationary>(buf[i]);
-            if (mat::distance2(c, stt.pos) > r * r) {
+            const auto& mot = reg.get_component<ecs::cmp::motion>(buf[i]);
+            if (mat::distance2(c, mot.pos) > r * r) {
                 buf[i] = buf.back();
                 buf.pop_back();
             } else i++;

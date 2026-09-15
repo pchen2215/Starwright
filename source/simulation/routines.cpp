@@ -4,13 +4,13 @@
 
 // ================================================================================================
 
-void sim::move_routine(ecs::registry& reg) {
-    static auto func = [](ecs::cmp::movable& m) {
+void sim::motion_routine(ecs::registry& reg) {
+    static auto func = [](ecs::cmp::motion& m) {
         m.apply();
     };
 
-    auto movables = reg.get_view<ecs::cmp::movable>();
-    std::for_each(std::execution::par_unseq, movables.begin, movables.end, func);
+    auto to_move = reg.get_view<ecs::cmp::motion>();
+    std::for_each(std::execution::par_unseq, to_move.begin, to_move.end, func);
 }
 
 // ================================================================================================
@@ -24,35 +24,35 @@ void sim::gravity_routine(ecs::registry& reg, u64 t) {
 
     auto tree_fn = [&](const ecs::cmp::orbit_root& r) {
         const auto& node_r = reg.get_component<ecs::cmp::orbit_node>(r.id);
-        const mat::vec2d root_pos = reg.get_component<ecs::cmp::movable>(r.id).pos;
+        const mat::vec2d root_pos = reg.get_component<ecs::cmp::motion>(r.id).pos;
 
         // First level children (planets)
         for (const ecs::eid p: node_r.children) {
             if (p == ecs::NULL_ENT) { break; }
 
             auto& node_p = reg.get_component<ecs::cmp::orbit_node>(p);
-            auto& move_p = reg.get_component<ecs::cmp::movable>(p);
+            auto& mot_p = reg.get_component<ecs::cmp::motion>(p);
             auto& kep_p = reg.get_component<ecs::cmp::kepler>(p);
 
             const mat::vec2d target_p = root_pos + find_pos(kep_p, t);
-            mat::vec2d vel = target_p - move_p.pos;
+            mat::vec2d vel = target_p - mot_p.pos;
 
-            node_p.dv = vel - move_p.vel;
-            move_p.vel = vel;
+            node_p.dv = vel - mot_p.vel;
+            mot_p.vel = vel;
 
             // Second level children (moons)
             for (const ecs::eid m: node_p.children) {
                 if (m == ecs::NULL_ENT) { break; }
 
                 auto& node_m = reg.get_component<ecs::cmp::orbit_node>(m);
-                auto& move_m = reg.get_component<ecs::cmp::movable>(m);
+                auto& mot_m = reg.get_component<ecs::cmp::motion>(m);
                 auto& kep_m = reg.get_component<ecs::cmp::kepler>(m);
 
                 const mat::vec2d target_m = target_p + find_pos(kep_m, t);
-                vel = target_m - move_m.pos;
+                vel = target_m - mot_m.pos;
 
-                node_m.dv = vel - move_m.vel;
-                move_m.vel = vel;
+                node_m.dv = vel - mot_m.vel;
+                mot_m.vel = vel;
             }
         }
     };
