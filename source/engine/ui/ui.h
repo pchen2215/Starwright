@@ -5,6 +5,7 @@
 #include "metrics.h"
 #include "style.h"
 #include "widgets.h"
+#include "window.h"
 
 #include "app_state.h"
 

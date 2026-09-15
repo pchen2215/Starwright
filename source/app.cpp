@@ -60,7 +60,12 @@ static void draw_ui_game(const sim::state& st, ui::map& m, ui::menu_manager& men
                                    | ImGuiWindowFlags_NoMove
                                    | ImGuiWindowFlags_NoBringToFrontOnFocus;
     const mat::vec2f dim = ImGui::GetMainViewport()->WorkSize;
-    ui::scoped::window win("BASE", nullptr, { 0, 0 }, dim, flags);
+    ui::window win = {
+        .title = "BASE",
+        .flags = flags,
+        .show_header = false
+    };
+    ui::window::scope scope(win, { 0, 0}, dim);
     m.open(st, dim, menus);
 }
 // TEMP
@@ -95,8 +100,11 @@ int app::run() {
         }
 
         // TEMP - dev panel
-        {
-            ui::scoped::window win("Dev Panel", nullptr, { 10, 10 });
+        static ui::window win = {
+            .title = "Dev Panel"
+        };
+        if (win.is_open) {
+            ui::window::scope scope(win, { 10, 10 }, ui::metrics.dp({ 300, 200 }));
 
             static bool fullscreen = false;
             if (ImGui::Button("Maximize")) {
@@ -161,7 +169,12 @@ int app::run() {
                                                | ImGuiWindowFlags_NoMove
                                                | ImGuiWindowFlags_NoBringToFrontOnFocus;
                 mat::vec2f win_dim = ImGui::GetMainViewport()->WorkSize;
-                ui::scoped::window base("BASE", nullptr, { 0, 0 }, win_dim, flags);
+                ui::window win = {
+                    .title = "BASE",
+                    .flags = flags,
+                    .show_header = false
+                };
+                ui::window::scope scope(win, { 0, 0 }, win_dim);
 
                 const mat::vec2f menu_dim = ui::metrics.dp({ 500, 300 });
                 ImGui::SetCursorPos(ui::centered(menu_dim));

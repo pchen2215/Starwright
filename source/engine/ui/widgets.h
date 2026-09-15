@@ -9,26 +9,6 @@ namespace ui::scoped {
 
 // ================================================================================================
 
-    struct window {
-
-        static constexpr ImGuiWindowFlags FLAGS_DEFAULT = 0;
-        
-        window() = delete;
-        window(const window&) = delete;
-        ~window();
-
-        // Begins the window with automatic sizing
-        window(const std::string& title, bool* open, mat::vec2f pos,
-               ImGuiWindowFlags flags = FLAGS_DEFAULT);
-
-        // Begins the window with set sizing, takes dimensions in render px
-        window(const std::string& title, bool* open, mat::vec2f pos, mat::vec2f dim,
-               ImGuiWindowFlags flags = FLAGS_DEFAULT);
-
-    };
-
-// ================================================================================================
-
     struct child {
 
         static constexpr ImGuiChildFlags FLAGS_DEFAULT = 0;
