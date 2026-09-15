@@ -93,7 +93,7 @@ void ui::set_theme() {
 
     static constexpr ImVec4 COL_UNDEF = { 1, 0, 1, 1 };
     static constexpr ImVec4 COL_INVIS = { 0, 0, 0, 0 };
-    static constexpr ImVec4 COL_WINDOW_BG = to_imcol(5, 5, 5, 235);
+    static constexpr ImVec4 COL_WINDOW_BG = to_imcol(5, 5, 5, 255);
 
     auto set = [c1 = style.Colors, c2 = detail::base_style.Colors](ImGuiCol_ col, ImVec4 val) {
         c1[col] = c2[col] = val;
