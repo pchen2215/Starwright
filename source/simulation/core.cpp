@@ -8,7 +8,7 @@ void sim::step(state& st)  {
 
     if (st.tick % MOVE_INTERVAL == 0) {
         gravity_routine(st.registry, st.tick);
-        move_routine(st.registry);
+        motion_routine(st.registry);
     }
 }
 

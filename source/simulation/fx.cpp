@@ -11,7 +11,7 @@ void sim::fx::spawn_system::exec(ecs::registry& reg) {
 
     const ecs::eid sys = reg.create_entity();
     reg.emplace_component<ecs::cmp::name>(sys, "Sol system");
-    reg.emplace_component<ecs::cmp::stationary>(sys, pos);
+    reg.emplace_component<ecs::cmp::motion>(sys, pos);
 
     lgrid->insert(sys, pos);
     ecs::cmp::star_system& sys_cmp = reg.emplace_component<ecs::cmp::star_system>(sys);
@@ -37,7 +37,7 @@ void sim::fx::spawn_system::exec(ecs::registry& reg) {
             const f64 posy = e.get<f64>("position_y");
             const f64 mass = e.get<f64>("mass");
             const f64 radius = e.get<f64>("radius");
-            reg.emplace_component<ecs::cmp::movable>(id).pos = { pos.x + posx, pos.y + posy };
+            reg.emplace_component<ecs::cmp::motion>(id).pos = { pos.x + posx, pos.y + posy };
             reg.emplace_component<ecs::cmp::radius>(id, radius);
             reg.emplace_component<ecs::cmp::orbit_root>(id, id);
             auto& node = reg.emplace_component<ecs::cmp::orbit_node>(id);

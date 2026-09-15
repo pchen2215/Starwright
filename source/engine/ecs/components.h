@@ -69,11 +69,7 @@ namespace ecs::cmp {
         std::vector<eid> spacecraft;
     };
 
-    struct stationary {
-        mat::vec2d pos;
-    };
-
-    struct movable {
+    struct motion {
         mat::vec2d pos;
         mat::vec2d vel;
 
@@ -102,7 +98,7 @@ namespace ecs::cmp {
 // COMPONENT TYPE LIST
 
     using type_list = std::tuple<name, radius, kepler, star_system,
-                                 stationary, movable,
+                                 motion,
                                  orbit_root, orbit_node>;
 
 // ================================================================================================

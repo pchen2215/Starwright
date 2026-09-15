@@ -19,12 +19,12 @@ namespace sim {
             }
         }
 
-        const ecs::cmp::movable par_mov = reg.get_component<ecs::cmp::movable>(parent);
+        const ecs::cmp::motion par_mot = reg.get_component<ecs::cmp::motion>(parent);
         const f64 par_mass = reg.get_component<ecs::cmp::orbit_node>(parent).mass;
 
         ecs::cmp::kepler kep = kep.construct(eccentricity, semi_major, longitude, 0, par_mass);
-        const mat::vec2d pos = par_mov.pos + kep.periapsis();
-        const mat::vec2d vel = par_mov.vel + kep.position(MOVE_INTERVAL) - kep.position(0);
+        const mat::vec2d pos = par_mot.pos + kep.periapsis();
+        const mat::vec2d vel = par_mot.vel + kep.position(MOVE_INTERVAL) - kep.position(0);
 
         // TEMP - should get current tick from source of truth
         const u64 t = 0;
@@ -33,7 +33,7 @@ namespace sim {
         reg.emplace_component<ecs::cmp::name>(id, name);
         reg.emplace_component<ecs::cmp::radius>(id, r);
         reg.insert_component(id, kep);
-        reg.emplace_component<ecs::cmp::movable>(id, pos, vel);
+        reg.emplace_component<ecs::cmp::motion>(id, pos, vel);
 
         auto& node = reg.emplace_component<ecs::cmp::orbit_node>(id);
         node.id = id;

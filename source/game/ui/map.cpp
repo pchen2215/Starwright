@@ -113,7 +113,7 @@ void ui::map::open(const sim::state& sim, mat::vec2f dim, menu_manager& menus) {
         if (stop_following) { following = NULL_ENT; }
     }
     if (following != NULL_ENT) {
-        cam.pos = reg.get_component<cmp::movable>(following).pos;
+        cam.pos = reg.get_component<cmp::motion>(following).pos;
     }
 
     // Prepare buffers
@@ -144,8 +144,8 @@ void ui::map::open(const sim::state& sim, mat::vec2f dim, menu_manager& menus) {
                 assert(par != NULL_ENT);
 
                 // Don't draw if body's apparent position is too close to its parent
-                const mat::vec2d p1 = reg.get_component<cmp::movable>(id).pos;
-                const mat::vec2d p2 = reg.get_component<cmp::movable>(par).pos;
+                const mat::vec2d p1 = reg.get_component<cmp::motion>(id).pos;
+                const mat::vec2d p2 = reg.get_component<cmp::motion>(par).pos;
                 const f32 cutoff = ui::metrics.dp(4);
                 if (mat::distance(cam.wtos(p1, dim), cam.wtos(p2, dim)) < cutoff) {
                     continue;
@@ -184,7 +184,7 @@ void ui::map::open(const sim::state& sim, mat::vec2f dim, menu_manager& menus) {
 
         // Draw bodies
         for (const eid id: to_draw) {
-            mat::vec2f pos = cam.wtos(reg.get_component<cmp::movable>(id).pos, dim);
+            mat::vec2f pos = cam.wtos(reg.get_component<cmp::motion>(id).pos, dim);
             f32 r = cam.wtos(reg.get_component<cmp::radius>(id).val);
             r = std::max(r, ui::metrics.dp(3.f));
             const f32 stroke = std::clamp(std::cbrtf(r), 2.f, 10.f);
@@ -211,36 +211,31 @@ void ui::map::open(const sim::state& sim, mat::vec2f dim, menu_manager& menus) {
 
         // Update hovered item(s)
         hovering.clear();
-        if (mmode == MAP_MODE_SYSTEM) {
 
-            // Get all items under mouse
-            for (eid id: to_draw) {
-                f64 r = reg.get_component<cmp::radius>(id).val;
-                r += cam.stow(ui::metrics.dp(5)); // add padding for detection
+        // Get all items under mouse
+        for (eid id: to_draw) {
+            f64 r = reg.get_component<cmp::radius>(id).val;
+            r += cam.stow(ui::metrics.dp(5)); // add padding for detection
 
-                if (mat::distance(mpos_world, reg.get_component<cmp::movable>(id).pos) < r) {
-                    hovering.push_back(id);
-                }
+            if (mat::distance(mpos_world, reg.get_component<cmp::motion>(id).pos) < r) {
+                hovering.push_back(id);
             }
-
-            // Sort items by distance to mouse
-            std::sort(hovering.begin(), hovering.end(), [&reg, mpos_world](eid e1, eid e2) {
-                const mat::vec2d pos1 = reg.get_component<cmp::movable>(e1).pos;
-                const mat::vec2d pos2 = reg.get_component<cmp::movable>(e2).pos;
-                return mat::distance2(mpos_world, pos1) < mat::distance2(mpos_world, pos2);
-            });
-
-        } else {
-
-            // TODO: basically do same thing but for systems vector and cmp::stationary
-
         }
 
+        // Sort items by distance to mouse
+        std::sort(hovering.begin(), hovering.end(), [&reg, mpos_world](eid e1, eid e2) {
+            const mat::vec2d p1 = reg.get_component<cmp::motion>(e1).pos;
+            const mat::vec2d p2 = reg.get_component<cmp::motion>(e2).pos;
+            return mat::distance2(mpos_world, p1) < mat::distance2(mpos_world, p2);
+        });
+
+        // Handle mouse click
         if (ImGui::IsWindowHovered()) {
             if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                 if (!hovering.empty()) {
-                    // TODO: determine if hovered object is planet or ship
-                    // click ship should select it, click planet should open inspect menu
+                    // TODO: determine what is the type of hovering[0]
+                    // depending on the type the click behavior should be different
+                    // click planet to open planet menu, click ship to select it, etc
                     menus.add_planet_menu(hovering[0], mpos_screen);
                 }
             }
