@@ -2,7 +2,7 @@
 #define __SIM_FX_H
 
 #include "locate_grid.h"
-#include "engine/ecs/ecs.h"
+#include <entt/entt.hpp>
 
 namespace sim::fx {
 

@@ -1,10 +1,11 @@
-#include "routines.h"
+#include "updates.h"
+#include "components.h"
 #include "core/math/physics.h"
 #include <execution>
 
 // ================================================================================================
 
-void sim::motion_routine(entt::registry& reg) {
+void sim::update_motion(entt::registry& reg) {
     auto& s = reg.storage<cmp::motion>();
     std::for_each(std::execution::par_unseq, s.begin(), s.end(), [](cmp::motion& m) {
         m.apply();
@@ -18,14 +19,14 @@ static mat::vec2d find_pos(cmp::kepler& kep, u64 t) {
     return kep.position_from_anomaly(kep.E);
 }
 
-void sim::gravity_routine(entt::registry& reg, u64 t) {
+void sim::update_gravity(entt::registry& reg, u64 t) {
 
-    auto roots = reg.view<cmp::orbit_root_tag>();
+    auto roots = reg.view<cmp::orbit_root>();
     auto single_tree_update = [&reg, t](entt::entity e) {
         auto [node, mot] = reg.get<cmp::orbit_node, cmp::motion>(e);
 
         // First level children (planets)
-        for (const entt::entity p: node.children) {
+        for (const entt::entity p : node.children) {
             if (p == entt::null) { break; }
 
             auto& node_p = reg.get<cmp::orbit_node>(p);
@@ -39,7 +40,7 @@ void sim::gravity_routine(entt::registry& reg, u64 t) {
             mot_p.vel = vel;
 
             // Second level children (moons)
-            for (const entt::entity m: node_p.children) {
+            for (const entt::entity m : node_p.children) {
                 if (m == entt::null) { break; }
 
                 auto& node_m = reg.get<cmp::orbit_node>(m);

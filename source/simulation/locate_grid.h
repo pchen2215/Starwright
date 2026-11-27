@@ -1,6 +1,7 @@
 #pragma once
 #include "core/math/rect.h"
-#include "engine/ecs/ecs.h"
+#include "motion/components.h"
+#include <entt/entt.hpp>
 
 namespace sim {
 

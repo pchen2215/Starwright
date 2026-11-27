@@ -1,6 +1,7 @@
 #include "menus.h"
 #include "sizes.h"
 #include "engine/ui/ui.h"
+#include "simulation/misc_components.h"
 
 // ================================================================================================
 

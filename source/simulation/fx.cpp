@@ -1,5 +1,7 @@
 #include "fx.h"
-#include "engine/ecs/ecs.h"
+#include "misc_components.h"
+
+#include <entt/entt.hpp>
 
 #include "spawners.h" // TEMP
 #include "engine/sys/cfg.h" // TEMP
@@ -39,7 +41,7 @@ void sim::fx::spawn_system::exec(entt::registry& reg) {
             const f64 radius = e.get<f64>("radius");
             reg.emplace<cmp::motion>(id).pos = { pos.x + posx, pos.y + posy };
             reg.emplace<cmp::radius>(id, radius);
-            reg.emplace<cmp::orbit_root_tag>(id);
+            reg.emplace<cmp::orbit_root>(id);
             reg.emplace<cmp::orbit_node>(id).mass = mass;
         }
 

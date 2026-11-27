@@ -2,8 +2,6 @@
 #include "core/math/math.h"
 #include "core/math/physics.h"
 
-// ================================================================================================
-
 cmp::kepler cmp::kepler::construct(f64 e, f64 a, f64 lp, f64 M0, f64 m) {
     const f64 b = a * std::sqrt(1 - e * e);
     const f64 mu = phys::G_ALT * m;
@@ -67,5 +65,3 @@ mat::ellipd cmp::kepler::to_ellipse() const {
         .rot = lp()
     };
 }
-
-// ================================================================================================

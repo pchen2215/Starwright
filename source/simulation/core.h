@@ -4,8 +4,9 @@
 
 #include "fx.h"
 
-#include "engine/ecs/ecs.h"
 #include "generation/galaxy.h"
+
+#include <entt/entt.hpp>
 
 namespace sim {
 

@@ -1,22 +1,17 @@
-#ifndef __ECS_COMPONENTS_H
-#define __ECS_COMPONENTS_H
-
+#pragma once
 #include "core/math/ellip.h"
 #include <entt/entt.hpp>
 
 namespace cmp {
 
-    // ================================================================================================
-    // COMPONENTS
+    struct motion {
+        mat::vec2d pos;
+        mat::vec2d vel;
 
-    struct name {
-        std::string val;
+        constexpr void apply() { pos += vel; }
     };
 
-    struct radius {
-        f64 val = 0;
-    };
-
+    // Used to compute position as function of time
     struct kepler {
         f64 E = 0;      // cached eccentric anomaly used by gravity routine
         f64 e = 0;      // eccentricity
@@ -52,20 +47,8 @@ namespace cmp {
         mat::ellipd to_ellipse() const;
     };
 
-    struct star_system {
-        std::vector<entt::entity> stars;
-        std::vector<entt::entity> bodies;
-        std::vector<entt::entity> spacecraft;
-    };
-
-    struct motion {
-        mat::vec2d pos;
-        mat::vec2d vel;
-
-        constexpr void apply() { pos += vel; }
-    };
-
-    struct orbit_root_tag { };
+    // Tag to identify root entities
+    struct orbit_root { };
 
     struct orbit_node {
         f32 mass = 0;
@@ -78,11 +61,4 @@ namespace cmp {
         };
     };
 
-    // not used yet
-    struct attract {
-        entt::entity attractor = entt::null;
-    };
-
 }
-
-#endif

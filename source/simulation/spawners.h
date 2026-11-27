@@ -2,7 +2,8 @@
 #define __SIM_SPAWNERS_H
 
 #include "core/math/physics.h"
-#include "engine/ecs/ecs.h"
+#include "misc_components.h"
+#include <entt/entt.hpp>
 
 namespace sim {
 

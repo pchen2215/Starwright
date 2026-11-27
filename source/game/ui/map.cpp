@@ -3,6 +3,8 @@
 #include "core/math/math.h"
 #include "engine/sys/in.h"
 #include "engine/ui/ui.h"
+#include "simulation/misc_components.h"
+#include "simulation/motion/components.h"
 #include <functional>
 
 // ================================================================================================
