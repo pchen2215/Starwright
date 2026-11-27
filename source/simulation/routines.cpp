@@ -20,19 +20,19 @@ static mat::vec2d find_pos(cmp::kepler& kep, u64 t) {
 
 void sim::gravity_routine(entt::registry& reg, u64 t) {
 
-    auto tree_fn = [&](const cmp::orbit_root& r) {
-        const auto& node_r = reg.get<cmp::orbit_node>(r.id);
-        const mat::vec2d root_pos = reg.get<cmp::motion>(r.id).pos;
+    auto roots = reg.view<cmp::orbit_root_tag>();
+    auto single_tree_update = [&reg, t](entt::entity e) {
+        auto [node, mot] = reg.get<cmp::orbit_node, cmp::motion>(e);
 
         // First level children (planets)
-        for (const entt::entity p: node_r.children) {
+        for (const entt::entity p: node.children) {
             if (p == entt::null) { break; }
 
             auto& node_p = reg.get<cmp::orbit_node>(p);
             auto& mot_p = reg.get<cmp::motion>(p);
             auto& kep_p = reg.get<cmp::kepler>(p);
 
-            const mat::vec2d target_p = root_pos + find_pos(kep_p, t);
+            const mat::vec2d target_p = mot.pos + find_pos(kep_p, t);
             mat::vec2d vel = target_p - mot_p.pos;
 
             node_p.dv = vel - mot_p.vel;
@@ -53,12 +53,10 @@ void sim::gravity_routine(entt::registry& reg, u64 t) {
                 mot_m.vel = vel;
             }
         }
+
     };
 
-    auto& roots = reg.storage<cmp::orbit_root>();
-    std::for_each(std::execution::par, roots.begin(), roots.end(), tree_fn);
-
-    // TODO: now apply delta-v from gravity to all spacecraft
+    std::for_each(std::execution::par, roots.begin(), roots.end(), single_tree_update);
 
 }
 
