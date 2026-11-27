@@ -1,33 +1,13 @@
 #ifndef __ECS_COMPONENTS_H
 #define __ECS_COMPONENTS_H
 
-#include "defs.h"
 #include "core/math/ellip.h"
+#include <entt/entt.hpp>
 
-namespace detail {
+namespace cmp {
 
-    template <typename T, u32 N>
-    constexpr std::array<T, N> init_arr(const T& val) {
-        std::array<T, N> arr;
-        arr.fill(val);
-        return arr;
-    }
-
-}
-
-namespace ecs::cmp {
-
-// ================================================================================================
-// COMPONENTS
-
-    /// 
-    /// TODO:
-    /// Currently all components must be defined here in order for the compile-time component list
-    /// to work. Instead, it would be nice for the component list framework to exist here while
-    /// letting component declarations/definitions to exist elsewhere.
-    /// I don't like having specific component defs live here because the engine code should not
-    /// require awareness of simulation-side data.
-    /// 
+    // ================================================================================================
+    // COMPONENTS
 
     struct name {
         std::string val;
@@ -73,9 +53,9 @@ namespace ecs::cmp {
     };
 
     struct star_system {
-        std::vector<eid> stars;
-        std::vector<eid> bodies;
-        std::vector<eid> spacecraft;
+        std::vector<entt::entity> stars;
+        std::vector<entt::entity> bodies;
+        std::vector<entt::entity> spacecraft;
     };
 
     struct motion {
@@ -86,56 +66,26 @@ namespace ecs::cmp {
     };
 
     struct orbit_root {
-        eid id = NULL_ENT;
+        entt::entity id = entt::null;
     };
 
     struct orbit_node {
-        eid id = NULL_ENT;
+        entt::entity id = entt::null;
         f32 mass = 0;
         f32 r_soi = 0;
-        eid parent = NULL_ENT;
+        entt::entity parent = entt::null;
         mat::vec2d dv;
-        std::array<eid, 16> children = ::detail::init_arr<eid, 16>(NULL_ENT);
+        std::array<entt::entity, 16> children = {
+            entt::null, entt::null, entt::null, entt::null, entt::null, entt::null, entt::null, entt::null,
+            entt::null, entt::null, entt::null, entt::null, entt::null, entt::null, entt::null, entt::null,
+        };
     };
 
     // not used yet
     struct attract {
-        eid id = NULL_ENT;
-        eid attractor = NULL_ENT;
+        entt::entity id = entt::null;
+        entt::entity attractor = entt::null;
     };
-
-// ================================================================================================
-// COMPONENT TYPE LIST
-
-    using type_list = std::tuple<name, radius, kepler, star_system,
-                                 motion,
-                                 orbit_root, orbit_node>;
-
-// ================================================================================================
-// UTILITY
-
-    namespace detail {
-
-        template <typename T, typename Tuple>
-        struct index;
-
-        template <typename T, typename... Ts>
-        struct index<T, std::tuple<T, Ts...>> {
-            static constexpr u16 val = 0;
-        };
-
-        template <typename T, typename U, typename... Ts>
-        struct index<T, std::tuple<U, Ts...>> {
-            static constexpr u16 val = 1 + index<T, std::tuple<Ts...>>::val;
-        };
-
-    }
-
-    // # of components
-    inline constexpr u16 COUNT = std::tuple_size<type_list>::value;
-
-    template <typename T>
-    inline constexpr u16 ID = detail::index<T, type_list>::val;
 
 }
 

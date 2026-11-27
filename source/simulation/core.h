@@ -14,7 +14,7 @@ namespace sim {
 
     struct state {
 
-        ecs::registry registry;
+        entt::registry registry;
         locate_grid loc_grid;
         u64 tick = 0; // minutes since epoch
 
@@ -45,8 +45,6 @@ namespace sim {
 
     // TEMP
     inline void generate_galaxy(state& st, int stars) {
-        if (st.registry.entity_count() != 0) { return; }
-
         gen::galaxy_settings settings;
         std::vector<mat::vec2d> systems = gen::generate_stars_pos(settings, { });
         systems.resize(stars);

@@ -4,35 +4,33 @@
 
 // ================================================================================================
 
-void sim::motion_routine(ecs::registry& reg) {
-    static auto func = [](ecs::cmp::motion& m) {
+void sim::motion_routine(entt::registry& reg) {
+    auto& s = reg.storage<cmp::motion>();
+    std::for_each(std::execution::par_unseq, s.begin(), s.end(), [](cmp::motion& m) {
         m.apply();
-    };
-
-    auto to_move = reg.get_view<ecs::cmp::motion>();
-    std::for_each(std::execution::par_unseq, to_move.begin, to_move.end, func);
+    });
 }
 
 // ================================================================================================
 
-static mat::vec2d find_pos(ecs::cmp::kepler& kep, u64 t) {
+static mat::vec2d find_pos(cmp::kepler& kep, u64 t) {
     kep.E = phys::eccentric_anomaly(kep.M0 + kep.n * t, kep.e, kep.E);
     return kep.position_from_anomaly(kep.E);
 }
 
-void sim::gravity_routine(ecs::registry& reg, u64 t) {
+void sim::gravity_routine(entt::registry& reg, u64 t) {
 
-    auto tree_fn = [&](const ecs::cmp::orbit_root& r) {
-        const auto& node_r = reg.get_component<ecs::cmp::orbit_node>(r.id);
-        const mat::vec2d root_pos = reg.get_component<ecs::cmp::motion>(r.id).pos;
+    auto tree_fn = [&](const cmp::orbit_root& r) {
+        const auto& node_r = reg.get<cmp::orbit_node>(r.id);
+        const mat::vec2d root_pos = reg.get<cmp::motion>(r.id).pos;
 
         // First level children (planets)
-        for (const ecs::eid p: node_r.children) {
-            if (p == ecs::NULL_ENT) { break; }
+        for (const entt::entity p: node_r.children) {
+            if (p == entt::null) { break; }
 
-            auto& node_p = reg.get_component<ecs::cmp::orbit_node>(p);
-            auto& mot_p = reg.get_component<ecs::cmp::motion>(p);
-            auto& kep_p = reg.get_component<ecs::cmp::kepler>(p);
+            auto& node_p = reg.get<cmp::orbit_node>(p);
+            auto& mot_p = reg.get<cmp::motion>(p);
+            auto& kep_p = reg.get<cmp::kepler>(p);
 
             const mat::vec2d target_p = root_pos + find_pos(kep_p, t);
             mat::vec2d vel = target_p - mot_p.pos;
@@ -41,12 +39,12 @@ void sim::gravity_routine(ecs::registry& reg, u64 t) {
             mot_p.vel = vel;
 
             // Second level children (moons)
-            for (const ecs::eid m: node_p.children) {
-                if (m == ecs::NULL_ENT) { break; }
+            for (const entt::entity m: node_p.children) {
+                if (m == entt::null) { break; }
 
-                auto& node_m = reg.get_component<ecs::cmp::orbit_node>(m);
-                auto& mot_m = reg.get_component<ecs::cmp::motion>(m);
-                auto& kep_m = reg.get_component<ecs::cmp::kepler>(m);
+                auto& node_m = reg.get<cmp::orbit_node>(m);
+                auto& mot_m = reg.get<cmp::motion>(m);
+                auto& kep_m = reg.get<cmp::kepler>(m);
 
                 const mat::vec2d target_m = target_p + find_pos(kep_m, t);
                 vel = target_m - mot_m.pos;
@@ -57,8 +55,8 @@ void sim::gravity_routine(ecs::registry& reg, u64 t) {
         }
     };
 
-    auto roots = reg.get_const_view<ecs::cmp::orbit_root>();
-    std::for_each(std::execution::par, roots.begin, roots.end, tree_fn);
+    auto& roots = reg.storage<cmp::orbit_root>();
+    std::for_each(std::execution::par, roots.begin(), roots.end(), tree_fn);
 
     // TODO: now apply delta-v from gravity to all spacecraft
 

@@ -11,7 +11,7 @@ namespace sim::fx {
 
     struct fx {
         virtual ~fx() = default;
-        virtual void exec(ecs::registry& reg) = 0;
+        virtual void exec(entt::registry& reg) = 0;
     };
 
 // ================================================================================================
@@ -22,7 +22,7 @@ namespace sim::fx {
         locate_grid* lgrid = nullptr;
         mat::vec2d pos;
 
-        void exec(ecs::registry& reg) override;
+        void exec(entt::registry& reg) override;
     };
 
 }

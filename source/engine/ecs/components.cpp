@@ -4,7 +4,7 @@
 
 // ================================================================================================
 
-ecs::cmp::kepler ecs::cmp::kepler::construct(f64 e, f64 a, f64 lp, f64 M0, f64 m) {
+cmp::kepler cmp::kepler::construct(f64 e, f64 a, f64 lp, f64 M0, f64 m) {
     const f64 b = a * std::sqrt(1 - e * e);
     const f64 mu = phys::G_ALT * m;
 
@@ -21,45 +21,45 @@ ecs::cmp::kepler ecs::cmp::kepler::construct(f64 e, f64 a, f64 lp, f64 M0, f64 m
     };
 }
 
-f64 ecs::cmp::kepler::a() const {
+f64 cmp::kepler::a() const {
     return mat::magnitude(p);
 }
 
-f64 ecs::cmp::kepler::b() const {
+f64 cmp::kepler::b() const {
     return mat::magnitude(q);
 }
 
-f64 ecs::cmp::kepler::lp() const {
+f64 cmp::kepler::lp() const {
     return std::atan2(p.y, p.x);
 }
 
-f64 ecs::cmp::kepler::rp() const {
+f64 cmp::kepler::rp() const {
     return a() * (1 - e);
 }
 
-f64 ecs::cmp::kepler::ra() const {
+f64 cmp::kepler::ra() const {
     return a() * (1 + e);
 }
 
-mat::vec2d ecs::cmp::kepler::periapsis() const {
+mat::vec2d cmp::kepler::periapsis() const {
     return c + p;
 }
 
-mat::vec2d ecs::cmp::kepler::apoapsis() const {
+mat::vec2d cmp::kepler::apoapsis() const {
     return c - p;
 }
 
-mat::vec2d ecs::cmp::kepler::position(u64 t) const {
+mat::vec2d cmp::kepler::position(u64 t) const {
     return position_from_anomaly(phys::eccentric_anomaly(M0 + n * t, e));
 }
 
-mat::vec2d ecs::cmp::kepler::position_from_anomaly(f64 E) const {
+mat::vec2d cmp::kepler::position_from_anomaly(f64 E) const {
     const f64 cos = std::cos(E);
     const f64 sin = std::sin(E);
     return (p * cos) + (q * sin) + c;
 }
 
-mat::ellipd ecs::cmp::kepler::to_ellipse() const {
+mat::ellipd cmp::kepler::to_ellipse() const {
     return {
         .c = c,
         .rx = a(),

@@ -51,6 +51,13 @@ FetchContent_MakeAvailable(imgui)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/imconfig.h
                ${imgui_SOURCE_DIR}/imconfig.h COPYONLY)
 
+# Add EnTT
+FetchContent_Declare(EnTT GIT_REPOSITORY https://github.com/skypjack/entt
+                          GIT_TAG v4.0.0
+                          GIT_SHALLOW ON
+                          EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(EnTT)
+
 # =================================================================================================
 # Add IMGUI as library
 
@@ -77,7 +84,8 @@ target_compile_definitions(imgui PUBLIC IMGUI_ENABLE_FREETYPE IMGUI_DEFINE_MATH_
 
 set(LIBRARIES SDL3::SDL3
               SDL3_ttf::SDL3_ttf
-              imgui)
+              imgui
+              EnTT::EnTT)
               
 # =================================================================================================
 
