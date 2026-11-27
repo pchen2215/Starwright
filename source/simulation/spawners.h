@@ -36,7 +36,6 @@ namespace sim {
         reg.emplace<cmp::motion>(e, pos, vel);
 
         auto& node = reg.emplace<cmp::orbit_node>(e);
-        node.id = e;
         node.mass = mass;
         node.parent = parent;
         node.r_soi = 0; // TEMP must fill

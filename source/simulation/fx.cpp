@@ -39,10 +39,8 @@ void sim::fx::spawn_system::exec(entt::registry& reg) {
             const f64 radius = e.get<f64>("radius");
             reg.emplace<cmp::motion>(id).pos = { pos.x + posx, pos.y + posy };
             reg.emplace<cmp::radius>(id, radius);
-            reg.emplace<cmp::orbit_root>(id, id);
-            auto& node = reg.emplace<cmp::orbit_node>(id);
-            node.id = id;
-            node.mass = mass;
+            reg.emplace<cmp::orbit_root_tag>(id);
+            reg.emplace<cmp::orbit_node>(id).mass = mass;
         }
 
         if (e.type() == "planet") {

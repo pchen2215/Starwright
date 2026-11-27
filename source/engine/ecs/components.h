@@ -65,12 +65,9 @@ namespace cmp {
         constexpr void apply() { pos += vel; }
     };
 
-    struct orbit_root {
-        entt::entity id = entt::null;
-    };
+    struct orbit_root_tag { };
 
     struct orbit_node {
-        entt::entity id = entt::null;
         f32 mass = 0;
         f32 r_soi = 0;
         entt::entity parent = entt::null;
@@ -83,7 +80,6 @@ namespace cmp {
 
     // not used yet
     struct attract {
-        entt::entity id = entt::null;
         entt::entity attractor = entt::null;
     };
 
