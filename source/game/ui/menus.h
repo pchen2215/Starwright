@@ -21,7 +21,7 @@ namespace ui {
         };
 
         struct planet_menu: public base_menu {
-            ecs::eid id = ecs::NULL_ENT;
+            entt::entity entity = entt::null;
 
             void open(const sim::state& sim) final;
             void cleanup(menu_manager* man) final;
@@ -36,14 +36,14 @@ namespace ui {
         // ==============================================================================
         // MENU REGISTRATION
 
-        void add_planet_menu(ecs::eid id, mat::vec2f pos) {
-            if (_already_open.contains(id)) { return; }
+        void add_planet_menu(entt::entity e, mat::vec2f pos) {
+            if (_already_open.contains(e)) { return; }
 
             planet_menu* menu = new planet_menu;
             menu->init_pos = pos;
-            menu->id = id;
+            menu->entity = e;
             _menus.push_back(menu);
-            _already_open.insert(id);
+            _already_open.insert(e);
         }
 
         // ==============================================================================
@@ -75,7 +75,7 @@ namespace ui {
     private: // =========================================================================
 
         std::vector<base_menu*> _menus;
-        std::set<ecs::eid> _already_open;
+        std::set<entt::entity> _already_open;
 
     };
 

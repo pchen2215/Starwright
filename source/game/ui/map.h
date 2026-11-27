@@ -8,7 +8,7 @@ namespace ui {
 
     struct map {
         camera cam;
-        ecs::eid following = ecs::NULL_ENT;
+        entt::entity following = entt::null;
 
         void open(const sim::state& sim, mat::vec2f dim, menu_manager& menus);
     };

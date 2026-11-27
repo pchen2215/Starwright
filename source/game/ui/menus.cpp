@@ -5,10 +5,9 @@
 // ================================================================================================
 
 void ui::menu_manager::planet_menu::open(const sim::state& sim) {
-    using namespace ecs;
-    const registry& reg = sim.registry;
+    const entt::registry& reg = sim.registry;
 
-    win.title = reg.get_component<cmp::name>(id).val;
+    win.title = reg.get<cmp::name>(entity).val;
     // TODO: get subtitle ("Main sequence star", "Rocky terrestrial planet", "Ice giant", etc)
     {
         scoped::style sty;
@@ -45,7 +44,7 @@ void ui::menu_manager::planet_menu::open(const sim::state& sim) {
 }
 
 void ui::menu_manager::planet_menu::cleanup(menu_manager* man) {
-    man->_already_open.erase(id);
+    man->_already_open.erase(entity);
 }
 
 // ================================================================================================
