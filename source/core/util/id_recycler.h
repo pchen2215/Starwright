@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ds {
+namespace util {
 
     template <typename T = u32>
     class id_recycler {
